@@ -2,7 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { AppModule } from './app.module';
 
-describe('GET /version', () => {
+describe('AppController HTTP', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
@@ -13,6 +13,13 @@ describe('GET /version', () => {
 
   afterAll(async () => {
     await app?.close();
+  });
+
+  it('returns HTTP 200 and the health status as JSON for GET /health', async () => {
+    const response = await fetch(`${await app.getUrl()}/health`);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ status: 'ok' });
   });
 
   it('returns the API version as JSON', async () => {
