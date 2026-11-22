@@ -15,11 +15,11 @@ describe('AppController HTTP', () => {
     await app?.close();
   });
 
-  it('returns HTTP 200 and the health status as JSON for GET /health', async () => {
+  it('returns HTTP 200 and preserves the existing health contract for GET /health', async () => {
     const response = await fetch(`${await app.getUrl()}/health`);
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ status: 'ok' });
+    expect(await response.json()).toEqual({ status: 'ok', service: 'jeito-gostoso-api' });
   });
 
   it('returns the API version as JSON', async () => {
