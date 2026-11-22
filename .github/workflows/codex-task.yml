@@ -65,6 +65,24 @@ jobs:
           git config user.name "jeito-gostoso-codex[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "codex/$TASK_ID"
+      - name: Validate OpenAI API authentication
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Do not log the token or response body.
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --header "Authorization: Bearer $OPENAI_API_KEY" \
+            https://api.openai.com/v1/models)
+          if [ "$status" != "200" ]; then
+            echo "::error::OpenAI API authentication preflight returned HTTP $status (token not logged)"
+            exit 1
+          fi
+          echo "OpenAI API authentication preflight passed"
+      - name: Authenticate Codex CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s' "$OPENAI_API_KEY" | codex login --with-api-key
       - name: Run Codex
         shell: bash
         run: |
