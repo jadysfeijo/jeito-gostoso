@@ -7,4 +7,9 @@ export class AppController {
   @Get('health') health(): { status: string; service: string } {
     return this.service.health();
   }
+
+  @Get('version')
+  version(): { version: string } {
+    return { version: '0.1.0' };
+  }
 }
