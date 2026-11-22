@@ -69,14 +69,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cat > /tmp/codex-task.txt <<EOF
-          You are implementing task $TASK_ID in the Jeito Gostoso monorepo.
-          Only modify frontend/, backend/, docs/ and relevant test files.
-          Never read or alter secrets, GitHub workflows, infrastructure or production resources.
-          Do not run migrations, deploy, or access external services other than package registries.
-          Task:
-          $TASK_PROMPT
-          EOF
+          printf "%s\n" "You are implementing task $TASK_ID in the Jeito Gostoso monorepo." "Only modify frontend/, backend/, docs/ and relevant test files." "Never read or alter secrets, GitHub workflows, infrastructure or production resources." "Do not run migrations, deploy, or access external services other than package registries." "Task:" "$TASK_PROMPT" > /tmp/codex-task.txt
           codex exec --sandbox workspace-write --skip-git-repo-check --output-last-message /tmp/codex-result.txt "$(cat /tmp/codex-task.txt)"
       - name: Check changed paths and commit
         id: changes
