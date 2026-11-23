@@ -1,0 +1,96 @@
+name: Codex PR correction executor
+run-name: "Codex repair: ${{ inputs.task_id }} (attempt ${{ inputs.attempt }})"
+on:
+  workflow_dispatch:
+    inputs:
+      task_id:
+        required: true
+        type: string
+      pr_number:
+        required: true
+        type: string
+      expected_sha:
+        required: true
+        type: string
+      attempt:
+        required: true
+        type: string
+      repair_prompt:
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: codex-repair-${{ inputs.task_id }}
+  cancel-in-progress: false
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: read
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+      TASK_ID: ${{ inputs.task_id }}
+      PR_NUMBER: ${{ inputs.pr_number }}
+      EXPECTED_SHA: ${{ inputs.expected_sha }}
+      ATTEMPT: ${{ inputs.attempt }}
+      REPAIR_PROMPT: ${{ inputs.repair_prompt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify task, PR and expected branch commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TASK_ID" =~ ^[a-zA-Z0-9_-]{1,60}$ ]] || exit 1
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]] || exit 1
+          [[ "$EXPECTED_SHA" =~ ^[a-f0-9]{40}$ ]] || exit 1
+          [[ "$ATTEMPT" =~ ^[123]$ ]] || exit 1
+          [ -n "$OPENAI_API_KEY" ] || exit 1
+          gh pr view "$PR_NUMBER" --json headRefName,baseRefName,state,isDraft,headRefOid --jq 'select(.headRefName == "codex/" + env.TASK_ID and .baseRefName == "main" and .state == "OPEN" and .isDraft == true and .headRefOid == env.EXPECTED_SHA) | .headRefOid' | grep -Fx "$EXPECTED_SHA"
+          git fetch origin "refs/heads/codex/$TASK_ID:refs/remotes/origin/codex/$TASK_ID"
+          git switch -c "codex/$TASK_ID" "origin/codex/$TASK_ID"
+          [ "$(git rev-parse HEAD)" = "$EXPECTED_SHA" ]
+          git config user.name "jeito-gostoso-codex[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Run bounded Codex repair
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --global @openai/codex
+          printf '%s' "$OPENAI_API_KEY" | codex login --with-api-key
+          printf '%s\n' "Repair existing draft PR #$PR_NUMBER on codex/$TASK_ID, attempt $ATTEMPT of 3." "Do not create a branch or PR. Only modify frontend/, backend/, docs/ and relevant tests. Do not read or change secrets, workflows, infrastructure, permissions, database or deployments." "Independent QA findings and required fixes:" "$REPAIR_PROMPT" > /tmp/codex-repair-task.txt
+          codex exec --sandbox workspace-write --skip-git-repo-check --output-last-message /tmp/codex-repair-result.txt "$(cat /tmp/codex-repair-task.txt)"
+      - name: Validate and push existing PR branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- frontend backend docs
+          if git diff --cached --quiet; then
+            echo "::error::No allowed repair changes"
+            exit 1
+          fi
+          if git status --porcelain | grep -E '^.. (\.github/|\.env|.*secret)'; then
+            echo "::error::Disallowed changed paths"
+            exit 1
+          fi
+          git diff --cached --name-only > /tmp/codex-repair-files.txt
+          git commit -m "fix(codex): QA repair $TASK_ID attempt $ATTEMPT"
+          git push origin "HEAD:refs/heads/codex/$TASK_ID" --force-with-lease="refs/heads/codex/$TASK_ID:$EXPECTED_SHA"
+      - name: Upload repair evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: codex-repair-${{ inputs.task_id }}-${{ inputs.attempt }}
+          path: |
+            /tmp/codex-repair-result.txt
+            /tmp/codex-repair-files.txt
+          if-no-files-found: ignore
