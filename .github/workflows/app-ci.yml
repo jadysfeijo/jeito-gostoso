@@ -1,4 +1,5 @@
 name: App CI
+run-name: "App CI SHA ${{ inputs.target_sha || github.sha }}"
 on:
   workflow_dispatch:
     inputs:
