@@ -1,4 +1,5 @@
 name: Repository checks
+run-name: "Repository checks SHA ${{ inputs.target_sha || github.sha }}"
 on:
   workflow_dispatch:
     inputs:
