@@ -85,6 +85,13 @@ jobs:
           git diff --cached --name-only > /tmp/codex-repair-files.txt
           git commit -m "fix(codex): QA repair $TASK_ID attempt $ATTEMPT"
           git push origin "HEAD:refs/heads/codex/$TASK_ID" --force-with-lease="refs/heads/codex/$TASK_ID:$EXPECTED_SHA"
+      - name: Dispatch CI for bot-authored commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          NEW_SHA="$(git rev-parse HEAD)"
+          gh workflow run app-ci.yml --ref main -f target_sha="$NEW_SHA"
+          gh workflow run repository-checks.yml --ref main -f target_sha="$NEW_SHA"
       - name: Upload repair evidence
         if: always()
         uses: actions/upload-artifact@v4
