@@ -1,5 +1,10 @@
 name: App CI
 on:
+  workflow_dispatch:
+    inputs:
+      target_sha:
+        required: true
+        type: string
   pull_request:
   push:
     branches: [main]
@@ -13,6 +18,8 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.target_sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
