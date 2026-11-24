@@ -1,0 +1,49 @@
+import { BadRequestException, Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { createClient } from '@supabase/supabase-js';
+import { AdminAuthorizationService } from '../auth/admin-authorization.service';
+
+export const EMPLOYEE_ROLES = ['administrator', 'stock_manager', 'operator'] as const;
+export type EmployeeRole = typeof EMPLOYEE_ROLES[number];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+@Injectable()
+export class AdminOperationsService {
+  constructor(private readonly authorization: AdminAuthorizationService) {}
+  async call(authorization: string | undefined, fn: string, args: Record<string, unknown>): Promise<unknown> {
+    await this.authorization.requireAdmin(authorization);
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_ANON_KEY;
+    if (!url || !key) throw new ServiceUnavailableException('Supabase not configured');
+    const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: authorization! } } });
+    const { data, error } = await client.rpc(fn, args);
+    if (error) throw new ServiceUnavailableException('Database operation failed');
+    return data;
+  }
+  async createEmployee(token: string | undefined, name: unknown): Promise<{ employeeId: string }> {
+    if (typeof name !== 'string' || !name.trim() || name.trim().length > 120) throw new BadRequestException('Invalid employee name');
+    const data = await this.call(token, 'jg_admin_create_employee', { p_display_name: name.trim(), p_correlation_id: randomUUID() });
+    if (typeof data !== 'string' || !UUID.test(data)) throw new ServiceUnavailableException('Unexpected database result');
+    return { employeeId: data };
+  }
+  async createTerminal(token: string | undefined, name: unknown): Promise<{ terminalId: string }> {
+    if (typeof name !== 'string' || !name.trim() || name.trim().length > 120) throw new BadRequestException('Invalid terminal name');
+    const data = await this.call(token, 'jg_admin_create_terminal', { p_name: name.trim(), p_correlation_id: randomUUID() });
+    if (typeof data !== 'string' || !UUID.test(data)) throw new ServiceUnavailableException('Unexpected database result');
+    return { terminalId: data };
+  }
+  async setEmployeeActive(token: string | undefined, id: string, active: unknown): Promise<{ ok: true }> {
+    if (!UUID.test(id) || typeof active !== 'boolean') throw new BadRequestException();
+    await this.call(token, 'jg_admin_set_employee_active', { p_employee_id: id, p_active: active, p_correlation_id: randomUUID() });
+    return { ok: true };
+  }
+  async setEmployeeRole(token: string | undefined, id: string, role: unknown, granted: unknown): Promise<{ ok: true }> {
+    if (!UUID.test(id) || !EMPLOYEE_ROLES.includes(role as EmployeeRole) || typeof granted !== 'boolean') throw new BadRequestException();
+    await this.call(token, 'jg_admin_set_employee_role', { p_employee_id: id, p_role: role, p_granted: granted, p_correlation_id: randomUUID() });
+    return { ok: true };
+  }
+  async revokeTerminal(token: string | undefined, id: string): Promise<{ ok: true }> {
+    if (!UUID.test(id)) throw new BadRequestException();
+    await this.call(token, 'jg_admin_revoke_terminal', { p_terminal_id: id, p_correlation_id: randomUUID() });
+    return { ok: true };
+  }
+}

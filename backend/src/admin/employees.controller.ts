@@ -1,0 +1,15 @@
+import { Body, Controller, Headers, Param, Patch, Post } from '@nestjs/common';
+import { AdminOperationsService } from './admin-operations.service';
+@Controller('admin/employees')
+export class EmployeesController {
+  constructor(private readonly operations: AdminOperationsService) {}
+  @Post() create(@Headers('authorization') token: string | undefined, @Body() body: { name?: unknown }): Promise<{ employeeId: string }> {
+    return this.operations.createEmployee(token, body?.name);
+  }
+  @Patch(':id/active') setActive(@Headers('authorization') token: string | undefined, @Param('id') id: string, @Body() body: { active?: unknown }): Promise<{ ok: true }> {
+    return this.operations.setEmployeeActive(token, id, body?.active);
+  }
+  @Patch(':id/role') setRole(@Headers('authorization') token: string | undefined, @Param('id') id: string, @Body() body: { role?: unknown; granted?: unknown }): Promise<{ ok: true }> {
+    return this.operations.setEmployeeRole(token, id, body?.role, body?.granted);
+  }
+}
