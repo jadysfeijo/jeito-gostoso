@@ -1,7 +1,7 @@
 import { Injectable, UnauthorizedException, ServiceUnavailableException } from '@nestjs/common';
 import { createClient } from '@supabase/supabase-js';
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Terminal JWT is independent from the administrator JWT. */
 @Injectable()
 export class TerminalAuthService {

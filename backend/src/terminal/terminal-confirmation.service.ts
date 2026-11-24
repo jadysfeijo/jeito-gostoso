@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 import { TerminalAuthService } from './terminal-auth.service';
 
 const pbkdf2 = promisify(pbkdf2Callback);
-const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const hashPattern = /^pbkdf2-sha256\$([0-9]{6,7})\$([A-Za-z0-9+/]{22}==)\$([A-Za-z0-9+/]{43}=)$/;
 type Result = { ok: true; operationId: string } | { ok: false; reason: 'denied' | 'unavailable' };
 function scope(key: string, type: string, value: string) {
