@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
-import { HealthController } from './health.controller';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
-
-@Module({ imports: [AuthModule], controllers: [HealthController] })
+import { HealthController } from './health.controller';
+@Module({ imports: [AuthModule], controllers: [AppController, HealthController], providers: [AppService] })
 export class AppModule {}
