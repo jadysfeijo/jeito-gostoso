@@ -1,0 +1,4 @@
+# Terminal operation authorization migration
+First incremental slice: GET /terminal/me authenticates the **terminal's own bearer**, verifies the session with Supabase Auth, resolves the terminal through `jg_terminal_id`, and requires a session UUID. No administrator JWT is accepted as an alternative.
+The homologation database contains `jg_admit_pin_attempt`, `jg_record_pin_failure`, `jg_server_audit` and `jg_execute_reference_check` with the expected signatures. **Presence is not proof of end-to-end security**.
+Next: port command security/attempt admission, employee credential verification, prepared operation binding, and the single `jg_execute_reference_check` domain transaction. Do not enable real stock writes or claim replay/expiry integration tests passed until tested with actual sessions and controlled fixtures.
