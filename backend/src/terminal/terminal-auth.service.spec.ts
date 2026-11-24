@@ -19,8 +19,8 @@ describe('TerminalAuthService', () => {
     mocked.mockReturnValue({ auth: { getUser: jest.fn().mockResolvedValue({ data: { user: { id: 'user', is_anonymous: false } }, error: null }) }, rpc: jest.fn().mockResolvedValue({ data: null, error: null }) } as unknown as ReturnType<typeof createClient>);
     await expect(service.authenticate('Bearer opaque')).rejects.toBeInstanceOf(UnauthorizedException);
   });
-  it('rejects anonymous sessions', async () => {
-    mocked.mockReturnValue({ auth: { getUser: jest.fn().mockResolvedValue({ data: { user: { id: 'user', is_anonymous: true } }, error: null }) }, rpc: jest.fn() } as unknown as ReturnType<typeof createClient>);
+  it('rejects non-anonymous sessions', async () => {
+    mocked.mockReturnValue({ auth: { getUser: jest.fn().mockResolvedValue({ data: { user: { id: 'user', is_anonymous: false } }, error: null }) }, rpc: jest.fn() } as unknown as ReturnType<typeof createClient>);
     await expect(service.authenticate('Bearer opaque')).rejects.toBeInstanceOf(UnauthorizedException);
   });
 });

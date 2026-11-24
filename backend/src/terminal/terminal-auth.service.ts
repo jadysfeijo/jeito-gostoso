@@ -14,7 +14,7 @@ export class TerminalAuthService {
       global: { headers: { Authorization: bearer } },
     });
     const { data: identity, error: authError } = await client.auth.getUser(bearer.slice(7));
-    if (authError || !identity.user || identity.user.is_anonymous === true) throw new UnauthorizedException();
+    if (authError || !identity.user || identity.user.is_anonymous !== true) throw new UnauthorizedException();
     const { data: terminalId, error } = await client.rpc('jg_terminal_id');
     if (error || typeof terminalId !== 'string' || !UUID.test(terminalId)) throw new UnauthorizedException();
     // Do not trust an unverified client-provided session id.
