@@ -6,6 +6,7 @@ import { TerminalAuthService } from './terminal-auth.service';
 
 const pbkdf2 = promisify(pbkdf2Callback);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DUMMY_HASH = 'pbkdf2-sha256$600000$aaCnbHfqem/XSCM5XEMyQA==$IkCABhq++22dlT68WWmFo2GKazl27nNdh1VLfjvlO6I=';
 const hashPattern = /^pbkdf2-sha256\$([0-9]{6,7})\$([A-Za-z0-9+/]{22}==)\$([A-Za-z0-9+/]{43}=)$/;
 type Result = { ok: true; operationId: string } | { ok: false; reason: 'denied' | 'unavailable' };
 function scope(key: string, type: string, value: string) {
@@ -28,7 +29,7 @@ export class TerminalConfirmationService {
   constructor(private readonly terminalAuth: TerminalAuthService) {}
   async confirm(bearer: string | undefined, operationId: unknown, employeeId: unknown, pin: unknown): Promise<Result> {
     if (typeof operationId !== 'string' || !uuid.test(operationId) || typeof employeeId !== 'string' || !uuid.test(employeeId) ||
-        typeof pin !== 'string' || pin.length > 6) return { ok: false, reason: 'denied' };
+        typeof pin !== 'string' || pin.length > 128) return { ok: false, reason: 'denied' };
     try {
       const terminal = await this.terminalAuth.authenticate(bearer);
       const url = process.env.SUPABASE_URL, publicKey = process.env.SUPABASE_ANON_KEY;
@@ -65,8 +66,8 @@ export class TerminalConfirmationService {
       const { data: roles, error: rolesError } = await privileged.from('employee_roles').select('role').eq('employee_id', employeeId);
       if (rolesError || !Array.isArray(roles)) return { ok: false, reason: 'unavailable' };
       const permitted = roles.some((r: { role: string }) => r.role === 'operator');
-      const matched = row?.pepper_version === 1 && typeof row?.encoded_hash === 'string'
-        ? await verify(pin, pepper, row.encoded_hash) : false;
+      const matched = await verify(pin, pepper,
+        row?.pepper_version === 1 && typeof row?.encoded_hash === 'string' ? row.encoded_hash : DUMMY_HASH);
       if (!matched || !permitted || !Number.isSafeInteger(Number(row?.credential_version)) || Number(row.credential_version) < 1) {
         const failed = await privileged.rpc('jg_record_pin_failure', scopes);
         if (failed.error) return { ok: false, reason: 'unavailable' };
