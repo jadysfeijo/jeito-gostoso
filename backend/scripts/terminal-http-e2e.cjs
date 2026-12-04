@@ -45,7 +45,23 @@ async function makeOperation() {
     '{"kind":"reference_check","v":1}'::jsonb,jg_private.command_hash('jg_reference_check','{"kind":"reference_check","v":1}'::jsonb),'prepared')`);
   return ids.operation;
 }
+async function checkRateLimitPreflight() {
+  // The backend intentionally uses a shared origin:unverified scope. Do not reset it.
+  // This suite needs 8 real attempts; a prior run may consume the 10-attempt window.
+  const rows = await query(`select attempt_count,blocked_until,window_started_at
+    from jg_private.pin_attempts where scope='origin'
+    and subject_hash=encode(hmac('origin:origin:unverified',${sqlString(attemptKey)},'sha256'),'hex')
+    and (blocked_until>now() or window_started_at>now()-interval '15 minutes')`);
+  const item = rows[0];
+  if (item && (new Date(item.blocked_until || 0)>new Date() || Number(item.attempt_count)>2)) {
+    const until = new Date(item.blocked_until || 0)>new Date()
+      ? item.blocked_until
+      : new Date(new Date(item.window_started_at).getTime()+15*60*1000).toISOString();
+    throw Error('Homologation origin rate limit already consumed: wait until '+until+' before rerunning; no security counters were reset');
+  }
+}
 async function main() {
+  await checkRateLimitPreflight();
   // Real anonymous sign-in: access token and session_id are minted by Supabase Auth.
   const login = await request('/auth/v1/signup', 'POST', anonKey, {});
   assert.equal(login.status, 200, 'Anonymous sign-in requires Allow anonymous sign-ins in homologation');
