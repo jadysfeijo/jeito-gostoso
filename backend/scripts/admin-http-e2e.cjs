@@ -6,9 +6,9 @@ const { randomUUID } = require('node:crypto');
 const base = process.env.SUPABASE_URL;
 const ref = process.env.SUPABASE_PROJECT_REF;
 const token = process.env.SUPABASE_ACCESS_TOKEN;
-const jwt = process.env.JG_HML_ADMIN_ACCESS_TOKEN;
+let jwt;
 if (ref !== 'uxdlobvqebropitefkdm' || base !== 'https://uxdlobvqebropitefkdm.supabase.co') throw Error('Homologation only');
-if (!token || !jwt || !process.env.SUPABASE_ANON_KEY) throw Error('Missing required secret');
+if (!token || !process.env.SUPABASE_ANON_KEY || !process.env.JG_HML_ADMIN_PASSWORD) throw Error('Missing required secret');
 const ids = { employee: null, terminal: null };
 const tag = 'QA ADMIN HTTP ' + randomUUID();
 const sql = v => "'" + String(v).replaceAll("'", "''") + "'";
@@ -28,6 +28,10 @@ async function main() {
   let ready=false;
   for(let i=0;i<40;i++){if(server.exitCode!==null)throw Error('Backend stopped');try{const r=await fetch('http://127.0.0.1:3000/health');if(r.ok){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,500))}
   if(!ready)throw Error('Backend not ready');
+  const login=await fetch(base+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:process.env.SUPABASE_ANON_KEY,'content-type':'application/json'},body:JSON.stringify({email:'jadyfeijo@hotmail.com',password:process.env.JG_HML_ADMIN_PASSWORD}),signal:AbortSignal.timeout(30000)});
+  if(!login.ok)throw Error('Admin sign-in failed HTTP '+login.status);
+  const session=await login.json();jwt=session.access_token;
+  if(!jwt)throw Error('Admin sign-in did not return an access token');
   const me=await call('GET','/admin/me','Bearer '+jwt);
   assert.equal(me.status,200,'Admin JWT expired or user not authorized: '+JSON.stringify(me.body).slice(0,160));
   console.log('PASS admin authentication');
@@ -61,6 +65,7 @@ async function main() {
   assert.equal(Number(check[0].active_terminal),0);
   console.log('PASS database state verified');
  } finally {
+  if(jwt){try{await fetch(base+'/auth/v1/logout',{method:'POST',headers:{apikey:process.env.SUPABASE_ANON_KEY,authorization:'Bearer '+jwt},signal:AbortSignal.timeout(10000)})}catch{console.warn('Session logout unavailable; access token expires normally')}}
   if(server){server.kill('SIGTERM');await new Promise(r=>setTimeout(r,500))}
   if(ids.employee){await query(`update public.employees set active=false where id=${sql(ids.employee)} and display_name=${sql(tag)};delete from public.employee_roles where employee_id=${sql(ids.employee)};`);console.log('QA employee deactivated; immutable audit retained')}
   if(ids.terminal){await query(`update public.terminals set active=false,revoked_at=coalesce(revoked_at,now()) where id=${sql(ids.terminal)} and name=${sql(tag)};`)}
