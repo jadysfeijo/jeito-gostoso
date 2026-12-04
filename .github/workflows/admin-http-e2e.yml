@@ -1,0 +1,39 @@
+name: Homologation admin HTTP E2E
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: admin-e2e-homologation
+  cancel-in-progress: false
+jobs:
+  admin-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: homologation
+    env:
+      SUPABASE_URL: https://uxdlobvqebropitefkdm.supabase.co
+      SUPABASE_PROJECT_REF: uxdlobvqebropitefkdm
+      SUPABASE_ANON_KEY: ${{ secrets.JG_HML_SUPABASE_ANON_KEY }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.JG_HML_SUPABASE_ACCESS_TOKEN }}
+      JG_HML_ADMIN_ACCESS_TOKEN: ${{ secrets.JG_HML_ADMIN_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate secrets
+        shell: bash
+        run: |
+          for key in SUPABASE_ANON_KEY SUPABASE_ACCESS_TOKEN JG_HML_ADMIN_ACCESS_TOKEN; do
+            if [ -z "${!key}" ]; then echo "::error::Missing $key"; exit 1; fi
+          done
+      - name: Compile backend
+        working-directory: backend
+        run: |
+          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+          npm run typecheck
+          npm run build
+      - name: Run admin HTTP E2E
+        working-directory: backend
+        run: node scripts/admin-http-e2e.cjs
