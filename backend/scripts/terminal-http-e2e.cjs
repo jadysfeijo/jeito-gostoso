@@ -2,7 +2,6 @@
 const { randomUUID, randomBytes, pbkdf2Sync } = require('node:crypto');
 const { spawn } = require('node:child_process');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const base = process.env.SUPABASE_URL;
 const ref = process.env.SUPABASE_PROJECT_REF;
 const serviceKey = process.env.JG_SUPABASE_SERVICE_KEY;
@@ -108,8 +107,7 @@ async function cleanup() {
       delete from public.operation_requests where terminal_id=${sqlString(ids.terminal)};
       delete from jg_private.pin_attempts where subject_hash in (
         encode(hmac('employee:'||${sqlString(ids.employee)},${sqlString(attemptKey)},'sha256'),'hex'),
-        encode(hmac('terminal:'||${sqlString(ids.terminal)},${sqlString(attemptKey)},'sha256'),'hex'),
-        encode(hmac('origin:origin:unverified',${sqlString(attemptKey)},'sha256'),'hex')
+        encode(hmac('terminal:'||${sqlString(ids.terminal)},${sqlString(attemptKey)},'sha256'),'hex')
       );
       delete from jg_private.employee_credentials where employee_id=${sqlString(ids.employee)};
       delete from public.employee_roles where employee_id=${sqlString(ids.employee)};
