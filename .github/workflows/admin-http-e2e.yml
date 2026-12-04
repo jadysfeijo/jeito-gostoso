@@ -16,7 +16,7 @@ jobs:
       SUPABASE_PROJECT_REF: uxdlobvqebropitefkdm
       SUPABASE_ANON_KEY: ${{ secrets.JG_HML_SUPABASE_ANON_KEY }}
       SUPABASE_ACCESS_TOKEN: ${{ secrets.JG_HML_SUPABASE_ACCESS_TOKEN }}
-      JG_HML_ADMIN_ACCESS_TOKEN: ${{ secrets.JG_HML_ADMIN_ACCESS_TOKEN }}
+      JG_HML_ADMIN_PASSWORD: ${{ secrets.JG_HML_ADMIN_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,7 +25,7 @@ jobs:
       - name: Validate secrets
         shell: bash
         run: |
-          for key in SUPABASE_ANON_KEY SUPABASE_ACCESS_TOKEN JG_HML_ADMIN_ACCESS_TOKEN; do
+          for key in SUPABASE_ANON_KEY SUPABASE_ACCESS_TOKEN JG_HML_ADMIN_PASSWORD; do
             if [ -z "${!key}" ]; then echo "::error::Missing $key"; exit 1; fi
           done
       - name: Compile backend
