@@ -100,22 +100,23 @@ async function main() {
 }
 async function cleanup() {
   if (server) { server.kill('SIGTERM'); await new Promise(r=>setTimeout(r,500)); }
-  // Scope cleanup by unique QA UUIDs; do not touch any real user/employee.
+  // Audit events are immutable and FK-linked. Preserve the minimal audit trail and
+  // referenced synthetic entities; revoke credentials and deactivate the fixtures.
+  // Never disable audit triggers or delete shared origin rate-limit counters.
   if (ids.user) {
-    await query(`delete from public.audit_events where terminal_id=${sqlString(ids.terminal)};
-      delete from jg_private.operation_authorizations where terminal_id=${sqlString(ids.terminal)};
-      delete from public.operation_requests where terminal_id=${sqlString(ids.terminal)};
+    await query(`update public.terminals set active=false, revoked_at=now()
+      where id=${sqlString(ids.terminal)} and name='QA HTTP E2E disposable';
+      update jg_private.terminal_sessions set revoked_at=now()
+      where terminal_id=${sqlString(ids.terminal)};
+      update public.employees set active=false
+      where id=${sqlString(ids.employee)} and display_name='QA HTTP E2E disposable';
+      delete from jg_private.employee_credentials where employee_id=${sqlString(ids.employee)};
+      delete from public.employee_roles where employee_id=${sqlString(ids.employee)};
       delete from jg_private.pin_attempts where subject_hash in (
         encode(hmac('employee:'||${sqlString(ids.employee)},${sqlString(attemptKey)},'sha256'),'hex'),
         encode(hmac('terminal:'||${sqlString(ids.terminal)},${sqlString(attemptKey)},'sha256'),'hex')
-      );
-      delete from jg_private.employee_credentials where employee_id=${sqlString(ids.employee)};
-      delete from public.employee_roles where employee_id=${sqlString(ids.employee)};
-      delete from public.employees where id=${sqlString(ids.employee)};
-      delete from jg_private.terminal_sessions where terminal_id=${sqlString(ids.terminal)};
-      delete from public.terminals where id=${sqlString(ids.terminal)};`);
-    const deleted = await request('/auth/v1/admin/users/' + ids.user, 'DELETE', serviceKey, undefined, serviceKey);
-    if (deleted.status >= 300) throw Error('QA anonymous auth user cleanup failed HTTP ' + deleted.status);
+      );`);
+    console.log('QA fixtures deactivated, credentials removed; immutable audit trail preserved');
   }
 }
 main().then(async()=>{try {await cleanup(); console.log('E2E PASS and fixtures cleaned');}catch(e){console.error('Cleanup failed',e);process.exitCode=1;}}).catch(async e=>{console.error('E2E FAIL:',e.message);try {await cleanup();}catch(err){console.error('CRITICAL cleanup failed:',err.message);}process.exitCode=1;});
