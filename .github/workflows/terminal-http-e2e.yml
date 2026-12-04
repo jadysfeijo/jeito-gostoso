@@ -1,0 +1,41 @@
+name: Homologation terminal HTTP E2E
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: terminal-e2e-homologation
+  cancel-in-progress: false
+jobs:
+  terminal-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: homologation
+    env:
+      SUPABASE_URL: https://uxdlobvqebropitefkdm.supabase.co
+      SUPABASE_PROJECT_REF: uxdlobvqebropitefkdm
+      SUPABASE_ANON_KEY: ${{ secrets.JG_HML_SUPABASE_ANON_KEY }}
+      JG_SUPABASE_SERVICE_KEY: ${{ secrets.JG_HML_SUPABASE_SERVICE_KEY }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.JG_HML_SUPABASE_ACCESS_TOKEN }}
+      PIN_PEPPER_V1: ${{ secrets.JG_HML_PIN_PEPPER_V1 }}
+      ATTEMPT_HMAC_KEY: ${{ secrets.JG_HML_ATTEMPT_HMAC_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check required homologation secrets
+        run: |
+          for key in SUPABASE_ANON_KEY JG_SUPABASE_SERVICE_KEY SUPABASE_ACCESS_TOKEN PIN_PEPPER_V1 ATTEMPT_HMAC_KEY; do
+            if [ -z "${!key}" ]; then echo "::error::Missing homologation secret for $key"; exit 1; fi
+          done
+        shell: bash
+      - name: Install and compile NestJS
+        working-directory: backend
+        run: |
+          npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+          npm run typecheck
+          npm run build
+      - name: Start NestJS and execute real HTTP integration scenarios
+        working-directory: backend
+        run: node scripts/terminal-http-e2e.cjs
