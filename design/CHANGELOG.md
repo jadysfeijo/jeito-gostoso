@@ -2,6 +2,13 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.5.0] · 2026-12-06 · Etapa 2: Terminais (admin) aprovada
+
+### Status
+- A07 Terminais: listagem 1.0.0 e A08 Terminal: cadastro, detalhe e revogação 1.0.0 → **aprovados**.
+- F04 continua em revisão: falta a ativação no dispositivo (T01).
+- Pendências técnicas OQ-07 a OQ-11 seguem abertas e devem virar tarefas de alinhamento, não suposições.
+
 ## [0.4.0] · 2026-12-04
 
 ### Adicionado

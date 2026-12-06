@@ -2,16 +2,14 @@
 id: A08
 name: Terminal — cadastro, detalhe e revogação
 version: 1.0.0
-status: in_review
-approved_at: null
+status: approved
+approved_at: 2026-12-06
 route: { page: trmDet, trm: "<key>" }
 references: screens/A08/
 briefing: "§6 A08, F04"
 ---
 
-# A08 · Terminal: cadastro, detalhe e revogação · EM REVISÃO
-
-> Não implementar até o status mudar para `approved`.
+# A08 · Terminal: cadastro, detalhe e revogação
 
 ## Cadastro (modal “Novo terminal”)
 | Item | Especificação |

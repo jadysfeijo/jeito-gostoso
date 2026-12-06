@@ -1,8 +1,8 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.4.0",
-  "updatedAt": "2026-12-04",
+  "designVersion": "0.5.0",
+  "updatedAt": "2026-12-06",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
     "version": "1.1",
@@ -574,8 +574,8 @@
       "id": "A07",
       "name": "Terminais — listagem",
       "version": "1.0.0",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-06",
       "stage": "Etapa 2",
       "spec": "specifications/A07-terminais-lista.md",
       "briefingRef": "§6 A07; fluxo F04",
@@ -664,8 +664,8 @@
       "id": "A08",
       "name": "Terminal — cadastro, detalhe e revogação",
       "version": "1.0.0",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-06",
       "stage": "Etapa 2",
       "spec": "specifications/A08-terminal-cadastro-detalhe.md",
       "briefingRef": "§6 A08; fluxo F04",
@@ -790,7 +790,7 @@
         "A08",
         "T01"
       ],
-      "notes": "Lado admin pronto; ativação no dispositivo (T01) ainda não desenhada."
+      "notes": "Lado admin (A07, A08) aprovado em 2026-12-06; ativação no dispositivo (T01) ainda não desenhada."
     },
     {
       "id": "F05",

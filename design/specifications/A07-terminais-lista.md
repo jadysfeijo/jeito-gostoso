@@ -2,16 +2,14 @@
 id: A07
 name: Terminais — listagem
 version: 1.0.0
-status: in_review
-approved_at: null
+status: approved
+approved_at: 2026-12-06
 route: { page: terminais }
 references: screens/A07/
 briefing: "§6 A07, F04"
 ---
 
-# A07 · Terminais: listagem · EM REVISÃO
-
-> Não implementar até o status mudar para `approved`.
+# A07 · Terminais: listagem
 
 ## Layout
 1. Cabeçalho: “Terminais” / “Dispositivos compartilhados usados na cozinha e no estoque.” + “Novo terminal” (`trm-list.new`).
