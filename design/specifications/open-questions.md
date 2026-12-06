@@ -18,8 +18,19 @@ Cada item abaixo aparece no protótipo como etiqueta roxa “Pendência técnica
 | OQ-12 | Identidade visual: marca do restaurante ou do software | todas | Identidade própria; troca só por tokens e SVG | Decisão de produto |
 | OQ-13 | Recuperação de senha no login | A01 | Fora do escopo até o fluxo existir | Decisão de produto |
 
+## Decisões de produto aprovadas (06/12/2026)
+
+- **OQ-03 — Cadastro de funcionários:** somente nome. Não acrescentar outros campos obrigatórios ou opcionais sem nova aprovação.
+- **OQ-06 — PIN:** exatamente **4 dígitos numéricos**. Tentativas, bloqueio e redefinição permanecem pendentes de definição técnica/segurança; o backend deve ser verificado e adequado antes de liberar o fluxo.
+- **OQ-11 — Terminais:** **não permitir renomear** depois do cadastro. A decisão sobre exibir datas de uso continua pendente.
+- **OQ-12 — Identidade visual:** manter a identidade própria criada pelo Claude, incluindo tokens e componentes aprovados.
+- **OQ-13 — Login:** incluir **recuperação de senha por e-mail**. O fluxo de implementação deve ser definido e testado, sem presumir que já existe.
+- **PR-01 — Ativação por QR Code:** **aprovada**, mantendo também a digitação manual do código. QR Code deve transportar o mesmo código e seguir as mesmas regras de validade, sigilo e autorização do fluxo manual.
+
+Essas decisões são a fonte de verdade para o coordenador. As linhas da tabela inicial registram hipóteses históricas do protótipo e **não prevalecem** sobre as decisões acima. Antes da implementação, atualizar as especificações e o manifesto quando necessário, preservando a aprovação visual das telas e submetendo alterações de fluxo à validação.
+
 ## Propostas fora do escopo do briefing (aguardando aprovação)
 
 | ID | Proposta | Motivo |
 |---|---|---|
-| PR-01 | QR code com o código de ativação, lido pela câmera do terminal | Digitar 64 caracteres num tablet de cozinha é lento e sujeito a erro |
+| PR-01 | **APROVADA:** QR code com o código de ativação, lido pela câmera do terminal, além da entrada manual | Implementar com validação equivalente ao código manual |
