@@ -24,4 +24,4 @@ jobs:
         if: failure()
         with:
           name: references-ci
-          path: design/references/
+          path: design/screens/
