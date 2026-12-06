@@ -1,6 +1,6 @@
 {
   "$generatedBy": "prototypes/tools/capture.mjs",
-  "designVersion": "0.7.0",
+  "designVersion": "0.8.0",
   "browser": "chromium 153.0.8010.12",
   "viewports": {
     "desktop": {
@@ -10,6 +10,10 @@
     "mobile": {
       "width": 390,
       "height": 844
+    },
+    "tablet": {
+      "width": 834,
+      "height": 1112
     }
   },
   "references": [
@@ -26,6 +30,580 @@
       },
       "action": null,
       "sha256": "b2bdeccc297434b530e26cfaf171ac21afcf0c285ec1ca7cc75f4a512a195e86"
+    },
+    {
+      "file": "screens/A01/default--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "default",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": null,
+      "sha256": "06939bff769df4467aadfe50fba3bffbe565edd848215ea5969de2c1c54ef767"
+    },
+    {
+      "file": "screens/A01/default--tablet.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "default",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "auth": false
+      },
+      "action": null,
+      "sha256": "882120b3be3da1830b91aef8b5309fde8572cd895d738047e9ad37114228832c"
+    },
+    {
+      "file": "screens/A01/default--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "default",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": null,
+      "sha256": "1c6943ddacefe45cae6a925e6c7b864002782d06637b728a4b71016ce11da20b"
+    },
+    {
+      "file": "screens/A01/invalid-fields--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "invalid-fields",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:invalid-fields",
+      "sha256": "5a73957a880199ee46d2120032070f6bd81146cb7e56ed20518d556cd6140e19"
+    },
+    {
+      "file": "screens/A01/invalid-fields--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "invalid-fields",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:invalid-fields",
+      "sha256": "3868774d117c59606b7bb0b9cbbce631d52f56b2de586888f9a840501739dc41"
+    },
+    {
+      "file": "screens/A01/password-visible--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "password-visible",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:password-visible",
+      "sha256": "e7442a176b7ba08ce74d2bf0e6714300993d4dc9c7e2f02342cb625a18e51139"
+    },
+    {
+      "file": "screens/A01/password-visible--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "password-visible",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:password-visible",
+      "sha256": "5ff6798b46c81a5ae1a823886587eb7f1b51f394d90d5ac79f680e933904dc3d"
+    },
+    {
+      "file": "screens/A01/authenticating--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "authenticating",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:authenticating",
+      "sha256": "348df34496c371aa3238b098333daa498afbd7e37061f1b7423a5170cea1f7a8"
+    },
+    {
+      "file": "screens/A01/authenticating--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "authenticating",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:authenticating",
+      "sha256": "df3782092ec6b294631af01a47d4ee30ca12b7e5e02634c3bd8fdab918eede0c"
+    },
+    {
+      "file": "screens/A01/success--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "success",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:success",
+      "sha256": "8172c92194acabe35d8fed31ab18e4dc2e6e059bd74a1fd32ad85f2e4351366e"
+    },
+    {
+      "file": "screens/A01/success--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "success",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:success",
+      "sha256": "7329d75da1c366778c847c6fd503a9b76f807248f8111ce3e502d3f7143ae6c3"
+    },
+    {
+      "file": "screens/A01/wrong-credentials--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "wrong-credentials",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:wrong-credentials",
+      "sha256": "dade0f6f5faea25711e82c92cc1c9b78c8ebeda1685e9e052c9a90e8e1428799"
+    },
+    {
+      "file": "screens/A01/wrong-credentials--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "wrong-credentials",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:wrong-credentials",
+      "sha256": "29bf9407727292a654bb8fbc58e1afa366fd96e4f2751d8868e8e8a547ce9b82"
+    },
+    {
+      "file": "screens/A01/access-denied--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "access-denied",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "sim": "denied"
+      },
+      "action": null,
+      "sha256": "b85baa7af71cffc01ffb908d5507b6ed4d46a20a12c82804f76be47481a06371"
+    },
+    {
+      "file": "screens/A01/access-denied--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "access-denied",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "sim": "denied"
+      },
+      "action": null,
+      "sha256": "bf99179c5e85701b358bc8b41f49e9bee571048695316c3087aec73acd4b3d64"
+    },
+    {
+      "file": "screens/A01/network-error--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "network-error",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:network-error",
+      "sha256": "2404cfacaccd87e50043136d8985cf677882f8e5d7c51befd263dfa3ef62906c"
+    },
+    {
+      "file": "screens/A01/network-error--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "network-error",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:network-error",
+      "sha256": "c9a53fc5df892968b795aa0efbac72e5350be7a8434d73decdf625b69aa6706a"
+    },
+    {
+      "file": "screens/A01/unavailable--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "unavailable",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:unavailable",
+      "sha256": "f2f98dc4e91698722f4726f2d2aa65a7fa3d26c35538f214d36ad7eea61e3aac"
+    },
+    {
+      "file": "screens/A01/unavailable--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "unavailable",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:unavailable",
+      "sha256": "191f481a354d9af2147416085632e8101e0677ae53308a8e5fd368059344edd8"
+    },
+    {
+      "file": "screens/A01/session-expired--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "session-expired",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:session-expired",
+      "sha256": "092ff29fbc9f6a18b0348be80d31146da5147fa913b96ac6c103b05603b502d1"
+    },
+    {
+      "file": "screens/A01/session-expired--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "session-expired",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:session-expired",
+      "sha256": "eaf1aeb3d11b324436469d5aef1731ca436c42634f62442280542fe5d5b88ecb"
+    },
+    {
+      "file": "screens/A01/forgot--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "forgot",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:forgot",
+      "sha256": "53dcc023c9b0d38104b8ce396aa3c7b5b1d0e7b8efce5b9b0507bd51b8f466c1"
+    },
+    {
+      "file": "screens/A01/forgot--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "forgot",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:forgot",
+      "sha256": "96e32f0bfd6d9909a0d5e521bdde9323bed27c4af39c59f855316de5749ce12b"
+    },
+    {
+      "file": "screens/A01/forgot-sending--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "forgot-sending",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:forgot-sending",
+      "sha256": "bcb01bbfc133c8c6137c12e329cbaacfac703bdd96296e1f7bcaa75e8e49827d"
+    },
+    {
+      "file": "screens/A01/forgot-sending--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "forgot-sending",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:forgot-sending",
+      "sha256": "1a25f26c0c2ac29c54c3b7cc69b0119079355434f26fbf1fe9bb147a98fbb2a6"
+    },
+    {
+      "file": "screens/A01/forgot-network-error--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "forgot-network-error",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:forgot-network-error",
+      "sha256": "09f87c82ee38eb988f04fcebf87599ebf4a38a5240a20ebd4c06d0e077f2fb1a"
+    },
+    {
+      "file": "screens/A01/forgot-network-error--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "forgot-network-error",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:forgot-network-error",
+      "sha256": "98ebae1c7ef7b9fa1d7bd430075eacedaa3dbe56456e99787404d38d056e1c53"
+    },
+    {
+      "file": "screens/A01/forgot-sent--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "forgot-sent",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:forgot-sent",
+      "sha256": "010995ad1d08fd8edf76a111af0d17e27c2bd5a9c9402dc32fef2da04c103808"
+    },
+    {
+      "file": "screens/A01/forgot-sent--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "forgot-sent",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:forgot-sent",
+      "sha256": "34c82d3ff30c94a2706591f64f932e9982ae1882b23f91aa1580751cbfad0c18"
+    },
+    {
+      "file": "screens/A01/reset--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "reset",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:reset",
+      "sha256": "17884818222e20fefb77f1f0fb2408a8e037055cf0e91e0641ab924993a646c0"
+    },
+    {
+      "file": "screens/A01/reset--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "reset",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:reset",
+      "sha256": "c1ef694127f1131e4d78d314b674785eb0a5509cd42f4a312b4e21cb969a2db8"
+    },
+    {
+      "file": "screens/A01/reset-mismatch--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "reset-mismatch",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:reset-mismatch",
+      "sha256": "8f6e86e31b9779821711725f2e9bc90816a4903cd6b68716803dcc7c1a99c1ed"
+    },
+    {
+      "file": "screens/A01/reset-mismatch--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "reset-mismatch",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:reset-mismatch",
+      "sha256": "d710c09d0ef930e00ea976e2752b6f296b06ed672ed8758d7e5c06c9c36da4b0"
+    },
+    {
+      "file": "screens/A01/reset-saving--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "reset-saving",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:reset-saving",
+      "sha256": "5e1069f39d4a89465f6c39956d3b1ff84eb2cedac408f5b9f0823c31d591b52a"
+    },
+    {
+      "file": "screens/A01/reset-saving--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "reset-saving",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:reset-saving",
+      "sha256": "e42312c89335e64b40e3506fb905e088eea00ea2b8e1ab8573618663ee6ce946"
+    },
+    {
+      "file": "screens/A01/reset-invalid-link--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "reset-invalid-link",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:reset-invalid-link",
+      "sha256": "1ee2e76795c3fa3ce28d52d3462cfedc4e6967c098f1cd91147b64d8572dbbe5"
+    },
+    {
+      "file": "screens/A01/reset-invalid-link--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "reset-invalid-link",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:reset-invalid-link",
+      "sha256": "4fd411c713761057fda506feaa3099b13150a16c555d641cb0c2a4f0ca845ed8"
+    },
+    {
+      "file": "screens/A01/reset-done--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "reset-done",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:reset-done",
+      "sha256": "1cc63c4a18dde250f4be64171f34768a2c001276930e1f1da84eaec6fbdcce06"
+    },
+    {
+      "file": "screens/A01/reset-done--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "reset-done",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:reset-done",
+      "sha256": "6b1d21013e1a6b63b1d199655166f8f8fa95355907f7a4b60f609db494a5e490"
+    },
+    {
+      "file": "screens/A01/login-after-reset--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "login-after-reset",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:login-after-reset",
+      "sha256": "72084fc2f7e7abb619fe5c3fd6c2f7771efea286abec8bf065d5af27f2ab4d67"
+    },
+    {
+      "file": "screens/A01/login-after-reset--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "in_review",
+      "state": "login-after-reset",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:login-after-reset",
+      "sha256": "164b7eceac6d06cac76a8470f34d947a9d07feed5fd8ddad3f8540205bb1dbe1"
     },
     {
       "file": "screens/A02/default--desktop.png",
