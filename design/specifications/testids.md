@@ -76,7 +76,7 @@ Convenção: `<área>.<elemento>`, em minúsculas e com hífen. Atributos auxili
 | `trm-new.name` | Campo Nome do terminal |
 | `trm-detail.name` / `trm-detail.badges` | Nome / status e identificação |
 | `trm-detail.code-card` / `trm-detail.code` | Card e texto do código de ativação (só logo após o cadastro) |
-| `trm-detail.qr` | QR Code com o mesmo código (só logo após o cadastro; A08 v1.1.0) |
+| `trm-detail.qr` | QR Code com o mesmo código (só logo após o cadastro) |
 | `trm-detail.copy-code` / `trm-detail.ack-code` | Copiar / “Já anotei, ocultar código” |
 | `trm-detail.activation` | Card “Como ativar este terminal” |
 | `trm-detail.revoke` | Revogar terminal |

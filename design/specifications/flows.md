@@ -34,7 +34,7 @@ Falhas: em `saveFail`, a criação e o PIN mostram `modal.error` sem fechar o mo
 ## F04 · Cadastrar terminal → código → ativação → revogação · em revisão
 
 1. A07 → `trm-list.new` → `modal` → `trm-new.name` (obrigatório: “Informe o nome do terminal.”) → “Criar terminal”.
-2. Abre o detalhe A08 com `trm-detail.code-card`: **QR Code** (`trm-detail.qr`) e código de 64 caracteres em 8 blocos (o mesmo conteúdo), “Copiar código” e “Já anotei, ocultar código”. Status: Aguardando ativação. *(QR em revisão: A08 v1.1.0.)*
+2. Abre o detalhe A08 com `trm-detail.code-card`: **QR Code** (`trm-detail.qr`) e código de 64 caracteres em 8 blocos (o mesmo conteúdo), “Copiar código” e “Já anotei, ocultar código”. Status: Aguardando ativação.
 3. Tentar sair da página sem ocultar o código → `modal` “Sair sem anotar o código?” (“Voltar ao código” / “Sair mesmo assim”).
 4. Depois de ocultado, o código e o QR **nunca** são exibidos de novo: o detalhe mostra só os últimos 6 caracteres.
 5. Ativação no dispositivo (T01, ainda não desenhada), lendo o QR pela câmera ou digitando o código → status Ativo. No protótipo isso é simulado por `proto.simulate-activation`.

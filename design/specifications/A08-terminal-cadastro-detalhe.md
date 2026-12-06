@@ -2,16 +2,16 @@
 id: A08
 name: Terminal — cadastro, detalhe e revogação
 version: 1.1.0
-status: in_review
-approved_at: null
+status: approved
+approved_at: 2026-12-06
 route: { page: trmDet, trm: "<key>" }
 references: screens/A08/
 briefing: "§6 A08, F04"
 ---
 
-# A08 · Terminal: cadastro, detalhe e revogação · EM REVISÃO (v1.1.0)
+# A08 · Terminal: cadastro, detalhe e revogação
 
-> A v1.0.0 foi aprovada em 06/12/2026. A v1.1.0 acrescenta a **ativação por QR Code** (proposta PR-01, aprovada em 06/12) ao card do código e aos passos de ativação, e precisa de nova validação visual. O restante da tela não mudou. Até a aprovação, implemente a v1.0.0 (tag/commit anterior) ou aguarde.
+> **v1.1.0 (aprovada em 06/12/2026):** acrescenta a **ativação por QR Code** (PR-01) ao card do código e aos passos de ativação. A v1.0.0, sem QR, foi substituída.
 
 ## Cadastro (modal “Novo terminal”)
 | Item | Especificação |

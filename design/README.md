@@ -15,7 +15,7 @@ Pasta de **design** do sistema de estoque do restaurante Jeito Gostoso: protóti
 | Agente de QA | Critérios de aceite em cada spec + [`specifications/testids.md`](specifications/testids.md) + [`specifications/flows.md`](specifications/flows.md) + [`screens/`](screens) + [`specifications/fixtures.json`](specifications/fixtures.json) |
 | Pessoa revisora | Abra o protótipo (abaixo) |
 
-## Estado atual (v0.6.0 · 06/12/2026)
+## Estado atual (v0.7.0 · 06/12/2026)
 
 | ID | Tela | Versão | Status |
 |---|---|---|---|
@@ -27,7 +27,7 @@ Pasta de **design** do sistema de estoque do restaurante Jeito Gostoso: protóti
 | A05 | Permissões | 1.0.0 | ✅ aprovado |
 | A06 | PIN (4 dígitos) | 2.0.0 | ✅ aprovado |
 | A07 | Terminais: listagem | 1.0.0 | ✅ aprovado |
-| A08 | Terminal: cadastro, detalhe e revogação | 1.1.0 | 🔍 em revisão (QR Code; a v1.0.0 foi aprovada) |
+| A08 | Terminal: cadastro, detalhe e revogação (com QR Code) | 1.1.0 | ✅ aprovado |
 | T-COMPONENTS | Componentes-base do terminal | 0.1.1 | 🔍 em revisão |
 | A01, T01–T03 | Login, Ativação, Identificação, PIN no terminal | — | ✏️ rascunho (não iniciado) |
 

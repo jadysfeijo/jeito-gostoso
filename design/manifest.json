@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.6.0",
+  "designVersion": "0.7.0",
   "updatedAt": "2026-12-06",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
@@ -665,8 +665,8 @@
       "id": "A08",
       "name": "Terminal — cadastro, detalhe e revogação",
       "version": "1.1.0",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-06",
       "stage": "Etapa 2",
       "spec": "specifications/A08-terminal-cadastro-detalhe.md",
       "briefingRef": "§6 A08; fluxo F04",
@@ -749,7 +749,7 @@
           ]
         }
       ],
-      "notes": "v1.0.0 aprovada em 06/12/2026 (commit 5450f4f). v1.1.0 adiciona ativação por QR Code (PR-01 aprovada) e aguarda validação visual."
+      "notes": "v1.1.0 aprovada em 06/12/2026: ativação por QR Code (PR-01) além da digitação. Substitui a v1.0.0 (commit 5450f4f)."
     }
   ],
   "flows": [
@@ -792,7 +792,7 @@
         "A08",
         "T01"
       ],
-      "notes": "Lado admin aprovado em 06/12 (A07 1.0.0, A08 1.0.0); A08 1.1.0 com QR Code em revisão; ativação no dispositivo (T01) ainda não desenhada."
+      "notes": "Lado admin aprovado (A07 1.0.0, A08 1.1.0 com QR Code); ativação no dispositivo (T01) ainda não desenhada."
     },
     {
       "id": "F05",

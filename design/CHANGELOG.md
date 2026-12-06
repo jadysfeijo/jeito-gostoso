@@ -2,6 +2,12 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.7.0] · 2026-12-06 · A08 v1.1.0 aprovada
+
+### Status
+- **A08 Terminal: cadastro, detalhe e revogação 1.1.0** (ativação por QR Code + digitação) → **aprovada**. Todo o lado admin do Módulo 1 (A02–A08) está aprovado.
+- F04 segue em revisão até a ativação no dispositivo (T01).
+
 ## [0.6.0] · 2026-12-06 · Decisões de produto aplicadas
 
 Fonte: `specifications/open-questions.md`, seção “Decisões de produto aprovadas (06/12/2026)”.
