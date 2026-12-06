@@ -9,6 +9,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões d
 - Protótipo dividido em arquivos (`styles/`, `js/`), fontes locais (OFL), modo captura `?embed=1`, parâmetros de URL e API `window.JG`.
 - Ferramentas: `build` (tokens e fixtures), `serve`, `capture` (88 referências desktop/mobile + `screens.lock.json`), `validate`, `check`.
 - Workflow de CI `design-check.yml`.
+- Referências de `screens/` geradas dentro da imagem de CI `mcr.microsoft.com/playwright:v1.63.0-noble` (Chromium 153). É a base oficial; regerar sempre nesse ambiente.
 
 ### Status
 - A07 Terminais: listagem 1.0.0 e A08 Terminal: cadastro/detalhe 1.0.0 → **em revisão**.
