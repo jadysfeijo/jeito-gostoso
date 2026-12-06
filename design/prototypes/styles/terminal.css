@@ -1,0 +1,48 @@
+/* Experiência do terminal: tokens próprios (tema escuro) e componentes-base T01–T03. */
+/* Variáveis --t-* vêm de tokens.css (grupo terminal). */
+.term{
+  background:var(--t-bg);color:var(--t-text);border-radius:var(--r-xl);padding:24px;font-size:18px;line-height:1.5
+}
+.term-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+@media(max-width:900px){.term-grid{grid-template-columns:minmax(0,1fr)}}
+.tbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:15px;color:var(--t-text-2);padding-bottom:16px;border-bottom:1px solid var(--t-border);margin-bottom:20px}
+.tbar b{color:var(--t-text)}
+.online{display:inline-flex;gap:8px;align-items:center;color:var(--t-pri);font-weight:600}
+.online i{width:9px;height:9px;border-radius:50%;background:var(--t-pri);display:block}
+.term h3{font-size:24px;line-height:1.25;font-weight:700;margin-bottom:14px}
+.emps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.emp{min-height:112px;border-radius:14px;background:var(--t-surface);border:2px solid var(--t-border);color:var(--t-text);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px;cursor:pointer;text-align:left;font-size:17px;font-weight:600}
+.emp:hover{border-color:#4A5650}
+.emp[aria-pressed=true]{border-color:var(--t-pri);background:#16302A}
+.emp:focus-visible{outline:3px solid var(--t-pri);outline-offset:2px}
+.emp .av{width:40px;height:40px;font-size:15px}
+.emp small{font-size:13px;color:var(--t-text-2);font-weight:500;display:flex;gap:6px;align-items:center}
+.emp.nopin{opacity:.6;cursor:not-allowed}
+.pinbox{background:var(--t-surface);border-radius:16px;padding:20px;border:1px solid var(--t-border)}
+.pinbox .sum{font-size:15px;color:var(--t-text-2);margin-bottom:14px}
+.pinbox .sum b{color:var(--t-text)}
+.dots{display:flex;gap:14px;justify-content:center;margin:10px 0 6px;min-height:22px}
+.dots span{width:18px;height:18px;border-radius:50%;border:2px solid #6B766F}
+.dots span.f{background:var(--t-text);border-color:var(--t-text)}
+.dots.bad{animation:shake .35s}
+.dots.bad span{border-color:var(--t-err)}
+.pmsg{text-align:center;font-size:15px;min-height:24px;font-weight:600;display:flex;gap:8px;justify-content:center;align-items:center}
+.pmsg.err{color:var(--t-err)}.pmsg.ok{color:var(--t-pri)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.pad button{height:64px;border-radius:12px;border:0;background:var(--t-surface-2);color:var(--t-text);font-size:30px;font-weight:600;cursor:pointer;display:grid;place-items:center}
+.pad button:hover{background:#2D3631}
+.pad button:active{background:#38433D}
+.pad button:focus-visible{outline:3px solid var(--t-pri);outline-offset:2px}
+.tbtn{height:64px;border-radius:12px;border:0;font-size:18px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.tbtn.p{background:var(--t-pri);color:var(--t-pri-ink)}
+.tbtn.p:hover{background:#63D4AA}
+.tbtn.s{background:transparent;color:var(--t-text);border:2px solid var(--t-border)}
+.tbtn:disabled{opacity:.4;cursor:not-allowed}
+.tbtn:focus-visible{outline:3px solid var(--t-pri);outline-offset:2px}
+.tacts{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:14px}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.cmp>div{border-radius:var(--r-lg);padding:16px;border:1px solid var(--border);background:var(--surface);font-size:14px}
+.cmp>div.dk{background:#0F1311;color:#F2F1EC;border-color:#0F1311}
+.cmp h3{font-size:15px;font-weight:700;margin-bottom:6px}
+.cmp ul{margin:0;padding-left:18px;color:inherit;opacity:.9}
+@media(max-width:700px){.cmp{grid-template-columns:minmax(0,1fr)}}

@@ -1,0 +1,71 @@
+# Estados simulados, parâmetros e automação
+
+O protótipo não tem backend. Os estados de sistema são simulados e podem ser reproduzidos de três formas: pelo seletor “Simular” da barra do protótipo, por parâmetros de URL ou pela API `window.JG`.
+
+## Estados de sistema (`sim`)
+
+| `sim` | Efeito | Telas |
+|---|---|---|
+| `normal` | Dados de `specifications/fixtures.json` | todas |
+| `loadingSession` | Tela cheia “Verificando sua sessão…” (volta ao normal em 2,2s no modo interativo) | shell |
+| `loadingPage` | Skeleton no conteúdo da página atual | A02, A03, A04, A07, A08 |
+| `listError` | Card “Não foi possível carregar …” com “Tentar de novo” (`state.load-error`) | A02, A03, A04, A07, A08 |
+| `empty` | Sem funcionários e sem terminais. Cadastros feitos neste estado continuam nele | A02 (Primeiros passos), A03, A07 |
+| `saveFail` | Toda gravação falha após a latência simulada (erro em modal, erro na linha de papel, toast de erro) | ações |
+| `noPerm` | Alerta “Somente consulta” e ações de alteração desabilitadas | A03, A04–A06, A07, A08 |
+| `offline` | Banner de conexão (`shell.offline-banner`); gravações falham | shell |
+| `expired` | Modal “Sua sessão expirou”, que só fecha pela ação | shell |
+| `denied` | Tela “Acesso não autorizado” (conta sem perfil Administrador) | shell |
+
+Latência simulada de gravação: 850ms (só no protótipo).
+
+## Parâmetros de URL
+
+```
+index.html?embed=1&view=app&page=funcDet&emp=3&sim=normal&action=pin:3
+```
+
+| Parâmetro | Valores |
+|---|---|
+| `embed=1` | Modo captura: sem barra do protótipo, viewport do tamanho da janela, sem animações e sem toasts (`toasts=1` reativa) |
+| `view` | `app` ou `ds` (página do Design System) |
+| `page` | `painel`, `funcionarios`, `funcDet`, `terminais`, `trmDet` |
+| `emp` / `trm` | id do funcionário / key do terminal (ver fixtures) |
+| `sim` | tabela acima |
+| `deps`, `soon`, `collapsed` | `0`/`1`: marcações de pendência, menus “Em breve”, menu recolhido |
+| `q`, `st`, `role`, `pin` | Filtros de Funcionários. `st`: `todos\|ativos\|inativos`; `role`: `todos\|administrator\|stock_manager\|operator\|sem`; `pin`: `todos\|com\|sem` |
+| `tq`, `tst` | Filtros de Terminais. `tst`: `todos\|ativo\|pendente\|revogado` |
+| `action` | Uma ação da tabela abaixo |
+
+## API `window.JG`
+
+```js
+await JG.apply({ page: 'funcionarios', filters: { st: 'ativos', pin: 'sem' } });
+await JG.run('emp-row-menu:3');
+await JG.ready();   // espera fontes e dois frames
+```
+
+| Ação (`JG.run`) | Resultado |
+|---|---|
+| `drawer` | Abre a gaveta de menu |
+| `user-menu` | Abre o menu do usuário |
+| `session-expired` | Abre o modal de sessão expirada |
+| `emp-row-menu:<id>` | Rola até a linha e abre o menu ⋯ do funcionário |
+| `trm-row-menu:<key>` | Idem, para terminal |
+| `new-employee` | Abre o modal Novo funcionário |
+| `new-employee-invalid` | Abre o modal e envia vazio (erro de nome) |
+| `employee-created` | Cria “Joana Teixeira” e abre o detalhe com o checklist |
+| `pin:<id>` | Abre Configurar/Substituir PIN |
+| `pin-mismatch:<id>` | Abre o PIN, preenche 1234/1235 e envia (erro de confirmação) |
+| `deactivate:<id>` | Abre a confirmação de desativação |
+| `revoke-admin-role:<id>` | Abre o detalhe e tenta remover o perfil Administrador (confirmação) |
+| `new-terminal` | Abre o modal Novo terminal |
+| `terminal-created` | Cria “Freezer 2” e abre o detalhe com o código de ativação |
+| `revoke:<key>` | Abre a confirmação de revogação |
+| `revoke-ack:<key>` | Idem, com “Entendo que…” marcado |
+
+## Determinismo
+
+- Os dados vêm de `specifications/fixtures.json`, e cada carregamento parte do zero.
+- Os códigos de ativação usam um gerador com semente fixa (`fixtures.seed`): o primeiro terminal criado numa sessão sempre recebe o mesmo código.
+- Fontes locais (sem Google Fonts), animações desligadas no modo captura e fuso/locale fixados pelo script de captura.

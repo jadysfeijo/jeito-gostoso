@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jadysfeijo/jeito-gostoso-design/schemas/design-manifest.schema.json",
+  "title": "Manifesto de design do Jeito Gostoso",
+  "type": "object",
+  "required": ["project", "designVersion", "statusValues", "prototype", "tokens", "fixtures", "viewports", "screens"],
+  "$defs": {
+    "status": { "enum": ["draft", "in_review", "approved"] },
+    "semver": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "state": {
+      "type": "object",
+      "required": ["id", "description", "params", "viewports"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "description": { "type": "string" },
+        "params": {
+          "type": "object",
+          "description": "Entrada de window.JG.apply(): page, emp, trm, sim, deps, soon, collapsed, filters, tfilters, view",
+          "additionalProperties": true
+        },
+        "action": { "type": "string", "description": "Entrada de window.JG.run(): nome[:argumento]" },
+        "viewports": { "type": "array", "items": { "enum": ["desktop", "mobile", "tablet"] }, "minItems": 1 },
+        "fullPage": { "type": "boolean" }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": ["id", "name", "version", "status", "spec", "states"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "version": { "$ref": "#/$defs/semver" },
+        "status": { "$ref": "#/$defs/status" },
+        "approvedAt": { "type": ["string", "null"], "format": "date" },
+        "stage": { "type": "string" },
+        "spec": { "type": "string" },
+        "briefingRef": { "type": "string" },
+        "route": { "type": "object" },
+        "notes": { "type": "string" },
+        "states": { "type": "array", "items": { "$ref": "#/$defs/state" } }
+      },
+      "if": { "properties": { "status": { "const": "approved" } } },
+      "then": { "properties": { "approvedAt": { "type": "string" } }, "required": ["approvedAt"] }
+    }
+  },
+  "properties": {
+    "project": { "type": "string" },
+    "designVersion": { "$ref": "#/$defs/semver" },
+    "updatedAt": { "type": "string", "format": "date" },
+    "statusValues": { "type": "object" },
+    "implementationRule": { "type": "string" },
+    "prototype": { "type": "object", "required": ["entry"] },
+    "tokens": { "type": "object", "required": ["source", "css"] },
+    "fixtures": { "type": "string" },
+    "viewports": { "type": "object", "additionalProperties": { "type": "object", "required": ["width", "height"] } },
+    "references": { "type": "object" },
+    "foundations": { "type": "array", "items": { "$ref": "#/$defs/item" } },
+    "screens": { "type": "array", "items": { "$ref": "#/$defs/item" } },
+    "flows": { "type": "array", "items": { "type": "object", "required": ["id", "name", "status", "screens"], "properties": { "status": { "$ref": "#/$defs/status" } } } },
+    "planned": { "type": "array", "items": { "type": "object", "required": ["id", "name", "status"] } }
+  }
+}

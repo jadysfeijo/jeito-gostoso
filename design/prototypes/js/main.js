@@ -1,0 +1,87 @@
+/* Inicialização. Carrega por último: todas as funções já existem.
+   Visões: #design-system (padrão) | #prototipo. Parâmetros de URL (uso local / automação):
+     ?embed=1            modo captura: sem barra do protótipo, viewport ocupa a janela, sem animações e sem toasts
+     &view=app|ds        &page=painel|funcionarios|funcDet|terminais|trmDet  &emp=<id>  &trm=<key>
+     &sim=<estado>       ver lista em #simSel ou specifications/states.md       &deps=0|1  &soon=0|1  &collapsed=1
+     &q= &st= &role= &pin=  (filtros de Funcionários)   &tq= &tst=  (filtros de Terminais)
+     &action=<ação>      ver JG.actions (abrir modal, menu, criar registro etc.)
+   API: window.JG (usada por prototypes/tools/capture.mjs). */
+const params=new URLSearchParams(location.search);
+const EMBED=params.get('embed')==='1';
+if(EMBED){document.body.classList.add('embed');if(params.get('toasts')!=='1')document.body.classList.add('no-toasts')}
+
+dev.innerHTML='<div id="appRoot" style="height:100%"></div><div class="toasts" role="status" aria-live="polite"></div>';
+root=document.getElementById('appRoot');
+const roDev=new ResizeObserver(()=>{const w=dev.clientWidth;if(!w)return;const bp=w<640?'m':w<1024?'t':'d';if(dev.dataset.bp!==bp){dev.dataset.bp=bp;S.drawer=false;closeRM();if(document.body.dataset.view==='app')renderApp()}});
+roDev.observe(dev);
+const bpNow=()=>{const w=dev.clientWidth;dev.dataset.bp=w<640?'m':w<1024?'t':'d'};
+
+/* altura da barra do protótipo */
+const pbar=document.querySelector('.pbar');new ResizeObserver(()=>document.documentElement.style.setProperty('--pbh',(EMBED?0:pbar.offsetHeight)+'px')).observe(pbar);
+
+/* troca de visão (hash) */
+function setView(v){document.body.dataset.view=v;document.querySelectorAll('[data-view]').forEach(b=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',b.dataset.view===v)});closeModal();if(v==='app'){bpNow();renderApp()}if(!EMBED)window.scrollTo(0,0)}
+document.querySelectorAll('.pbar [data-view]').forEach(b=>b.onclick=()=>{const v=b.dataset.view;try{history.replaceState(null,'',v==='app'?'#prototipo':'#design-system')}catch(_){location.hash=v==='app'?'prototipo':'design-system'}setView(v)});
+const fromHash=()=>setView(params.get('view')==='app'||location.hash==='#prototipo'?'app':'ds');
+window.addEventListener('hashchange',()=>setView(location.hash==='#prototipo'?'app':'ds'));
+
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const L=document.getElementById('layer');if(L){if(L.dataset.dismiss)closeModal();return}const rmn=dev.querySelector('.rmenu');if(rmn){const f=rmn._from;closeRM();f?.focus();return}if(S.drawer){S.drawer=false;renderApp();dev.querySelector('[data-act=drawer]')?.focus()}else if(S.menu){S.menu=false;renderApp();dev.querySelector('[data-act=user]')?.focus()}});
+
+/* ---------- API de automação ---------- */
+const frames=(n=2)=>new Promise(r=>{const f=()=>--n?requestAnimationFrame(f):r();requestAnimationFrame(f)});
+/* Abre o menu de ações da linha visível (tabela ou card), rolando até ela antes. */
+async function openVisibleMenu(sel,open){const b=[...dev.querySelectorAll(sel)].find(x=>x.offsetParent!==null);if(!b)throw new Error('JG: linha não encontrada '+sel);b.closest('tr,.mcard').scrollIntoView({block:'center'});await frames(3);open(b)}
+const byId=id=>DB().find(x=>x.id===+id), byKey=k=>TDB().find(x=>x.k===+k);
+const JG={
+  version:document.documentElement.dataset.version,
+  S,F,TF,
+  /* Aplica um estado declarativo e redesenha. Campos: page, emp, trm, sim, deps, soon, collapsed, vp, filters{q,st,role,pin}, tfilters{q,st} */
+  apply(o={}){
+    if(o.sim){S.sim=o.sim;simSel.value=o.sim}
+    if('deps' in o){S.deps=!!o.deps;document.getElementById('depChk').checked=S.deps}
+    if('soon' in o){S.soon=!!o.soon;document.getElementById('soonChk').checked=S.soon}
+    if('collapsed' in o)S.collapsed=!!o.collapsed;
+    if(o.filters)Object.assign(F,o.filters,{pg:o.filters.pg||1});
+    if(o.tfilters)Object.assign(TF,o.tfilters);
+    if(o.emp!=null)S.empId=+o.emp;
+    if(o.trm!=null)S.trmId=+o.trm;
+    if(o.page)S.page=o.page;
+    if(o.vp&&!EMBED)document.querySelector('[data-vp='+o.vp+']')?.click();
+    if(document.body.dataset.view!=='app')setView('app');else{bpNow();renderApp()}
+    return JG.ready();
+  },
+  /* Ações síncronas para chegar a estados que dependem de interação. */
+  actions:{
+    'drawer':()=>{S.drawer=true;renderApp()},
+    'user-menu':()=>{S.menu=true;renderApp()},
+    'emp-row-menu':id=>openVisibleMenu('[data-rm="'+id+'"]',b=>openRM(b,+id)),
+    'trm-row-menu':k=>openVisibleMenu('[data-rt="'+k+'"]',b=>openRT(b,+k)),
+    'new-employee':()=>newEmp(),
+    'new-employee-invalid':()=>{newEmp();document.querySelector('#layer [data-ok]').click()},
+    'employee-created':()=>{const d=FIXTURES.demo,id=Math.max(...EMP.map(x=>x.id))+1;EMP.push({id,n:d.newEmployeeName,roles:[],active:true,pin:false});S.created=id;goEmp(id)},
+    'pin':id=>pinModal(byId(id)),
+    'pin-mismatch':id=>{pinModal(byId(id));document.getElementById('p1').value='1234';document.getElementById('p2').value='1235';document.querySelector('#layer [data-ok]').click()},
+    'deactivate':id=>askDeact(byId(id)),
+    'revoke-admin-role':id=>{goEmp(+id);const i=dev.querySelector('[data-role=administrator]');i.checked=false;roleChange(i)},
+    'session-expired':()=>mExp(),
+    'new-terminal':()=>newTrm(),
+    'terminal-created':()=>{const code=genCode(),k=Math.max(...TRM.map(x=>x.k))+1;TRM.push({k,n:FIXTURES.demo.newTerminalName,id:shortId(code),st:'pendente',code});S.newCode={k,code};goTrm(k)},
+    'revoke':k=>askRevoke(byKey(k)),
+    'revoke-ack':k=>{askRevoke(byKey(k));const c=document.getElementById('ackRev');c.checked=true;c.dispatchEvent(new Event('change'))},
+  },
+  run(spec){if(!spec)return JG.ready();const [name,arg]=String(spec).split(':');const fn=JG.actions[name];if(!fn)throw new Error('JG: ação desconhecida '+name);return Promise.resolve(fn(arg)).then(()=>JG.ready())},
+  ready(){return (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))},
+};
+window.JG=JG;
+
+/* estado inicial: hash + parâmetros de URL */
+fromHash();
+if(params.get('view')==='app'||params.has('page')){
+  const o={};['page','emp','trm','sim'].forEach(k=>{if(params.has(k))o[k]=params.get(k)});
+  ['deps','soon','collapsed'].forEach(k=>{if(params.has(k))o[k]=params.get(k)==='1'});
+  if(!EMBED&&params.has('vp'))o.vp=params.get('vp');
+  const f={};['q','st','role','pin'].forEach(k=>{if(params.has(k))f[k]=params.get(k)});if(Object.keys(f).length)o.filters=f;
+  const tf={};if(params.has('tq'))tf.q=params.get('tq');if(params.has('tst'))tf.st=params.get('tst');if(Object.keys(tf).length)o.tfilters=tf;
+  JG.apply(o);
+  if(params.has('action'))JG.run(params.get('action'));
+}

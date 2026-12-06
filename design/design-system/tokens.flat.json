@@ -1,0 +1,691 @@
+{
+  "$generatedFrom": "design-system/tokens.json",
+  "version": "1.2.0",
+  "tokens": {
+    "color.basil.50": {
+      "value": "#EEF7F3",
+      "cssVar": "--g50",
+      "type": null
+    },
+    "color.basil.100": {
+      "value": "#D5ECE2",
+      "cssVar": "--g100",
+      "type": null
+    },
+    "color.basil.200": {
+      "value": "#A9D8C5",
+      "cssVar": "--g200",
+      "type": null
+    },
+    "color.basil.300": {
+      "value": "#74BDA1",
+      "cssVar": "--g300",
+      "type": null
+    },
+    "color.basil.400": {
+      "value": "#3F9C7D",
+      "cssVar": "--g400",
+      "type": null
+    },
+    "color.basil.500": {
+      "value": "#1F7E61",
+      "cssVar": "--g500",
+      "type": null
+    },
+    "color.basil.600": {
+      "value": "#17684F",
+      "cssVar": "--g600",
+      "type": null
+    },
+    "color.basil.700": {
+      "value": "#135441",
+      "cssVar": "--g700",
+      "type": null
+    },
+    "color.basil.800": {
+      "value": "#104335",
+      "cssVar": "--g800",
+      "type": null
+    },
+    "color.basil.900": {
+      "value": "#0C352A",
+      "cssVar": "--g900",
+      "type": null
+    },
+    "color.saffron.50": {
+      "value": "#FFF8E6",
+      "cssVar": "--a50",
+      "type": null
+    },
+    "color.saffron.100": {
+      "value": "#FFF1CC",
+      "cssVar": "--a100",
+      "type": null
+    },
+    "color.saffron.400": {
+      "value": "#F2B52E",
+      "cssVar": "--a400",
+      "type": null
+    },
+    "color.saffron.500": {
+      "value": "#E8A317",
+      "cssVar": "--a500",
+      "type": null
+    },
+    "color.saffron.700": {
+      "value": "#7A4E00",
+      "cssVar": "--a700",
+      "type": null
+    },
+    "color.neutral.0": {
+      "value": "#FFFFFF",
+      "cssVar": "--n0",
+      "type": null
+    },
+    "color.neutral.25": {
+      "value": "#FBFAF8",
+      "cssVar": "--n25",
+      "type": null
+    },
+    "color.neutral.50": {
+      "value": "#F6F5F2",
+      "cssVar": "--n50",
+      "type": null
+    },
+    "color.neutral.100": {
+      "value": "#EDEBE6",
+      "cssVar": "--n100",
+      "type": null
+    },
+    "color.neutral.200": {
+      "value": "#DEDBD3",
+      "cssVar": "--n200",
+      "type": null
+    },
+    "color.neutral.300": {
+      "value": "#C4C0B6",
+      "cssVar": "--n300",
+      "type": null
+    },
+    "color.neutral.400": {
+      "value": "#9A958A",
+      "cssVar": "--n400",
+      "type": null
+    },
+    "color.neutral.500": {
+      "value": "#74706A",
+      "cssVar": "--n500",
+      "type": null
+    },
+    "color.neutral.600": {
+      "value": "#57544F",
+      "cssVar": "--n600",
+      "type": null
+    },
+    "color.neutral.700": {
+      "value": "#3E3C38",
+      "cssVar": "--n700",
+      "type": null
+    },
+    "color.neutral.800": {
+      "value": "#2A2926",
+      "cssVar": "--n800",
+      "type": null
+    },
+    "color.neutral.900": {
+      "value": "#1A1917",
+      "cssVar": "--n900",
+      "type": null
+    },
+    "color.status.success": {
+      "value": "#1E7A46",
+      "cssVar": "--ok",
+      "type": null
+    },
+    "color.status.success-bg": {
+      "value": "#E8F5EC",
+      "cssVar": "--ok-bg",
+      "type": null
+    },
+    "color.status.success-border": {
+      "value": "#B5DEC2",
+      "cssVar": "--ok-bd",
+      "type": null
+    },
+    "color.status.warning": {
+      "value": "#A15C00",
+      "cssVar": "--warn",
+      "type": null
+    },
+    "color.status.warning-bg": {
+      "value": "#FFF4E0",
+      "cssVar": "--warn-bg",
+      "type": null
+    },
+    "color.status.warning-border": {
+      "value": "#F3D49A",
+      "cssVar": "--warn-bd",
+      "type": null
+    },
+    "color.status.danger": {
+      "value": "#C0362C",
+      "cssVar": "--err",
+      "type": null
+    },
+    "color.status.danger-bg": {
+      "value": "#FDECEA",
+      "cssVar": "--err-bg",
+      "type": null
+    },
+    "color.status.danger-border": {
+      "value": "#F2B8B2",
+      "cssVar": "--err-bd",
+      "type": null
+    },
+    "color.status.info": {
+      "value": "#1D5FA8",
+      "cssVar": "--info",
+      "type": null
+    },
+    "color.status.info-bg": {
+      "value": "#E8F1FB",
+      "cssVar": "--info-bg",
+      "type": null
+    },
+    "color.status.info-border": {
+      "value": "#B8D2F0",
+      "cssVar": "--info-bd",
+      "type": null
+    },
+    "color.semantic.bg": {
+      "value": "#F6F5F2",
+      "cssVar": "--bg",
+      "type": null
+    },
+    "color.semantic.surface": {
+      "value": "#FFFFFF",
+      "cssVar": "--surface",
+      "type": null
+    },
+    "color.semantic.surface-2": {
+      "value": "#FBFAF8",
+      "cssVar": "--surface-2",
+      "type": null
+    },
+    "color.semantic.border": {
+      "value": "#DEDBD3",
+      "cssVar": "--border",
+      "type": null
+    },
+    "color.semantic.border-2": {
+      "value": "#C4C0B6",
+      "cssVar": "--border-2",
+      "type": null
+    },
+    "color.semantic.text": {
+      "value": "#1A1917",
+      "cssVar": "--text",
+      "type": null
+    },
+    "color.semantic.text-2": {
+      "value": "#57544F",
+      "cssVar": "--text-2",
+      "type": null
+    },
+    "color.semantic.text-3": {
+      "value": "#74706A",
+      "cssVar": "--text-3",
+      "type": null
+    },
+    "color.semantic.primary": {
+      "value": "#17684F",
+      "cssVar": "--primary",
+      "type": null
+    },
+    "color.semantic.primary-hover": {
+      "value": "#135441",
+      "cssVar": "--primary-h",
+      "type": null
+    },
+    "color.semantic.primary-soft": {
+      "value": "#EEF7F3",
+      "cssVar": "--primary-soft",
+      "type": null
+    },
+    "color.semantic.dev-marker": {
+      "value": "#553C9A",
+      "cssVar": "--dep",
+      "type": null
+    },
+    "color.semantic.dev-marker-bg": {
+      "value": "#F3EFFB",
+      "cssVar": "--dep-bg",
+      "type": null
+    },
+    "terminal.bg": {
+      "value": "#0F1311",
+      "cssVar": "--t-bg",
+      "type": null
+    },
+    "terminal.surface": {
+      "value": "#1A201D",
+      "cssVar": "--t-surface",
+      "type": null
+    },
+    "terminal.surface-2": {
+      "value": "#232A26",
+      "cssVar": "--t-surface-2",
+      "type": null
+    },
+    "terminal.border": {
+      "value": "#323B36",
+      "cssVar": "--t-border",
+      "type": null
+    },
+    "terminal.text": {
+      "value": "#F2F1EC",
+      "cssVar": "--t-text",
+      "type": null
+    },
+    "terminal.text-2": {
+      "value": "#B9BFB9",
+      "cssVar": "--t-text-2",
+      "type": null
+    },
+    "terminal.primary": {
+      "value": "#4CC79A",
+      "cssVar": "--t-pri",
+      "type": null
+    },
+    "terminal.on-primary": {
+      "value": "#0B1F17",
+      "cssVar": "--t-pri-ink",
+      "type": null
+    },
+    "terminal.danger": {
+      "value": "#FF8A80",
+      "cssVar": "--t-err",
+      "type": null
+    },
+    "terminal.warning": {
+      "value": "#F6C35B",
+      "cssVar": "--t-warn",
+      "type": null
+    },
+    "font.family.sans": {
+      "value": [
+        "Plus Jakarta Sans",
+        "system-ui",
+        "-apple-system",
+        "Segoe UI",
+        "Roboto",
+        "sans-serif"
+      ],
+      "cssVar": "--font",
+      "type": null
+    },
+    "font.family.mono": {
+      "value": [
+        "JetBrains Mono",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Menlo",
+        "monospace"
+      ],
+      "cssVar": "--mono",
+      "type": null
+    },
+    "font.weight.regular": {
+      "value": 400,
+      "cssVar": "--fw-regular",
+      "type": null
+    },
+    "font.weight.medium": {
+      "value": 500,
+      "cssVar": "--fw-medium",
+      "type": null
+    },
+    "font.weight.semibold": {
+      "value": 600,
+      "cssVar": "--fw-semibold",
+      "type": null
+    },
+    "font.weight.bold": {
+      "value": 700,
+      "cssVar": "--fw-bold",
+      "type": null
+    },
+    "font.weight.extrabold": {
+      "value": 800,
+      "cssVar": "--fw-extrabold",
+      "type": null
+    },
+    "typography.display": {
+      "value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "32px",
+        "lineHeight": "40px",
+        "fontWeight": 700,
+        "letterSpacing": "-0.02em"
+      },
+      "cssVar": null,
+      "type": null
+    },
+    "typography.h1": {
+      "value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "24px",
+        "lineHeight": "32px",
+        "fontWeight": 700,
+        "letterSpacing": "-0.01em"
+      },
+      "cssVar": null,
+      "type": null
+    },
+    "typography.h2": {
+      "value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "18px",
+        "lineHeight": "26px",
+        "fontWeight": 700
+      },
+      "cssVar": null,
+      "type": null
+    },
+    "typography.h3": {
+      "value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "16px",
+        "lineHeight": "24px",
+        "fontWeight": 600
+      },
+      "cssVar": null,
+      "type": null
+    },
+    "typography.body": {
+      "value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "15px",
+        "lineHeight": "24px",
+        "fontWeight": 400
+      },
+      "cssVar": null,
+      "type": null
+    },
+    "typography.body-sm": {
+      "value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "fontWeight": 400
+      },
+      "cssVar": null,
+      "type": null
+    },
+    "typography.small": {
+      "value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "13px",
+        "lineHeight": "20px",
+        "fontWeight": 500
+      },
+      "cssVar": null,
+      "type": null
+    },
+    "typography.caption": {
+      "value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "12.5px",
+        "lineHeight": "18px",
+        "fontWeight": 600
+      },
+      "cssVar": null,
+      "type": null
+    },
+    "typography.mono": {
+      "value": {
+        "fontFamily": "{font.family.mono}",
+        "fontSize": "13px",
+        "lineHeight": "20px",
+        "fontWeight": 500
+      },
+      "cssVar": null,
+      "type": null
+    },
+    "typography.terminal-body": {
+      "value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "18px",
+        "lineHeight": "27px",
+        "fontWeight": 400
+      },
+      "cssVar": null,
+      "type": null
+    },
+    "typography.terminal-title": {
+      "value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "24px",
+        "lineHeight": "30px",
+        "fontWeight": 700
+      },
+      "cssVar": null,
+      "type": null
+    },
+    "typography.terminal-key": {
+      "value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "30px",
+        "lineHeight": "1",
+        "fontWeight": 600
+      },
+      "cssVar": null,
+      "type": null
+    },
+    "space.1": {
+      "value": "4px",
+      "cssVar": "--space-1",
+      "type": null
+    },
+    "space.2": {
+      "value": "8px",
+      "cssVar": "--space-2",
+      "type": null
+    },
+    "space.3": {
+      "value": "12px",
+      "cssVar": "--space-3",
+      "type": null
+    },
+    "space.4": {
+      "value": "16px",
+      "cssVar": "--space-4",
+      "type": null
+    },
+    "space.5": {
+      "value": "20px",
+      "cssVar": "--space-5",
+      "type": null
+    },
+    "space.6": {
+      "value": "24px",
+      "cssVar": "--space-6",
+      "type": null
+    },
+    "space.7": {
+      "value": "32px",
+      "cssVar": "--space-7",
+      "type": null
+    },
+    "space.8": {
+      "value": "40px",
+      "cssVar": "--space-8",
+      "type": null
+    },
+    "space.9": {
+      "value": "48px",
+      "cssVar": "--space-9",
+      "type": null
+    },
+    "space.10": {
+      "value": "64px",
+      "cssVar": "--space-10",
+      "type": null
+    },
+    "radius.sm": {
+      "value": "6px",
+      "cssVar": "--r-sm",
+      "type": null
+    },
+    "radius.md": {
+      "value": "8px",
+      "cssVar": "--r",
+      "type": null
+    },
+    "radius.lg": {
+      "value": "12px",
+      "cssVar": "--r-lg",
+      "type": null
+    },
+    "radius.xl": {
+      "value": "16px",
+      "cssVar": "--r-xl",
+      "type": null
+    },
+    "radius.pill": {
+      "value": "999px",
+      "cssVar": "--r-pill",
+      "type": null
+    },
+    "shadow.sm": {
+      "value": "0 1px 2px rgba(26,25,23,.06)",
+      "cssVar": "--sh-sm",
+      "type": null
+    },
+    "shadow.md": {
+      "value": "0 2px 8px rgba(26,25,23,.08), 0 1px 2px rgba(26,25,23,.06)",
+      "cssVar": "--sh",
+      "type": null
+    },
+    "shadow.lg": {
+      "value": "0 16px 40px rgba(26,25,23,.16), 0 2px 6px rgba(26,25,23,.08)",
+      "cssVar": "--sh-lg",
+      "type": null
+    },
+    "shadow.focus-ring": {
+      "value": "0 0 0 3px rgba(31,126,97,.32)",
+      "cssVar": "--ring",
+      "type": null
+    },
+    "size.control-sm": {
+      "value": "32px",
+      "cssVar": "--h-sm",
+      "type": null
+    },
+    "size.control-md": {
+      "value": "40px",
+      "cssVar": "--h-md",
+      "type": null
+    },
+    "size.control-lg": {
+      "value": "48px",
+      "cssVar": "--h-lg",
+      "type": null
+    },
+    "size.touch-terminal": {
+      "value": "64px",
+      "cssVar": "--h-terminal",
+      "type": null
+    },
+    "size.sidebar": {
+      "value": "256px",
+      "cssVar": "--sidebar-w",
+      "type": null
+    },
+    "size.sidebar-rail": {
+      "value": "76px",
+      "cssVar": "--sidebar-rail-w",
+      "type": null
+    },
+    "size.header": {
+      "value": "64px",
+      "cssVar": "--header-h",
+      "type": null
+    },
+    "size.content-max": {
+      "value": "1200px",
+      "cssVar": "--content-max",
+      "type": null
+    },
+    "size.modal-max": {
+      "value": "480px",
+      "cssVar": "--modal-max",
+      "type": null
+    },
+    "breakpoint.tablet": {
+      "value": "640px",
+      "cssVar": null,
+      "type": null
+    },
+    "breakpoint.desktop": {
+      "value": "1024px",
+      "cssVar": null,
+      "type": null
+    },
+    "breakpoint.content-stack-pairs": {
+      "value": "900px",
+      "cssVar": null,
+      "type": null
+    },
+    "breakpoint.content-table-to-cards": {
+      "value": "720px",
+      "cssVar": null,
+      "type": null
+    },
+    "breakpoint.content-compact": {
+      "value": "640px",
+      "cssVar": null,
+      "type": null
+    },
+    "motion.fast": {
+      "value": "120ms",
+      "cssVar": "--dur-fast",
+      "type": null
+    },
+    "motion.base": {
+      "value": "180ms",
+      "cssVar": "--dur-base",
+      "type": null
+    },
+    "motion.save-simulated": {
+      "value": "850ms",
+      "cssVar": null,
+      "type": null
+    },
+    "zIndex.menu": {
+      "value": 20,
+      "cssVar": "--z-menu",
+      "type": null
+    },
+    "zIndex.drawer": {
+      "value": 40,
+      "cssVar": "--z-drawer",
+      "type": null
+    },
+    "zIndex.row-menu": {
+      "value": 45,
+      "cssVar": "--z-rowmenu",
+      "type": null
+    },
+    "zIndex.modal": {
+      "value": 70,
+      "cssVar": "--z-modal",
+      "type": null
+    },
+    "zIndex.toast": {
+      "value": 80,
+      "cssVar": "--z-toast",
+      "type": null
+    }
+  }
+}
