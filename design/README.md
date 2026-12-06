@@ -15,12 +15,13 @@ Pasta de **design** do sistema de estoque do restaurante Jeito Gostoso: protóti
 | Agente de QA | Critérios de aceite em cada spec + [`specifications/testids.md`](specifications/testids.md) + [`specifications/flows.md`](specifications/flows.md) + [`screens/`](screens) + [`specifications/fixtures.json`](specifications/fixtures.json) |
 | Pessoa revisora | Abra o protótipo (abaixo) |
 
-## Estado atual (v0.7.0 · 06/12/2026)
+## Estado atual (v0.8.0 · 06/12/2026)
 
 | ID | Tela | Versão | Status |
 |---|---|---|---|
 | DS-FOUNDATIONS | Fundamentos (identidade, cores, tipografia, espaço, layout) | 1.2.1 | ✅ aprovado |
 | DS-COMPONENTS | Componentes do admin | 1.1.1 | ✅ aprovado |
+| A01 | Login administrativo e recuperação de senha | 1.0.0 | 🔍 em revisão |
 | A02 | Shell administrativo e Painel | 1.1.0 | ✅ aprovado |
 | A03 | Funcionários: listagem | 1.0.0 | ✅ aprovado |
 | A04 | Funcionário: cadastro e detalhe | 1.0.1 | ✅ aprovado |
@@ -29,7 +30,7 @@ Pasta de **design** do sistema de estoque do restaurante Jeito Gostoso: protóti
 | A07 | Terminais: listagem | 1.0.0 | ✅ aprovado |
 | A08 | Terminal: cadastro, detalhe e revogação (com QR Code) | 1.1.0 | ✅ aprovado |
 | T-COMPONENTS | Componentes-base do terminal | 0.1.1 | 🔍 em revisão |
-| A01, T01–T03 | Login, Ativação, Identificação, PIN no terminal | — | ✏️ rascunho (não iniciado) |
+| T01–T03 | Ativação, Identificação, PIN no terminal | — | ✏️ rascunho (não iniciado) |
 
 A fonte de verdade dos status é o `manifest.json`. Esta tabela é só um resumo.
 
@@ -57,7 +58,7 @@ npm run capture                          # gera screens/<tela>/<estado>--<deskto
 npm run check                            # confere gerados em dia, manifesto/specs/testids e compara as PNGs
 ```
 
-- Viewports: desktop 1440×900 e mobile 390×844, `deviceScaleFactor` 1, locale `pt-BR`, fuso `America/Sao_Paulo`.
+- Viewports: desktop 1440×900 e mobile 390×844 (mais tablet 834×1112 no login), `deviceScaleFactor` 1, locale `pt-BR`, fuso `America/Sao_Paulo`.
 - O modo captura (`?embed=1`) remove a barra do protótipo e desliga animações e toasts.
 - Os dados vêm de `specifications/fixtures.json`. O código de ativação usa semente fixa, então sai sempre igual.
 - `capture --check` tolera até 0,2% de pixels diferentes (`--threshold` ajusta). A renderização de fontes varia um pouco entre sistemas operacionais; para CI estável, gere a base de referência no mesmo ambiente do CI (veja [`specifications/workflow.md`](specifications/workflow.md#referências-em-ci)).

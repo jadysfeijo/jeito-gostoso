@@ -4,6 +4,22 @@ Contrato entre design, implementação e QA. A implementação Angular **deve** 
 
 Convenção: `<área>.<elemento>`, em minúsculas e com hífen. Atributos auxiliares (`data-id`, `data-key`, `data-kind`, `data-count`, `data-value`, `data-status`, `data-type`) carregam o valor que o teste precisa verificar.
 
+## Login e recuperação (A01)
+
+| testid | Elemento |
+|---|---|
+| `auth.screen` | Tela de autenticação (`data-view`: `login`, `forgot`, `sent`, `reset`, `invalid`, `done`) |
+| `auth.alert` | Alerta do login (`data-kind`: `invalid`, `network`, `unavailable`, `expired`, `loggedOut`, `resetDone`) |
+| `auth.email` / `auth.password` / `auth.password-toggle` | Campos do login e mostrar/ocultar |
+| `auth.forgot-link` / `auth.submit` | Esqueci minha senha / Entrar |
+| `auth.back-to-login` | Voltar para o login |
+| `auth.forgot-email` / `auth.forgot-submit` / `auth.forgot-alert` | Recuperar senha |
+| `auth.forgot-sent` / `auth.resend` | Confirmação neutra / Enviar de novo |
+| `auth.new-password` / `auth.confirm-password` (+ `-toggle`) / `auth.reset-submit` / `auth.reset-alert` | Criar nova senha |
+| `auth.reset-invalid` / `auth.request-new-link` | Link inválido ou expirado |
+| `auth.reset-done` / `auth.go-to-login` | Senha alterada |
+| `proto.box` `proto.fill-admin` `proto.open-reset-link` `proto.open-expired-link` | **Só no protótipo.** Não implementar |
+
 ## Shell (A02)
 
 | testid | Elemento |

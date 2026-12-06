@@ -39,6 +39,9 @@ O protótipo é HTML/CSS/JS sem framework, feito para ser lido. **Não copie o J
 
 | Protótipo (`page`) | Rota Angular |
 |---|---|
+| (A01) login | `/login` (`?next=/admin/...`, só rotas internas) |
+| (A01) recuperar senha | `/login/recuperar` |
+| (A01) nova senha (URL de retorno do e-mail do Supabase) | `/login/nova-senha` |
 | `painel` | `/admin` |
 | `funcionarios` | `/admin/funcionarios` (filtros em query params: `?status=ativos&pin=sem`) |
 | `funcDet` | `/admin/funcionarios/:id` (`#permissoes` para a âncora de Permissões) |
@@ -51,6 +54,8 @@ Os filtros vindos do painel (A02-AC04) devem chegar por query params, para o lin
 
 | Ação | Endpoint | Telas |
 |---|---|---|
+| Entrar / sair / recuperar senha | **Supabase Auth no cliente** (sem endpoint NestJS) | A01 |
+| Verificar perfil admin | `GET admin/me` → 200 / 401 / 403 / 503 (prefixo: OQ-14) | A01, guard de todas as rotas |
 | Criar funcionário | `POST /admin/employees` | A04 |
 | Ativar/desativar | `PATCH /admin/employees/:id/active` | A03, A04 |
 | Conceder/revogar papel | `PATCH /admin/employees/:id/role` | A05 |

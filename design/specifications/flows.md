@@ -4,14 +4,18 @@ O status de cada fluxo está em `manifest.json → flows`. Os passos usam os `da
 
 ## F01 · Entrada do admin, sessão e perfil · em revisão
 
-A01 (login) ainda não foi desenhado. O que já está definido:
+Spec: `specifications/A01-login.md`. Contratos: Supabase Auth (cliente) + `GET admin/me`.
 
-1. Durante a verificação de sessão aparece `state.session-loading`.
-2. Usuário autenticado **sem** perfil Administrador → `state.access-denied`, com o e-mail da conta e “Sair e entrar com outra conta”.
-3. Usuário autorizado → A02 com `nav.painel` em `aria-current="page"`.
-4. Sessão expirada durante o uso → modal “Sua sessão expirou”, que não fecha com Esc nem com o fundo, e cuja única ação é “Entrar novamente”.
-5. Sair (`shell.logout` ou `shell.user-menu.logout`) → login. Sem confirmação.
-6. A01 terá **recuperação de senha por e-mail** (decisão OQ-13, 06/12). Fluxo a desenhar e testar; não presumir que já existe no backend.
+1. Sem sessão, qualquer rota do painel abre o login (`auth.screen`) e guarda o destino.
+2. `auth.email` + `auth.password` → `auth.submit` (“Entrando…”).
+   - Inválidas → `auth.alert` `invalid`, senha limpa.
+   - Sem rede → `auth.alert` `network`.
+   - `admin/me` 503 → `auth.alert` `unavailable`.
+   - `admin/me` 403 → `state.access-denied` → “Sair e entrar com outra conta” → login vazio.
+   - `admin/me` 200 → “Acesso liberado” → destino guardado ou A02.
+3. Sessão expirada durante o uso → modal “Sua sessão expirou” → login com `auth.alert` `expired` e e-mail preenchido → depois de entrar, volta à página anterior.
+4. Sair (`shell.logout` ou `shell.user-menu.logout`) → login com `auth.alert` `loggedOut`. Sem confirmação.
+5. Recuperação de senha (decisão OQ-13): `auth.forgot-link` → `auth.forgot-email` → `auth.forgot-submit` → `auth.forgot-sent` (mensagem neutra) → link do e-mail → `auth.new-password` + `auth.confirm-password` → `auth.reset-submit` → `auth.reset-done` → `auth.go-to-login` → login com `auth.alert` `resetDone`. Link inválido ou expirado → `auth.reset-invalid` → `auth.request-new-link`.
 
 ## F02 · Criar funcionário → perfil → PIN · aprovado
 

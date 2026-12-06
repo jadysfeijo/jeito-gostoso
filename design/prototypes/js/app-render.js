@@ -2,6 +2,7 @@ function renderApp(){
  closeRM();
  const bp=dev.dataset.bp;
  if(S.sim==='loadingSession'){root.innerHTML=`<div class="splash" data-testid="state.session-loading"><div>${mark(56)}<p>${ic('loader',18,'spin')} Verificando sua sessão…</p></div></div>`;return}
+ if(!S.auth){root.innerHTML=authHTML();root.dataset.page='auth';return}
  if(S.sim==='denied'){root.innerHTML=`<div class="full" data-testid="state.access-denied"><div class="card"><span class="m-ico err" style="width:56px;height:56px;margin:0 auto">${ic('lock',26)}</span><h1>Acesso não autorizado</h1><p>A conta <b>${esc(FIXTURES.deniedAccount.email)}</b> entrou, mas não tem perfil de Administrador. Peça acesso a um administrador ou entre com outra conta.</p><div style="margin-top:22px;display:flex;flex-direction:column;gap:8px"><button type="button" class="btn pri lg" data-act="relogin">${ic('logout',18)}Sair e entrar com outra conta</button></div></div></div>`;return}
  if(S.page==='funcDet'&&!cur()&&S.sim!=='loadingPage'&&S.sim!=='listError')S.page='funcionarios';
  const rail=bp==='t'||(bp==='d'&&S.collapsed);
@@ -39,9 +40,9 @@ dev.addEventListener('click',e=>{
  else if(k==='drawer'){S.drawer=true;renderApp()}
  else if(k==='closeDrawer'){S.drawer=false;renderApp()}
  else if(k==='user'){S.menu=!S.menu;renderApp();if(S.menu)dev.querySelector('.menu button')?.focus()}
- else if(k==='logout'){S.menu=false;S.drawer=false;renderApp();toast('info','Você saiu (simulado)','A tela de login (A01) entra numa próxima etapa.')}
+ else if(k==='logout'){signOut('loggedOut')}
  else if(k==='retry'){S.sim='loadingPage';sync();renderApp();setTimeout(()=>{S.sim='normal';sync();renderApp();toast('ok','Dados atualizados','A conexão voltou.')},1100)}
- else if(k==='relogin'){S.sim='normal';sync();renderApp();toast('info','Login numa próxima etapa','Voltando ao painel para a demonstração.')}
+ else if(k==='relogin'){S.sim='normal';sync();signOut(null)}
  else if(k==='newEmp')newEmp();
  else if(k==='sort'){F.asc=!F.asc;refreshRes();focusSel('[data-act=sort]')}
  else if(k==='clearF'){Object.assign(F,{q:'',st:'todos',role:'todos',pin:'todos',pg:1});renderApp();focusSel('#fq')}
@@ -65,8 +66,8 @@ dev.addEventListener('input',e=>{if(e.target.id==='fq'){F.q=e.target.value;F.pg=
 dev.addEventListener('scroll',closeRM,true);
 const simSel=document.getElementById('simSel');
 const sync=()=>{simSel.value=S.sim};
-simSel.onchange=()=>{S.sim=simSel.value;if(S.sim==='empty'||S.sim==='denied')S.newCode=null;S.menu=false;S.busyRole=null;S.errRole=null;closeModal();renderApp();
- if(S.sim==='expired')setTimeout(()=>mExp(()=>{S.sim='normal';sync();renderApp();toast('info','Login numa próxima etapa','A tela de login (A01) ainda será prototipada.')}),60);
+simSel.onchange=()=>{if(simSel.value==='loggedOut'){S.sim='normal';S.next=S.page==='painel'?null:S.page;closeModal();signOut(null,true);return}S.sim=simSel.value;if(S.sim==='empty'||S.sim==='denied')S.newCode=null;S.menu=false;S.busyRole=null;S.errRole=null;closeModal();renderApp();
+ if(S.sim==='expired')setTimeout(()=>mExp(()=>{S.sim='normal';sync();S.next=S.page;signOut('expired',true)}),60);
  if(S.sim==='loadingSession')setTimeout(()=>{if(S.sim==='loadingSession'){S.sim='normal';sync();renderApp()}},2200);
 };
 document.getElementById('soonChk').onchange=e=>{S.soon=e.target.checked;renderApp()};

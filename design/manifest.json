@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.7.0",
+  "designVersion": "0.8.0",
   "updatedAt": "2026-12-06",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
@@ -33,6 +33,10 @@
     "mobile": {
       "width": 390,
       "height": 844
+    },
+    "tablet": {
+      "width": 834,
+      "height": 1112
     }
   },
   "references": {
@@ -86,6 +90,261 @@
     }
   ],
   "screens": [
+    {
+      "id": "A01",
+      "name": "Login administrativo e recuperação de senha",
+      "version": "1.0.0",
+      "status": "in_review",
+      "approvedAt": null,
+      "stage": "Etapa 2",
+      "spec": "specifications/A01-login.md",
+      "briefingRef": "§6 A01; fluxo F01; decisão OQ-13",
+      "route": {
+        "auth": false
+      },
+      "notes": "Autenticação via Supabase Auth no cliente + GET admin/me (contratos existentes). Recuperação de senha via Supabase Auth.",
+      "states": [
+        {
+          "id": "default",
+          "description": "Login vazio",
+          "params": {
+            "auth": false
+          },
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "invalid-fields",
+          "description": "Enviado vazio: erros nos dois campos",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:invalid-fields",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "password-visible",
+          "description": "Senha visível",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:password-visible",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "authenticating",
+          "description": "Autenticando (Entrando…)",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:authenticating",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "success",
+          "description": "Acesso liberado, antes de redirecionar",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:success",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "wrong-credentials",
+          "description": "Credenciais incorretas",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:wrong-credentials",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "access-denied",
+          "description": "Autenticado sem perfil admin (403): tela de A02",
+          "params": {
+            "sim": "denied"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "network-error",
+          "description": "Falha de conexão",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:network-error",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "unavailable",
+          "description": "Verificação de acesso indisponível (503)",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:unavailable",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "session-expired",
+          "description": "Retorno ao login após sessão expirada",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:session-expired",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "forgot",
+          "description": "Recuperar senha",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:forgot",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "forgot-sending",
+          "description": "Recuperação: enviando",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:forgot-sending",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "forgot-network-error",
+          "description": "Recuperação: falha de conexão",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:forgot-network-error",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "forgot-sent",
+          "description": "Recuperação: confirmação neutra",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:forgot-sent",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "reset",
+          "description": "Criar nova senha",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:reset",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "reset-mismatch",
+          "description": "Nova senha: senhas divergentes",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:reset-mismatch",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "reset-saving",
+          "description": "Nova senha: salvando",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:reset-saving",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "reset-invalid-link",
+          "description": "Link inválido ou expirado",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:reset-invalid-link",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "reset-done",
+          "description": "Senha alterada",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:reset-done",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "login-after-reset",
+          "description": "Login com aviso de senha alterada",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:login-after-reset",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        }
+      ]
+    },
     {
       "id": "A02",
       "name": "Shell administrativo e Painel",
@@ -761,7 +1020,7 @@
         "A01",
         "A02"
       ],
-      "notes": "A02 (painel, acesso negado, sessão expirada) pronto; A01 (login) ainda não desenhado."
+      "notes": "A01 (login, recuperação de senha, proteção de rotas, sessão expirada) em revisão; A02 aprovado."
     },
     {
       "id": "F02",
@@ -817,12 +1076,6 @@
     }
   ],
   "planned": [
-    {
-      "id": "A01",
-      "name": "Login administrativo",
-      "status": "draft",
-      "notes": "Não iniciado. Deve incluir recuperação de senha por e-mail (decisão OQ-13)."
-    },
     {
       "id": "T01",
       "name": "Ativação do terminal",

@@ -2,6 +2,14 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.8.0] · 2026-12-06 · A01 Login (em revisão)
+
+### Adicionado
+- **A01 Login administrativo e recuperação de senha 1.0.0** (em revisão): login, validação, mostrar/ocultar senha, autenticando, sucesso, credenciais incorretas, acesso negado (403), falha de conexão, verificação indisponível (503), retorno após sessão expirada, saída; recuperação por e-mail com confirmação neutra, nova senha, senhas divergentes, link inválido ou expirado e senha alterada.
+- Comportamento baseado nos contratos existentes: Supabase Auth no cliente + `GET admin/me` (200/401/403/503). Nenhum endpoint novo.
+- Proteção de rotas com retorno ao destino; sair, sessão expirada e “Sair e entrar com outra conta” agora levam ao login no protótipo, como já previa a spec de A02 (sem mudança visual em telas aprovadas).
+- 41 referências novas em `screens/A01/` (desktop, mobile e o login padrão em tablet), estados `loggedOut` e `authDown` no simulador, ação `auth:<estado>`, testids `auth.*`, pendências OQ-14 a OQ-17.
+
 ## [0.7.0] · 2026-12-06 · A08 v1.1.0 aprovada
 
 ### Status

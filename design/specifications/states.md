@@ -7,13 +7,15 @@ O protótipo não tem backend. Os estados de sistema são simulados e podem ser 
 | `sim` | Efeito | Telas |
 |---|---|---|
 | `normal` | Dados de `specifications/fixtures.json` | todas |
+| `loggedOut` | Sem sessão: abre o login (A01) e guarda a página atual como destino | A01 |
+| `authDown` | `admin/me` responde 503 ao entrar | A01 |
 | `loadingSession` | Tela cheia “Verificando sua sessão…” (volta ao normal em 2,2s no modo interativo) | shell |
 | `loadingPage` | Skeleton no conteúdo da página atual | A02, A03, A04, A07, A08 |
 | `listError` | Card “Não foi possível carregar …” com “Tentar de novo” (`state.load-error`) | A02, A03, A04, A07, A08 |
 | `empty` | Sem funcionários e sem terminais. Cadastros feitos neste estado continuam nele | A02 (Primeiros passos), A03, A07 |
 | `saveFail` | Toda gravação falha após a latência simulada (erro em modal, erro na linha de papel, toast de erro) | ações |
 | `noPerm` | Alerta “Somente consulta” e ações de alteração desabilitadas | A03, A04–A06, A07, A08 |
-| `offline` | Banner de conexão (`shell.offline-banner`); gravações falham | shell |
+| `offline` | Banner de conexão (`shell.offline-banner`); gravações e login falham com erro de rede | shell, A01 |
 | `expired` | Modal “Sua sessão expirou”, que só fecha pela ação | shell |
 | `denied` | Tela “Acesso não autorizado” (conta sem perfil Administrador) | shell |
 
@@ -30,6 +32,7 @@ index.html?embed=1&view=app&page=funcDet&emp=3&sim=normal&action=pin:3
 | `embed=1` | Modo captura: sem barra do protótipo, viewport do tamanho da janela, sem animações e sem toasts (`toasts=1` reativa) |
 | `view` | `app` ou `ds` (página do Design System) |
 | `page` | `painel`, `funcionarios`, `funcDet`, `terminais`, `trmDet` |
+| `auth` | `false` abre o login (A01). Via `JG.apply({auth:false})` |
 | `emp` / `trm` | id do funcionário / key do terminal (ver fixtures) |
 | `sim` | tabela acima |
 | `deps`, `soon`, `collapsed` | `0`/`1`: marcações de pendência, menus “Em breve”, menu recolhido |
@@ -63,6 +66,7 @@ await JG.ready();   // espera fontes e dois frames
 | `terminal-created` | Cria “Freezer 2” e abre o detalhe com o código de ativação |
 | `revoke:<key>` | Abre a confirmação de revogação |
 | `revoke-ack:<key>` | Idem, com “Entendo que…” marcado |
+| `auth:<estado>` | Estado de A01 (requer `auth:false`): `invalid-fields`, `password-visible`, `authenticating`, `success`, `wrong-credentials`, `network-error`, `unavailable`, `session-expired`, `logged-out`, `forgot`, `forgot-sending`, `forgot-network-error`, `forgot-sent`, `reset`, `reset-mismatch`, `reset-saving`, `reset-invalid-link`, `reset-done`, `login-after-reset` |
 
 ## Determinismo
 

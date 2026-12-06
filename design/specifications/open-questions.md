@@ -18,6 +18,15 @@ Cada item abaixo aparece no protótipo como etiqueta roxa “Pendência técnica
 | OQ-12 | Identidade visual: marca do restaurante ou do software | todas | Identidade própria; troca só por tokens e SVG | Decisão de produto |
 | OQ-13 | Recuperação de senha no login | A01 | Fora do escopo até o fluxo existir | Decisão de produto |
 
+### Novas pendências levantadas com a A01 (06/12/2026)
+
+| ID | Tema | Onde aparece | O que o design assume hoje | Precisa de |
+|---|---|---|---|---|
+| OQ-14 | Prefixo da API: `docs/migration/admin-authorization.md` cita `/api/v1/admin/me`, mas `backend/src/main.ts` não define prefixo global | A01, todas as chamadas | Rotas `admin/me`, `auth/me` sem prefixo definido | Confirmação no backend |
+| OQ-15 | Política de senha (mínimo, composição, senhas vazadas) no Supabase Auth | A01 (nova senha) | Mínimo provisório de 8 caracteres | Configuração do Supabase + decisão de segurança |
+| OQ-16 | Link de recuperação: validade, URL de retorno (redirect) para a tela de nova senha, modelo de e-mail em pt-BR, intervalo de reenvio | A01 | “Tempo limitado”, uso único, reenvio livre com resposta neutra | Configuração do Supabase Auth |
+| OQ-17 | Limite de tentativas de login, bloqueio e mensagem para HTTP 429 | A01 | Mensagem “Muitas tentativas. Aguarde alguns minutos e tente de novo.” | Definição técnica/segurança |
+
 ## Decisões de produto aprovadas (06/12/2026)
 
 - **OQ-03 — Cadastro de funcionários:** somente nome. Não acrescentar outros campos obrigatórios ou opcionais sem nova aprovação.

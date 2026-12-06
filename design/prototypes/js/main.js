@@ -31,6 +31,34 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const L=docum
 const frames=(n=2)=>new Promise(r=>{const f=()=>--n?requestAnimationFrame(f):r();requestAnimationFrame(f)});
 /* Abre o menu de ações da linha visível (tabela ou card), rolando até ela antes. */
 async function openVisibleMenu(sel,open){const b=[...dev.querySelectorAll(sel)].find(x=>x.offsetParent!==null);if(!b)throw new Error('JG: linha não encontrada '+sel);b.closest('tr,.mcard').scrollIntoView({block:'center'});await frames(3);open(b)}
+/* Estados de A01 para captura (síncronos, sem temporizador). */
+function authState(st){
+  const fill=()=>{A.email=SESSION.email;A.pw=LOGIN.password};
+  S.auth=false;
+  const M={
+    'invalid-fields':()=>{A.view='login';submitLogin()},
+    'password-visible':()=>{fill();A.showPw=true},
+    'authenticating':()=>{fill();submitLogin(true)},
+    'success':()=>{fill();A.status='success'},
+    'wrong-credentials':()=>{A.email=SESSION.email;A.pw='';A.alert='invalid'},
+    'network-error':()=>{fill();A.alert='network'},
+    'unavailable':()=>{fill();A.alert='unavailable'},
+    'session-expired':()=>{A.email=SESSION.email;A.notice='expired'},
+    'logged-out':()=>{A.notice='loggedOut'},
+    'forgot':()=>{A.view='forgot';A.fEmail=''},
+    'forgot-sending':()=>{A.view='forgot';A.fEmail=SESSION.email;submitForgot(true)},
+    'forgot-network-error':()=>{A.view='forgot';A.fEmail=SESSION.email;A.fAlert='network'},
+    'forgot-sent':()=>{A.view='sent';A.fEmail=SESSION.email},
+    'reset':()=>{A.view='reset'},
+    'reset-mismatch':()=>{A.view='reset';A.r1=FIXTURES.demo.resetPasswordSample.new;A.r2=FIXTURES.demo.resetPasswordSample.mismatch;submitReset()},
+    'reset-saving':()=>{A.view='reset';A.r1=A.r2=FIXTURES.demo.resetPasswordSample.new;submitReset(true)},
+    'reset-invalid-link':()=>{A.view='invalid'},
+    'reset-done':()=>{A.view='done'},
+    'login-after-reset':()=>{A.view='login';A.notice='resetDone'},
+  };
+  if(!M[st])throw new Error('JG: estado de login desconhecido '+st);
+  M[st]();renderApp();
+}
 const byId=id=>DB().find(x=>x.id===+id), byKey=k=>TDB().find(x=>x.k===+k);
 const JG={
   version:document.documentElement.dataset.version,
@@ -46,6 +74,7 @@ const JG={
     if(o.emp!=null)S.empId=+o.emp;
     if(o.trm!=null)S.trmId=+o.trm;
     if(o.page)S.page=o.page;
+    if(o.auth===false){S.auth=false;A.view='login'}
     if(o.vp&&!EMBED)document.querySelector('[data-vp='+o.vp+']')?.click();
     if(document.body.dataset.view!=='app')setView('app');else{bpNow();renderApp()}
     return JG.ready();
@@ -63,7 +92,8 @@ const JG={
     'pin-mismatch':id=>{pinModal(byId(id));document.getElementById('p1').value='1234';document.getElementById('p2').value='1235';document.querySelector('#layer [data-ok]').click()},
     'deactivate':id=>askDeact(byId(id)),
     'revoke-admin-role':id=>{goEmp(+id);const i=dev.querySelector('[data-role=administrator]');i.checked=false;roleChange(i)},
-    'session-expired':()=>mExp(),
+    'session-expired':()=>mExp(()=>{S.next=S.page;signOut('expired',true)}),
+    'auth':st=>authState(st),
     'new-terminal':()=>newTrm(),
     'terminal-created':()=>{const code=genCode(),k=Math.max(...TRM.map(x=>x.k))+1;TRM.push({k,n:FIXTURES.demo.newTerminalName,id:shortId(code),st:'pendente',code});S.newCode={k,code};goTrm(k)},
     'revoke':k=>askRevoke(byKey(k)),

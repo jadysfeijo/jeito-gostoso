@@ -1,6 +1,6 @@
 {
   "$description": "Dados fictícios fixos. Fonte única para o protótipo (gera prototypes/js/fixtures.js), para as capturas de referência e para mocks dos testes da implementação. Não contém dados reais.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "seed": 20261204,
   "session": {
     "employeeId": 1,
@@ -172,7 +172,15 @@
     "terminalPinOk": "1234",
     "newEmployeeName": "Joana Teixeira",
     "newTerminalName": "Freezer 2",
-    "$comment": "terminalPinOk: PIN que dá sucesso no teclado de demonstração do Design System. new*Name: nomes usados pelas ações de captura employee-created e terminal-created."
+    "$comment": "terminalPinOk: PIN que dá sucesso no teclado de demonstração do Design System. new*Name: nomes usados pelas ações de captura employee-created e terminal-created.",
+    "login": {
+      "password": "jeitogostoso",
+      "$comment": "Senha fictícia do protótipo. session.email entra (admin); deniedAccount.email recebe 403 (sem perfil admin); qualquer outra combinação = credenciais inválidas."
+    },
+    "resetPasswordSample": {
+      "new": "nova-senha-123",
+      "mismatch": "nova-senha-124"
+    }
   },
   "expected": {
     "$comment": "Valores derivados que os testes devem encontrar com estes dados.",

@@ -1,5 +1,5 @@
 /* ================= APP ADMINISTRATIVO ================= */
-const S={trmId:null,newCode:null,vp:'desktop',sim:'normal',soon:true,deps:true,collapsed:false,drawer:false,page:'painel',empId:null,created:null,menu:false,busyRole:null,pendVal:null,errRole:null,busyAct:null};
+const S={auth:true,next:null,trmId:null,newCode:null,vp:'desktop',sim:'normal',soon:true,deps:true,collapsed:false,drawer:false,page:'painel',empId:null,created:null,menu:false,busyRole:null,pendVal:null,errRole:null,busyAct:null};
 const F={q:'',st:'todos',role:'todos',pin:'todos',pg:1,asc:true};
 const PER=8,EMPTY=[];
 const DB=()=>S.sim==='empty'?EMPTY:EMP;
