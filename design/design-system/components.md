@@ -1,7 +1,7 @@
 ---
 id: DS-COMPONENTS
 name: Componentes reutilizáveis
-version: 1.1.0
+version: 1.1.1
 status: approved
 approved_at: 2026-12-04
 ---
@@ -108,7 +108,7 @@ Tema escuro (`tokens.terminal`, escopo `.term`) e alvos de 64px. As telas T01–
 
 - **Barra do terminal:** nome do terminal e status “Online” (ponto e texto).
 - **Cartão de funcionário** (`.emp`): botão com no mínimo 112px de altura, avatar, nome e status de PIN. Selecionado (`aria-pressed="true"`): borda `--t-pri`. Sem PIN: opacidade 0,6, `aria-disabled` e a mensagem “Este funcionário não tem PIN configurado.”
-- **Indicador de PIN:** 4 pontos (quantidade provisória). Após erro, borda vermelha e tremida de 0,35s.
+- **Indicador de PIN:** 4 pontos (PIN de exatamente 4 dígitos, decisão OQ-06). Após erro, borda vermelha e tremida de 0,35s.
 - **Teclado numérico** (`.pad`): 3 colunas, teclas de 64px de altura, dígitos de 30px e tecla apagar com `aria-label="Apagar"`.
 - **Botões do terminal** (`.tbtn`): 64px; primário verde com texto escuro.
 - **Regras (T03):** depois de um PIN incorreto, o campo é limpo e a mensagem “PIN incorreto. Digite de novo.” aparece. **Nunca há nova tentativa automática.**

@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.5.0",
+  "designVersion": "0.6.0",
   "updatedAt": "2026-12-06",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
@@ -44,7 +44,7 @@
     {
       "id": "DS-FOUNDATIONS",
       "name": "Identidade, cores, tipografia, espaço, grid, ícones, layout do painel",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "status": "approved",
       "approvedAt": "2026-12-04",
       "stage": "Etapa 1",
@@ -66,7 +66,7 @@
     {
       "id": "DS-COMPONENTS",
       "name": "Componentes reutilizáveis do admin",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "status": "approved",
       "approvedAt": "2026-12-04",
       "stage": "Etapa 1",
@@ -76,7 +76,7 @@
     {
       "id": "T-COMPONENTS",
       "name": "Componentes-base do terminal (tema escuro, seleção de funcionário, teclado de PIN)",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "status": "in_review",
       "approvedAt": null,
       "stage": "Etapa 1",
@@ -361,7 +361,7 @@
     {
       "id": "A04",
       "name": "Funcionário — cadastro e detalhe",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "approvedAt": "2026-12-04",
       "stage": "Etapa 2",
@@ -517,9 +517,9 @@
     {
       "id": "A06",
       "name": "PIN do funcionário",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "status": "approved",
-      "approvedAt": "2026-12-04",
+      "approvedAt": "2026-12-06",
       "stage": "Etapa 2",
       "spec": "specifications/A06-pin.md",
       "briefingRef": "§6 A06; fluxo F02",
@@ -568,7 +568,8 @@
             "mobile"
           ]
         }
-      ]
+      ],
+      "notes": "v2.0.0: PIN de exatamente 4 dígitos (decisão OQ-06 de 06/12)."
     },
     {
       "id": "A07",
@@ -663,9 +664,9 @@
     {
       "id": "A08",
       "name": "Terminal — cadastro, detalhe e revogação",
-      "version": "1.0.0",
-      "status": "approved",
-      "approvedAt": "2026-12-06",
+      "version": "1.1.0",
+      "status": "in_review",
+      "approvedAt": null,
       "stage": "Etapa 2",
       "spec": "specifications/A08-terminal-cadastro-detalhe.md",
       "briefingRef": "§6 A08; fluxo F04",
@@ -747,7 +748,8 @@
             "mobile"
           ]
         }
-      ]
+      ],
+      "notes": "v1.0.0 aprovada em 06/12/2026 (commit 5450f4f). v1.1.0 adiciona ativação por QR Code (PR-01 aprovada) e aguarda validação visual."
     }
   ],
   "flows": [
@@ -790,7 +792,7 @@
         "A08",
         "T01"
       ],
-      "notes": "Lado admin (A07, A08) aprovado em 2026-12-06; ativação no dispositivo (T01) ainda não desenhada."
+      "notes": "Lado admin aprovado em 06/12 (A07 1.0.0, A08 1.0.0); A08 1.1.0 com QR Code em revisão; ativação no dispositivo (T01) ainda não desenhada."
     },
     {
       "id": "F05",
@@ -819,13 +821,13 @@
       "id": "A01",
       "name": "Login administrativo",
       "status": "draft",
-      "notes": "Não iniciado."
+      "notes": "Não iniciado. Deve incluir recuperação de senha por e-mail (decisão OQ-13)."
     },
     {
       "id": "T01",
       "name": "Ativação do terminal",
       "status": "draft",
-      "notes": "Não iniciado. Depende da aprovação de A07/A08."
+      "notes": "Não iniciado. Ativação por leitura do QR Code pela câmera e por digitação manual (PR-01 aprovada)."
     },
     {
       "id": "T02",
@@ -837,7 +839,7 @@
       "id": "T03",
       "name": "Confirmação de operação por PIN",
       "status": "draft",
-      "notes": "Não iniciado. Componentes-base em T-COMPONENTS."
+      "notes": "Não iniciado. PIN de 4 dígitos. Componentes-base em T-COMPONENTS."
     }
   ],
   "layout": {
@@ -846,5 +848,17 @@
     "screens/": "Referências visuais por tela: <id>/<estado>--<viewport>.png + screens.lock.json",
     "specifications/": "Campos, ações, regras e estados: uma spec por tela, fluxos, testids, estados, pendências, fixtures, workflow e handoff",
     "manifest.json": "Versões e status de aprovação"
+  },
+  "decisions": {
+    "source": "specifications/open-questions.md#decisões-de-produto-aprovadas-06122026",
+    "date": "2026-12-06",
+    "ids": [
+      "OQ-03",
+      "OQ-06",
+      "OQ-11",
+      "OQ-12",
+      "OQ-13",
+      "PR-01"
+    ]
   }
 }

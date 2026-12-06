@@ -1,6 +1,6 @@
 {
   "$generatedBy": "prototypes/tools/capture.mjs",
-  "designVersion": "0.5.0",
+  "designVersion": "0.6.0",
   "browser": "chromium 153.0.8010.12",
   "viewports": {
     "desktop": {
@@ -16,7 +16,7 @@
     {
       "file": "screens/DS-FOUNDATIONS/page--desktop.png",
       "screen": "DS-FOUNDATIONS",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "status": "approved",
       "state": "page",
       "viewport": "desktop",
@@ -589,7 +589,7 @@
     {
       "file": "screens/A04/new-modal--desktop.png",
       "screen": "A04",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "new-modal",
       "viewport": "desktop",
@@ -603,7 +603,7 @@
     {
       "file": "screens/A04/new-modal--mobile.png",
       "screen": "A04",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "new-modal",
       "viewport": "mobile",
@@ -617,7 +617,7 @@
     {
       "file": "screens/A04/new-invalid--desktop.png",
       "screen": "A04",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "new-invalid",
       "viewport": "desktop",
@@ -631,7 +631,7 @@
     {
       "file": "screens/A04/new-invalid--mobile.png",
       "screen": "A04",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "new-invalid",
       "viewport": "mobile",
@@ -645,7 +645,7 @@
     {
       "file": "screens/A04/created--desktop.png",
       "screen": "A04",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "created",
       "viewport": "desktop",
@@ -659,7 +659,7 @@
     {
       "file": "screens/A04/created--mobile.png",
       "screen": "A04",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "created",
       "viewport": "mobile",
@@ -673,7 +673,7 @@
     {
       "file": "screens/A04/detail--desktop.png",
       "screen": "A04",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "detail",
       "viewport": "desktop",
@@ -688,7 +688,7 @@
     {
       "file": "screens/A04/detail--mobile.png",
       "screen": "A04",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "detail",
       "viewport": "mobile",
@@ -703,7 +703,7 @@
     {
       "file": "screens/A04/detail-inactive--desktop.png",
       "screen": "A04",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "detail-inactive",
       "viewport": "desktop",
@@ -718,7 +718,7 @@
     {
       "file": "screens/A04/detail-inactive--mobile.png",
       "screen": "A04",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "detail-inactive",
       "viewport": "mobile",
@@ -733,7 +733,7 @@
     {
       "file": "screens/A04/detail-no-permission--desktop.png",
       "screen": "A04",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "detail-no-permission",
       "viewport": "desktop",
@@ -749,7 +749,7 @@
     {
       "file": "screens/A04/detail-no-permission--mobile.png",
       "screen": "A04",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "detail-no-permission",
       "viewport": "mobile",
@@ -765,7 +765,7 @@
     {
       "file": "screens/A04/deactivate-confirm--desktop.png",
       "screen": "A04",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "deactivate-confirm",
       "viewport": "desktop",
@@ -780,7 +780,7 @@
     {
       "file": "screens/A04/deactivate-confirm--mobile.png",
       "screen": "A04",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "deactivate-confirm",
       "viewport": "mobile",
@@ -885,7 +885,7 @@
     {
       "file": "screens/A06/configure--desktop.png",
       "screen": "A06",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "status": "approved",
       "state": "configure",
       "viewport": "desktop",
@@ -900,7 +900,7 @@
     {
       "file": "screens/A06/configure--mobile.png",
       "screen": "A06",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "status": "approved",
       "state": "configure",
       "viewport": "mobile",
@@ -915,7 +915,7 @@
     {
       "file": "screens/A06/replace--desktop.png",
       "screen": "A06",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "status": "approved",
       "state": "replace",
       "viewport": "desktop",
@@ -930,7 +930,7 @@
     {
       "file": "screens/A06/replace--mobile.png",
       "screen": "A06",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "status": "approved",
       "state": "replace",
       "viewport": "mobile",
@@ -945,7 +945,7 @@
     {
       "file": "screens/A06/mismatch--desktop.png",
       "screen": "A06",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "status": "approved",
       "state": "mismatch",
       "viewport": "desktop",
@@ -960,7 +960,7 @@
     {
       "file": "screens/A06/mismatch--mobile.png",
       "screen": "A06",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "status": "approved",
       "state": "mismatch",
       "viewport": "mobile",
@@ -1159,8 +1159,8 @@
     {
       "file": "screens/A08/new-modal--desktop.png",
       "screen": "A08",
-      "version": "1.0.0",
-      "status": "approved",
+      "version": "1.1.0",
+      "status": "in_review",
       "state": "new-modal",
       "viewport": "desktop",
       "width": 1440,
@@ -1173,8 +1173,8 @@
     {
       "file": "screens/A08/new-modal--mobile.png",
       "screen": "A08",
-      "version": "1.0.0",
-      "status": "approved",
+      "version": "1.1.0",
+      "status": "in_review",
       "state": "new-modal",
       "viewport": "mobile",
       "width": 390,
@@ -1187,8 +1187,8 @@
     {
       "file": "screens/A08/created-code--desktop.png",
       "screen": "A08",
-      "version": "1.0.0",
-      "status": "approved",
+      "version": "1.1.0",
+      "status": "in_review",
       "state": "created-code",
       "viewport": "desktop",
       "width": 1440,
@@ -1201,8 +1201,8 @@
     {
       "file": "screens/A08/created-code--mobile.png",
       "screen": "A08",
-      "version": "1.0.0",
-      "status": "approved",
+      "version": "1.1.0",
+      "status": "in_review",
       "state": "created-code",
       "viewport": "mobile",
       "width": 390,
@@ -1215,8 +1215,8 @@
     {
       "file": "screens/A08/pending--desktop.png",
       "screen": "A08",
-      "version": "1.0.0",
-      "status": "approved",
+      "version": "1.1.0",
+      "status": "in_review",
       "state": "pending",
       "viewport": "desktop",
       "width": 1440,
@@ -1230,8 +1230,8 @@
     {
       "file": "screens/A08/pending--mobile.png",
       "screen": "A08",
-      "version": "1.0.0",
-      "status": "approved",
+      "version": "1.1.0",
+      "status": "in_review",
       "state": "pending",
       "viewport": "mobile",
       "width": 390,
@@ -1245,8 +1245,8 @@
     {
       "file": "screens/A08/active--desktop.png",
       "screen": "A08",
-      "version": "1.0.0",
-      "status": "approved",
+      "version": "1.1.0",
+      "status": "in_review",
       "state": "active",
       "viewport": "desktop",
       "width": 1440,
@@ -1260,8 +1260,8 @@
     {
       "file": "screens/A08/active--mobile.png",
       "screen": "A08",
-      "version": "1.0.0",
-      "status": "approved",
+      "version": "1.1.0",
+      "status": "in_review",
       "state": "active",
       "viewport": "mobile",
       "width": 390,
@@ -1275,8 +1275,8 @@
     {
       "file": "screens/A08/revoked--desktop.png",
       "screen": "A08",
-      "version": "1.0.0",
-      "status": "approved",
+      "version": "1.1.0",
+      "status": "in_review",
       "state": "revoked",
       "viewport": "desktop",
       "width": 1440,
@@ -1290,8 +1290,8 @@
     {
       "file": "screens/A08/revoked--mobile.png",
       "screen": "A08",
-      "version": "1.0.0",
-      "status": "approved",
+      "version": "1.1.0",
+      "status": "in_review",
       "state": "revoked",
       "viewport": "mobile",
       "width": 390,
@@ -1305,8 +1305,8 @@
     {
       "file": "screens/A08/revoke-confirm--desktop.png",
       "screen": "A08",
-      "version": "1.0.0",
-      "status": "approved",
+      "version": "1.1.0",
+      "status": "in_review",
       "state": "revoke-confirm",
       "viewport": "desktop",
       "width": 1440,
@@ -1320,8 +1320,8 @@
     {
       "file": "screens/A08/revoke-confirm--mobile.png",
       "screen": "A08",
-      "version": "1.0.0",
-      "status": "approved",
+      "version": "1.1.0",
+      "status": "in_review",
       "state": "revoke-confirm",
       "viewport": "mobile",
       "width": 390,

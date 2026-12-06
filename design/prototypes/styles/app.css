@@ -113,6 +113,11 @@ body[data-view=app] #dsComps{display:none}
 .ico-tile.off{background:var(--n100);color:var(--n500)}
 .codecard{border-color:var(--warn-bd);box-shadow:0 0 0 3px var(--warn-bg)}
 .codecard .card-h{flex-wrap:wrap;align-items:flex-start}
+.codewrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:start}
+.qr{margin:0;padding:12px;border:1px solid var(--border);border-radius:var(--r-lg);background:#fff;text-align:center}
+.qr [role=img],.qr svg{display:block;width:168px;height:168px}
+.qr figcaption{font-size:12.5px;color:var(--text-2);margin-top:8px;font-weight:600}
+.codelab{font-size:13px;font-weight:600;color:var(--text-2);margin-bottom:8px}
 .code{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-family:var(--mono);font-size:17px;letter-spacing:.06em;user-select:all}
 .code span{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);padding:10px 8px;text-align:center}
 .nsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
@@ -170,5 +175,6 @@ body[data-view=app] #dsComps{display:none}
  .dh .acts .btn{flex:1}
  .role .st{display:none}
 }
-@container main (max-width:640px){.code{grid-template-columns:repeat(2,minmax(0,1fr));font-size:15px}}
+@container main (max-width:640px){.code{grid-template-columns:repeat(2,minmax(0,1fr));font-size:15px}.codewrap{grid-template-columns:minmax(0,1fr);gap:16px}.qr{justify-self:center}}
+@container main (min-width:641px) and (max-width:900px){.code{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container main (max-width:520px){.toolbar.t2{grid-template-columns:minmax(0,1fr)}.toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar .field:last-child{grid-column:1/-1}}

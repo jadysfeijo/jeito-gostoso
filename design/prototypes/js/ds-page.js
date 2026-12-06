@@ -39,8 +39,8 @@ C.innerHTML=`
   <div class="field"><label for="fSearch">Busca</label><div class="ctrl">${ic('search',18,'lead')}<input class="inp" id="fSearch" type="search" placeholder="Buscar por nome"></div></div>
   <div class="field"><label for="fSel">Status</label><select class="inp" id="fSel"><option>Todos</option><option>Ativos</option><option>Inativos</option></select></div>
   <div class="field"><label for="fDis">Identificação do terminal</label><input class="inp mono" id="fDis" value="trm_8f2a…c41" disabled><div class="hint">Somente leitura.</div></div>
-  <div class="field"><label for="fPin">Novo PIN</label><div class="ctrl"><input class="inp mono has-act" id="fPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="••••" aria-describedby="fPinH"><button type="button" class="act" aria-label="Mostrar PIN" data-tg="fPin">${ic('eye',18)}</button></div><div class="hint" id="fPinH">Só números. Tamanho a confirmar com o backend.</div></div>
-  <div class="field"><label for="fPin2">Confirmar PIN</label><input class="inp mono" id="fPin2" type="password" inputmode="numeric" maxlength="6" placeholder="••••"></div>
+  <div class="field"><label for="fPin">Novo PIN</label><div class="ctrl"><input class="inp mono has-act" id="fPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" aria-describedby="fPinH"><button type="button" class="act" aria-label="Mostrar PIN" data-tg="fPin">${ic('eye',18)}</button></div><div class="hint" id="fPinH">Exatamente 4 números.</div></div>
+  <div class="field"><label for="fPin2">Confirmar PIN</label><input class="inp mono" id="fPin2" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
   <div class="field" style="justify-content:flex-end"><button class="btn pri" type="submit">Validar formulário</button></div>
  </form></div></section>
 
@@ -108,7 +108,7 @@ C.innerHTML=`
    </div>
   </div>
  </div>
- <div class="note"><b>Demonstração.</b> Escolha um funcionário e digite <span class="mono">1234</span> para ver o sucesso; qualquer outro PIN mostra o erro. Depois de um erro o PIN é apagado e o sistema não tenta de novo sozinho, como pede o T03. Funcionários sem PIN aparecem bloqueados. O PIN de 4 dígitos é provisório, enquanto a política do backend não for definida.</div>
+ <div class="note"><b>Demonstração.</b> Escolha um funcionário e digite <span class="mono">1234</span> para ver o sucesso; qualquer outro PIN mostra o erro. Depois de um erro o PIN é apagado e o sistema não tenta de novo sozinho, como pede o T03. Funcionários sem PIN aparecem bloqueados. O PIN tem exatamente 4 dígitos (decisão de produto de 06/12).</div>
 </section>`;
 document.getElementById('dsMain').append(...C.children);
 hydrate(document);

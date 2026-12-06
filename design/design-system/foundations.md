@@ -1,7 +1,7 @@
 ---
 id: DS-FOUNDATIONS
 name: Fundamentos do Design System
-version: 1.2.0
+version: 1.2.1
 status: approved
 approved_at: 2026-12-04
 references: screens/DS-FOUNDATIONS/
@@ -15,7 +15,7 @@ Valores exatos em `design-system/tokens.json` (fonte única). Este documento exp
 
 - Nome exibido: **Jeito Gostoso**, com subtítulo **Estoque** (admin: “Estoque · Admin”).
 - Símbolo: tigela com sinal de conferido e vapor, num quadrado de 40×40 com raio 10. SVG em `prototypes/js/brand.js` (`mark()`). Variações: fundo claro (basil.600 com branco) e fundo escuro (terminal.primary com terminal.bg).
-- É uma identidade própria do software. Trocar pela marca do restaurante exige só tokens de cor e o SVG do símbolo.
+- É uma identidade própria do software, **confirmada como definitiva em 06/12/2026** (decisão OQ-12). Tokens e componentes aprovados se mantêm.
 - Princípios: claro antes de bonito; poucos passos; estado sempre visível (ícone e texto junto com a cor); admin calmo, terminal direto.
 
 ## Cores

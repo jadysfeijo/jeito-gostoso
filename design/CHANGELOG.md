@@ -2,6 +2,17 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.6.0] · 2026-12-06 · Decisões de produto aplicadas
+
+Fonte: `specifications/open-questions.md`, seção “Decisões de produto aprovadas (06/12/2026)”.
+
+### Alterado
+- **A06 PIN 2.0.0** (aprovado): exatamente 4 dígitos numéricos (OQ-06). Campos com `maxlength=4`, mensagem “O PIN precisa ter 4 números.”, novo critério A06-AC07.
+- **A04 1.0.1**: cadastro só com nome, sem novos campos (OQ-03).
+- **A08 1.1.0 → em revisão**: ativação por **QR Code** junto da digitação manual (PR-01). QR gerado localmente (biblioteca `qrcode-generator`, MIT, em `prototypes/vendor/`) com o mesmo código; some junto com ele. Terminal não pode ser renomeado (OQ-11). Novos critérios A08-AC07 a AC09 e testid `trm-detail.qr`.
+- DS-FOUNDATIONS 1.2.1: identidade própria confirmada (OQ-12). DS-COMPONENTS 1.1.1 e T-COMPONENTS 0.1.1: teclado do terminal com 4 dígitos fixos.
+- Planejados: A01 com recuperação de senha por e-mail (OQ-13); T01 com leitura de QR e digitação.
+
 ## [0.5.0] · 2026-12-06 · Etapa 2: Terminais (admin) aprovada
 
 ### Status

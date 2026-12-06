@@ -75,7 +75,7 @@ function detailHTML(){
   <div class="vstack">
    <div class="card" data-testid="emp-detail.pin-card"><div class="card-h"><h3>PIN</h3>${pinB(e.pin)}</div><div class="card-b"><div class="pinrow"><span class="ico-tile">${ic('key',22)}</span><p style="font-size:14px;color:var(--text-2)">${e.pin?'Já existe um PIN configurado. Por segurança, ele nunca é exibido; você pode substituí-lo.':'Sem PIN, este funcionário não consegue confirmar operações no terminal.'}</p></div>
     <button type="button" class="btn ${e.pin?'sec':'pri'}" style="margin-top:16px;width:100%" data-testid="emp-detail.pin-action" data-act="pin" data-id="${e.id}" ${np?'disabled':''}>${ic('key',18)}${e.pin?'Substituir PIN':'Configurar PIN'}</button>
-    ${S.deps?`<div style="margin-top:12px">${dep('Tamanho, tentativas e bloqueio a definir')}</div>`:''}</div></div>
+    ${S.deps?`<div style="margin-top:12px">${dep('Tentativas, bloqueio e redefinição a definir')}</div>`:''}</div></div>
    <div class="card"><div class="card-h"><h3>Dados</h3><button type="button" class="btn ghost sm" data-testid="emp-detail.edit-name" disabled title="Edição ainda não disponível">${ic('edit',16)}Editar nome</button></div><div class="card-b"><dl class="kv"><dt>Nome</dt><dd>${esc(e.n)}</dd><dt>Status</dt><dd>${e.active?'Ativo':'Inativo'}</dd><dt>Identificador</dt><dd class="mono">emp_${String(e.id).padStart(4,'0')}</dd></dl>${S.deps?`<div style="margin-top:14px">${dep('Edição de nome depende de endpoint')}</div>`:''}</div></div>
   </div>
  </div>`;
@@ -88,21 +88,21 @@ function goEmp(id,sec){S.page='funcDet';S.empId=id;S.errRole=null;if(S.created!=
 function newEmp(){
  const def='Como vai aparecer no terminal.';
  modal({icon:'userPlus',tone:'info',title:'Novo funcionário',text:'Só o nome é necessário agora. Perfis e PIN vêm na tela seguinte.',ok:'Criar funcionário',
-  body:`<div class="field"><label for="nName">Nome <span class="req" aria-hidden="true">*</span></label><input class="inp" id="nName" data-testid="emp-new.name" autocomplete="off" aria-required="true" aria-describedby="nNameM"><div id="nNameM" class="hint">${def}</div></div>${S.deps?`<div style="margin-top:12px">${dep('Outros campos e status inicial a definir')}</div>`:''}`,
+  body:`<div class="field"><label for="nName">Nome <span class="req" aria-hidden="true">*</span></label><input class="inp" id="nName" data-testid="emp-new.name" autocomplete="off" aria-required="true" aria-describedby="nNameM"><div id="nNameM" class="hint">${def}</div></div>${S.deps?`<div style="margin-top:12px">${dep('Status inicial a definir')}</div>`:''}`,
   onSubmit:c=>{const i=document.getElementById('nName'),v=i.value.trim().replace(/\s+/g,' ');fieldMsg(i,'nNameM',v?'':'Informe o nome do funcionário.',def);if(!v){i.focus();return}
    c.error('');c.busy(true);
    save(()=>{const id=Math.max(0,...EMP.map(x=>x.id),...EMPTY.map(x=>x.id))+1;DB().push({id,n:v,roles:[],active:true,pin:false});c.close();S.created=id;goEmp(id);toast('ok','Funcionário criado',`${v} foi cadastrado.`)},
         ()=>{c.busy(false);c.error('Não foi possível criar o funcionário. Verifique a conexão e tente de novo.');i.focus()})}});
 }
 function pinModal(e){
- const rep=e.pin,d1='De 4 a 6 números.',d2='Digite o mesmo PIN.';
- const fld=(id,lab,h)=>`<div class="field" style="margin-top:${id==='p2'?14:0}px"><label for="${id}">${lab} <span class="req" aria-hidden="true">*</span></label><div class="ctrl"><input class="inp mono has-act" id="${id}" data-testid="${id==='p1'?'pin.new':'pin.confirm'}" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" aria-required="true" aria-describedby="${id}m"><button type="button" class="act" data-show="${id}" aria-label="Mostrar PIN">${ic('eye',18)}</button></div><div class="hint" id="${id}m">${h}</div></div>`;
+ const rep=e.pin,d1='4 números.',d2='Digite o mesmo PIN.';
+ const fld=(id,lab,h)=>`<div class="field" style="margin-top:${id==='p2'?14:0}px"><label for="${id}">${lab} <span class="req" aria-hidden="true">*</span></label><div class="ctrl"><input class="inp mono has-act" id="${id}" data-testid="${id==='p1'?'pin.new':'pin.confirm'}" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" aria-required="true" aria-describedby="${id}m"><button type="button" class="act" data-show="${id}" aria-label="Mostrar PIN">${ic('eye',18)}</button></div><div class="hint" id="${id}m">${h}</div></div>`;
  modal({icon:'key',tone:'info',title:`${rep?'Substituir':'Configurar'} PIN de ${esc(e.n)}`,text:rep?'O PIN atual deixa de valer assim que o novo for salvo.':'O PIN confirma operações sensíveis no terminal.',ok:'Salvar PIN',
-  body:fld('p1','Novo PIN',d1)+fld('p2','Confirmar PIN',d2)+(S.deps?`<div style="margin-top:12px">${dep('Tamanho do PIN provisório (4 a 6)')}</div>`:''),
+  body:fld('p1','Novo PIN',d1)+fld('p2','Confirmar PIN',d2)+(S.deps?`<div style="margin-top:12px">${dep('Tentativas, bloqueio e redefinição a definir')}</div>`:''),
   onOpen:L=>{L.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{const i=L.querySelector('#'+b.dataset.show),s=i.type==='password';i.type=s?'text':'password';b.innerHTML=ic(s?'eyeOff':'eye',18);b.setAttribute('aria-label',s?'Ocultar PIN':'Mostrar PIN')});
-   L.querySelectorAll('.inp').forEach(i=>i.addEventListener('input',()=>{i.value=i.value.replace(/\D/g,'').slice(0,6)}))},
+   L.querySelectorAll('.inp').forEach(i=>i.addEventListener('input',()=>{i.value=i.value.replace(/\D/g,'').slice(0,4)}))},
   onSubmit:c=>{const p1=document.getElementById('p1'),p2=document.getElementById('p2'),v1=p1.value,v2=p2.value;let m1='',m2='';
-   if(!v1)m1='Informe o novo PIN.';else if(v1.length<4)m1='O PIN precisa ter de 4 a 6 números.';
+   if(!v1)m1='Informe o novo PIN.';else if(v1.length!==4)m1='O PIN precisa ter 4 números.';
    if(!v2)m2='Confirme o PIN.';else if(!m1&&v1!==v2)m2='Os PINs não conferem. Digite o mesmo PIN nos dois campos.';
    fieldMsg(p1,'p1m',m1,d1);fieldMsg(p2,'p2m',m2,d2);if(m1||m2){(m1?p1:p2).focus();return}
    c.error('');c.busy(true);

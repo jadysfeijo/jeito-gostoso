@@ -1,7 +1,7 @@
 ---
 id: A04
 name: Funcionário — cadastro e detalhe
-version: 1.0.0
+version: 1.0.1
 status: approved
 approved_at: 2026-12-04
 route: { page: funcDet, emp: "<id>" }
@@ -18,7 +18,7 @@ Cadastro em **modal** (só o nome é necessário). Ao salvar, o sistema abre o *
 | Item | Especificação |
 |---|---|
 | Título / texto | “Novo funcionário” / “Só o nome é necessário agora. Perfis e PIN vêm na tela seguinte.” |
-| Campo | “Nome *” (`emp-new.name`), texto. Ajuda: “Como vai aparecer no terminal.” |
+| Campo | “Nome *” (`emp-new.name`), texto. Ajuda: “Como vai aparecer no terminal.” **Único campo do cadastro** (decisão OQ-03, 06/12): não acrescentar outros, obrigatórios ou opcionais, sem nova aprovação |
 | Validação | Ao enviar: depois de remover espaços das pontas e espaços repetidos, não pode ficar vazio → “Informe o nome do funcionário.” |
 | Ações | “Cancelar” · “Criar funcionário” (primário). Enter envia |
 | Sucesso | Fecha, abre o detalhe do novo funcionário com o checklist e toast “Funcionário criado” / “<nome> foi cadastrado.” |
@@ -59,7 +59,7 @@ Cadastro em **modal** (só o nome é necessário). Ao salvar, o sistema abre o *
 Conteúdo ≤ 900px: uma coluna, na ordem Permissões → PIN → Dados. ≤ 640px: o botão Desativar/Reativar ocupa a largura toda, abaixo do nome. Modal vira bottom sheet abaixo de 640px de viewport.
 
 ## Pendências técnicas
-OQ-02 (editar nome), OQ-03 (outros campos), OQ-04 (status inicial **Ativo**).
+OQ-02 (editar nome), OQ-04 (status inicial **Ativo**). OQ-03 resolvida em 06/12: cadastro só com nome.
 
 ## Critérios de aceite
 - **A04-AC01** Enviar o cadastro vazio mostra a mensagem de erro, com `aria-invalid="true"` em `emp-new.name`, e não cria registro.

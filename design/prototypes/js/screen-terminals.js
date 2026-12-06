@@ -6,6 +6,8 @@ const curT=()=>TDB().find(x=>x.k===S.trmId);
 const TST={ativo:'Ativo',pendente:'Aguardando ativação',revogado:'Revogado'};
 /* Código fictício e determinístico (ver data.js: rng com seed fixa). Formato real a confirmar no backend. */
 const genCode=()=>Array.from({length:64},()=>'0123456789abcdef'[rng()*16|0]).join('');
+/* QR Code (biblioteca qrcode-generator, MIT, em vendor/). Transporta exatamente o mesmo código da digitação manual. */
+const qrSvg=code=>{try{const q=qrcode(0,'M');q.addData(code);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(_){return ''}};
 const shortId=c=>`trm_${c.slice(0,4)}…${c.slice(-3)}`;
 function tFiltered(){const q=norm(TF.q.trim());return TDB().filter(t=>(!q||norm(t.n).includes(q))&&(TF.st==='todos'||t.st===TF.st)).sort((a,b)=>({pendente:0,ativo:1,revogado:2}[a.st]-{pendente:0,ativo:1,revogado:2}[b.st])||a.n.localeCompare(b.n,'pt-BR'))}
 function trmListHTML(){
@@ -48,14 +50,14 @@ function trmDetHTML(){
  let alerts='';
  if(t.st==='revogado')alerts+=`<div class="alert al-err" data-testid="trm-detail.revoked-alert">${ic('xc',20)}<div><b>Terminal revogado</b>Este dispositivo não pode mais ser usado. Para voltar a usá-lo, cadastre um novo terminal.</div>${np?'':`<div class="acts"><button type="button" class="btn sec sm" data-act="newTrm">${ic('plus',14)}Novo terminal</button></div>`}</div>`;
  if(np)alerts+=`<div class="alert al-info" data-testid="state.read-only">${ic('lock',20)}<div><b>Somente consulta</b>Seu perfil não permite revogar este terminal.</div></div>`;
- const codeCard=nc?`<div class="card codecard" id="codecard" data-testid="trm-detail.code-card"><div class="card-h"><div><h3>Código de ativação</h3><div class="sub2">Digite este código no dispositivo para ativá-lo.</div></div><span class="badge b-warn">${ic('alert',13)}Exibido só agora</span></div>
-  <div class="card-b"><div class="code" id="codeTxt" data-testid="trm-detail.code" aria-label="Código de ativação">${nc.code.match(/.{8}/g).map(g=>`<span>${g}</span>`).join('')}</div>
-  <div class="alert al-warn" style="margin-top:16px">${ic('alert',20)}<div>Copie ou anote agora. Por segurança, depois que você sair desta página o código não aparece de novo.</div></div>
+ const codeCard=nc?`<div class="card codecard" id="codecard" data-testid="trm-detail.code-card"><div class="card-h"><div><h3>Código de ativação</h3><div class="sub2">Escaneie o QR Code com o dispositivo ou digite o código.</div></div><span class="badge b-warn">${ic('alert',13)}Exibido só agora</span></div>
+  <div class="card-b"><div class="codewrap"><figure class="qr" data-testid="trm-detail.qr"><div role="img" aria-label="QR Code com o código de ativação">${qrSvg(nc.code)}</div><figcaption>Aponte a câmera do terminal</figcaption></figure><div class="codecol"><div class="codelab">Ou digite o código</div><div class="code" id="codeTxt" data-testid="trm-detail.code" aria-label="Código de ativação">${nc.code.match(/.{8}/g).map(g=>`<span>${g}</span>`).join('')}</div></div></div>
+  <div class="alert al-warn" style="margin-top:16px">${ic('alert',20)}<div>Use agora ou copie o código. Por segurança, depois que você sair desta página o QR Code e o código não aparecem de novo.</div></div>
   <div class="row" style="margin-top:16px"><button type="button" class="btn pri" data-act="copyCode" data-testid="trm-detail.copy-code">${ic('check',18)}Copiar código</button><button type="button" class="btn sec" data-act="ackCode" data-testid="trm-detail.ack-code">Já anotei, ocultar código</button></div>
   ${S.deps?`<div style="margin-top:14px">${dep('Formato, validade e reemissão do código a confirmar (previsto: 64 caracteres)')}</div>`:''}</div></div>`:'';
  let ativ;
  if(t.st==='pendente')ativ=`<div class="card" id="ativ" data-testid="trm-detail.activation"><div class="card-h"><h3>Como ativar este terminal</h3>${tB('pendente')}</div><div class="card-b">
-   ${steps(['No tablet ou computador da cozinha, abra o <b>Jeito Gostoso Terminal</b> no navegador.'+(S.deps?' '+dep('Endereço do terminal a definir'):''),`Digite o código de ativação ${nc?'mostrado acima':'gerado no cadastro'}.`,'Toque em <b>Ativar</b>. O status aqui muda para <b>Ativo</b>.'])}
+   ${steps(['No tablet ou computador da cozinha, abra o <b>Jeito Gostoso Terminal</b> no navegador.'+(S.deps?' '+dep('Endereço do terminal a definir'):''),nc?'Escaneie o QR Code mostrado acima com a câmera do dispositivo ou digite o código.':'Escaneie o QR Code ou digite o código de ativação gerado no cadastro.','Toque em <b>Ativar</b>. O status aqui muda para <b>Ativo</b>.'])}
    ${nc?'':`<div class="alert al-info" style="margin-top:16px">${ic('lock',20)}<div>O código completo só aparece no momento do cadastro. Final do código: <span class="mono">…${t.tail||(t.code?t.code.slice(-6):'')}</span></div></div>`}
    <div class="proto"><span>${ic('monitor',16)}Só no protótipo</span><button type="button" class="btn sec sm" data-act="simActivate" data-testid="proto.simulate-activation">Simular ativação no dispositivo</button></div></div></div>`;
  else if(t.st==='ativo')ativ=`<div class="card" id="ativ"><div class="card-h"><h3>Ativação</h3>${tB('ativo')}</div><div class="card-b"><div class="pinrow"><span class="ico-tile" style="background:var(--ok-bg);color:var(--ok)">${ic('check',22)}</span><p style="font-size:14px;color:var(--text-2)">Este terminal está liberado para uso. Os funcionários se identificam nele e confirmam operações com o próprio PIN.</p></div></div></div>`;
@@ -65,7 +67,7 @@ function trmDetHTML(){
   <div class="acts">${t.st!=='revogado'?`<button type="button" class="btn dan-o" data-testid="trm-detail.revoke" data-act="revoke" data-k="${t.k}" ${np?'disabled':''}>${ic('xc',18)}Revogar terminal</button>`:''}</div></div>
  ${alerts}${codeCard}
  <div class="g-det">${ativ}
-  <div class="card"><div class="card-h"><h3>Dados</h3></div><div class="card-b"><dl class="kv"><dt>Nome</dt><dd>${esc(t.n)}</dd><dt>Status</dt><dd>${TST[t.st]}</dd><dt>Identificação</dt><dd class="mono">${t.id}</dd></dl>${S.deps?`<div style="margin-top:14px">${dep('Edição de nome e datas de uso não previstas na API')}</div>`:''}</div></div>
+  <div class="card"><div class="card-h"><h3>Dados</h3></div><div class="card-b"><dl class="kv"><dt>Nome</dt><dd>${esc(t.n)}</dd><dt>Status</dt><dd>${TST[t.st]}</dd><dt>Identificação</dt><dd class="mono">${t.id}</dd></dl>${S.deps?`<div style="margin-top:14px">${dep('Exibição de datas de uso a definir')}</div>`:''}</div></div>
  </div>`;
 }
 function goTrm(k,sec){S.page='trmDet';S.trmId=k;if(!(S.newCode&&S.newCode.k===k))S.newCode=null;renderApp();const c=dev.querySelector('#content');if(c)c.scrollTop=0;if(sec)requestAnimationFrame(()=>dev.querySelector('#'+sec)?.scrollIntoView({block:'start'}));focusSel(sec?'#'+sec+' h3':'.dh h1')}

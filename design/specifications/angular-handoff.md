@@ -64,4 +64,6 @@ Os filtros vindos do painel (A02-AC04) devem chegar por query params, para o lin
 - **Container queries:** os breakpoints de conteúdo (900/760/720/640/520) medem a área `.content`, não a janela.
 - **Foco e teclado:** modal com foco preso e devolvido ao gatilho; Esc fecha menus, gaveta e modais (menos a sessão expirada e durante envio).
 - **Segurança:** o PIN nunca vem do backend; o código de ativação só existe na resposta da criação e não deve ser guardado em estado persistente.
+- **QR Code (A08 v1.1.0, quando aprovada):** gerar no cliente com biblioteca local (o protótipo usa `qrcode-generator`, MIT), nível de correção M, conteúdo igual ao código. Nunca usar API externa de QR. A leitura no terminal (T01) será especificada com a tela; considerar `BarcodeDetector` com fallback para uma biblioteca local de leitura.
+- **PIN:** exatamente 4 dígitos (A06 v2.0.0).
 - **Textos:** copie os textos das specs literalmente. Eles fazem parte dos critérios de aceite.
