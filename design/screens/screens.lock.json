@@ -25,7 +25,7 @@
         "view": "ds"
       },
       "action": null,
-      "sha256": "8bf302c4a54a93622a9f40f7ead8fd6fe3b6d46fe45fac7ba75c2895d9fd6fca"
+      "sha256": "b2bdeccc297434b530e26cfaf171ac21afcf0c285ec1ca7cc75f4a512a195e86"
     },
     {
       "file": "screens/A02/default--desktop.png",
@@ -598,7 +598,7 @@
         "page": "funcionarios"
       },
       "action": "new-employee",
-      "sha256": "dd4ff0651e718081fae5c49e98a655a42d413d7b2a4ed77493fafd3c55c548df"
+      "sha256": "22cb53ab15b5b22d47ffbd708db06256d3b42771ad3af073287baa50de8d1680"
     },
     {
       "file": "screens/A04/new-modal--mobile.png",
@@ -612,7 +612,7 @@
         "page": "funcionarios"
       },
       "action": "new-employee",
-      "sha256": "253deecd2ed2342d7d9cb997c1f1b57d994bdb82f4f6c247f372c2c36cfa2d39"
+      "sha256": "9ea928545e9be16d13d055fcdd1ffb1558cd3121348e25c4434767d2a87fbf78"
     },
     {
       "file": "screens/A04/new-invalid--desktop.png",
@@ -626,7 +626,7 @@
         "page": "funcionarios"
       },
       "action": "new-employee-invalid",
-      "sha256": "02b1a571fe3104f356ac744a6c10c0b58b0612654760c7cc9a9ffa597a40d0bf"
+      "sha256": "010c02479f4ba6bfaadc6fede80d0d41c62c6d192e4e6e76c8927a9163f34fa2"
     },
     {
       "file": "screens/A04/new-invalid--mobile.png",
@@ -640,7 +640,7 @@
         "page": "funcionarios"
       },
       "action": "new-employee-invalid",
-      "sha256": "1a97c22ccde2285cc46036d9cc05a45fda12fc5962d16c272fe69b009e6d1dfe"
+      "sha256": "bd8255ad36b26d5a00b4d6d751ffb32adfbe870d35a3c0285d2cec5e16213bdc"
     },
     {
       "file": "screens/A04/created--desktop.png",
@@ -654,7 +654,7 @@
         "page": "funcionarios"
       },
       "action": "employee-created",
-      "sha256": "50efa0eabcdf0def264b64b6dd57189eb2fc9bfd214aafff2df2ef6bc39f3666"
+      "sha256": "0317bb64dda04dd29967a24f507b624adf6bed6a01e761129eefd8614c3927d4"
     },
     {
       "file": "screens/A04/created--mobile.png",
@@ -683,7 +683,7 @@
         "emp": 3
       },
       "action": null,
-      "sha256": "044b56e2a39425d7bf9c6fb08f27e700589444dee52d5081e8c12aabc6681337"
+      "sha256": "01c84f5707a64bb44c16aa75482751ee84d2ae2a04fafe79f2db075fb0240784"
     },
     {
       "file": "screens/A04/detail--mobile.png",
@@ -713,7 +713,7 @@
         "emp": 11
       },
       "action": null,
-      "sha256": "d6532c6338f306487b395fa1c77bbd702b56c5e1a68cb3ac2726e7d5d68d44d2"
+      "sha256": "b42fa3bde9168b1c283b1c768062ee910e0cd0aabc9b906b4b1bb4c43aa7b42f"
     },
     {
       "file": "screens/A04/detail-inactive--mobile.png",
@@ -744,7 +744,7 @@
         "sim": "noPerm"
       },
       "action": null,
-      "sha256": "ab01cda81c3572eb33fc9b28269e69576cedfa460550998996a5d0d7550121d2"
+      "sha256": "3652c2611ca8788bf552418accc83a3ddc18fbe3791d190249ef869742521909"
     },
     {
       "file": "screens/A04/detail-no-permission--mobile.png",
@@ -775,7 +775,7 @@
         "emp": 3
       },
       "action": "deactivate:3",
-      "sha256": "3577275f467fbc7a89dedbcf661a5d549c77d8fa9d34de182317fe671f8f03ab"
+      "sha256": "4f07c0d016e8b3c7b1bc01782cec845c27ce76b32ffbf33f4eeb4cd1f842319a"
     },
     {
       "file": "screens/A04/deactivate-confirm--mobile.png",
@@ -805,7 +805,7 @@
         "emp": 2
       },
       "action": null,
-      "sha256": "f694e02e9772ca3f463f7f29c59dcb4c8effbba8f16f3d2cf22314cdbe80f1b2"
+      "sha256": "a48ed474ae5d2d3f903a47ade50937dd50c6489dd9c8f0cfc42bb9b686f34bb1"
     },
     {
       "file": "screens/A05/multiple-roles--mobile.png",
@@ -835,7 +835,7 @@
         "emp": 5
       },
       "action": null,
-      "sha256": "1abe7648b966919668195a2b820f0bf9d41632798ea9a018c7ace94bc669a7d3"
+      "sha256": "97ee32cf14f8c0c1b6decca35f0c3e330169e86c6cd226b65d46bbe694455733"
     },
     {
       "file": "screens/A05/no-role--mobile.png",
@@ -865,7 +865,7 @@
         "emp": 1
       },
       "action": "revoke-admin-role:1",
-      "sha256": "2cb1126c73142e788d7807f4f75cbd3278d01f9731b51983feffd103ef50df57"
+      "sha256": "807f5df3778d2b1367a05aa64e52e8fa9bfd2f9df1053f3c3d5b4f6c80269ecb"
     },
     {
       "file": "screens/A05/revoke-admin-confirm--mobile.png",
@@ -895,7 +895,7 @@
         "emp": 3
       },
       "action": "pin:3",
-      "sha256": "730aff93eae7e886c17c000cc8e84caf8b7a0c60a456ae963cc6557a607f80f7"
+      "sha256": "148e4deeaf4cb07220282fd5e7a4f9b9a955f3bd69461e2fe39e672d16e4e1b1"
     },
     {
       "file": "screens/A06/configure--mobile.png",
@@ -910,7 +910,7 @@
         "emp": 3
       },
       "action": "pin:3",
-      "sha256": "6fbe13c5605b80d28aca820386f4ea10cce587a7dec66f9380aa302007201ad5"
+      "sha256": "aead571e6fe2ff29c88bf4980165f5c15358b0e1bc79d8a3bbf0b2b500562956"
     },
     {
       "file": "screens/A06/replace--desktop.png",
@@ -925,7 +925,7 @@
         "emp": 2
       },
       "action": "pin:2",
-      "sha256": "b151986843720c181666b83b32c40bfc96f9be7a5c3aff9cd835056d901feff8"
+      "sha256": "5ba7d0ca377a2830dcb2648f64b98c187fbb6f2f21e61c9452d938d9c6e56e69"
     },
     {
       "file": "screens/A06/replace--mobile.png",
@@ -940,7 +940,7 @@
         "emp": 2
       },
       "action": "pin:2",
-      "sha256": "142e06fd97f1b3ffc8e17a0d8f42cb316a0c0fdf48fcc5461393116e28638065"
+      "sha256": "919b4ed43f2ccb38257d5d8c5810c93aaa561247c880970f99063ea303643771"
     },
     {
       "file": "screens/A06/mismatch--desktop.png",
@@ -955,7 +955,7 @@
         "emp": 3
       },
       "action": "pin-mismatch:3",
-      "sha256": "432f81f94646a9b25f01bb411cab8f87ffc6281d54599d7260e9ee9a1e18345c"
+      "sha256": "efde7f62623950f8f56c1197f2c66bc25279c563aad5ca5de2763fa1114e7272"
     },
     {
       "file": "screens/A06/mismatch--mobile.png",
@@ -970,7 +970,7 @@
         "emp": 3
       },
       "action": "pin-mismatch:3",
-      "sha256": "eebdb8ab272bc6f6cecdb30f77efe07b4e52ba70059b8312314f43fd54eab91f"
+      "sha256": "017fe427dd4b836567d4d52d0229af5d9f48993afb267cbb430f1847bdd50346"
     },
     {
       "file": "screens/A07/default--desktop.png",
@@ -1196,7 +1196,7 @@
         "page": "terminais"
       },
       "action": "terminal-created",
-      "sha256": "56fff8ed411b2d765422afb0458e7d45e771b3a1d655170b9d5366a351f8fc9c"
+      "sha256": "805461b728838594c09e5d27b233d2dd0a5e2f0666893e78658320e9e6ee27bd"
     },
     {
       "file": "screens/A08/created-code--mobile.png",
@@ -1210,7 +1210,7 @@
         "page": "terminais"
       },
       "action": "terminal-created",
-      "sha256": "2728ccfc2425db3c48e7f6087aed45cfa2e8372cbdeedaac465e3de97c639e63"
+      "sha256": "bc3abc556288f4233a77a7fcb613d35d6fba6e8de62d47c39ac5e77e40354caa"
     },
     {
       "file": "screens/A08/pending--desktop.png",
@@ -1225,7 +1225,7 @@
         "trm": 4
       },
       "action": null,
-      "sha256": "0732685c91766517dba244c432675276b402d69dd20fd230d732727435221264"
+      "sha256": "39ef4d589736ba4743cbdcc597fd3ebfe806e12e1941fa2c0e6dc24cf448bfd3"
     },
     {
       "file": "screens/A08/pending--mobile.png",
@@ -1240,7 +1240,7 @@
         "trm": 4
       },
       "action": null,
-      "sha256": "cdc5afe929242ce9ae956d020ee36447d5fce4b29dd02a11229d6125f31975d9"
+      "sha256": "fa6a7deca244d8c684b2222de8b90fa21da84890b8585e69c00444dec32b1780"
     },
     {
       "file": "screens/A08/active--desktop.png",
@@ -1255,7 +1255,7 @@
         "trm": 1
       },
       "action": null,
-      "sha256": "c6c7776bc9379312bae9c09b6bb4e686b0f88064dc15dd0cee79896635f2d4fb"
+      "sha256": "88b1db746a0014fb1fcfdd8f2802c40d34dbefece9239e72ff129b53133e74b8"
     },
     {
       "file": "screens/A08/active--mobile.png",
@@ -1270,7 +1270,7 @@
         "trm": 1
       },
       "action": null,
-      "sha256": "6f60bed3ae8af966e0bc5248e086e0faf42abbf5b8c11203cba4631a61258454"
+      "sha256": "cf019ea539aebe109ce49e8b9be3b3acce66511c7d2ed9725b27403b7fc59c8d"
     },
     {
       "file": "screens/A08/revoked--desktop.png",
@@ -1285,7 +1285,7 @@
         "trm": 5
       },
       "action": null,
-      "sha256": "c72715fafa829f105719ad7693a8b2908ca435808ba26c6825f4cc3947735696"
+      "sha256": "871e8745f2c43997f65e68832c2a35b8be8671b37afe4506839b84f37bc70ecc"
     },
     {
       "file": "screens/A08/revoked--mobile.png",
@@ -1300,7 +1300,7 @@
         "trm": 5
       },
       "action": null,
-      "sha256": "007a111ffd2cccde950b79c6bf41409a83af40e844d021d5487c68a32d62f103"
+      "sha256": "b6cd3792f150dee767ccfa1f90a346f6567b000dc2f93737eb1764e0ffc758ee"
     },
     {
       "file": "screens/A08/revoke-confirm--desktop.png",
@@ -1315,7 +1315,7 @@
         "trm": 1
       },
       "action": "revoke-ack:1",
-      "sha256": "785cd41b3620e8bb3239ed93d8944055e0794f535167ed7163d56c1cc93107af"
+      "sha256": "d34a1e82f54b6470fb2bd317749367f3cbfdc4dd627a0e7163e2acda0eb0d2be"
     },
     {
       "file": "screens/A08/revoke-confirm--mobile.png",
