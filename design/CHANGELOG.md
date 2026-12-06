@@ -2,6 +2,13 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.9.0] · 2026-12-06 · A01 aprovada
+
+### Status
+- **A01 Login administrativo e recuperação de senha 1.0.0** → **aprovada**. Fluxo **F01** aprovado.
+- Todo o painel administrativo do Módulo 1 (A01–A08) está aprovado. Faltam as telas do terminal (T01–T03).
+- Pendências OQ-14 a OQ-17 seguem abertas e devem virar tarefas de alinhamento, não suposições.
+
 ## [0.8.0] · 2026-12-06 · A01 Login (em revisão)
 
 ### Adicionado

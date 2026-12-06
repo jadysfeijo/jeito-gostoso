@@ -15,13 +15,13 @@ Pasta de **design** do sistema de estoque do restaurante Jeito Gostoso: protóti
 | Agente de QA | Critérios de aceite em cada spec + [`specifications/testids.md`](specifications/testids.md) + [`specifications/flows.md`](specifications/flows.md) + [`screens/`](screens) + [`specifications/fixtures.json`](specifications/fixtures.json) |
 | Pessoa revisora | Abra o protótipo (abaixo) |
 
-## Estado atual (v0.8.0 · 06/12/2026)
+## Estado atual (v0.9.0 · 06/12/2026)
 
 | ID | Tela | Versão | Status |
 |---|---|---|---|
 | DS-FOUNDATIONS | Fundamentos (identidade, cores, tipografia, espaço, layout) | 1.2.1 | ✅ aprovado |
 | DS-COMPONENTS | Componentes do admin | 1.1.1 | ✅ aprovado |
-| A01 | Login administrativo e recuperação de senha | 1.0.0 | 🔍 em revisão |
+| A01 | Login administrativo e recuperação de senha | 1.0.0 | ✅ aprovado |
 | A02 | Shell administrativo e Painel | 1.1.0 | ✅ aprovado |
 | A03 | Funcionários: listagem | 1.0.0 | ✅ aprovado |
 | A04 | Funcionário: cadastro e detalhe | 1.0.1 | ✅ aprovado |

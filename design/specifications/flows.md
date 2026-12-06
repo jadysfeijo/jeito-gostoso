@@ -2,7 +2,7 @@
 
 O status de cada fluxo está em `manifest.json → flows`. Os passos usam os `data-testid` de `testids.md` e podem virar testes E2E diretamente.
 
-## F01 · Entrada do admin, sessão e perfil · em revisão
+## F01 · Entrada do admin, sessão e perfil · aprovado
 
 Spec: `specifications/A01-login.md`. Contratos: Supabase Auth (cliente) + `GET admin/me`.
 

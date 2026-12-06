@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.8.0",
+  "designVersion": "0.9.0",
   "updatedAt": "2026-12-06",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
@@ -94,8 +94,8 @@
       "id": "A01",
       "name": "Login administrativo e recuperação de senha",
       "version": "1.0.0",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-06",
       "stage": "Etapa 2",
       "spec": "specifications/A01-login.md",
       "briefingRef": "§6 A01; fluxo F01; decisão OQ-13",
@@ -1015,12 +1015,12 @@
     {
       "id": "F01",
       "name": "Entrada do admin, sessão e perfil",
-      "status": "in_review",
+      "status": "approved",
       "screens": [
         "A01",
         "A02"
       ],
-      "notes": "A01 (login, recuperação de senha, proteção de rotas, sessão expirada) em revisão; A02 aprovado."
+      "notes": "A01 e A02 aprovados em 06/12/2026."
     },
     {
       "id": "F02",

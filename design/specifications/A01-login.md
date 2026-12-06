@@ -2,16 +2,14 @@
 id: A01
 name: Login administrativo e recuperação de senha
 version: 1.0.0
-status: in_review
-approved_at: null
+status: approved
+approved_at: 2026-12-06
 route: { auth: false, view: login }
 references: screens/A01/
 briefing: "§6 A01, F01; decisão OQ-13 (recuperação por e-mail)"
 ---
 
-# A01 · Login administrativo e recuperação de senha · EM REVISÃO
-
-> Não implementar até o status mudar para `approved`.
+# A01 · Login administrativo e recuperação de senha
 
 ## Objetivo
 Autenticar administradores com e-mail e senha, liberar o painel (A02) só para quem tem perfil de Administrador e permitir recuperar a senha por e-mail sem revelar se uma conta existe.
