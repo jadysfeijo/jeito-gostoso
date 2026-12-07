@@ -1,0 +1,1914 @@
+{
+  "$generatedBy": "prototypes/tools/capture.mjs",
+  "designVersion": "0.9.0",
+  "browser": "chromium 153.0.8010.12",
+  "viewports": {
+    "desktop": {
+      "width": 1440,
+      "height": 900
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844
+    },
+    "tablet": {
+      "width": 834,
+      "height": 1112
+    }
+  },
+  "references": [
+    {
+      "file": "screens/DS-FOUNDATIONS/page--desktop.png",
+      "screen": "DS-FOUNDATIONS",
+      "version": "1.2.1",
+      "status": "approved",
+      "state": "page",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "ds"
+      },
+      "action": null,
+      "sha256": "b2bdeccc297434b530e26cfaf171ac21afcf0c285ec1ca7cc75f4a512a195e86"
+    },
+    {
+      "file": "screens/A01/default--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "default",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": null,
+      "sha256": "06939bff769df4467aadfe50fba3bffbe565edd848215ea5969de2c1c54ef767"
+    },
+    {
+      "file": "screens/A01/default--tablet.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "default",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "auth": false
+      },
+      "action": null,
+      "sha256": "882120b3be3da1830b91aef8b5309fde8572cd895d738047e9ad37114228832c"
+    },
+    {
+      "file": "screens/A01/default--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "default",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": null,
+      "sha256": "1c6943ddacefe45cae6a925e6c7b864002782d06637b728a4b71016ce11da20b"
+    },
+    {
+      "file": "screens/A01/invalid-fields--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "invalid-fields",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:invalid-fields",
+      "sha256": "5a73957a880199ee46d2120032070f6bd81146cb7e56ed20518d556cd6140e19"
+    },
+    {
+      "file": "screens/A01/invalid-fields--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "invalid-fields",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:invalid-fields",
+      "sha256": "3868774d117c59606b7bb0b9cbbce631d52f56b2de586888f9a840501739dc41"
+    },
+    {
+      "file": "screens/A01/password-visible--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "password-visible",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:password-visible",
+      "sha256": "e7442a176b7ba08ce74d2bf0e6714300993d4dc9c7e2f02342cb625a18e51139"
+    },
+    {
+      "file": "screens/A01/password-visible--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "password-visible",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:password-visible",
+      "sha256": "5ff6798b46c81a5ae1a823886587eb7f1b51f394d90d5ac79f680e933904dc3d"
+    },
+    {
+      "file": "screens/A01/authenticating--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "authenticating",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:authenticating",
+      "sha256": "348df34496c371aa3238b098333daa498afbd7e37061f1b7423a5170cea1f7a8"
+    },
+    {
+      "file": "screens/A01/authenticating--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "authenticating",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:authenticating",
+      "sha256": "df3782092ec6b294631af01a47d4ee30ca12b7e5e02634c3bd8fdab918eede0c"
+    },
+    {
+      "file": "screens/A01/success--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "success",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:success",
+      "sha256": "8172c92194acabe35d8fed31ab18e4dc2e6e059bd74a1fd32ad85f2e4351366e"
+    },
+    {
+      "file": "screens/A01/success--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "success",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:success",
+      "sha256": "7329d75da1c366778c847c6fd503a9b76f807248f8111ce3e502d3f7143ae6c3"
+    },
+    {
+      "file": "screens/A01/wrong-credentials--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "wrong-credentials",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:wrong-credentials",
+      "sha256": "dade0f6f5faea25711e82c92cc1c9b78c8ebeda1685e9e052c9a90e8e1428799"
+    },
+    {
+      "file": "screens/A01/wrong-credentials--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "wrong-credentials",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:wrong-credentials",
+      "sha256": "29bf9407727292a654bb8fbc58e1afa366fd96e4f2751d8868e8e8a547ce9b82"
+    },
+    {
+      "file": "screens/A01/access-denied--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "access-denied",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "sim": "denied"
+      },
+      "action": null,
+      "sha256": "b85baa7af71cffc01ffb908d5507b6ed4d46a20a12c82804f76be47481a06371"
+    },
+    {
+      "file": "screens/A01/access-denied--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "access-denied",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "sim": "denied"
+      },
+      "action": null,
+      "sha256": "bf99179c5e85701b358bc8b41f49e9bee571048695316c3087aec73acd4b3d64"
+    },
+    {
+      "file": "screens/A01/network-error--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "network-error",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:network-error",
+      "sha256": "2404cfacaccd87e50043136d8985cf677882f8e5d7c51befd263dfa3ef62906c"
+    },
+    {
+      "file": "screens/A01/network-error--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "network-error",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:network-error",
+      "sha256": "c9a53fc5df892968b795aa0efbac72e5350be7a8434d73decdf625b69aa6706a"
+    },
+    {
+      "file": "screens/A01/unavailable--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "unavailable",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:unavailable",
+      "sha256": "f2f98dc4e91698722f4726f2d2aa65a7fa3d26c35538f214d36ad7eea61e3aac"
+    },
+    {
+      "file": "screens/A01/unavailable--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "unavailable",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:unavailable",
+      "sha256": "191f481a354d9af2147416085632e8101e0677ae53308a8e5fd368059344edd8"
+    },
+    {
+      "file": "screens/A01/session-expired--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "session-expired",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:session-expired",
+      "sha256": "092ff29fbc9f6a18b0348be80d31146da5147fa913b96ac6c103b05603b502d1"
+    },
+    {
+      "file": "screens/A01/session-expired--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "session-expired",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:session-expired",
+      "sha256": "eaf1aeb3d11b324436469d5aef1731ca436c42634f62442280542fe5d5b88ecb"
+    },
+    {
+      "file": "screens/A01/forgot--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "forgot",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:forgot",
+      "sha256": "53dcc023c9b0d38104b8ce396aa3c7b5b1d0e7b8efce5b9b0507bd51b8f466c1"
+    },
+    {
+      "file": "screens/A01/forgot--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "forgot",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:forgot",
+      "sha256": "96e32f0bfd6d9909a0d5e521bdde9323bed27c4af39c59f855316de5749ce12b"
+    },
+    {
+      "file": "screens/A01/forgot-sending--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "forgot-sending",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:forgot-sending",
+      "sha256": "bcb01bbfc133c8c6137c12e329cbaacfac703bdd96296e1f7bcaa75e8e49827d"
+    },
+    {
+      "file": "screens/A01/forgot-sending--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "forgot-sending",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:forgot-sending",
+      "sha256": "1a25f26c0c2ac29c54c3b7cc69b0119079355434f26fbf1fe9bb147a98fbb2a6"
+    },
+    {
+      "file": "screens/A01/forgot-network-error--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "forgot-network-error",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:forgot-network-error",
+      "sha256": "09f87c82ee38eb988f04fcebf87599ebf4a38a5240a20ebd4c06d0e077f2fb1a"
+    },
+    {
+      "file": "screens/A01/forgot-network-error--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "forgot-network-error",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:forgot-network-error",
+      "sha256": "98ebae1c7ef7b9fa1d7bd430075eacedaa3dbe56456e99787404d38d056e1c53"
+    },
+    {
+      "file": "screens/A01/forgot-sent--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "forgot-sent",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:forgot-sent",
+      "sha256": "010995ad1d08fd8edf76a111af0d17e27c2bd5a9c9402dc32fef2da04c103808"
+    },
+    {
+      "file": "screens/A01/forgot-sent--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "forgot-sent",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:forgot-sent",
+      "sha256": "34c82d3ff30c94a2706591f64f932e9982ae1882b23f91aa1580751cbfad0c18"
+    },
+    {
+      "file": "screens/A01/reset--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "reset",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:reset",
+      "sha256": "17884818222e20fefb77f1f0fb2408a8e037055cf0e91e0641ab924993a646c0"
+    },
+    {
+      "file": "screens/A01/reset--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "reset",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:reset",
+      "sha256": "c1ef694127f1131e4d78d314b674785eb0a5509cd42f4a312b4e21cb969a2db8"
+    },
+    {
+      "file": "screens/A01/reset-mismatch--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "reset-mismatch",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:reset-mismatch",
+      "sha256": "8f6e86e31b9779821711725f2e9bc90816a4903cd6b68716803dcc7c1a99c1ed"
+    },
+    {
+      "file": "screens/A01/reset-mismatch--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "reset-mismatch",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:reset-mismatch",
+      "sha256": "d710c09d0ef930e00ea976e2752b6f296b06ed672ed8758d7e5c06c9c36da4b0"
+    },
+    {
+      "file": "screens/A01/reset-saving--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "reset-saving",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:reset-saving",
+      "sha256": "5e1069f39d4a89465f6c39956d3b1ff84eb2cedac408f5b9f0823c31d591b52a"
+    },
+    {
+      "file": "screens/A01/reset-saving--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "reset-saving",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:reset-saving",
+      "sha256": "e42312c89335e64b40e3506fb905e088eea00ea2b8e1ab8573618663ee6ce946"
+    },
+    {
+      "file": "screens/A01/reset-invalid-link--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "reset-invalid-link",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:reset-invalid-link",
+      "sha256": "1ee2e76795c3fa3ce28d52d3462cfedc4e6967c098f1cd91147b64d8572dbbe5"
+    },
+    {
+      "file": "screens/A01/reset-invalid-link--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "reset-invalid-link",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:reset-invalid-link",
+      "sha256": "4fd411c713761057fda506feaa3099b13150a16c555d641cb0c2a4f0ca845ed8"
+    },
+    {
+      "file": "screens/A01/reset-done--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "reset-done",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:reset-done",
+      "sha256": "1cc63c4a18dde250f4be64171f34768a2c001276930e1f1da84eaec6fbdcce06"
+    },
+    {
+      "file": "screens/A01/reset-done--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "reset-done",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:reset-done",
+      "sha256": "6b1d21013e1a6b63b1d199655166f8f8fa95355907f7a4b60f609db494a5e490"
+    },
+    {
+      "file": "screens/A01/login-after-reset--desktop.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "login-after-reset",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:login-after-reset",
+      "sha256": "72084fc2f7e7abb619fe5c3fd6c2f7771efea286abec8bf065d5af27f2ab4d67"
+    },
+    {
+      "file": "screens/A01/login-after-reset--mobile.png",
+      "screen": "A01",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "login-after-reset",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "auth": false
+      },
+      "action": "auth:login-after-reset",
+      "sha256": "164b7eceac6d06cac76a8470f34d947a9d07feed5fd8ddad3f8540205bb1dbe1"
+    },
+    {
+      "file": "screens/A02/default--desktop.png",
+      "screen": "A02",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "default",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "painel"
+      },
+      "action": null,
+      "sha256": "079fe296704c96d3e4a4d1a04512a71e14a6a4010a3f1cb7a34f44f4ae9c6e72"
+    },
+    {
+      "file": "screens/A02/default--mobile.png",
+      "screen": "A02",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "default",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "painel"
+      },
+      "action": null,
+      "sha256": "98e947943e1f0b4f1892fd6154acd33a8e21ccc81641b8fd9e46f2e16b013cb8"
+    },
+    {
+      "file": "screens/A02/loading--desktop.png",
+      "screen": "A02",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "loading",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "painel",
+        "sim": "loadingPage"
+      },
+      "action": null,
+      "sha256": "2bbc420fe9338ec90dea90a2060cd815490aed29c219eb65cfeda21c85079e78"
+    },
+    {
+      "file": "screens/A02/loading--mobile.png",
+      "screen": "A02",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "loading",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "painel",
+        "sim": "loadingPage"
+      },
+      "action": null,
+      "sha256": "41565783584733c909894c70953db03046121e644c0b29ed23569c2921098246"
+    },
+    {
+      "file": "screens/A02/load-error--desktop.png",
+      "screen": "A02",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "load-error",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "painel",
+        "sim": "listError"
+      },
+      "action": null,
+      "sha256": "c12b757ce14728e8057c1af08ff898d176c89e8338d0df30b64b2116b8b6a059"
+    },
+    {
+      "file": "screens/A02/load-error--mobile.png",
+      "screen": "A02",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "load-error",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "painel",
+        "sim": "listError"
+      },
+      "action": null,
+      "sha256": "1bbcdab7445536e21b13dfd0d687c39016663cb3bc22320989d5b0f555d7b042"
+    },
+    {
+      "file": "screens/A02/empty--desktop.png",
+      "screen": "A02",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "empty",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "painel",
+        "sim": "empty"
+      },
+      "action": null,
+      "sha256": "7c3c71b5f34e0088d6bd9157b04227c63f2859e0da6227c733e1ff3219c83912"
+    },
+    {
+      "file": "screens/A02/empty--mobile.png",
+      "screen": "A02",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "empty",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "painel",
+        "sim": "empty"
+      },
+      "action": null,
+      "sha256": "68f83c92de2bb99b14feb7c0fe3a98c1e41b6033da2f9adba41330069811c458"
+    },
+    {
+      "file": "screens/A02/offline--desktop.png",
+      "screen": "A02",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "offline",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "painel",
+        "sim": "offline"
+      },
+      "action": null,
+      "sha256": "cd3d902ecbdd933487b8dbbb55bdf1be4d114d3b11ef62900517c7fdb62ddab9"
+    },
+    {
+      "file": "screens/A02/offline--mobile.png",
+      "screen": "A02",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "offline",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "painel",
+        "sim": "offline"
+      },
+      "action": null,
+      "sha256": "7e2f7a827c5fb6c1e6618ad27b42d55d2824c347a5416aa4e9fd85c6b50ef2d7"
+    },
+    {
+      "file": "screens/A02/session-loading--desktop.png",
+      "screen": "A02",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "session-loading",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "painel",
+        "sim": "loadingSession"
+      },
+      "action": null,
+      "sha256": "37174c186fa4319b56c054cb6fe27141cba384c7147315967e588b24df544a5b"
+    },
+    {
+      "file": "screens/A02/session-loading--mobile.png",
+      "screen": "A02",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "session-loading",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "painel",
+        "sim": "loadingSession"
+      },
+      "action": null,
+      "sha256": "c03957b4ac9b31a3cadf110ab9210d0ba470c9022b47e9c7ce01db69199dd178"
+    },
+    {
+      "file": "screens/A02/access-denied--desktop.png",
+      "screen": "A02",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "access-denied",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "painel",
+        "sim": "denied"
+      },
+      "action": null,
+      "sha256": "b85baa7af71cffc01ffb908d5507b6ed4d46a20a12c82804f76be47481a06371"
+    },
+    {
+      "file": "screens/A02/access-denied--mobile.png",
+      "screen": "A02",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "access-denied",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "painel",
+        "sim": "denied"
+      },
+      "action": null,
+      "sha256": "bf99179c5e85701b358bc8b41f49e9bee571048695316c3087aec73acd4b3d64"
+    },
+    {
+      "file": "screens/A02/session-expired--desktop.png",
+      "screen": "A02",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "session-expired",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "painel"
+      },
+      "action": "session-expired",
+      "sha256": "1a9d812e13f8bba24c79118ddc71c8db1423d5dd0092effc5d35001d937a8ecf"
+    },
+    {
+      "file": "screens/A02/session-expired--mobile.png",
+      "screen": "A02",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "session-expired",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "painel"
+      },
+      "action": "session-expired",
+      "sha256": "79e8be027794a392fca52f14cbc62da496b1aa1753a4d849c2fd59ccc06ca595"
+    },
+    {
+      "file": "screens/A02/nav-collapsed--desktop.png",
+      "screen": "A02",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "nav-collapsed",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "painel",
+        "collapsed": true
+      },
+      "action": null,
+      "sha256": "b23124fed8e76f8772c18d743daf346dedd117e9b346b3c56000a40c65f48cde"
+    },
+    {
+      "file": "screens/A02/nav-drawer--mobile.png",
+      "screen": "A02",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "nav-drawer",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "painel"
+      },
+      "action": "drawer",
+      "sha256": "5bc5e04a0751633bf48d9f63e5e24e46806c9fbcec30003d23551f111e2bc8e5"
+    },
+    {
+      "file": "screens/A02/user-menu--desktop.png",
+      "screen": "A02",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "user-menu",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "painel"
+      },
+      "action": "user-menu",
+      "sha256": "e9511f8ee40e7368a39b400e6c6e924a30bf79fcdf9d7a1cd77111313e6dd895"
+    },
+    {
+      "file": "screens/A03/default--desktop.png",
+      "screen": "A03",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "default",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcionarios"
+      },
+      "action": null,
+      "sha256": "5adc812f25a6fde5c11793eba054e18a1938317d226e83a3b79a4f19eba5c0d4"
+    },
+    {
+      "file": "screens/A03/default--mobile.png",
+      "screen": "A03",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "default",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcionarios"
+      },
+      "action": null,
+      "sha256": "6a16b8df675a9870ed52946c17d0ee4abfea993dc7c5d17d7b359b472662a256"
+    },
+    {
+      "file": "screens/A03/page-2--desktop.png",
+      "screen": "A03",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "page-2",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcionarios",
+        "filters": {
+          "pg": 2
+        }
+      },
+      "action": null,
+      "sha256": "832988ada7974c3e9659ae8eb3f6e03f245d3da044eb7bae0d59bdc77c952c03"
+    },
+    {
+      "file": "screens/A03/page-2--mobile.png",
+      "screen": "A03",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "page-2",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcionarios",
+        "filters": {
+          "pg": 2
+        }
+      },
+      "action": null,
+      "sha256": "15982d7104ad0e19d2e2932c46797829c9942e812d4fa1042e6e18677ac790c3"
+    },
+    {
+      "file": "screens/A03/filtered-no-pin--desktop.png",
+      "screen": "A03",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "filtered-no-pin",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcionarios",
+        "filters": {
+          "st": "ativos",
+          "pin": "sem"
+        }
+      },
+      "action": null,
+      "sha256": "b8366f3be63f854cbe2441166a187fb1bd4c561f1701f9be7a8205c83bc216a7"
+    },
+    {
+      "file": "screens/A03/filtered-no-pin--mobile.png",
+      "screen": "A03",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "filtered-no-pin",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcionarios",
+        "filters": {
+          "st": "ativos",
+          "pin": "sem"
+        }
+      },
+      "action": null,
+      "sha256": "e89376cd716938cf2147c5bc9ed6ba8899b99bc25160f85c424f21bb26fbffec"
+    },
+    {
+      "file": "screens/A03/no-results--desktop.png",
+      "screen": "A03",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "no-results",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcionarios",
+        "filters": {
+          "q": "zzz"
+        }
+      },
+      "action": null,
+      "sha256": "70b916d5b6c6aae88802ef18c2b356f35041bff6e49c02bd087a4cb863a9d717"
+    },
+    {
+      "file": "screens/A03/no-results--mobile.png",
+      "screen": "A03",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "no-results",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcionarios",
+        "filters": {
+          "q": "zzz"
+        }
+      },
+      "action": null,
+      "sha256": "59c9d0c357b2a21693bc1c99a35c1c45ce0ce9e31dafc1e9e9d9c91406d04a1c"
+    },
+    {
+      "file": "screens/A03/empty--desktop.png",
+      "screen": "A03",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "empty",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcionarios",
+        "sim": "empty"
+      },
+      "action": null,
+      "sha256": "e6cc346b235f25e393d10f8ee0be1c5e1be553873886cb845798e13280f5639f"
+    },
+    {
+      "file": "screens/A03/empty--mobile.png",
+      "screen": "A03",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "empty",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcionarios",
+        "sim": "empty"
+      },
+      "action": null,
+      "sha256": "59240fef492f95c32908b42ca4cf872b36748832a1f90c6a2567819851f79502"
+    },
+    {
+      "file": "screens/A03/loading--desktop.png",
+      "screen": "A03",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "loading",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcionarios",
+        "sim": "loadingPage"
+      },
+      "action": null,
+      "sha256": "47109f0e97fdc075c72c72b3cca78f14b505c26f736d92fbe390f641b11475f2"
+    },
+    {
+      "file": "screens/A03/loading--mobile.png",
+      "screen": "A03",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "loading",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcionarios",
+        "sim": "loadingPage"
+      },
+      "action": null,
+      "sha256": "84b8d1092b8b816e50024b80931d5d665af12fd1b954434f3dbc15987d3890db"
+    },
+    {
+      "file": "screens/A03/load-error--desktop.png",
+      "screen": "A03",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "load-error",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcionarios",
+        "sim": "listError"
+      },
+      "action": null,
+      "sha256": "ac8ff9e718fe770dfe1fe9fea01d3121dac18817c8e6fcf15b20fc91969b0847"
+    },
+    {
+      "file": "screens/A03/load-error--mobile.png",
+      "screen": "A03",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "load-error",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcionarios",
+        "sim": "listError"
+      },
+      "action": null,
+      "sha256": "7d80c0b0cc620ad33b0ebf09ff2dd2ba5380da9b2f17b000e2bd854eae38311e"
+    },
+    {
+      "file": "screens/A03/no-permission--desktop.png",
+      "screen": "A03",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "no-permission",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcionarios",
+        "sim": "noPerm"
+      },
+      "action": null,
+      "sha256": "91ac6c8649bf8f5b082f4041db27b9fe03ddeec7e6182666240948218108e834"
+    },
+    {
+      "file": "screens/A03/no-permission--mobile.png",
+      "screen": "A03",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "no-permission",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcionarios",
+        "sim": "noPerm"
+      },
+      "action": null,
+      "sha256": "03f955de5d056975d7606d80548844831cf77c4bbe4b4d764076574deccc153c"
+    },
+    {
+      "file": "screens/A03/row-menu--desktop.png",
+      "screen": "A03",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "row-menu",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcionarios"
+      },
+      "action": "emp-row-menu:3",
+      "sha256": "bb022a7f9ec00dbd3b01822892a1ece7d47cedf12039d56eb8bb98d1731891a1"
+    },
+    {
+      "file": "screens/A03/row-menu--mobile.png",
+      "screen": "A03",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "row-menu",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcionarios"
+      },
+      "action": "emp-row-menu:3",
+      "sha256": "4db8f4569a89d6abb63fb9b2eabd9580861419e515b32cb1caf92bf48d9386e5"
+    },
+    {
+      "file": "screens/A04/new-modal--desktop.png",
+      "screen": "A04",
+      "version": "1.0.1",
+      "status": "approved",
+      "state": "new-modal",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcionarios"
+      },
+      "action": "new-employee",
+      "sha256": "22cb53ab15b5b22d47ffbd708db06256d3b42771ad3af073287baa50de8d1680"
+    },
+    {
+      "file": "screens/A04/new-modal--mobile.png",
+      "screen": "A04",
+      "version": "1.0.1",
+      "status": "approved",
+      "state": "new-modal",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcionarios"
+      },
+      "action": "new-employee",
+      "sha256": "9ea928545e9be16d13d055fcdd1ffb1558cd3121348e25c4434767d2a87fbf78"
+    },
+    {
+      "file": "screens/A04/new-invalid--desktop.png",
+      "screen": "A04",
+      "version": "1.0.1",
+      "status": "approved",
+      "state": "new-invalid",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcionarios"
+      },
+      "action": "new-employee-invalid",
+      "sha256": "010c02479f4ba6bfaadc6fede80d0d41c62c6d192e4e6e76c8927a9163f34fa2"
+    },
+    {
+      "file": "screens/A04/new-invalid--mobile.png",
+      "screen": "A04",
+      "version": "1.0.1",
+      "status": "approved",
+      "state": "new-invalid",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcionarios"
+      },
+      "action": "new-employee-invalid",
+      "sha256": "bd8255ad36b26d5a00b4d6d751ffb32adfbe870d35a3c0285d2cec5e16213bdc"
+    },
+    {
+      "file": "screens/A04/created--desktop.png",
+      "screen": "A04",
+      "version": "1.0.1",
+      "status": "approved",
+      "state": "created",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcionarios"
+      },
+      "action": "employee-created",
+      "sha256": "0317bb64dda04dd29967a24f507b624adf6bed6a01e761129eefd8614c3927d4"
+    },
+    {
+      "file": "screens/A04/created--mobile.png",
+      "screen": "A04",
+      "version": "1.0.1",
+      "status": "approved",
+      "state": "created",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcionarios"
+      },
+      "action": "employee-created",
+      "sha256": "5ade1bac0c0ec0c60ec04c6e65d40c5b6b5ea8810c0ce2d734229cbf70540689"
+    },
+    {
+      "file": "screens/A04/detail--desktop.png",
+      "screen": "A04",
+      "version": "1.0.1",
+      "status": "approved",
+      "state": "detail",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcDet",
+        "emp": 3
+      },
+      "action": null,
+      "sha256": "01c84f5707a64bb44c16aa75482751ee84d2ae2a04fafe79f2db075fb0240784"
+    },
+    {
+      "file": "screens/A04/detail--mobile.png",
+      "screen": "A04",
+      "version": "1.0.1",
+      "status": "approved",
+      "state": "detail",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcDet",
+        "emp": 3
+      },
+      "action": null,
+      "sha256": "4687205eccc908f876d28bc19bdb586dcf30a103d82488f12096aef1961459a9"
+    },
+    {
+      "file": "screens/A04/detail-inactive--desktop.png",
+      "screen": "A04",
+      "version": "1.0.1",
+      "status": "approved",
+      "state": "detail-inactive",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcDet",
+        "emp": 11
+      },
+      "action": null,
+      "sha256": "b42fa3bde9168b1c283b1c768062ee910e0cd0aabc9b906b4b1bb4c43aa7b42f"
+    },
+    {
+      "file": "screens/A04/detail-inactive--mobile.png",
+      "screen": "A04",
+      "version": "1.0.1",
+      "status": "approved",
+      "state": "detail-inactive",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcDet",
+        "emp": 11
+      },
+      "action": null,
+      "sha256": "3c0f69ef22594d38e3a0289e208a9a8d8f808ee97b118297fca5262c1ab14f49"
+    },
+    {
+      "file": "screens/A04/detail-no-permission--desktop.png",
+      "screen": "A04",
+      "version": "1.0.1",
+      "status": "approved",
+      "state": "detail-no-permission",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcDet",
+        "emp": 3,
+        "sim": "noPerm"
+      },
+      "action": null,
+      "sha256": "3652c2611ca8788bf552418accc83a3ddc18fbe3791d190249ef869742521909"
+    },
+    {
+      "file": "screens/A04/detail-no-permission--mobile.png",
+      "screen": "A04",
+      "version": "1.0.1",
+      "status": "approved",
+      "state": "detail-no-permission",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcDet",
+        "emp": 3,
+        "sim": "noPerm"
+      },
+      "action": null,
+      "sha256": "6a425c9be9f5d94a08fe689b992673782300988065dea4f037198578d861a7a7"
+    },
+    {
+      "file": "screens/A04/deactivate-confirm--desktop.png",
+      "screen": "A04",
+      "version": "1.0.1",
+      "status": "approved",
+      "state": "deactivate-confirm",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcDet",
+        "emp": 3
+      },
+      "action": "deactivate:3",
+      "sha256": "4f07c0d016e8b3c7b1bc01782cec845c27ce76b32ffbf33f4eeb4cd1f842319a"
+    },
+    {
+      "file": "screens/A04/deactivate-confirm--mobile.png",
+      "screen": "A04",
+      "version": "1.0.1",
+      "status": "approved",
+      "state": "deactivate-confirm",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcDet",
+        "emp": 3
+      },
+      "action": "deactivate:3",
+      "sha256": "1f1143588279f9ab5c9192ff6cdc32dd38490626ae4d86717e36842d6af2bd1d"
+    },
+    {
+      "file": "screens/A05/multiple-roles--desktop.png",
+      "screen": "A05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "multiple-roles",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcDet",
+        "emp": 2
+      },
+      "action": null,
+      "sha256": "a48ed474ae5d2d3f903a47ade50937dd50c6489dd9c8f0cfc42bb9b686f34bb1"
+    },
+    {
+      "file": "screens/A05/multiple-roles--mobile.png",
+      "screen": "A05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "multiple-roles",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcDet",
+        "emp": 2
+      },
+      "action": null,
+      "sha256": "4dfc84b58a30133298ec5f05d2ac83fb4630c1f9c9c4cffaf7aab877e0c57b15"
+    },
+    {
+      "file": "screens/A05/no-role--desktop.png",
+      "screen": "A05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "no-role",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcDet",
+        "emp": 5
+      },
+      "action": null,
+      "sha256": "97ee32cf14f8c0c1b6decca35f0c3e330169e86c6cd226b65d46bbe694455733"
+    },
+    {
+      "file": "screens/A05/no-role--mobile.png",
+      "screen": "A05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "no-role",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcDet",
+        "emp": 5
+      },
+      "action": null,
+      "sha256": "49dddf4afbfda86b6bc90decafd9202be6e9f25dff5a87f4032a3c7ac0d30299"
+    },
+    {
+      "file": "screens/A05/revoke-admin-confirm--desktop.png",
+      "screen": "A05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "revoke-admin-confirm",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcDet",
+        "emp": 1
+      },
+      "action": "revoke-admin-role:1",
+      "sha256": "807f5df3778d2b1367a05aa64e52e8fa9bfd2f9df1053f3c3d5b4f6c80269ecb"
+    },
+    {
+      "file": "screens/A05/revoke-admin-confirm--mobile.png",
+      "screen": "A05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "revoke-admin-confirm",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcDet",
+        "emp": 1
+      },
+      "action": "revoke-admin-role:1",
+      "sha256": "49b3c81e30e3ebde93b94f50fb02c997032f49f4890743899574a43427aa5834"
+    },
+    {
+      "file": "screens/A06/configure--desktop.png",
+      "screen": "A06",
+      "version": "2.0.0",
+      "status": "approved",
+      "state": "configure",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcDet",
+        "emp": 3
+      },
+      "action": "pin:3",
+      "sha256": "148e4deeaf4cb07220282fd5e7a4f9b9a955f3bd69461e2fe39e672d16e4e1b1"
+    },
+    {
+      "file": "screens/A06/configure--mobile.png",
+      "screen": "A06",
+      "version": "2.0.0",
+      "status": "approved",
+      "state": "configure",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcDet",
+        "emp": 3
+      },
+      "action": "pin:3",
+      "sha256": "aead571e6fe2ff29c88bf4980165f5c15358b0e1bc79d8a3bbf0b2b500562956"
+    },
+    {
+      "file": "screens/A06/replace--desktop.png",
+      "screen": "A06",
+      "version": "2.0.0",
+      "status": "approved",
+      "state": "replace",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcDet",
+        "emp": 2
+      },
+      "action": "pin:2",
+      "sha256": "5ba7d0ca377a2830dcb2648f64b98c187fbb6f2f21e61c9452d938d9c6e56e69"
+    },
+    {
+      "file": "screens/A06/replace--mobile.png",
+      "screen": "A06",
+      "version": "2.0.0",
+      "status": "approved",
+      "state": "replace",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcDet",
+        "emp": 2
+      },
+      "action": "pin:2",
+      "sha256": "919b4ed43f2ccb38257d5d8c5810c93aaa561247c880970f99063ea303643771"
+    },
+    {
+      "file": "screens/A06/mismatch--desktop.png",
+      "screen": "A06",
+      "version": "2.0.0",
+      "status": "approved",
+      "state": "mismatch",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "funcDet",
+        "emp": 3
+      },
+      "action": "pin-mismatch:3",
+      "sha256": "efde7f62623950f8f56c1197f2c66bc25279c563aad5ca5de2763fa1114e7272"
+    },
+    {
+      "file": "screens/A06/mismatch--mobile.png",
+      "screen": "A06",
+      "version": "2.0.0",
+      "status": "approved",
+      "state": "mismatch",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "funcDet",
+        "emp": 3
+      },
+      "action": "pin-mismatch:3",
+      "sha256": "017fe427dd4b836567d4d52d0229af5d9f48993afb267cbb430f1847bdd50346"
+    },
+    {
+      "file": "screens/A07/default--desktop.png",
+      "screen": "A07",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "default",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "terminais"
+      },
+      "action": null,
+      "sha256": "cfc8af3e884d71a5e8fbc556443f4d36275a84e20bafc5e2706ad46e76ebd535"
+    },
+    {
+      "file": "screens/A07/default--mobile.png",
+      "screen": "A07",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "default",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "terminais"
+      },
+      "action": null,
+      "sha256": "376c68253f3588e6895cc1ba06582bf6393bf51a96beefa03862552fe6af189b"
+    },
+    {
+      "file": "screens/A07/filtered-pending--desktop.png",
+      "screen": "A07",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "filtered-pending",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "terminais",
+        "tfilters": {
+          "st": "pendente"
+        }
+      },
+      "action": null,
+      "sha256": "257e5784aa8c178ac5607d9b85d7acea9e592c7b166972ec6e1238833f726254"
+    },
+    {
+      "file": "screens/A07/filtered-pending--mobile.png",
+      "screen": "A07",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "filtered-pending",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "terminais",
+        "tfilters": {
+          "st": "pendente"
+        }
+      },
+      "action": null,
+      "sha256": "b3d54b965c29fc2445ed8fc7731cedf35b7c4d4fd7ff708c06c1872c7cb7d280"
+    },
+    {
+      "file": "screens/A07/no-results--desktop.png",
+      "screen": "A07",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "no-results",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "terminais",
+        "tfilters": {
+          "q": "zzz"
+        }
+      },
+      "action": null,
+      "sha256": "404a66041db2e6d7ae75e37d384241be6559cf1d760ebda7290718f9bb67d1f8"
+    },
+    {
+      "file": "screens/A07/no-results--mobile.png",
+      "screen": "A07",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "no-results",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "terminais",
+        "tfilters": {
+          "q": "zzz"
+        }
+      },
+      "action": null,
+      "sha256": "ff256043d7e83f6dcf621843cefc73f1c1ab09adc9913cd2bff403e56c2341fe"
+    },
+    {
+      "file": "screens/A07/empty--desktop.png",
+      "screen": "A07",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "empty",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "terminais",
+        "sim": "empty"
+      },
+      "action": null,
+      "sha256": "68791d3559a7903873928cf296c09b6523562b883be44fce88042fbb72529638"
+    },
+    {
+      "file": "screens/A07/empty--mobile.png",
+      "screen": "A07",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "empty",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "terminais",
+        "sim": "empty"
+      },
+      "action": null,
+      "sha256": "58a73cc59edfd5f6a93e6e1ea97c3ad8f31416565f1bc8b31953547208d8ec9a"
+    },
+    {
+      "file": "screens/A07/loading--desktop.png",
+      "screen": "A07",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "loading",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "terminais",
+        "sim": "loadingPage"
+      },
+      "action": null,
+      "sha256": "ed6454ecd963a138e9df80ffa5f679525aabfee56fa4a2375239f72b5eaacb42"
+    },
+    {
+      "file": "screens/A07/loading--mobile.png",
+      "screen": "A07",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "loading",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "terminais",
+        "sim": "loadingPage"
+      },
+      "action": null,
+      "sha256": "09c16a133dcaa3ccd702333d0f4e483acbbb6668029ef9bdb086e019e38e2bcb"
+    },
+    {
+      "file": "screens/A07/row-menu--desktop.png",
+      "screen": "A07",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "row-menu",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "terminais"
+      },
+      "action": "trm-row-menu:4",
+      "sha256": "013a5ff3807eea158330f22a6d1dc2550e0b6ccd446be7aa3442f04fdebde6c0"
+    },
+    {
+      "file": "screens/A07/row-menu--mobile.png",
+      "screen": "A07",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "row-menu",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "terminais"
+      },
+      "action": "trm-row-menu:4",
+      "sha256": "95092e25d07e2bbc7176aea3805c61745d54059b726c6c1536e25cb572bd9193"
+    },
+    {
+      "file": "screens/A08/new-modal--desktop.png",
+      "screen": "A08",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "new-modal",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "terminais"
+      },
+      "action": "new-terminal",
+      "sha256": "1c76872f322c5d96acbdf16e45cb39014729bcd258476be6b662a7d95f517e1a"
+    },
+    {
+      "file": "screens/A08/new-modal--mobile.png",
+      "screen": "A08",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "new-modal",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "terminais"
+      },
+      "action": "new-terminal",
+      "sha256": "266eba75309e97313eb359d95532c0d62e96068b23430ca72db1e684da00b219"
+    },
+    {
+      "file": "screens/A08/created-code--desktop.png",
+      "screen": "A08",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "created-code",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "terminais"
+      },
+      "action": "terminal-created",
+      "sha256": "805461b728838594c09e5d27b233d2dd0a5e2f0666893e78658320e9e6ee27bd"
+    },
+    {
+      "file": "screens/A08/created-code--mobile.png",
+      "screen": "A08",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "created-code",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "terminais"
+      },
+      "action": "terminal-created",
+      "sha256": "bc3abc556288f4233a77a7fcb613d35d6fba6e8de62d47c39ac5e77e40354caa"
+    },
+    {
+      "file": "screens/A08/pending--desktop.png",
+      "screen": "A08",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "pending",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "trmDet",
+        "trm": 4
+      },
+      "action": null,
+      "sha256": "39ef4d589736ba4743cbdcc597fd3ebfe806e12e1941fa2c0e6dc24cf448bfd3"
+    },
+    {
+      "file": "screens/A08/pending--mobile.png",
+      "screen": "A08",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "pending",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "trmDet",
+        "trm": 4
+      },
+      "action": null,
+      "sha256": "fa6a7deca244d8c684b2222de8b90fa21da84890b8585e69c00444dec32b1780"
+    },
+    {
+      "file": "screens/A08/active--desktop.png",
+      "screen": "A08",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "active",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "trmDet",
+        "trm": 1
+      },
+      "action": null,
+      "sha256": "88b1db746a0014fb1fcfdd8f2802c40d34dbefece9239e72ff129b53133e74b8"
+    },
+    {
+      "file": "screens/A08/active--mobile.png",
+      "screen": "A08",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "active",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "trmDet",
+        "trm": 1
+      },
+      "action": null,
+      "sha256": "cf019ea539aebe109ce49e8b9be3b3acce66511c7d2ed9725b27403b7fc59c8d"
+    },
+    {
+      "file": "screens/A08/revoked--desktop.png",
+      "screen": "A08",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "revoked",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "trmDet",
+        "trm": 5
+      },
+      "action": null,
+      "sha256": "871e8745f2c43997f65e68832c2a35b8be8671b37afe4506839b84f37bc70ecc"
+    },
+    {
+      "file": "screens/A08/revoked--mobile.png",
+      "screen": "A08",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "revoked",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "trmDet",
+        "trm": 5
+      },
+      "action": null,
+      "sha256": "b6cd3792f150dee767ccfa1f90a346f6567b000dc2f93737eb1764e0ffc758ee"
+    },
+    {
+      "file": "screens/A08/revoke-confirm--desktop.png",
+      "screen": "A08",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "revoke-confirm",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "trmDet",
+        "trm": 1
+      },
+      "action": "revoke-ack:1",
+      "sha256": "d34a1e82f54b6470fb2bd317749367f3cbfdc4dd627a0e7163e2acda0eb0d2be"
+    },
+    {
+      "file": "screens/A08/revoke-confirm--mobile.png",
+      "screen": "A08",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "revoke-confirm",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "trmDet",
+        "trm": 1
+      },
+      "action": "revoke-ack:1",
+      "sha256": "8ab83c9284dc6a712baa2434f37a76a455d575dbea6a5a40365e24cf16c1cbb5"
+    }
+  ]
+}

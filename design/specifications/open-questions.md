@@ -1,0 +1,45 @@
+# Pendências técnicas e decisões em aberto
+
+Cada item abaixo aparece no protótipo como etiqueta roxa “Pendência técnica”. **Não implementar uma suposição para fechar estes pontos.** O coordenador deve abrir uma tarefa de alinhamento com o backend ou com o responsável de produto.
+
+| ID | Tema | Onde aparece | O que o design assume hoje | Precisa de |
+|---|---|---|---|---|
+| OQ-01 | API de listagem de funcionários (campos, ordenação, filtros, paginação) | A03 | Lista com nome, status, papéis e PIN; filtros no cliente; 8 por página | Endpoint e contrato |
+| OQ-02 | Edição do nome do funcionário | A04 | Botão “Editar nome” desabilitado | Endpoint |
+| OQ-03 | Outros campos de cadastro do funcionário | A04 | Só nome | Definição de produto |
+| OQ-04 | Status inicial do funcionário criado | A04 | Nasce **Ativo** | Confirmação no backend |
+| OQ-05 | Funções de cada papel; papéis cumulativos ou exclusivos | A05 | Cumulativos, sem hierarquia (um interruptor por papel) | Regra de negócio |
+| OQ-06 | Política do PIN: tamanho, tentativas, bloqueio, redefinição | A06, T03 | De 4 a 6 dígitos numéricos; sem bloqueio desenhado | Contrato do backend |
+| OQ-07 | API de listagem e detalhe de terminais | A07, A08 | Nome, status e identificação resumida | Endpoint |
+| OQ-08 | Status “Aguardando ativação” do terminal | A07, A08, A02 | Existe entre “criado” e “ativo” | Confirmação no backend |
+| OQ-09 | Formato, validade e reemissão do código de ativação | A08, T01 | 64 caracteres hexadecimais, exibidos uma única vez, sem reemissão (se o código se perder, é preciso revogar e recadastrar) | Contrato HTTP |
+| OQ-10 | Endereço do app do terminal | A08 | Texto genérico “Jeito Gostoso Terminal” | URL definitiva |
+| OQ-11 | Edição de nome e datas de uso de terminal | A08 | Não exibidos | Decisão de produto |
+| OQ-12 | Identidade visual: marca do restaurante ou do software | todas | Identidade própria; troca só por tokens e SVG | Decisão de produto |
+| OQ-13 | Recuperação de senha no login | A01 | Fora do escopo até o fluxo existir | Decisão de produto |
+
+### Novas pendências levantadas com a A01 (06/12/2026)
+
+| ID | Tema | Onde aparece | O que o design assume hoje | Precisa de |
+|---|---|---|---|---|
+| OQ-14 | Prefixo da API: `docs/migration/admin-authorization.md` cita `/api/v1/admin/me`, mas `backend/src/main.ts` não define prefixo global | A01, todas as chamadas | Rotas `admin/me`, `auth/me` sem prefixo definido | Confirmação no backend |
+| OQ-15 | Política de senha (mínimo, composição, senhas vazadas) no Supabase Auth | A01 (nova senha) | Mínimo provisório de 8 caracteres | Configuração do Supabase + decisão de segurança |
+| OQ-16 | Link de recuperação: validade, URL de retorno (redirect) para a tela de nova senha, modelo de e-mail em pt-BR, intervalo de reenvio | A01 | “Tempo limitado”, uso único, reenvio livre com resposta neutra | Configuração do Supabase Auth |
+| OQ-17 | Limite de tentativas de login, bloqueio e mensagem para HTTP 429 | A01 | Mensagem “Muitas tentativas. Aguarde alguns minutos e tente de novo.” | Definição técnica/segurança |
+
+## Decisões de produto aprovadas (06/12/2026)
+
+- **OQ-03 — Cadastro de funcionários:** somente nome. Não acrescentar outros campos obrigatórios ou opcionais sem nova aprovação.
+- **OQ-06 — PIN:** exatamente **4 dígitos numéricos**. Tentativas, bloqueio e redefinição permanecem pendentes de definição técnica/segurança; o backend deve ser verificado e adequado antes de liberar o fluxo.
+- **OQ-11 — Terminais:** **não permitir renomear** depois do cadastro. A decisão sobre exibir datas de uso continua pendente.
+- **OQ-12 — Identidade visual:** manter a identidade própria criada pelo Claude, incluindo tokens e componentes aprovados.
+- **OQ-13 — Login:** incluir **recuperação de senha por e-mail**. O fluxo de implementação deve ser definido e testado, sem presumir que já existe.
+- **PR-01 — Ativação por QR Code:** **aprovada**, mantendo também a digitação manual do código. QR Code deve transportar o mesmo código e seguir as mesmas regras de validade, sigilo e autorização do fluxo manual.
+
+Essas decisões são a fonte de verdade para o coordenador. As linhas da tabela inicial registram hipóteses históricas do protótipo e **não prevalecem** sobre as decisões acima. Antes da implementação, atualizar as especificações e o manifesto quando necessário, preservando a aprovação visual das telas e submetendo alterações de fluxo à validação.
+
+## Propostas fora do escopo do briefing (aguardando aprovação)
+
+| ID | Proposta | Motivo |
+|---|---|---|
+| PR-01 | **APROVADA:** QR code com o código de ativação, lido pela câmera do terminal, além da entrada manual | Implementar com validação equivalente ao código manual |

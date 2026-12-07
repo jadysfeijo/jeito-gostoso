@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-version="0.9.0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeito Gostoso · Protótipo</title>
+<!-- Protótipo de DESIGN (não é a aplicação de produção). Sem backend, sem autenticação real, dados fictícios fixos. -->
+<link rel="stylesheet" href="styles/fonts.css">
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/prototype-shell.css">
+<link rel="stylesheet" href="styles/ds-page.css">
+<link rel="stylesheet" href="styles/components.css">
+<link rel="stylesheet" href="styles/app.css">
+<link rel="stylesheet" href="styles/terminal.css">
+<link rel="stylesheet" href="styles/auth.css">
+</head>
+<body>
+<!-- ============ BARRA DO PROTÓTIPO (fora do produto) ============ -->
+<header class="pbar" aria-label="Controles do protótipo">
+  <span class="tag"><b>Jeito Gostoso</b> · Protótipo de design · v0.9.0</span>
+  <div class="seg" role="group" aria-label="Seção">
+    <button type="button" data-view="ds" aria-pressed="true"><i data-i="palette" data-s="16"></i>Design System</button>
+    <button type="button" data-view="app" aria-pressed="false"><i data-i="layout" data-s="16"></i>App administrativo</button>
+  </div>
+  <span class="grow"></span>
+  <div class="ctl app-only">
+    <div class="seg" role="group" aria-label="Viewport">
+      <button type="button" data-vp="desktop" aria-pressed="true"><i data-i="monitor" data-s="16"></i>Desktop</button>
+      <button type="button" data-vp="tablet" aria-pressed="false"><i data-i="tablet" data-s="16"></i>Tablet</button>
+      <button type="button" data-vp="mobile" aria-pressed="false"><i data-i="phone" data-s="16"></i>Mobile</button>
+    </div>
+    <label for="simSel">Simular
+      <select id="simSel">
+        <option value="normal">Normal</option>
+        <option value="loggedOut">Sem sessão (tela de login)</option>
+        <option value="authDown">Verificação de acesso indisponível (503)</option>
+        <option value="loadingSession">Carregando sessão</option>
+        <option value="loadingPage">Carregando conteúdo</option>
+        <option value="listError">Erro ao carregar dados</option>
+        <option value="empty">Primeiro acesso (sem cadastros)</option>
+        <option value="saveFail">Falha ao salvar alterações</option>
+        <option value="noPerm">Sem permissão para alterar</option>
+        <option value="offline">Sem conexão</option>
+        <option value="expired">Sessão expirada</option>
+        <option value="denied">Acesso negado</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="soonChk" checked> Menus “Em breve”</label>
+    <label><input type="checkbox" id="depChk" checked> Pendências técnicas</label>
+  </div>
+</header>
+
+<!-- ============ DESIGN SYSTEM ============ -->
+
+<div id="ds">
+  <nav class="toc" aria-label="Seções do Design System">
+    <b>Foundations</b>
+    <button type="button" data-go="s-id" class="on">Identidade</button>
+    <button type="button" data-go="s-cor">Cores</button>
+    <button type="button" data-go="s-tip">Tipografia</button>
+    <button type="button" data-go="s-esp">Espaço, grid e ícones</button>
+    <button type="button" data-go="s-lay">Layout do painel</button>
+    <b style="margin-top:12px">Components</b>
+    <button type="button" data-go="s-btn">Botões</button>
+    <button type="button" data-go="s-form">Campos</button>
+    <button type="button" data-go="s-sel">Seleção</button>
+    <button type="button" data-go="s-badge">Badges</button>
+    <button type="button" data-go="s-card">Cards</button>
+    <button type="button" data-go="s-tbl">Tabela e paginação</button>
+    <button type="button" data-go="s-fb">Feedback</button>
+    <button type="button" data-go="s-modal">Modais</button>
+    <b style="margin-top:12px">Terminal</b>
+    <button type="button" data-go="s-term">Experiência do terminal</button>
+  </nav>
+
+  <main id="dsMain">
+    <!-- IDENTIDADE -->
+    <section class="sec" id="s-id">
+      <div class="hero">
+        <div class="brandbox">
+          <svg class="shelves" width="360" height="260" viewBox="0 0 360 260" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="10"><path d="M10 80h340M10 170h340M10 250h340"/></g><g fill="#fff"><rect x="40" y="20" width="60" height="55" rx="8"/><rect x="115" y="35" width="45" height="40" rx="8"/><rect x="175" y="10" width="70" height="65" rx="8"/><rect x="60" y="110" width="80" height="55" rx="8"/><rect x="160" y="125" width="40" height="40" rx="8"/><rect x="215" y="100" width="65" height="65" rx="8"/><rect x="30" y="200" width="55" height="45" rx="8"/><rect x="100" y="190" width="90" height="55" rx="8"/></g></svg>
+          <div style="display:flex;align-items:center;gap:12px;position:relative"><span id="logoHero"></span><span style="font-weight:700;font-size:18px">Jeito Gostoso <span style="font-weight:500;color:var(--g200)">Estoque</span></span></div>
+          <div style="position:relative">
+            <h1>Cozinha organizada, estoque sob controle.</h1>
+            <p style="margin-top:14px">Identidade própria do software, que pode receber a marca do restaurante depois: basta trocar os tokens de cor e o logotipo.</p>
+          </div>
+        </div>
+        <div>
+          <div class="logos">
+            <div><span id="logoA"></span></div>
+            <div class="dk"><span id="logoB"></span></div>
+            <div><span id="logoC"></span></div>
+          </div>
+          <div class="row" style="justify-content:space-between;margin-top:6px"><small style="font-size:12px;color:var(--text-3)">Horizontal · fundo claro</small><small style="font-size:12px;color:var(--text-3)">Fundo escuro</small><small style="font-size:12px;color:var(--text-3)">Símbolo</small></div>
+          <div class="princ">
+            <div><h3>Claro antes de bonito</h3><p>Rótulos sem ambiguidade e um único destaque por tela.</p></div>
+            <div><h3>Poucos passos</h3><p>Ações frequentes a um clique da tela inicial.</p></div>
+            <div><h3>Estado sempre visível</h3><p>Ícone e texto junto com a cor, nunca só a cor.</p></div>
+            <div><h3>Admin calmo, terminal direto</h3><p>Admin claro e denso; terminal escuro, grande e tocável.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="note"><b>Conceito.</b> O verde manjericão transmite frescor e “está tudo certo”. O açafrão traz o calor da cozinha e aparece pouco (destaques e “Em breve”). Os neutros quentes lembram papel de etiqueta e inox. O símbolo é uma tigela com um sinal de conferido.</div>
+    </section>
+
+    <!-- CORES -->
+    <section class="sec" id="s-cor">
+      <h2>Cores</h2>
+      <p class="lead">Primária para ações e seleção, neutros para estrutura e cores semânticas só para estados. Todas as combinações de texto passam no contraste WCAG AA (4,5:1).</p>
+      <div class="sub">Primária · Manjericão</div>
+      <div class="ramp" id="rampG"></div>
+      <div class="sub">Neutros quentes</div>
+      <div class="ramp" id="rampN"></div>
+      <div class="sub">Acento · Açafrão (uso restrito)</div>
+      <div class="ramp r5" id="rampA"></div>
+      <div class="sub">Semânticas: sempre com ícone e texto</div>
+      <div class="sem" id="semBox"></div>
+      <div class="sub">Tokens de uso (aliases)</div>
+      <div class="panel" style="padding:8px 16px;overflow-x:auto">
+        <table class="tokens"><thead><tr><th>Token</th><th>Valor</th><th>Uso</th></tr></thead><tbody id="aliasBody"></tbody></table>
+      </div>
+    </section>
+
+    <!-- TIPOGRAFIA -->
+    <section class="sec" id="s-tip">
+      <h2>Tipografia</h2>
+      <p class="lead">Plus Jakarta Sans (Google Fonts, licença OFL) para toda a interface: legível em tamanhos pequenos e com personalidade nos títulos. JetBrains Mono (OFL) para códigos de terminal, identificadores e PIN mascarado. Números da interface usam algarismos tabulares.</p>
+      <div class="panel tscale">
+        <div><small>Display · 32/40 · 700</small><span style="font-size:32px;line-height:40px;font-weight:700;letter-spacing:-.02em">Painel administrativo</span></div>
+        <div><small>H1 · 24/32 · 700</small><span style="font-size:24px;line-height:32px;font-weight:700;letter-spacing:-.01em">Funcionários</span></div>
+        <div><small>H2 · 20/28 · 600</small><span style="font-size:20px;line-height:28px;font-weight:600">Pendências de configuração</span></div>
+        <div><small>H3 · 16/24 · 600</small><span style="font-size:16px;line-height:24px;font-weight:600">Permissões do funcionário</span></div>
+        <div><small>Body · 15/24 · 400</small><span>Sem PIN, o funcionário não consegue confirmar operações no terminal.</span></div>
+        <div><small>Small · 13/20 · 500</small><span style="font-size:13px;line-height:20px;font-weight:500;color:var(--text-2)">Atualizado há 2 minutos</span></div>
+        <div><small>Mono · 13/20 · 500</small><span class="mono">trm_8f2a…c41 · ••••</span></div>
+        <div><small>Terminal · 18 → 40</small><span style="font-size:18px">Texto base do terminal 18 px; títulos 28 px; teclado numérico 32–40 px</span></div>
+      </div>
+    </section>
+
+    <!-- ESPAÇO -->
+    <section class="sec" id="s-esp">
+      <h2>Espaço, grid e ícones</h2>
+      <p class="lead">Base de 4 px. Desktop de referência com 1440 px, conteúdo com até 1200 px e grid de 12 colunas (gutter de 24 px). Tablet com 8 colunas, mobile (390 px) com 4 colunas e margens de 16 px.</p>
+      <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+        <div class="panel"><div class="space" id="spaceBox"></div></div>
+        <div class="panel" style="font-size:14px">
+          <table class="tokens"><thead><tr><th>Breakpoint</th><th>Largura</th><th>Navegação</th></tr></thead><tbody>
+            <tr><td>Mobile</td><td class="mono">&lt; 640</td><td>Menu em gaveta, tabelas viram cards, modais viram bottom sheet</td></tr>
+            <tr><td>Tablet</td><td class="mono">640–1023</td><td>Menu em trilho de ícones; gaveta ao expandir</td></tr>
+            <tr><td>Desktop</td><td class="mono">≥ 1024</td><td>Menu lateral fixo, recolhível</td></tr>
+          </tbody></table>
+          <table class="tokens" style="margin-top:12px"><thead><tr><th>Raio</th><th>Sombra</th></tr></thead><tbody>
+            <tr><td class="mono">sm 6 · md 8 · lg 12 · xl 16</td><td class="mono">sm · md · lg (modais)</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+      <div class="sub">Ícones: traço de 2 px, 16/20/24 px, estilo Lucide (licença ISC; em Angular use <span class="mono">lucide-angular</span>)</div>
+      <div class="icons" id="iconGrid"></div>
+    </section>
+
+    <!-- LAYOUT DO PAINEL -->
+    <section class="sec" id="s-lay">
+      <h2>Layout do painel</h2>
+      <p class="lead">O painel segue uma ordem fixa de regiões. A faixa de indicadores já tem lugar reservado e fica vazia até os módulos de estoque, validade e movimentações existirem com dados reais, sem números de enfeite.</p>
+      <div class="lay">
+        <div class="r">Cabeçalho da página: título, saudação e ações</div>
+        <div class="r fut"><span>Indicadores (reservado)</span><small>Estoque, validade e movimentações. De 1 a 4 cards da mesma altura, todos com fonte de dados. Hoje não é renderizada.</small></div>
+        <div class="r2"><div class="r">Atalho: Funcionários</div><div class="r">Atalho: Terminais</div></div>
+        <div class="r3"><div class="r tall">Pendências de configuração (contagem por ocorrência)</div><div class="r">Status dos terminais</div></div>
+      </div>
+      <div class="note"><b>Responsividade.</b> Os pontos de quebra olham a largura da área de conteúdo (container query), não a da janela. Por isso o layout se comporta igual com o menu aberto ou recolhido. Abaixo de 900 px, Pendências e Terminais ficam empilhados; abaixo de 640 px, os atalhos também empilham e as ações passam a ocupar a largura toda. Os cards de uma mesma linha se alinham pelo topo e não esticam para preencher espaço vazio.</div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ COMPONENTES ============ -->
+
+<div id="dsComps" style="max-width:1320px;margin:0 auto;padding:0 24px 80px"></div>
+
+<!-- ============ APP ============ -->
+
+<div id="stage"><div class="device" id="device" data-bp="d"></div></div>
+
+<!-- ============ TERMINAL (escopo de tokens) ============ -->
+
+<div class="toasts" id="toastsDS" role="status" aria-live="polite"></div>
+
+<script src="js/fixtures.js"></script>
+<script src="js/data.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/brand.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/ds-page.js"></script>
+<script src="js/app-core.js"></script>
+<script src="js/screen-dashboard.js"></script>
+<script src="js/screen-employees.js"></script>
+<script src="vendor/qrcode-generator.js"></script>
+<script src="js/screen-terminals.js"></script>
+<script src="js/screen-auth.js"></script>
+<script src="js/app-render.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+# Changelog
+
+Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
+
+## [0.9.0] · 2026-12-06 · A01 aprovada
+
+### Status
+- **A01 Login administrativo e recuperação de senha 1.0.0** → **aprovada**. Fluxo **F01** aprovado.
+- Todo o painel administrativo do Módulo 1 (A01–A08) está aprovado. Faltam as telas do terminal (T01–T03).
+- Pendências OQ-14 a OQ-17 seguem abertas e devem virar tarefas de alinhamento, não suposições.
+
+## [0.8.0] · 2026-12-06 · A01 Login (em revisão)
+
+### Adicionado
+- **A01 Login administrativo e recuperação de senha 1.0.0** (em revisão): login, validação, mostrar/ocultar senha, autenticando, sucesso, credenciais incorretas, acesso negado (403), falha de conexão, verificação indisponível (503), retorno após sessão expirada, saída; recuperação por e-mail com confirmação neutra, nova senha, senhas divergentes, link inválido ou expirado e senha alterada.
+- Comportamento baseado nos contratos existentes: Supabase Auth no cliente + `GET admin/me` (200/401/403/503). Nenhum endpoint novo.
+- Proteção de rotas com retorno ao destino; sair, sessão expirada e “Sair e entrar com outra conta” agora levam ao login no protótipo, como já previa a spec de A02 (sem mudança visual em telas aprovadas).
+- 41 referências novas em `screens/A01/` (desktop, mobile e o login padrão em tablet), estados `loggedOut` e `authDown` no simulador, ação `auth:<estado>`, testids `auth.*`, pendências OQ-14 a OQ-17.
+
+## [0.7.0] · 2026-12-06 · A08 v1.1.0 aprovada
+
+### Status
+- **A08 Terminal: cadastro, detalhe e revogação 1.1.0** (ativação por QR Code + digitação) → **aprovada**. Todo o lado admin do Módulo 1 (A02–A08) está aprovado.
+- F04 segue em revisão até a ativação no dispositivo (T01).
+
+## [0.6.0] · 2026-12-06 · Decisões de produto aplicadas
+
+Fonte: `specifications/open-questions.md`, seção “Decisões de produto aprovadas (06/12/2026)”.
+
+### Alterado
+- **A06 PIN 2.0.0** (aprovado): exatamente 4 dígitos numéricos (OQ-06). Campos com `maxlength=4`, mensagem “O PIN precisa ter 4 números.”, novo critério A06-AC07.
+- **A04 1.0.1**: cadastro só com nome, sem novos campos (OQ-03).
+- **A08 1.1.0 → em revisão**: ativação por **QR Code** junto da digitação manual (PR-01). QR gerado localmente (biblioteca `qrcode-generator`, MIT, em `prototypes/vendor/`) com o mesmo código; some junto com ele. Terminal não pode ser renomeado (OQ-11). Novos critérios A08-AC07 a AC09 e testid `trm-detail.qr`.
+- DS-FOUNDATIONS 1.2.1: identidade própria confirmada (OQ-12). DS-COMPONENTS 1.1.1 e T-COMPONENTS 0.1.1: teclado do terminal com 4 dígitos fixos.
+- Planejados: A01 com recuperação de senha por e-mail (OQ-13); T01 com leitura de QR e digitação.
+
+## [0.5.0] · 2026-12-06 · Etapa 2: Terminais (admin) aprovada
+
+### Status
+- A07 Terminais: listagem 1.0.0 e A08 Terminal: cadastro, detalhe e revogação 1.0.0 → **aprovados**.
+- F04 continua em revisão: falta a ativação no dispositivo (T01).
+- Pendências técnicas OQ-07 a OQ-11 seguem abertas e devem virar tarefas de alinhamento, não suposições.
+
+## [0.4.0] · 2026-12-04
+
+### Adicionado
+- Estrutura versionável: `manifest.json` + JSON Schema, `design-system/tokens.json` (DTCG), `specifications/fixtures.json`, specs por tela com critérios de aceite, catálogo de `data-testid`, pendências técnicas (OQ-01…OQ-13).
+- Protótipo dividido em arquivos (`styles/`, `js/`), fontes locais (OFL), modo captura `?embed=1`, parâmetros de URL e API `window.JG`.
+- Ferramentas: `build` (tokens e fixtures), `serve`, `capture` (88 referências desktop/mobile + `screens.lock.json`), `validate`, `check`.
+- Workflow de CI `design-check.yml`.
+- Referências de `screens/` geradas dentro da imagem de CI `mcr.microsoft.com/playwright:v1.63.0-noble` (Chromium 153). É a base oficial; regerar sempre nesse ambiente.
+
+### Status
+- A07 Terminais: listagem 1.0.0 e A08 Terminal: cadastro/detalhe 1.0.0 → **em revisão**.
+
+## [0.3.0] · 2026-12-04 · Etapa 2: Funcionários aprovada
+
+### Adicionado
+- A03 Listagem, A04 Cadastro e detalhe, A05 Permissões, A06 PIN (fluxos F02, F03) → **aprovados**.
+- Estados simulados: falha ao salvar, erro ao carregar, sem permissão.
+
+## [0.2.0] · 2026-12-04 · Etapa 1 aprovada com ajustes
+
+### Alterado
+- A02 Painel 1.1.0: removida a seção “Próximos módulos”; o contador de pendências passa a somar **ocorrências** (ex.: 3 + 1 + 1 = 5); região reservada para indicadores futuros; cards alinhados pelo topo; breakpoints por largura de conteúdo.
+
+### Status
+- DS-FOUNDATIONS, DS-COMPONENTS, A02 → **aprovados**.
+
+## [0.1.0] · 2026-12-04 · Etapa 1 (proposta)
+
+- Identidade visual, paleta, tipografia, componentes, shell administrativo e painel.

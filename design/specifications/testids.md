@@ -1,0 +1,110 @@
+# Catálogo de `data-testid`
+
+Contrato entre design, implementação e QA. A implementação Angular **deve** expor os mesmos `data-testid` nos elementos equivalentes, para que os testes automatizados rodem igual no protótipo e no produto. `npm run validate` garante que todo id citado nas specs existe no protótipo.
+
+Convenção: `<área>.<elemento>`, em minúsculas e com hífen. Atributos auxiliares (`data-id`, `data-key`, `data-kind`, `data-count`, `data-value`, `data-status`, `data-type`) carregam o valor que o teste precisa verificar.
+
+## Login e recuperação (A01)
+
+| testid | Elemento |
+|---|---|
+| `auth.screen` | Tela de autenticação (`data-view`: `login`, `forgot`, `sent`, `reset`, `invalid`, `done`) |
+| `auth.alert` | Alerta do login (`data-kind`: `invalid`, `network`, `unavailable`, `expired`, `loggedOut`, `resetDone`) |
+| `auth.email` / `auth.password` / `auth.password-toggle` | Campos do login e mostrar/ocultar |
+| `auth.forgot-link` / `auth.submit` | Esqueci minha senha / Entrar |
+| `auth.back-to-login` | Voltar para o login |
+| `auth.forgot-email` / `auth.forgot-submit` / `auth.forgot-alert` | Recuperar senha |
+| `auth.forgot-sent` / `auth.resend` | Confirmação neutra / Enviar de novo |
+| `auth.new-password` / `auth.confirm-password` (+ `-toggle`) / `auth.reset-submit` / `auth.reset-alert` | Criar nova senha |
+| `auth.reset-invalid` / `auth.request-new-link` | Link inválido ou expirado |
+| `auth.reset-done` / `auth.go-to-login` | Senha alterada |
+| `proto.box` `proto.fill-admin` `proto.open-reset-link` `proto.open-expired-link` | **Só no protótipo.** Não implementar |
+
+## Shell (A02)
+
+| testid | Elemento |
+|---|---|
+| `shell.sidebar` | Menu lateral (ausente abaixo de 640px, exceto dentro da gaveta) |
+| `nav.<key>` | Item de menu. `key`: `painel`, `funcionarios`, `terminais`. Item atual tem `aria-current="page"` |
+| `shell.collapse` | Recolher/expandir menu (só desktop) |
+| `shell.logout` | Sair, no rodapé do menu |
+| `shell.header` | Cabeçalho |
+| `shell.menu-toggle` | Botão ☰ (tablet e mobile) |
+| `shell.breadcrumb` | Trilha de navegação (oculta abaixo de 640px) |
+| `shell.user-menu` | Botão do usuário (`aria-expanded`) |
+| `shell.user-menu.logout` | “Sair” no menu do usuário |
+| `shell.offline-banner` | Banner sem conexão |
+| `state.session-loading` | Tela “Verificando sua sessão…” |
+| `state.access-denied` | Tela “Acesso não autorizado” |
+| `state.loading` | Skeleton de conteúdo |
+| `state.load-error` | Erro de carregamento com “Tentar de novo” |
+| `state.read-only` | Alerta “Somente consulta” |
+
+## Painel (A02)
+
+| testid | Elemento |
+|---|---|
+| `dash.card-employees` | Atalho Funcionários |
+| `dash.card-terminals` | Atalho Terminais |
+| `dash.pending` | Card Pendências de configuração |
+| `dash.pending-total` | Badge com o total de ocorrências (`data-value` = número) |
+| `dash.pending-item` | Linha de pendência. `data-kind`: `employee-without-pin`, `employee-without-role`, `terminal-pending-activation`; `data-count` = ocorrências |
+| `dash.pending-action` | Botão da linha de pendência |
+| `dash.first-steps` | Card Primeiros passos (sem cadastros) |
+| `dash.terminal-status` | Card Status dos terminais |
+
+## Funcionários (A03–A06)
+
+| testid | Elemento |
+|---|---|
+| `emp-list.new` | Botão Novo funcionário (cabeçalho) |
+| `emp-list.search` | Busca |
+| `emp-list.filter-status` / `emp-list.filter-role` / `emp-list.filter-pin` | Filtros |
+| `emp-list.count` | Contador (“12 funcionários” ou “3 resultados de 12”) |
+| `emp-list.clear-filters` | Limpar filtros |
+| `emp-list.table` / `emp-list.row` | Tabela / linha (`data-id`) |
+| `emp-list.cards` / `emp-list.card` | Lista em cards no mobile / card (`data-id`) |
+| `emp-list.row-actions` | Botão ⋯ |
+| `emp-list.pagination` | Paginação |
+| `emp-list.empty` / `emp-list.no-results` | Nenhum cadastro / nenhum resultado |
+| `row-menu.details` `row-menu.permissions` `row-menu.pin` `row-menu.deactivate` `row-menu.reactivate` | Itens do menu ⋯ |
+| `emp-new.name` | Campo Nome no modal Novo funcionário |
+| `emp-detail.name` / `emp-detail.badges` | Nome (h1) / badges de status e PIN |
+| `emp-detail.checklist` | Checklist pós-cadastro |
+| `emp-detail.inactive-alert` | Alerta de funcionário inativo |
+| `emp-detail.deactivate` / `emp-detail.reactivate` | Ações de status |
+| `emp-detail.permissions` | Card Permissões |
+| `emp-detail.role.<key>` | Interruptor do papel (`administrator`, `stock_manager`, `operator`) |
+| `emp-detail.pin-card` / `emp-detail.pin-action` | Card PIN / Configurar ou Substituir PIN |
+| `emp-detail.edit-name` | Editar nome (desabilitado: depende de endpoint) |
+| `pin.new` / `pin.confirm` | Campos do modal de PIN |
+
+## Terminais (A07–A08)
+
+| testid | Elemento |
+|---|---|
+| `trm-list.new` `trm-list.search` `trm-list.filter-status` `trm-list.count` | Cabeçalho e filtros |
+| `trm-list.table` / `trm-list.row` | Tabela / linha (`data-key`, `data-status`: `ativo`, `pendente`, `revogado`) |
+| `trm-list.cards` / `trm-list.card` | Versão mobile |
+| `trm-list.row-actions` | Botão ⋯ |
+| `trm-list.empty` | Nenhum terminal |
+| `row-menu.details` `row-menu.activation` `row-menu.revoke` | Itens do menu ⋯ |
+| `trm-new.name` | Campo Nome do terminal |
+| `trm-detail.name` / `trm-detail.badges` | Nome / status e identificação |
+| `trm-detail.code-card` / `trm-detail.code` | Card e texto do código de ativação (só logo após o cadastro) |
+| `trm-detail.qr` | QR Code com o mesmo código (só logo após o cadastro) |
+| `trm-detail.copy-code` / `trm-detail.ack-code` | Copiar / “Já anotei, ocultar código” |
+| `trm-detail.activation` | Card “Como ativar este terminal” |
+| `trm-detail.revoke` | Revogar terminal |
+| `trm-detail.revoked-alert` | Alerta de terminal revogado |
+| `revoke.ack` | Checkbox “Entendo que…” |
+| `proto.simulate-activation` | **Só no protótipo.** Não implementar |
+
+## Genéricos
+
+| testid | Elemento |
+|---|---|
+| `modal` | Diálogo (`role="dialog"`, título em `aria-labelledby`) |
+| `modal.confirm` / `modal.cancel` | Botões do rodapé |
+| `modal.error` | Erro de servidor dentro do modal |
+| `toast` | Notificação (`data-type`: `ok`, `err`, `warn`, `info`) |

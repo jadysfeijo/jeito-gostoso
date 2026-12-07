@@ -1,0 +1,23 @@
+/* Barra de controle do PROTÓTIPO (não faz parte do produto). */
+.pbar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 16px;background:var(--n900);color:#F3F2EE;min-height:56px}
+.pbar .tag{font-size:13px;color:#BDB9B0;white-space:nowrap}
+.pbar .tag b{color:#fff;font-weight:700}
+.seg{display:inline-flex;background:#2A2926;border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;color:#D6D3CC;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;min-height:34px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.seg button:hover{color:#fff}
+.seg button[aria-pressed=true]{background:#F3F2EE;color:var(--n900)}
+.pbar .grow{flex:1}
+.pbar .ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.pbar label{font-size:13px;color:#BDB9B0;display:inline-flex;align-items:center;gap:8px}
+.pbar select{background:#2A2926;color:#fff;border:1px solid #3E3C38;border-radius:8px;padding:6px 10px;font-size:13px;min-height:34px}
+.pbar input[type=checkbox]{accent-color:var(--g400);width:16px;height:16px}
+.pbar .app-only{display:none}
+body[data-view=app] .pbar .app-only{display:flex}
+
+/* Modo captura (?embed=1): sem barra, viewport ocupa a janela, sem animação. Usado por prototypes/tools/capture.mjs. */
+body.embed .pbar{display:none}
+body.embed #stage{padding:0;min-height:100vh;background:var(--bg)}
+body.embed .device,body.embed .device.tablet,body.embed .device.mobile{width:100vw;height:100vh;max-width:none;border:0;border-radius:0;box-shadow:none}
+body.embed *,body.embed *::before,body.embed *::after{animation:none!important;transition:none!important;caret-color:transparent!important}
+body.no-toasts .toasts{display:none!important}
+body.embed #ds{padding-top:24px}

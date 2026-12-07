@@ -1,0 +1,27 @@
+name: design-check
+on:
+  push:
+    branches: [main]
+    paths: ['design/**', '.github/workflows/design-check.yml']
+  pull_request:
+    paths: ['design/**', '.github/workflows/design-check.yml']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    defaults:
+      run:
+        working-directory: design
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - name: Tokens/fixtures em dia, manifesto e specs consistentes, referências reproduzíveis
+        run: npm run check
+      - name: Regerar referências para inspeção (só em falha)
+        if: failure()
+        run: npm run capture
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: references-ci
+          path: design/screens/

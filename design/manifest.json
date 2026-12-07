@@ -1,0 +1,1117 @@
+{
+  "$schema": "./schemas/design-manifest.schema.json",
+  "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
+  "designVersion": "0.9.0",
+  "updatedAt": "2026-12-06",
+  "briefing": {
+    "title": "Briefing de design — Módulo 1",
+    "version": "1.1",
+    "date": "2026-12-04"
+  },
+  "statusValues": {
+    "draft": "rascunho",
+    "in_review": "em revisão",
+    "approved": "aprovado"
+  },
+  "implementationRule": "Somente itens com status 'approved' podem virar tarefas de implementação. Itens 'in_review' e 'draft' podem mudar sem aviso.",
+  "prototype": {
+    "entry": "prototypes/index.html",
+    "captureQuery": "embed=1&view=app",
+    "automationApi": "window.JG (ver specifications/states.md)"
+  },
+  "tokens": {
+    "source": "design-system/tokens.json",
+    "css": "prototypes/styles/tokens.css",
+    "flat": "design-system/tokens.flat.json"
+  },
+  "fixtures": "specifications/fixtures.json",
+  "viewports": {
+    "desktop": {
+      "width": 1440,
+      "height": 900
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844
+    },
+    "tablet": {
+      "width": 834,
+      "height": 1112
+    }
+  },
+  "references": {
+    "dir": "screens",
+    "pattern": "screens/<id>/<state>--<viewport>.png",
+    "lock": "screens/screens.lock.json"
+  },
+  "foundations": [
+    {
+      "id": "DS-FOUNDATIONS",
+      "name": "Identidade, cores, tipografia, espaço, grid, ícones, layout do painel",
+      "version": "1.2.1",
+      "status": "approved",
+      "approvedAt": "2026-12-04",
+      "stage": "Etapa 1",
+      "spec": "design-system/foundations.md",
+      "states": [
+        {
+          "id": "page",
+          "description": "Página do Design System completa",
+          "params": {
+            "view": "ds"
+          },
+          "viewports": [
+            "desktop"
+          ],
+          "fullPage": true
+        }
+      ]
+    },
+    {
+      "id": "DS-COMPONENTS",
+      "name": "Componentes reutilizáveis do admin",
+      "version": "1.1.1",
+      "status": "approved",
+      "approvedAt": "2026-12-04",
+      "stage": "Etapa 1",
+      "spec": "design-system/components.md",
+      "states": []
+    },
+    {
+      "id": "T-COMPONENTS",
+      "name": "Componentes-base do terminal (tema escuro, seleção de funcionário, teclado de PIN)",
+      "version": "0.1.1",
+      "status": "in_review",
+      "approvedAt": null,
+      "stage": "Etapa 1",
+      "spec": "design-system/components.md#terminal",
+      "notes": "O briefing (§9) pede aprovação do terminal separada; consolida junto com T01–T03.",
+      "states": []
+    }
+  ],
+  "screens": [
+    {
+      "id": "A01",
+      "name": "Login administrativo e recuperação de senha",
+      "version": "1.0.0",
+      "status": "approved",
+      "approvedAt": "2026-12-06",
+      "stage": "Etapa 2",
+      "spec": "specifications/A01-login.md",
+      "briefingRef": "§6 A01; fluxo F01; decisão OQ-13",
+      "route": {
+        "auth": false
+      },
+      "notes": "Autenticação via Supabase Auth no cliente + GET admin/me (contratos existentes). Recuperação de senha via Supabase Auth.",
+      "states": [
+        {
+          "id": "default",
+          "description": "Login vazio",
+          "params": {
+            "auth": false
+          },
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "invalid-fields",
+          "description": "Enviado vazio: erros nos dois campos",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:invalid-fields",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "password-visible",
+          "description": "Senha visível",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:password-visible",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "authenticating",
+          "description": "Autenticando (Entrando…)",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:authenticating",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "success",
+          "description": "Acesso liberado, antes de redirecionar",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:success",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "wrong-credentials",
+          "description": "Credenciais incorretas",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:wrong-credentials",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "access-denied",
+          "description": "Autenticado sem perfil admin (403): tela de A02",
+          "params": {
+            "sim": "denied"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "network-error",
+          "description": "Falha de conexão",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:network-error",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "unavailable",
+          "description": "Verificação de acesso indisponível (503)",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:unavailable",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "session-expired",
+          "description": "Retorno ao login após sessão expirada",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:session-expired",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "forgot",
+          "description": "Recuperar senha",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:forgot",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "forgot-sending",
+          "description": "Recuperação: enviando",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:forgot-sending",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "forgot-network-error",
+          "description": "Recuperação: falha de conexão",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:forgot-network-error",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "forgot-sent",
+          "description": "Recuperação: confirmação neutra",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:forgot-sent",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "reset",
+          "description": "Criar nova senha",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:reset",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "reset-mismatch",
+          "description": "Nova senha: senhas divergentes",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:reset-mismatch",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "reset-saving",
+          "description": "Nova senha: salvando",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:reset-saving",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "reset-invalid-link",
+          "description": "Link inválido ou expirado",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:reset-invalid-link",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "reset-done",
+          "description": "Senha alterada",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:reset-done",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "login-after-reset",
+          "description": "Login com aviso de senha alterada",
+          "params": {
+            "auth": false
+          },
+          "action": "auth:login-after-reset",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A02",
+      "name": "Shell administrativo e Painel",
+      "version": "1.1.0",
+      "status": "approved",
+      "approvedAt": "2026-12-04",
+      "stage": "Etapa 1",
+      "spec": "specifications/A02-painel.md",
+      "briefingRef": "§6 A02; fluxos F01, F06",
+      "route": {
+        "page": "painel"
+      },
+      "states": [
+        {
+          "id": "default",
+          "description": "Painel com dados fictícios",
+          "params": {
+            "page": "painel"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "loading",
+          "description": "Carregando conteúdo (skeleton)",
+          "params": {
+            "page": "painel",
+            "sim": "loadingPage"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "load-error",
+          "description": "Falha ao carregar o painel",
+          "params": {
+            "page": "painel",
+            "sim": "listError"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "empty",
+          "description": "Primeiro acesso, sem cadastros",
+          "params": {
+            "page": "painel",
+            "sim": "empty"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "offline",
+          "description": "Sem conexão (banner)",
+          "params": {
+            "page": "painel",
+            "sim": "offline"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "session-loading",
+          "description": "Verificando sessão",
+          "params": {
+            "page": "painel",
+            "sim": "loadingSession"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "access-denied",
+          "description": "Conta sem perfil Administrador",
+          "params": {
+            "page": "painel",
+            "sim": "denied"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "session-expired",
+          "description": "Modal de sessão expirada",
+          "params": {
+            "page": "painel"
+          },
+          "action": "session-expired",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "nav-collapsed",
+          "description": "Menu lateral recolhido",
+          "params": {
+            "page": "painel",
+            "collapsed": true
+          },
+          "viewports": [
+            "desktop"
+          ]
+        },
+        {
+          "id": "nav-drawer",
+          "description": "Menu em gaveta",
+          "params": {
+            "page": "painel"
+          },
+          "action": "drawer",
+          "viewports": [
+            "mobile"
+          ]
+        },
+        {
+          "id": "user-menu",
+          "description": "Menu do usuário aberto",
+          "params": {
+            "page": "painel"
+          },
+          "action": "user-menu",
+          "viewports": [
+            "desktop"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A03",
+      "name": "Funcionários — listagem",
+      "version": "1.0.0",
+      "status": "approved",
+      "approvedAt": "2026-12-04",
+      "stage": "Etapa 2",
+      "spec": "specifications/A03-funcionarios-lista.md",
+      "briefingRef": "§6 A03; fluxo F03",
+      "route": {
+        "page": "funcionarios"
+      },
+      "states": [
+        {
+          "id": "default",
+          "description": "Lista, página 1",
+          "params": {
+            "page": "funcionarios"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "page-2",
+          "description": "Página 2",
+          "params": {
+            "page": "funcionarios",
+            "filters": {
+              "pg": 2
+            }
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "filtered-no-pin",
+          "description": "Filtro: ativos sem PIN (vindo do painel)",
+          "params": {
+            "page": "funcionarios",
+            "filters": {
+              "st": "ativos",
+              "pin": "sem"
+            }
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "no-results",
+          "description": "Busca sem resultado",
+          "params": {
+            "page": "funcionarios",
+            "filters": {
+              "q": "zzz"
+            }
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "empty",
+          "description": "Nenhum funcionário cadastrado",
+          "params": {
+            "page": "funcionarios",
+            "sim": "empty"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "loading",
+          "description": "Carregando",
+          "params": {
+            "page": "funcionarios",
+            "sim": "loadingPage"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "load-error",
+          "description": "Falha ao carregar",
+          "params": {
+            "page": "funcionarios",
+            "sim": "listError"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "no-permission",
+          "description": "Somente consulta",
+          "params": {
+            "page": "funcionarios",
+            "sim": "noPerm"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "row-menu",
+          "description": "Menu de ações da linha (Juliana Prado)",
+          "params": {
+            "page": "funcionarios"
+          },
+          "action": "emp-row-menu:3",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A04",
+      "name": "Funcionário — cadastro e detalhe",
+      "version": "1.0.1",
+      "status": "approved",
+      "approvedAt": "2026-12-04",
+      "stage": "Etapa 2",
+      "spec": "specifications/A04-funcionario-cadastro-detalhe.md",
+      "briefingRef": "§6 A04; fluxos F02, F03",
+      "route": {
+        "page": "funcDet",
+        "emp": "<id>"
+      },
+      "states": [
+        {
+          "id": "new-modal",
+          "description": "Modal Novo funcionário",
+          "params": {
+            "page": "funcionarios"
+          },
+          "action": "new-employee",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "new-invalid",
+          "description": "Novo funcionário: nome vazio",
+          "params": {
+            "page": "funcionarios"
+          },
+          "action": "new-employee-invalid",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "created",
+          "description": "Detalhe logo após criar (checklist)",
+          "params": {
+            "page": "funcionarios"
+          },
+          "action": "employee-created",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "detail",
+          "description": "Detalhe: ativo, sem PIN",
+          "params": {
+            "page": "funcDet",
+            "emp": 3
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "detail-inactive",
+          "description": "Detalhe: inativo",
+          "params": {
+            "page": "funcDet",
+            "emp": 11
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "detail-no-permission",
+          "description": "Detalhe: somente consulta",
+          "params": {
+            "page": "funcDet",
+            "emp": 3,
+            "sim": "noPerm"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "deactivate-confirm",
+          "description": "Confirmação de desativação",
+          "params": {
+            "page": "funcDet",
+            "emp": 3
+          },
+          "action": "deactivate:3",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A05",
+      "name": "Permissões do funcionário",
+      "version": "1.0.0",
+      "status": "approved",
+      "approvedAt": "2026-12-04",
+      "stage": "Etapa 2",
+      "spec": "specifications/A05-permissoes.md",
+      "briefingRef": "§6 A05; fluxo F02",
+      "route": {
+        "page": "funcDet",
+        "emp": "<id>",
+        "section": "perm"
+      },
+      "states": [
+        {
+          "id": "multiple-roles",
+          "description": "Dois perfis concedidos (Carlos Menezes)",
+          "params": {
+            "page": "funcDet",
+            "emp": 2
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "no-role",
+          "description": "Nenhum perfil (Bruno Alves)",
+          "params": {
+            "page": "funcDet",
+            "emp": 5
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "revoke-admin-confirm",
+          "description": "Confirmação ao remover o próprio perfil de Administrador",
+          "params": {
+            "page": "funcDet",
+            "emp": 1
+          },
+          "action": "revoke-admin-role:1",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A06",
+      "name": "PIN do funcionário",
+      "version": "2.0.0",
+      "status": "approved",
+      "approvedAt": "2026-12-06",
+      "stage": "Etapa 2",
+      "spec": "specifications/A06-pin.md",
+      "briefingRef": "§6 A06; fluxo F02",
+      "route": {
+        "page": "funcDet",
+        "emp": "<id>",
+        "modal": "pin"
+      },
+      "states": [
+        {
+          "id": "configure",
+          "description": "Configurar PIN (sem PIN)",
+          "params": {
+            "page": "funcDet",
+            "emp": 3
+          },
+          "action": "pin:3",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "replace",
+          "description": "Substituir PIN (já configurado)",
+          "params": {
+            "page": "funcDet",
+            "emp": 2
+          },
+          "action": "pin:2",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "mismatch",
+          "description": "Erro: PINs não conferem",
+          "params": {
+            "page": "funcDet",
+            "emp": 3
+          },
+          "action": "pin-mismatch:3",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        }
+      ],
+      "notes": "v2.0.0: PIN de exatamente 4 dígitos (decisão OQ-06 de 06/12)."
+    },
+    {
+      "id": "A07",
+      "name": "Terminais — listagem",
+      "version": "1.0.0",
+      "status": "approved",
+      "approvedAt": "2026-12-06",
+      "stage": "Etapa 2",
+      "spec": "specifications/A07-terminais-lista.md",
+      "briefingRef": "§6 A07; fluxo F04",
+      "route": {
+        "page": "terminais"
+      },
+      "states": [
+        {
+          "id": "default",
+          "description": "Lista com todos os status",
+          "params": {
+            "page": "terminais"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "filtered-pending",
+          "description": "Filtro: aguardando ativação",
+          "params": {
+            "page": "terminais",
+            "tfilters": {
+              "st": "pendente"
+            }
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "no-results",
+          "description": "Busca sem resultado",
+          "params": {
+            "page": "terminais",
+            "tfilters": {
+              "q": "zzz"
+            }
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "empty",
+          "description": "Nenhum terminal",
+          "params": {
+            "page": "terminais",
+            "sim": "empty"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "loading",
+          "description": "Carregando",
+          "params": {
+            "page": "terminais",
+            "sim": "loadingPage"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "row-menu",
+          "description": "Menu de ações (Câmara fria)",
+          "params": {
+            "page": "terminais"
+          },
+          "action": "trm-row-menu:4",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A08",
+      "name": "Terminal — cadastro, detalhe e revogação",
+      "version": "1.1.0",
+      "status": "approved",
+      "approvedAt": "2026-12-06",
+      "stage": "Etapa 2",
+      "spec": "specifications/A08-terminal-cadastro-detalhe.md",
+      "briefingRef": "§6 A08; fluxo F04",
+      "route": {
+        "page": "trmDet",
+        "trm": "<key>"
+      },
+      "states": [
+        {
+          "id": "new-modal",
+          "description": "Modal Novo terminal",
+          "params": {
+            "page": "terminais"
+          },
+          "action": "new-terminal",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "created-code",
+          "description": "Detalhe com código de ativação (exibido uma única vez)",
+          "params": {
+            "page": "terminais"
+          },
+          "action": "terminal-created",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "pending",
+          "description": "Aguardando ativação (código já ocultado)",
+          "params": {
+            "page": "trmDet",
+            "trm": 4
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "active",
+          "description": "Ativo",
+          "params": {
+            "page": "trmDet",
+            "trm": 1
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "revoked",
+          "description": "Revogado",
+          "params": {
+            "page": "trmDet",
+            "trm": 5
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "revoke-confirm",
+          "description": "Confirmação de revogação (caixa marcada)",
+          "params": {
+            "page": "trmDet",
+            "trm": 1
+          },
+          "action": "revoke-ack:1",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        }
+      ],
+      "notes": "v1.1.0 aprovada em 06/12/2026: ativação por QR Code (PR-01) além da digitação. Substitui a v1.0.0 (commit 5450f4f)."
+    }
+  ],
+  "flows": [
+    {
+      "id": "F01",
+      "name": "Entrada do admin, sessão e perfil",
+      "status": "approved",
+      "screens": [
+        "A01",
+        "A02"
+      ],
+      "notes": "A01 e A02 aprovados em 06/12/2026."
+    },
+    {
+      "id": "F02",
+      "name": "Criar funcionário → perfil → PIN",
+      "status": "approved",
+      "screens": [
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ]
+    },
+    {
+      "id": "F03",
+      "name": "Desativar e reativar funcionário",
+      "status": "approved",
+      "screens": [
+        "A03",
+        "A04"
+      ]
+    },
+    {
+      "id": "F04",
+      "name": "Cadastrar terminal → código → ativação → revogação",
+      "status": "in_review",
+      "screens": [
+        "A07",
+        "A08",
+        "T01"
+      ],
+      "notes": "Lado admin aprovado (A07 1.0.0, A08 1.1.0 com QR Code); ativação no dispositivo (T01) ainda não desenhada."
+    },
+    {
+      "id": "F05",
+      "name": "Operador seleciona identidade e confirma com PIN",
+      "status": "draft",
+      "screens": [
+        "T02",
+        "T03"
+      ]
+    },
+    {
+      "id": "F06",
+      "name": "Responsividade: menu mobile, tabelas em cards, modais adaptados",
+      "status": "approved",
+      "screens": [
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06"
+      ]
+    }
+  ],
+  "planned": [
+    {
+      "id": "T01",
+      "name": "Ativação do terminal",
+      "status": "draft",
+      "notes": "Não iniciado. Ativação por leitura do QR Code pela câmera e por digitação manual (PR-01 aprovada)."
+    },
+    {
+      "id": "T02",
+      "name": "Terminal ativo / identificação",
+      "status": "draft",
+      "notes": "Não iniciado. Componentes-base em T-COMPONENTS."
+    },
+    {
+      "id": "T03",
+      "name": "Confirmação de operação por PIN",
+      "status": "draft",
+      "notes": "Não iniciado. PIN de 4 dígitos. Componentes-base em T-COMPONENTS."
+    }
+  ],
+  "layout": {
+    "design-system/": "Cores, tipografia e componentes: tokens.json (fonte única), foundations.md, components.md, responsive.md",
+    "prototypes/": "Código navegável exportado do Claude (index.html, styles/, js/, assets/) e ferramentas em prototypes/tools/",
+    "screens/": "Referências visuais por tela: <id>/<estado>--<viewport>.png + screens.lock.json",
+    "specifications/": "Campos, ações, regras e estados: uma spec por tela, fluxos, testids, estados, pendências, fixtures, workflow e handoff",
+    "manifest.json": "Versões e status de aprovação"
+  },
+  "decisions": {
+    "source": "specifications/open-questions.md#decisões-de-produto-aprovadas-06122026",
+    "date": "2026-12-06",
+    "ids": [
+      "OQ-03",
+      "OQ-06",
+      "OQ-11",
+      "OQ-12",
+      "OQ-13",
+      "PR-01"
+    ]
+  }
+}

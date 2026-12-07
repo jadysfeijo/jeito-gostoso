@@ -1,0 +1,74 @@
+# Guia de handoff para Angular
+
+O protótipo é HTML/CSS/JS sem framework, feito para ser lido. **Não copie o JavaScript dele para o Angular.** Use-o como referência de comportamento. CSS e tokens podem ser reaproveitados quase direto.
+
+## O que reaproveitar
+
+| Do protótipo | No Angular |
+|---|---|
+| `design-system/tokens.json` | Gerar `_tokens.scss` ou CSS custom properties no build (ex.: Style Dictionary). As variáveis de `prototypes/styles/tokens.css` podem ser usadas como estão |
+| `prototypes/styles/components.css` | Base para os estilos de cada componente `jg-*` (encapsular por componente) |
+| `prototypes/styles/app.css` | Shell, grids de página e container queries |
+| `prototypes/assets/fonts` | Mesmos arquivos (OFL), servidos pelo app |
+| `specifications/fixtures.json` | Mocks de testes e Storybook |
+| `data-testid` | Mesmos valores, nos elementos equivalentes |
+
+## O que NÃO implementar
+
+- A barra do protótipo, o seletor de viewport e o seletor “Simular”.
+- Etiquetas roxas “Pendência técnica” e a caixa “Só no protótipo / Simular ativação”.
+- O selo “Dados fictícios” do painel.
+- A latência simulada (850ms) e o gerador de código com semente.
+- A demonstração de teclado do terminal com o PIN fixo `1234`.
+
+## Mapa sugerido de componentes
+
+| Componente | Responsabilidade | Spec |
+|---|---|---|
+| `jg-shell` | Layout: sidebar + topbar + `<router-outlet>` com `container-type: inline-size` | A02 |
+| `jg-sidebar`, `jg-topbar`, `jg-user-menu`, `jg-drawer` | Navegação | A02, design-system/responsive.md |
+| `jg-button`, `jg-field`, `jg-select`, `jg-checkbox`, `jg-switch`, `jg-badge`, `jg-card` | Básicos | components.md |
+| `jg-table` + `jg-list-card` + `jg-row-menu` + `jg-pagination` | Listas com alternância tabela/cards | components.md, A03, A07 |
+| `jg-dialog` (CDK Dialog) + `jg-confirm-dialog` | Modais e bottom sheet | components.md |
+| `jg-toast` (serviço) | Notificações, no máximo 2 | components.md |
+| `jg-empty-state`, `jg-skeleton`, `jg-alert`, `jg-offline-banner` | Feedback | components.md |
+| `DashboardPage`, `EmployeesListPage`, `EmployeeDetailPage`, `TerminalsListPage`, `TerminalDetailPage` | Telas | A02–A08 |
+| `RoleSwitchRow`, `PinDialog`, `NewEmployeeDialog`, `NewTerminalDialog`, `ActivationCodeCard`, `RevokeTerminalDialog` | Partes de tela | A04–A08 |
+
+## Rotas sugeridas
+
+| Protótipo (`page`) | Rota Angular |
+|---|---|
+| (A01) login | `/login` (`?next=/admin/...`, só rotas internas) |
+| (A01) recuperar senha | `/login/recuperar` |
+| (A01) nova senha (URL de retorno do e-mail do Supabase) | `/login/nova-senha` |
+| `painel` | `/admin` |
+| `funcionarios` | `/admin/funcionarios` (filtros em query params: `?status=ativos&pin=sem`) |
+| `funcDet` | `/admin/funcionarios/:id` (`#permissoes` para a âncora de Permissões) |
+| `terminais` | `/admin/terminais?status=pendente` |
+| `trmDet` | `/admin/terminais/:id` |
+
+Os filtros vindos do painel (A02-AC04) devem chegar por query params, para o link ser compartilhável.
+
+## Endpoints citados no briefing
+
+| Ação | Endpoint | Telas |
+|---|---|---|
+| Entrar / sair / recuperar senha | **Supabase Auth no cliente** (sem endpoint NestJS) | A01 |
+| Verificar perfil admin | `GET admin/me` → 200 / 401 / 403 / 503 (prefixo: OQ-14) | A01, guard de todas as rotas |
+| Criar funcionário | `POST /admin/employees` | A04 |
+| Ativar/desativar | `PATCH /admin/employees/:id/active` | A03, A04 |
+| Conceder/revogar papel | `PATCH /admin/employees/:id/role` | A05 |
+| Status/configurar PIN | `GET/POST /admin/employees/:id/pin` | A06 |
+| Criar/revogar terminal | `POST /admin/terminals` · `DELETE /admin/terminals/:id` | A08 |
+| Confirmar operação com PIN | `POST /terminal/operations/confirm` | T03 |
+| Listar funcionários/terminais, editar nome, ativação | **não identificados** (OQ-01, OQ-02, OQ-07, OQ-09) | A03, A04, A07, A08 |
+
+## Pontos de atenção
+
+- **Container queries:** os breakpoints de conteúdo (900/760/720/640/520) medem a área `.content`, não a janela.
+- **Foco e teclado:** modal com foco preso e devolvido ao gatilho; Esc fecha menus, gaveta e modais (menos a sessão expirada e durante envio).
+- **Segurança:** o PIN nunca vem do backend; o código de ativação só existe na resposta da criação e não deve ser guardado em estado persistente.
+- **QR Code (A08 v1.1.0):** gerar no cliente com biblioteca local (o protótipo usa `qrcode-generator`, MIT), nível de correção M, conteúdo igual ao código. Nunca usar API externa de QR. A leitura no terminal (T01) será especificada com a tela; considerar `BarcodeDetector` com fallback para uma biblioteca local de leitura.
+- **PIN:** exatamente 4 dígitos (A06 v2.0.0).
+- **Textos:** copie os textos das specs literalmente. Eles fazem parte dos critérios de aceite.

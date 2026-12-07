@@ -1,0 +1,22 @@
+{
+  "name": "jeito-gostoso-design",
+  "version": "0.9.0",
+  "private": true,
+  "description": "Design do Jeito Gostoso (Estoque · Módulo 1): protótipo interativo, tokens, especificações e referências visuais. Não é a aplicação de produção.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node prototypes/tools/build.mjs",
+    "serve": "node prototypes/tools/serve.mjs",
+    "capture": "node prototypes/tools/capture.mjs",
+    "check": "node prototypes/tools/build.mjs --check && node prototypes/tools/validate.mjs && node prototypes/tools/capture.mjs --check",
+    "validate": "node prototypes/tools/validate.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.17.1",
+    "ajv-formats": "3.0.1",
+    "pixelmatch": "6.0.0",
+    "playwright": "1.63.0",
+    "pngjs": "7.0.0"
+  }
+}
