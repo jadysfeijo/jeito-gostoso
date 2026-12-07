@@ -1,0 +1,155 @@
+name: Isolated API QA
+run-name: "api-qa:${{ inputs.pr_number || '22' }}:${{ inputs.head_sha || '6c0253f7c156ef19d6c84ac95fcbe6afbc15d00f' }}:${{ inputs.request_hash || 'smoke' }}"
+on:
+  workflow_dispatch:
+    inputs:
+      task_id:
+        required: true
+        type: string
+      pr_number:
+        required: true
+        type: string
+      head_sha:
+        required: true
+        type: string
+      request_hash:
+        required: true
+        type: string
+  push:
+    branches: [automation/api-qa-executor]
+    paths: ['.github/workflows/api-qa.yml']
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: api-qa-${{ inputs.pr_number || 'smoke' }}-${{ inputs.head_sha || github.sha }}-${{ inputs.request_hash || 'smoke' }}
+  cancel-in-progress: false
+jobs:
+  api-qa:
+    name: Isolated authenticated API QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      QA_TASK: ${{ inputs.task_id || 'API-EMP-LIST-v0-15-0' }}
+      QA_PR: ${{ inputs.pr_number || '22' }}
+      QA_SHA: ${{ inputs.head_sha || '6c0253f7c156ef19d6c84ac95fcbe6afbc15d00f' }}
+      QA_REQUEST_HASH: ${{ inputs.request_hash || 'smoke' }}
+      QA_TARGET: ${{ github.workspace }}/target
+      QA_REPORT: ${{ runner.temp }}/qa-result/report.json
+      QA_LOCAL: ${{ runner.temp }}/qa-local
+    steps:
+      - name: Checkout trusted control revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: control
+      - name: Verify exact PR revision
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$QA_TASK" =~ ^[A-Za-z0-9_-]{1,60}-v[0-9]+-[0-9]+-[0-9]+$ ]]
+          [[ "$QA_PR" =~ ^[1-9][0-9]*$ ]]
+          [[ "$QA_SHA" =~ ^[a-f0-9]{40}$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main ]]
+            [[ "$QA_REQUEST_HASH" =~ ^[a-f0-9]{64}$ ]]
+          else
+            [[ "$GITHUB_REF" == refs/heads/automation/api-qa-executor ]]
+            [[ "$QA_REQUEST_HASH" == smoke ]]
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$QA_PR" | jq -e \
+            --arg repo "$GITHUB_REPOSITORY" --arg sha "$QA_SHA" --arg branch "codex/$QA_TASK" \
+            '.state=="open" and .head.sha==$sha and .head.ref==$branch and .head.repo.full_name==$repo and .base.ref=="main"' >/dev/null
+      - name: Checkout exact target commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.QA_SHA }}
+          persist-credentials: false
+          path: target
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate registered suite
+        run: node control/automation/api-qa/run.mjs validate
+      - uses: supabase/setup-cli@v3
+        with:
+          version: '2.122.1'
+      - name: Prepare isolated Supabase
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$QA_LOCAL" "$(dirname "$QA_REPORT")"
+          cd "$QA_LOCAL"
+          supabase init
+          sed -i 's/^enable_anonymous_sign_ins = false$/enable_anonymous_sign_ins = true/' supabase/config.toml
+          grep -q '^enable_anonymous_sign_ins = true$' supabase/config.toml
+          supabase start >"$RUNNER_TEMP/supabase-start.log" 2>&1
+          supabase status -o env >"$RUNNER_TEMP/qa-local.env"
+          set -a
+          source "$RUNNER_TEMP/qa-local.env"
+          set +a
+          cd "$GITHUB_WORKSPACE"
+          node control/automation/api-qa/run.mjs migrate
+      - name: Build exact backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/qa-build"
+          git -C target archive "$QA_SHA" backend | tar -x -C "$RUNNER_TEMP/qa-build"
+          cat >"$RUNNER_TEMP/qa-build/backend/Dockerfile.qa" <<'DOCKER'
+          FROM node:22-bookworm-slim
+          WORKDIR /app
+          COPY package*.json ./
+          RUN if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
+          COPY . .
+          RUN npm run build
+          USER node
+          CMD ["node", "dist/main.js"]
+          DOCKER
+          docker build -f "$RUNNER_TEMP/qa-build/backend/Dockerfile.qa" -t jg-api-qa:local "$RUNNER_TEMP/qa-build/backend"
+      - name: Start isolated backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          set -a
+          source "$RUNNER_TEMP/qa-local.env"
+          set +a
+          printf 'SUPABASE_URL=%s\nSUPABASE_ANON_KEY=%s\nSUPABASE_SERVICE_ROLE_KEY=%s\nPORT=3000\n' "$API_URL" "$ANON_KEY" "$SERVICE_ROLE_KEY" >"$RUNNER_TEMP/qa-backend.env"
+          docker run -d --name jg-api-qa --network host --cap-drop ALL --security-opt no-new-privileges --env-file "$RUNNER_TEMP/qa-backend.env" jg-api-qa:local >/dev/null
+          for attempt in $(seq 1 30); do
+            if curl -fsS --max-time 2 http://127.0.0.1:3000/health >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Run authenticated contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -a
+          source "$RUNNER_TEMP/qa-local.env"
+          set +a
+          node control/automation/api-qa/run.mjs test
+      - name: Clean isolated environment
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker rm -f jg-api-qa >/dev/null 2>&1 || true
+          if [[ -d "$QA_LOCAL/supabase" ]]; then
+            cd "$QA_LOCAL"
+            supabase stop --no-backup >/dev/null 2>&1
+          fi
+          rm -f "$RUNNER_TEMP/qa-local.env" "$RUNNER_TEMP/qa-backend.env" "$RUNNER_TEMP/supabase-start.log"
+      - name: Publish sanitized QA report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-qa-report
+          path: ${{ runner.temp }}/qa-result/report.json
+          if-no-files-found: warn
+          retention-days: 7
