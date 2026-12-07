@@ -37,13 +37,15 @@
       "dependsOn": [],
       "source": [
         "design/specifications/A03-funcionarios-lista.md",
-        "OQ-01"
+        "OQ-01",
+        "docs/contracts/module1-api-security.md"
       ],
-      "status": "needs_contract",
+      "status": "ready",
       "acceptanceCriteria": [
         "Consulta autenticada e autorizada",
         "Campos/status/papéis/PIN sem expor PIN",
-        "Filtros/ordenação/paginação compatíveis com A03"
+        "Filtros/ordenação/paginação compatíveis com A03",
+        "GET /admin/employees → {items:[{id,displayName,active,roles,hasPin}]} usando JWT admin e RLS; sem hash ou PIN. Filtros, ordenação pt-BR e paginação de 8 itens no cliente conforme A03; testar vazio, papéis cumulativos e acesso negado."
       ]
     },
     {
@@ -55,12 +57,14 @@
       ],
       "source": [
         "design/specifications/A04-funcionario-cadastro-detalhe.md",
-        "OQ-02"
+        "OQ-02",
+        "docs/contracts/module1-api-security.md"
       ],
-      "status": "needs_contract",
+      "status": "ready_after_dependencies",
       "acceptanceCriteria": [
         "Detalhe autenticado",
-        "Não presumir edição de nome sem decisão explícita"
+        "Não presumir edição de nome sem decisão explícita",
+        "GET /admin/employees/:id → mesmos campos da lista; UUID inválido 400, inexistente 404 para admin autorizado. Manter edição de nome desabilitada; cadastro somente nome; não inventar campos."
       ]
     },
     {
@@ -71,14 +75,16 @@
       "source": [
         "design/specifications/A06-pin.md",
         "OQ-06",
-        "OQ-19"
+        "OQ-19",
+        "docs/contracts/module1-api-security.md"
       ],
-      "status": "needs_security_review",
+      "status": "ready",
       "acceptanceCriteria": [
         "Exatamente 4 dígitos",
         "PIN nunca retornado em resposta",
         "Proteção contra força bruta validada",
-        "Adequar validação backend de 6 para exatamente 4 dígitos em cadastro e confirmação, preservando proteção contra força bruta"
+        "Adequar validação backend de 6 para exatamente 4 dígitos em cadastro e confirmação, preservando proteção contra força bruta",
+        "PIN string de exatamente quatro dígitos ASCII, preservando zeros iniciais; confirmação igual. Manter PBKDF2 600000, salt, pepper servidor, ticket atômico, versionamento e revogação. PINs antigos exigem redefinição administrativa, nunca truncamento. Testar 5 falhas/15 min, teto de 10 tentativas, bloqueios 15–240 min, concorrência e escopos funcionário/terminal/origem; origem confiável ou fallback conservador, nunca confiar em cabeçalho arbitrário. Não reduzir proteção."
       ]
     },
     {
@@ -89,12 +95,14 @@
       "source": [
         "design/specifications/A07-terminais-lista.md",
         "OQ-07",
-        "OQ-08"
+        "OQ-08",
+        "docs/contracts/module1-api-security.md"
       ],
-      "status": "needs_contract",
+      "status": "ready",
       "acceptanceCriteria": [
         "Listagem autenticada com estados reais",
-        "Não expor códigos de ativação"
+        "Não expor códigos de ativação",
+        "GET /admin/terminals → {items:[{id,name,status}]} status revoked se revoked_at, active se active, senão awaiting_activation. JWT admin e RLS; não retornar código, hash ou identidade auth; filtros e paginação conforme A07."
       ]
     },
     {
@@ -105,12 +113,14 @@
         "API-TERM-LIST"
       ],
       "source": [
-        "design/specifications/A08-terminal-cadastro-detalhe.md"
+        "design/specifications/A08-terminal-cadastro-detalhe.md",
+        "docs/contracts/module1-api-security.md"
       ],
-      "status": "needs_contract",
+      "status": "ready_after_dependencies",
       "acceptanceCriteria": [
         "Detalhe sem renomear terminal",
-        "Status real e autorizado"
+        "Status real e autorizado",
+        "GET /admin/terminals/:id → {id,name,status}; UUID inválido 400, ausente 404 após autorização; sem renomear, sem datas de uso não aprovadas, sem código."
       ]
     },
     {
@@ -123,13 +133,15 @@
       "source": [
         "design/specifications/A08-terminal-cadastro-detalhe.md",
         "OQ-09",
-        "OQ-18"
+        "OQ-18",
+        "docs/contracts/module1-api-security.md"
       ],
-      "status": "needs_contract",
+      "status": "ready_after_dependencies",
       "acceptanceCriteria": [
         "Código exposto apenas no momento permitido",
         "QR local com mesmo conteúdo do código manual",
-        "Não persistir código no frontend"
+        "Não persistir código no frontend",
+        "POST /admin/terminals {name} → {terminalId,activationCode,expiresAt}; criação e emissão atômicas, reaproveitar lógica RPC existente; 64 hex, 15 min, hash apenas, uma emissão por terminal, impedir reemissão inclusive via RPC direta; perda exige revogar e recadastrar. QR local equivalente; Cache-Control no-store; não logar/persistir código no cliente; testar falha parcial e concorrência."
       ]
     },
     {
@@ -921,13 +933,15 @@
       "source": [
         "design/specifications/open-questions.md",
         "OQ-18",
-        "OQ-09"
+        "OQ-09",
+        "docs/contracts/module1-api-security.md"
       ],
-      "status": "needs_contract",
+      "status": "ready",
       "acceptanceCriteria": [
         "Código efêmero exibido ao admin somente no momento permitido; QR e manual equivalentes",
         "Resgate vincula sessão anônima do dispositivo sem JWT administrativo; revogação invalida sessão",
-        "Persistência de sessão segura, respostas de erros definidas e testes de reuso/concorrência"
+        "Persistência de sessão segura, respostas de erros definidas e testes de reuso/concorrência",
+        "POST /terminal/activate {code} com JWT anônimo verificado, código hexadecimal 64 caracteres; reutilizar jg_activate_terminal; retornar {terminalId,name}; GET /terminal/me valida vínculo e sessão via jg_terminal_id. Respostas seguras 400 inválido, 401 sessão inválida, 409 indisponível/reuso, 410 expirado quando distinguível sem vazamento, 503 indisponibilidade. Testar concorrência, revogação e persistência somente da sessão do dispositivo; nunca JWT admin."
       ]
     },
     {
@@ -939,13 +953,15 @@
       ],
       "source": [
         "design/specifications/open-questions.md",
-        "OQ-20"
+        "OQ-20",
+        "docs/contracts/module1-api-security.md"
       ],
-      "status": "needs_contract",
+      "status": "ready_after_dependencies",
       "acceptanceCriteria": [
         "Somente ativos com papel Operador: id, nome e flag tem PIN",
         "Sessão do terminal autenticada e revogação respeitada",
-        "Ordenação pt-BR; sem dados administrativos ou PIN"
+        "Ordenação pt-BR; sem dados administrativos ou PIN",
+        "GET /terminal/employees → {items:[{id,displayName,hasPin}]} somente ativos com papel operator; adaptar jg_employee_picker para verificar sessão e flag de credencial sem expor hash; ordenação pt-BR; testar revogação e exclusão de não operadores."
       ]
     },
     {
@@ -957,13 +973,15 @@
       ],
       "source": [
         "design/specifications/open-questions.md",
-        "OQ-21"
+        "OQ-21",
+        "docs/contracts/module1-api-security.md"
       ],
-      "status": "needs_contract",
+      "status": "ready_after_dependencies",
       "acceptanceCriteria": [
         "Definir operações do Módulo 1 sem inventar regras de negócio",
         "Preparar operationId para mesmo terminal/sessão e estado prepared",
-        "Nome/descrição da operação e testes de replay, corrida e sessão cruzada"
+        "Nome/descrição da operação e testes de replay, corrida e sessão cruzada",
+        "GET /terminal/operations → {items:[{type,name,description}]} e POST /terminal/operations/prepare {type,idempotencyKey} → {operationId}; somente jg_reference_check técnico, sem efeito de estoque, comando fixo servidor {kind:'reference_check',v:1}; restringir RPC direta também. Reuso idempotente apenas mesma sessão e comando; conflito 409; testar corrida, replay e sessão cruzada."
       ]
     },
     {
@@ -978,13 +996,15 @@
         "design/specifications/open-questions.md",
         "OQ-19",
         "OQ-22",
-        "OQ-06"
+        "OQ-06",
+        "docs/contracts/module1-api-security.md"
       ],
-      "status": "needs_security_review",
+      "status": "ready_after_dependencies",
       "acceptanceCriteria": [
         "Confirmar PIN de 4 dígitos no servidor sem expor causa sensível de denied",
         "Preservar proteção contra força bruta e auditoria",
-        "Confirmar somente operação preparada do mesmo terminal/sessão, uma vez; testar indisponibilidade e revogação"
+        "Confirmar somente operação preparada do mesmo terminal/sessão, uma vez; testar indisponibilidade e revogação",
+        "POST /terminal/operations/confirm {operationId,employeeId,pin} → {ok:true,operationId} ou {ok:false,reason:'denied'|'unavailable'}; preservar resposta neutra e RPC transacional, revalidar papel, credencial, sessão, hash, versão e estado prepared. Testar PIN 4 dígitos, revogação, concorrência, replay, falha de DB e ausência de logs sensíveis. Não repetir escrita de resultado incerto."
       ]
     },
     {
