@@ -1,0 +1,21 @@
+.filters, .results { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
+.filters label { display: grid; gap: var(--space-1); }
+.results { align-items: center; margin-block: var(--space-3); }
+.results p { margin: 0; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: var(--space-2); text-align: start; border-bottom: 1px solid var(--border); }
+jg-badge { margin-inline-end: var(--space-1); }
+.inactive { color: var(--text-2); }
+.cards { display: none; }
+@container (width <= 900px) { .filters label:first-child { flex-basis: 100%; } }
+@container (width <= 720px) {
+  table { display: none; }
+  .cards { display: block; }
+  ul { padding: 0; list-style: none; }
+  li { margin-block: var(--space-2); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--r); }
+  li div { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
+}
+@container (width <= 520px) {
+  .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filters label:first-child { grid-column: 1 / -1; }
+}

@@ -5,6 +5,14 @@ import { AdminAuthorizationService } from '../auth/admin-authorization.service';
 
 export const EMPLOYEE_ROLES = ['administrator', 'stock_manager', 'operator'] as const;
 export type EmployeeRole = typeof EMPLOYEE_ROLES[number];
+
+interface EmployeeSummary {
+  id: string;
+  displayName: string;
+  active: boolean;
+  roles: EmployeeRole[];
+  hasPin: boolean;
+}
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 @Injectable()
 export class AdminOperationsService {
@@ -18,6 +26,21 @@ export class AdminOperationsService {
     const { data, error } = await client.rpc(fn, args);
     if (error) throw new ServiceUnavailableException('Database operation failed');
     return data;
+  }
+  async listEmployees(token: string | undefined): Promise<{ items: EmployeeSummary[] }> {
+    const data = await this.call(token, 'jg_admin_list_employees', {});
+    if (!Array.isArray(data)) throw new ServiceUnavailableException('Unexpected database result');
+    const items = data.map((row: Partial<EmployeeSummary> | null) => {
+      if (!row || typeof row.id !== 'string' || !UUID.test(row.id) ||
+          typeof row.displayName !== 'string' || typeof row.active !== 'boolean' ||
+          !Array.isArray(row.roles) || !row.roles.every(role => EMPLOYEE_ROLES.includes(role)) ||
+          typeof row.hasPin !== 'boolean') {
+        throw new ServiceUnavailableException('Unexpected database result');
+      }
+      const { id, displayName, active, roles, hasPin } = row;
+      return { id, displayName, active, roles, hasPin };
+    });
+    return { items };
   }
   async createEmployee(token: string | undefined, name: unknown): Promise<{ employeeId: string }> {
     if (typeof name !== 'string' || !name.trim() || name.trim().length > 120) throw new BadRequestException('Invalid employee name');

@@ -12,7 +12,12 @@ export function appRoutes(fixture: boolean, adminPage: Pick<Route, 'component' |
     {
       path: 'admin', component: Shell, children: [
         { path: '', ...adminPage, title: 'Painel', data: { title: 'Painel', section: 'dashboard' } },
-        { path: 'funcionarios', ...adminPage, title: 'Funcionários', data: { title: 'Funcionários', section: 'employees' } },
+        {
+          path: 'funcionarios',
+          loadComponent: () => import('./employee-list').then(module => module.EmployeeList),
+          title: 'Funcionários',
+          data: { fixture },
+        },
         { path: 'funcionarios/:id', ...adminPage, title: 'Funcionário', data: { title: 'Funcionário', section: 'employees' } },
         { path: 'terminais', ...adminPage, title: 'Terminais', data: { title: 'Terminais', section: 'terminals' } },
         { path: 'terminais/:id', ...adminPage, title: 'Terminal', data: { title: 'Terminal', section: 'terminals' } },

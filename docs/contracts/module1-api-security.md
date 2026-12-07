@@ -7,7 +7,13 @@ Rotas abaixo refletem controllers NestJS atuais sem prefixo global; não alterar
 
 ## API-EMP-LIST
 
-GET /admin/employees → {items:[{id,displayName,active,roles,hasPin}]} usando JWT admin e RLS; sem hash ou PIN. Filtros, ordenação pt-BR e paginação de 8 itens no cliente conforme A03; testar vazio, papéis cumulativos e acesso negado.
+`GET /admin/employees` exige `Authorization: Bearer <JWT>` de uma identidade administrativa não anônima. Retorna 200 com `{items:[{id,displayName,active,roles,hasPin}]}` e `Cache-Control: no-store`. A coleção inclui funcionários ativos e inativos e pode estar vazia. `roles` contém os papéis cumulativos (`administrator`, `stock_manager`, `operator`) ou um array vazio. `hasPin` indica a existência de uma credencial e é o único dado de PIN retornado.
+
+OQ-01 usa a coleção completa. O cliente combina busca por trecho do nome sem distinguir caixa ou acentos, status, papel e presença de PIN. A ordenação por nome usa a localidade `pt-BR`, com A–Z como padrão. A paginação tem oito itens e volta à primeira página ao alterar ou limpar filtros.
+
+O backend invoca `jg_admin_list_employees` com o JWT do solicitante. A função usa os grants e RLS do solicitante para funcionários e papéis. A consulta privilegiada de existência de PIN é restrita a administradores e retorna um booleano. A revisão independente deve conferir as duas RPCs em `backend/sql/admin-list-employees.sql`, os grants e políticas existentes e a execução da RPC de credencial pelo proprietário da função auxiliar. Em um ambiente autorizado, validar acesso direto como anônimo, autenticado não administrador e administrador, além de uma coleção vazia e registros com múltiplos papéis.
+
+O cliente obtém o token via provedor Angular `ADMIN_ACCESS_TOKEN` e usa uma rota de API na mesma origem. A configuração padrão ainda depende da integração da sessão administrativa para fornecer esse token. A configuração de fixtures exercita os controles com dados sintéticos.
 
 ## API-EMP-DETAIL
 

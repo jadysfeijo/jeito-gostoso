@@ -32,7 +32,7 @@ test('fixture records contain only the approved synthetic read fields', () => {
   const source = JSON.parse(read('../../design/specifications/fixtures.json'));
   const records = JSON.parse(read('../src/app/fixtures.ts').match(/export const fixtures = ([\s\S]+) as const;/)[1]);
   assert.deepEqual(records, {
-    employees: source.employees.map(({ id, name, active, hasPin }) => ({ id, name, active, hasPin })),
+    employees: source.employees.map(({ id, name, active, hasPin, roles }) => ({ id, name, active, hasPin, roles })),
     terminals: source.terminals.map(({ key, name, status }) => ({ key, name, status })),
   });
 });

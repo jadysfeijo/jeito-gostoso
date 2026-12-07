@@ -1,8 +1,13 @@
-import { Body, Controller, Headers, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, Header, Headers, Param, Patch, Post } from '@nestjs/common';
 import { AdminOperationsService } from './admin-operations.service';
 @Controller('admin/employees')
 export class EmployeesController {
   constructor(private readonly operations: AdminOperationsService) {}
+  @Get()
+  @Header('Cache-Control', 'no-store')
+  list(@Headers('authorization') token: string | undefined) {
+    return this.operations.listEmployees(token);
+  }
   @Post() create(@Headers('authorization') token: string | undefined, @Body() body: { name?: unknown }): Promise<{ employeeId: string }> {
     return this.operations.createEmployee(token, body?.name);
   }
