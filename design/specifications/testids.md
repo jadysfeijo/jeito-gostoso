@@ -115,6 +115,19 @@ Convenção: `<área>.<elemento>`, em minúsculas e com hífen. Atributos auxili
 | `t01.done` `t01.done-name` `t01.continue` | Ativado → T02 |
 | `proto.scan-valid` `proto.scan-invalid` `proto.scan-expired` `proto.fill-valid` `proto.fill-invalid` `proto.fill-expired` `proto.reset-terminal` | **Só no protótipo.** Não implementar |
 
+## Terminal · T02 Identificação
+
+| testid | Elemento |
+|---|---|
+| `t02.screen` | Tela (`data-state`: `ok`, `loading`, `error`, `network`, `empty`) |
+| `t02.search` / `t02.clear-search` | Busca / limpar busca |
+| `t02.list` / `t02.employee` | Grade / cartão (`data-id`, `data-pin`, `aria-pressed`, `aria-disabled` sem PIN) |
+| `t02.notice` | Aviso de funcionário sem PIN (`data-id`) |
+| `t02.no-results` / `t02.empty` | Busca sem resultado / nenhum elegível |
+| `t02.loading` / `t02.error` (`data-kind`) / `t02.retry` | Carregando / erro / tentar de novo |
+| `t02.selected-bar` / `t02.selected-name` / `t02.continue` | Barra inferior / quem vai operar / Continuar |
+| `term.t03-placeholder` `term.back-to-t02` | **Provisórios** até a T03 |
+
 ## Genéricos
 
 | testid | Elemento |

@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.11.0",
+  "designVersion": "0.12.0",
   "updatedAt": "2026-12-07",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
@@ -1225,6 +1225,140 @@
       "blockedBy": [
         "OQ-18"
       ]
+    },
+    {
+      "id": "T02",
+      "name": "Terminal — identificação do funcionário",
+      "version": "1.0.0",
+      "status": "in_review",
+      "approvedAt": null,
+      "stage": "Etapa 3",
+      "spec": "specifications/T02-identificacao.md",
+      "briefingRef": "§6 T02; fluxo F05",
+      "route": {
+        "view": "terminal",
+        "screen": "t02"
+      },
+      "notes": "Lista de funcionários para o terminal inexistente no backend (OQ-20); preparo da operação (OQ-21).",
+      "states": [
+        {
+          "id": "default",
+          "description": "Lista, sem seleção",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t02:default",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "selected",
+          "description": "Funcionário selecionado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t02:selected",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "no-pin-notice",
+          "description": "Aviso: funcionário sem PIN",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t02:no-pin-notice",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "search",
+          "description": "Busca com resultado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t02:search",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "search-empty",
+          "description": "Busca sem resultado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t02:search-empty",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "loading",
+          "description": "Carregando funcionários",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t02:loading",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "load-error",
+          "description": "Erro ao carregar (503)",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t02:load-error",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "offline",
+          "description": "Sem conexão",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t02:offline",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "empty",
+          "description": "Nenhum funcionário disponível",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t02:empty",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        }
+      ]
     }
   ],
   "flows": [
@@ -1272,11 +1406,12 @@
     {
       "id": "F05",
       "name": "Operador seleciona identidade e confirma com PIN",
-      "status": "draft",
+      "status": "in_review",
       "screens": [
         "T02",
         "T03"
-      ]
+      ],
+      "notes": "T02 1.0.0 em revisão; T03 a desenhar. Depende de OQ-19, OQ-20 e OQ-21."
     },
     {
       "id": "F06",
@@ -1292,12 +1427,6 @@
     }
   ],
   "planned": [
-    {
-      "id": "T02",
-      "name": "Terminal ativo / identificação",
-      "status": "draft",
-      "notes": "Não iniciado. Componentes-base em T-COMPONENTS."
-    },
     {
       "id": "T03",
       "name": "Confirmação de operação por PIN",

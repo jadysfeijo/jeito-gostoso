@@ -123,17 +123,12 @@ function t01Done(){
     <div class="tacts"><button type="button" class="tbtn p" data-t="ready" data-testid="t01.continue">Começar a usar${ic('arrow',22)}</button></div>
   </section>`;
 }
-/* Placeholder até T02 ser desenhada. */
-const tReady=()=>`<section class="tscreen center" data-testid="term.ready">
-    <span class="tico">${ic('users',34)}</span><h1>Terminal pronto</h1>
-    <p class="tlead">Aqui entra a identificação do funcionário (T02), desenhada na próxima etapa.</p>
-    ${tProto(`<span class="tproto-txt">Recomeçar a demonstração da ativação.</span><span class="tproto-row"><button type="button" class="btn sec sm" data-t="reset" data-testid="proto.reset-terminal">Desativar (simulado)</button></span>`)}
-  </section>`;
-
 function renderTerminal(){
   const d=tdev();if(!d)return;
-  const body=T.activated&&T.screen==='ready'?tReady():({start:t01Start,camera:t01Camera,manual:t01Manual,activating:t01Activating,error:t01Error,done:t01Done}[T.screen]||t01Start)();
-  root.innerHTML=`<div class="term tapp" data-testid="term.app" data-screen="${T.screen}">${tTopbar()}<main class="tmain">${body}</main></div>`;
+  if(T.activated&&!['done','t02','t03'].includes(T.screen))T.screen='t02';
+  const body=({start:t01Start,camera:t01Camera,manual:t01Manual,activating:t01Activating,error:t01Error,done:t01Done,t02:t02HTML,t03:t03PlaceholderHTML}[T.screen]||t01Start)();
+  const bottom=T.screen==='t02'?t02Bottom():'';
+  root.innerHTML=`<div class="term tapp" data-testid="term.app" data-screen="${T.screen}">${tTopbar()}<main class="tmain ${T.screen==='t02'?'top':''}">${body}</main>${bottom}</div>`;
   root.dataset.page='terminal';
 }
 const tFocus=sel=>requestAnimationFrame(()=>tdev().querySelector(sel)?.focus({preventScroll:false}));
@@ -173,12 +168,13 @@ function tSubmitManual(hold){
 function terminalClick(e){
   const b=e.target.closest('[data-t]');if(!b||!tdev().querySelector('.tapp')?.contains(b))return;
   const [k,v]=b.dataset.t.split(':');
+  if(t2Click(k,v))return;
   if(['start','camera','manual'].includes(k)){tGo(k)}
   else if(k==='scan'){tActivate(v==='valid'?TA.validCode:v==='expired'?TA.expiredCode:TA.invalidCode,'camera')}
   else if(k==='fill'){T.code=(v==='valid'?TA.validCode:v==='expired'?TA.expiredCode:TA.invalidCode).match(/.{1,8}/g).join(' ');T.codeErr='';renderTerminal();tFocus('[data-testid="t01.activate"]')}
   else if(k==='retry'){tActivate(T.pendingCode,T.origin)}
-  else if(k==='ready'){T.screen='ready';renderTerminal();tFocus('.tscreen h1')}
-  else if(k==='reset'){Object.assign(T,{activated:false,terminalKey:null,screen:'start',alert:null,code:'',codeErr:'',origin:null});const t=TRM.find(x=>x.k===TA.terminalKey);if(t)t.st='pendente';renderTerminal();tFocus('.tscreen h1')}
+  else if(k==='ready'){T.screen='t02';Object.assign(T2,{q:'',sel:null,notice:null});renderTerminal();tFocus('.t2-head h1')}
+  else if(k==='reset'){Object.assign(T,{activated:false,terminalKey:null,screen:'start',alert:null,code:'',codeErr:'',origin:null});Object.assign(T2,{q:'',sel:null,notice:null});const t=TRM.find(x=>x.k===TA.terminalKey);if(t)t.st='pendente';renderTerminal();tFocus('.tscreen h1')}
 }
 document.getElementById('device').addEventListener('click',e=>{if(document.body.dataset.view==='terminal')terminalClick(e)});
 document.getElementById('device').addEventListener('input',e=>{if(document.body.dataset.view!=='terminal')return;

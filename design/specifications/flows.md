@@ -44,9 +44,13 @@ Falhas: em `saveFail`, a criação e o PIN mostram `modal.error` sem fechar o mo
 5. **No dispositivo (T01, em revisão):** `t01.start` → `t01.scan` (câmera, leitura do QR) ou `t01.type-code` (`t01.code` → `t01.activate`) → `t01.activating` → `t01.done` (nome do terminal) → `t01.continue` → T02. Erros: `t01.alert` (na digitação, código mantido) ou `t01.error` (na leitura), com `data-kind` `invalid`, `expired`, `network` ou `unavailable`; sem nova tentativa automática. Na A08, o status passa a Ativo. *Mecanismo de ativação no backend: OQ-18.*
 6. Revogar: `trm-detail.revoke` ou `row-menu.revoke` → `modal` com `revoke.ack` obrigatório → “Revogar terminal” → status Revogado e `trm-detail.revoked-alert`. Não há reativação. O dispositivo revogado volta para `t01.start`.
 
-## F05 · Operador confirma operação por PIN · rascunho
+## F05 · Operador se identifica e confirma por PIN · em revisão
 
-Será especificado com T02/T03. Regras já definidas: identificação sem login por e-mail; PIN de **4 dígitos**; funcionário sem PIN bloqueado; após PIN incorreto o campo é limpo e **não há nova tentativa automática**.
+1. Terminal ativado abre na **T02** (`t02.screen`), sem login administrativo.
+2. Toque no nome (`t02.employee`) → selecionado (`aria-pressed="true"`, `t02.selected-name`). Sem PIN → `t02.notice`, sem seleção. A seleção **não autoriza** nada.
+3. `t02.continue` → **T03** (a desenhar): operação identificada, PIN de 4 dígitos validado pelo backend (`POST terminal/operations/confirm`).
+4. Regras já definidas: identificação sem e-mail ou senha; PIN de **4 dígitos** (backend exige 6, OQ-19); sem PIN não autoriza; PIN incorreto limpa o campo; **nenhuma nova tentativa automática**; a confirmação vale só para aquela operação.
+5. Cancelada ou concluída → volta à T02 sem seleção.
 
 ## F06 · Responsividade · aprovado
 

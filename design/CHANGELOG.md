@@ -2,6 +2,16 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.12.0] · 2026-12-07 · T02 Identificação (em revisão)
+
+### Adicionado
+- **T02 Terminal: identificação do funcionário 1.0.0** (em revisão): grade de funcionários ativos com perfil Operador, busca (a partir de 7 pessoas), seleção com ✓ e barra “Vai operar”, aviso para quem não tem PIN, carregando, erro, sem conexão, nenhum disponível e busca sem resultado.
+- `js/screen-t02.js`, estados `t02:<estado>`, simulações `loadingList`, `listError` e `noEmployees`, testids `t02.*`, 27 referências (desktop, tablet e mobile).
+- Pendências **OQ-20** (lista de funcionários para o terminal) e **OQ-21** (preparo e catálogo de operações).
+
+### Inalterado
+- A01–A08 e T01 (aprovados).
+
 ## [0.11.0] · 2026-12-07 · T01 aprovada
 
 ### Status

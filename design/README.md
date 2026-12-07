@@ -15,7 +15,7 @@ Pasta de **design** do sistema de estoque do restaurante Jeito Gostoso: protóti
 | Agente de QA | Critérios de aceite em cada spec + [`specifications/testids.md`](specifications/testids.md) + [`specifications/flows.md`](specifications/flows.md) + [`screens/`](screens) + [`specifications/fixtures.json`](specifications/fixtures.json) |
 | Pessoa revisora | Abra o protótipo (abaixo) |
 
-## Estado atual (v0.11.0 · 07/12/2026)
+## Estado atual (v0.12.0 · 07/12/2026)
 
 | ID | Tela | Versão | Status |
 |---|---|---|---|
@@ -31,7 +31,8 @@ Pasta de **design** do sistema de estoque do restaurante Jeito Gostoso: protóti
 | A08 | Terminal: cadastro, detalhe e revogação (com QR Code) | 1.1.0 | ✅ aprovado |
 | T-COMPONENTS | Componentes-base do terminal | 0.1.1 | 🔍 em revisão |
 | T01 | Terminal: ativação do dispositivo | 1.0.0 | ✅ aprovado (implementação bloqueada por OQ-18) |
-| T02–T03 | Identificação e PIN no terminal | — | ✏️ rascunho (não iniciado) |
+| T02 | Terminal: identificação do funcionário | 1.0.0 | 🔍 em revisão |
+| T03 | Terminal: confirmação por PIN | — | ✏️ rascunho (não iniciado) |
 
 A fonte de verdade dos status é o `manifest.json`. Esta tabela é só um resumo.
 

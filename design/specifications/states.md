@@ -30,6 +30,9 @@ Latência simulada de gravação: 850ms (só no protótipo).
 | `cameraUnavailable` | “Ler QR Code” leva a câmera indisponível |
 | `cameraDenied` | “Ler QR Code” leva a permissão negada |
 | `activationDown` | Ativação responde 503 (`unavailable`) |
+| `loadingList` | T02: carregando funcionários |
+| `listError` | T02: erro ao carregar (503) |
+| `noEmployees` | T02: nenhum funcionário elegível |
 
 Códigos de demonstração: `validCode` ativa a **Câmara fria** (key 4), que passa a Ativa também na A08; `expiredCode` simula expirado; qualquer outro, não reconhecido. A câmera é simulada: na leitura, os botões “QR válido / inválido / expirado” representam o QR lido.
 
@@ -80,6 +83,7 @@ await JG.ready();   // espera fontes e dois frames
 | `revoke:<key>` | Abre a confirmação de revogação |
 | `revoke-ack:<key>` | Idem, com “Entendo que…” marcado |
 | `t01:<estado>` | Estado da T01 (requer `view:terminal`): `start`, `camera-requesting`, `camera-scanning`, `camera-unavailable`, `camera-denied`, `manual`, `manual-filled`, `manual-incomplete`, `activating`, `manual-invalid`, `manual-network-error`, `qr-invalid`, `qr-expired`, `unavailable`, `done` |
+| `t02:<estado>` | Estado da T02 (terminal já ativado): `default`, `selected`, `no-pin-notice`, `search`, `search-empty`, `loading`, `load-error`, `offline`, `empty` |
 | `auth:<estado>` | Estado de A01 (requer `auth:false`): `invalid-fields`, `password-visible`, `authenticating`, `success`, `wrong-credentials`, `network-error`, `unavailable`, `session-expired`, `logged-out`, `forgot`, `forgot-sending`, `forgot-network-error`, `forgot-sent`, `reset`, `reset-mismatch`, `reset-saving`, `reset-invalid-link`, `reset-done`, `login-after-reset` |
 
 ## Determinismo

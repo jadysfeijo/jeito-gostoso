@@ -97,6 +97,7 @@ const JG={
     'session-expired':()=>mExp(()=>{S.next=S.page;signOut('expired',true)}),
     'auth':st=>authState(st),
     't01':st=>t01State(st),
+    't02':st=>t02State(st),
     'new-terminal':()=>newTrm(),
     'terminal-created':()=>{const code=genCode(),k=Math.max(...TRM.map(x=>x.k))+1;TRM.push({k,n:FIXTURES.demo.newTerminalName,id:shortId(code),st:'pendente',code});S.newCode={k,code};goTrm(k)},
     'revoke':k=>askRevoke(byKey(k)),
