@@ -6,7 +6,7 @@ import { AdminAuthorizationService } from '../auth/admin-authorization.service';
 export const EMPLOYEE_ROLES = ['administrator', 'stock_manager', 'operator'] as const;
 export type EmployeeRole = typeof EMPLOYEE_ROLES[number];
 
-interface EmployeeSummary {
+export interface EmployeeSummary {
   id: string;
   displayName: string;
   active: boolean;
