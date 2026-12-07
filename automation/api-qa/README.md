@@ -1,0 +1,9 @@
+# Executor de homologação de API
+
+A execução é descartável, em runner GitHub hospedado. A revisão testada é fixada pelo SHA do PR e validada pela API do GitHub. Nenhuma variável de produção ou homologação persistente é usada. O Supabase local é inicializado com as sete migrações estruturais de 20/11/2026, sem exportação de linhas, chaves ou usuários. O backend do PR é compilado e executado em container; usuários sintéticos e JWTs reais são criados na instância local.
+
+A interface do executor é task_id, pr_number, head_sha, request_hash. O catálogo de suites.json no código de controle aprovado define as migrações, fixture e casos de cada tarefa; adicionar um teste ou suite revisada não exige editar o coordenador n8n. Rotas relativas, perfis e asserts são limitados pelo runner. SQL do PR só é aplicado no banco descartável, a partir de paths cadastrados. Nenhum token, senha, corpo de resposta ou PIN real é publicado no relatório. O resultado não é aprovação do QA: é evidência para revisão independente.
+
+Primeira suite: API-EMP-LIST. A coleção vazia não é reproduzida por admin real enquanto a identidade administrativa exige funcionário vinculado; há teste unitário no PR, mas não deve ser reportado como caso HTTP aprovado. Novas operações exigem fixtures/asserts apropriados e aprovação do catálogo. Falha de preparação, suite ausente ou SHA divergente é pendência de evidência, não automaticamente falha funcional.
+
+O workflow tem smoke de push somente na branch de implementação, e workflow_dispatch para uso após aprovação e disponibilidade na branch principal. Não mesclar este PR sem revisão independente.
