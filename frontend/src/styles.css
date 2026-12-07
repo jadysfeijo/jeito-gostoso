@@ -1,2 +1,15 @@
-body { margin: 0; font-family: system-ui, sans-serif; color: #222; background: #fafafa; }
-main { max-width: 900px; margin: 4rem auto; padding: 1.5rem; }
+@import './styles/tokens.css';
+@import './styles/fonts.css';
+@import './styles/components.css';
+
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/24px var(--font); }
+h1 { font-size: 24px; line-height: 32px; margin-block: 0 var(--space-4); }
+button, input, select { font: inherit; color: inherit; }
+a { color: var(--primary); }
+:focus-visible { outline: 2px solid var(--g500); outline-offset: 2px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

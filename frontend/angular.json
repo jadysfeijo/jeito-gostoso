@@ -16,10 +16,27 @@
             "index": "src/index.html",
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
-            "assets": [],
+            "assets": [
+              {
+                "glob": "OFL-*.txt",
+                "input": "src/assets/fonts",
+                "output": "licenses"
+              }
+            ],
             "styles": [
               "src/styles.css"
             ]
+          },
+          "configurations": {
+            "fixture": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/environment.routes.ts",
+                  "with": "src/app/environment.routes.fixture.ts"
+                }
+              ],
+              "outputPath": "dist/jeito-gostoso-fixture"
+            }
           }
         },
         "serve": {
@@ -27,10 +44,13 @@
           "configurations": {
             "development": {
               "buildTarget": "jeito-gostoso:build"
+            },
+            "fixture": {
+              "buildTarget": "jeito-gostoso:build:fixture"
             }
-          }
-        },
-        "defaultConfiguration": "development"
+          },
+          "defaultConfiguration": "development"
+        }
       }
     }
   },
