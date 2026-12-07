@@ -2,15 +2,16 @@
   "schemaVersion": 1,
   "generatedFrom": {
     "manifest": "design/manifest.json",
-    "designVersion": "0.9.0",
+    "designVersion": "0.15.0",
     "sourceBranch": "main",
-    "policy": "approved-only"
+    "policy": "approved-only",
+    "sourceCommit": "941bd57ce8d22019b258753db61ef34863e63727"
   },
   "execution": {
     "enabled": false,
     "requiresCoordinatorValidation": true,
     "duplicateKey": "task.id + designVersion",
-    "notes": "Do not dispatch until n8n workflow is adapted and QA pilot succeeds. Technical dependencies are not product approvals."
+    "notes": "Dispatch disabled until n8n import validation, technical/security contracts and independent QA pilot. No automatic product approval."
   },
   "tasks": [
     {
@@ -69,13 +70,15 @@
       "dependsOn": [],
       "source": [
         "design/specifications/A06-pin.md",
-        "OQ-06"
+        "OQ-06",
+        "OQ-19"
       ],
       "status": "needs_security_review",
       "acceptanceCriteria": [
         "Exatamente 4 dígitos",
         "PIN nunca retornado em resposta",
-        "Proteção contra força bruta validada"
+        "Proteção contra força bruta validada",
+        "Adequar validação backend de 6 para exatamente 4 dígitos em cadastro e confirmação, preservando proteção contra força bruta"
       ]
     },
     {
@@ -114,10 +117,13 @@
       "id": "API-TERM-ACTIVATION",
       "type": "backend",
       "title": "Conferir contrato de criação/ativação de terminal e código efêmero",
-      "dependsOn": [],
+      "dependsOn": [
+        "API-TERM-SESSION"
+      ],
       "source": [
         "design/specifications/A08-terminal-cadastro-detalhe.md",
-        "OQ-09"
+        "OQ-09",
+        "OQ-18"
       ],
       "status": "needs_contract",
       "acceptanceCriteria": [
@@ -813,7 +819,8 @@
       "dependsOn": [
         "ANG-A07",
         "API-TERM-DETAIL",
-        "API-TERM-ACTIVATION"
+        "API-TERM-ACTIVATION",
+        "API-TERM-SESSION"
       ],
       "source": [
         "design/specifications/A08-terminal-cadastro-detalhe.md",
@@ -904,6 +911,495 @@
       "viewports": [
         "desktop",
         "mobile"
+      ]
+    },
+    {
+      "id": "API-TERM-SESSION",
+      "type": "backend",
+      "title": "OQ-18: contrato seguro de ativação, vínculo e persistência da sessão",
+      "dependsOn": [],
+      "source": [
+        "design/specifications/open-questions.md",
+        "OQ-18",
+        "OQ-09"
+      ],
+      "status": "needs_contract",
+      "acceptanceCriteria": [
+        "Código efêmero exibido ao admin somente no momento permitido; QR e manual equivalentes",
+        "Resgate vincula sessão anônima do dispositivo sem JWT administrativo; revogação invalida sessão",
+        "Persistência de sessão segura, respostas de erros definidas e testes de reuso/concorrência"
+      ]
+    },
+    {
+      "id": "API-TERM-EMPLOYEES",
+      "type": "backend",
+      "title": "OQ-20: lista de funcionários elegíveis do terminal",
+      "dependsOn": [
+        "API-TERM-SESSION"
+      ],
+      "source": [
+        "design/specifications/open-questions.md",
+        "OQ-20"
+      ],
+      "status": "needs_contract",
+      "acceptanceCriteria": [
+        "Somente ativos com papel Operador: id, nome e flag tem PIN",
+        "Sessão do terminal autenticada e revogação respeitada",
+        "Ordenação pt-BR; sem dados administrativos ou PIN"
+      ]
+    },
+    {
+      "id": "API-TERM-OPERATIONS",
+      "type": "backend",
+      "title": "OQ-21: catálogo e preparo de operações",
+      "dependsOn": [
+        "API-TERM-SESSION"
+      ],
+      "source": [
+        "design/specifications/open-questions.md",
+        "OQ-21"
+      ],
+      "status": "needs_contract",
+      "acceptanceCriteria": [
+        "Definir operações do Módulo 1 sem inventar regras de negócio",
+        "Preparar operationId para mesmo terminal/sessão e estado prepared",
+        "Nome/descrição da operação e testes de replay, corrida e sessão cruzada"
+      ]
+    },
+    {
+      "id": "SEC-TERM-CONFIRM",
+      "type": "backend",
+      "title": "OQ-19/OQ-22: confirmação de PIN e respostas seguras",
+      "dependsOn": [
+        "SEC-PIN",
+        "API-TERM-OPERATIONS"
+      ],
+      "source": [
+        "design/specifications/open-questions.md",
+        "OQ-19",
+        "OQ-22",
+        "OQ-06"
+      ],
+      "status": "needs_security_review",
+      "acceptanceCriteria": [
+        "Confirmar PIN de 4 dígitos no servidor sem expor causa sensível de denied",
+        "Preservar proteção contra força bruta e auditoria",
+        "Confirmar somente operação preparada do mesmo terminal/sessão, uma vez; testar indisponibilidade e revogação"
+      ]
+    },
+    {
+      "id": "ANG-T01",
+      "type": "frontend",
+      "title": "Ativação de terminal por QR Code ou código manual",
+      "screenId": "T01",
+      "designVersion": "1.0.0",
+      "dependsOn": [
+        "ANG-BASE",
+        "API-TERM-SESSION",
+        "API-TERM-ACTIVATION"
+      ],
+      "source": [
+        "design/specifications/T01-ativacao.md",
+        "design/screens/T01/",
+        "design/design-system/"
+      ],
+      "status": "blocked_by_contract",
+      "states": [
+        "start",
+        "camera-requesting",
+        "camera-scanning",
+        "camera-unavailable",
+        "camera-denied",
+        "manual",
+        "manual-filled",
+        "manual-incomplete",
+        "activating",
+        "manual-invalid",
+        "manual-network-error",
+        "qr-invalid",
+        "qr-expired",
+        "unavailable",
+        "done"
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "T01-AC01",
+          "text": "Dispositivo não ativado abre em `t01.start`, com `term.name` ausente e “Terminal não ativado” na barra."
+        },
+        {
+          "id": "T01-AC02",
+          "text": "`t01.scan` pede a câmera só depois do toque e mostra `t01.camera` com `data-state=\"requesting\"` até a permissão."
+        },
+        {
+          "id": "T01-AC03",
+          "text": "Sem câmera → `t01.camera-unavailable`; permissão negada → `t01.camera-denied`. As duas oferecem `t01.type-code`."
+        },
+        {
+          "id": "T01-AC04",
+          "text": "Um QR lido envia o mesmo valor que a digitação manual do mesmo código (A08-AC07) e passa por `t01.activating`."
+        },
+        {
+          "id": "T01-AC05",
+          "text": "Em `t01.code`, “4d11 02be” e “4D1102BE” são tratados como o mesmo código; `t01.code-count` conta só letras e números."
+        },
+        {
+          "id": "T01-AC06",
+          "text": "Envio vazio ou com tamanho diferente de 64 mostra o erro no campo, com `aria-invalid=\"true\"`, e não chama o backend."
+        },
+        {
+          "id": "T01-AC07",
+          "text": "Código não reconhecido na digitação mostra `t01.alert` `data-kind=\"invalid\"` e **mantém** o código no campo."
+        },
+        {
+          "id": "T01-AC08",
+          "text": "Erro vindo do QR mostra `t01.error` com o `data-kind` correspondente; nada é reenviado sem ação da pessoa."
+        },
+        {
+          "id": "T01-AC09",
+          "text": "Sem rede, aparece `data-kind=\"network\"` e `term.connection` fica `data-online=\"false\"`; “Tentar de novo” reenvia o mesmo código."
+        },
+        {
+          "id": "T01-AC10",
+          "text": "Com sucesso, aparece `t01.done` com o nome do terminal em `t01.done-name` e em `term.name`; `t01.continue` leva à T02."
+        },
+        {
+          "id": "T01-AC11",
+          "text": "Depois de ativado, recarregar a página abre a T02, sem passar pela T01."
+        },
+        {
+          "id": "T01-AC12",
+          "text": "Terminal revogado na A08 (`terminal/me` 401) volta para `t01.start`."
+        },
+        {
+          "id": "T01-AC13",
+          "text": "Nenhum PIN, código de ativação ou dado de funcionário fica em `localStorage`, `sessionStorage`, IndexedDB ou URL depois da ativação."
+        },
+        {
+          "id": "T01-AC14",
+          "text": "Em 390px, todas as ações têm pelo menos 64px de altura e nenhuma exige rolagem horizontal."
+        }
+      ],
+      "openQuestions": [
+        "OQ-18"
+      ],
+      "qaTaskId": "QA-T01"
+    },
+    {
+      "id": "QA-T01",
+      "type": "qa",
+      "title": "QA funcional, visual, responsivo e segurança — T01",
+      "dependsOn": [
+        "ANG-T01"
+      ],
+      "source": [
+        "design/specifications/T01-ativacao.md",
+        "design/screens/T01/",
+        "design/specifications/testids.md",
+        "design/specifications/fixtures.json"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "T01-AC01",
+        "T01-AC02",
+        "T01-AC03",
+        "T01-AC04",
+        "T01-AC05",
+        "T01-AC06",
+        "T01-AC07",
+        "T01-AC08",
+        "T01-AC09",
+        "T01-AC10",
+        "T01-AC11",
+        "T01-AC12",
+        "T01-AC13",
+        "T01-AC14"
+      ],
+      "viewports": [
+        "desktop",
+        "tablet",
+        "mobile"
+      ]
+    },
+    {
+      "id": "ANG-T02",
+      "type": "frontend",
+      "title": "Identificação e seleção de funcionário no terminal",
+      "screenId": "T02",
+      "designVersion": "1.0.0",
+      "dependsOn": [
+        "ANG-T01",
+        "API-TERM-EMPLOYEES"
+      ],
+      "source": [
+        "design/specifications/T02-identificacao.md",
+        "design/screens/T02/",
+        "design/design-system/"
+      ],
+      "status": "blocked_by_contract",
+      "states": [
+        "default",
+        "selected",
+        "no-pin-notice",
+        "search",
+        "search-empty",
+        "loading",
+        "load-error",
+        "offline",
+        "empty"
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "T02-AC01",
+          "text": "Terminal ativado abre em `t02.screen`, sem pedir e-mail nem senha."
+        },
+        {
+          "id": "T02-AC02",
+          "text": "Com os fixtures, `t02.employee` lista exatamente Carlos Menezes, Diego Ferreira, Fernanda Rocha, Juliana Prado, Lucas Barbosa, Marta Lima e Rafael Souza (ativos + Operador), em ordem alfabética."
+        },
+        {
+          "id": "T02-AC03",
+          "text": "Funcionários inativos (Thiago Nunes, Sônia Matos) e sem perfil Operador (Ana Ribeiro, Patrícia Gomes, Bruno Alves) não aparecem, nem pela busca."
+        },
+        {
+          "id": "T02-AC04",
+          "text": "`t02.continue` fica desabilitado sem seleção; selecionar Marta Lima habilita e mostra “Marta Lima” em `t02.selected-name`."
+        },
+        {
+          "id": "T02-AC05",
+          "text": "Tocar em quem não tem PIN (`data-pin=\"false\"`) mostra `t02.notice` com o nome e não seleciona ninguém."
+        },
+        {
+          "id": "T02-AC06",
+          "text": "Tocar de novo no funcionário selecionado desfaz a seleção; tocar em outro troca."
+        },
+        {
+          "id": "T02-AC07",
+          "text": "A busca “fer” mostra só Diego Ferreira e Fernanda Rocha; “sonia” mostra `t02.no-results`."
+        },
+        {
+          "id": "T02-AC08",
+          "text": "Com 6 ou menos elegíveis, `t02.search` não aparece."
+        },
+        {
+          "id": "T02-AC09",
+          "text": "Falha ao carregar mostra `t02.error` com `t02.retry`; sem rede, `data-kind=\"network\"` e `term.connection` `data-online=\"false\"`."
+        },
+        {
+          "id": "T02-AC10",
+          "text": "Sem elegíveis, aparece `t02.empty` e nenhuma barra inferior."
+        },
+        {
+          "id": "T02-AC11",
+          "text": "Selecionar alguém não faz nenhuma requisição de autorização e não grava nada em armazenamento local."
+        },
+        {
+          "id": "T02-AC12",
+          "text": "`t02.continue` leva à T03 com o funcionário selecionado; ao voltar cancelado ou concluído, nenhuma seleção permanece."
+        },
+        {
+          "id": "T02-AC13",
+          "text": "Em 390px, a grade tem 2 colunas, os cartões têm pelo menos 120px de altura e “Continuar” ocupa a largura toda."
+        }
+      ],
+      "openQuestions": [
+        "OQ-18",
+        "OQ-20"
+      ],
+      "qaTaskId": "QA-T02"
+    },
+    {
+      "id": "QA-T02",
+      "type": "qa",
+      "title": "QA funcional, visual, responsivo e segurança — T02",
+      "dependsOn": [
+        "ANG-T02"
+      ],
+      "source": [
+        "design/specifications/T02-identificacao.md",
+        "design/screens/T02/",
+        "design/specifications/testids.md",
+        "design/specifications/fixtures.json"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "T02-AC01",
+        "T02-AC02",
+        "T02-AC03",
+        "T02-AC04",
+        "T02-AC05",
+        "T02-AC06",
+        "T02-AC07",
+        "T02-AC08",
+        "T02-AC09",
+        "T02-AC10",
+        "T02-AC11",
+        "T02-AC12",
+        "T02-AC13"
+      ],
+      "viewports": [
+        "desktop",
+        "tablet",
+        "mobile"
+      ]
+    },
+    {
+      "id": "ANG-T03",
+      "type": "frontend",
+      "title": "Confirmação de operação por PIN no terminal",
+      "screenId": "T03",
+      "designVersion": "1.0.0",
+      "dependsOn": [
+        "ANG-T02",
+        "API-TERM-OPERATIONS",
+        "SEC-TERM-CONFIRM"
+      ],
+      "source": [
+        "design/specifications/T03-confirmacao-pin.md",
+        "design/screens/T03/",
+        "design/design-system/"
+      ],
+      "status": "blocked_by_contract",
+      "states": [
+        "default",
+        "typing",
+        "ready",
+        "confirming",
+        "denied",
+        "unavailable",
+        "offline",
+        "success"
+      ],
+      "acceptanceCriteria": [
+        {
+          "id": "T03-AC01",
+          "text": "A tela mostra o nome da operação (`t03.operation-name`) e o funcionário escolhido na T02 (`t03.employee` com o mesmo `data-id`)."
+        },
+        {
+          "id": "T03-AC02",
+          "text": "`t03.confirm` fica desabilitado até 4 dígitos; com 4, as teclas numéricas ficam desabilitadas e um 5º dígito é ignorado."
+        },
+        {
+          "id": "T03-AC03",
+          "text": "Nenhum dígito do PIN aparece no DOM (texto, `value` ou atributo); só `t03.pin-dots` com `data-filled`."
+        },
+        {
+          "id": "T03-AC04",
+          "text": "`t03.backspace` remove o último dígito e fica desabilitado sem dígitos."
+        },
+        {
+          "id": "T03-AC05",
+          "text": "Os dígitos do teclado físico, `Backspace` e `Enter` funcionam como o teclado da tela."
+        },
+        {
+          "id": "T03-AC06",
+          "text": "Confirmar envia **uma** requisição `POST terminal/operations/confirm` com `operationId` igual a `t03.operation[data-operation-id]` e `employeeId` igual a `t03.employee[data-id]`."
+        },
+        {
+          "id": "T03-AC07",
+          "text": "Resposta `denied` mostra `t03.message` `data-kind=\"denied\"`, zera `data-filled` e **não** envia nova requisição sem novo toque em Confirmar."
+        },
+        {
+          "id": "T03-AC08",
+          "text": "`unavailable` e falha de rede mostram a mensagem correspondente, com o PIN limpo e sem nova tentativa automática."
+        },
+        {
+          "id": "T03-AC09",
+          "text": "Resposta `ok` mostra `t03.success`; `t03.done` volta à T02 com `t02.continue` desabilitado."
+        },
+        {
+          "id": "T03-AC10",
+          "text": "`t03.cancel` volta à T02 sem seleção e sem enviar nada."
+        },
+        {
+          "id": "T03-AC11",
+          "text": "Depois de concluir, uma nova operação exige nova seleção na T02 e novo PIN."
+        },
+        {
+          "id": "T03-AC12",
+          "text": "Nenhum PIN fica em `localStorage`, `sessionStorage`, IndexedDB, cookies ou URL, em nenhum momento."
+        },
+        {
+          "id": "T03-AC13",
+          "text": "A tela não mostra contador de tentativas nem mensagem de bloqueio."
+        },
+        {
+          "id": "T03-AC14",
+          "text": "Em 390×844, teclado, Cancelar e Confirmar ficam visíveis sem rolar, com teclas de 64px."
+        }
+      ],
+      "openQuestions": [
+        "OQ-18",
+        "OQ-19",
+        "OQ-20",
+        "OQ-21"
+      ],
+      "qaTaskId": "QA-T03"
+    },
+    {
+      "id": "QA-T03",
+      "type": "qa",
+      "title": "QA funcional, visual, responsivo e segurança — T03",
+      "dependsOn": [
+        "ANG-T03"
+      ],
+      "source": [
+        "design/specifications/T03-confirmacao-pin.md",
+        "design/screens/T03/",
+        "design/specifications/testids.md",
+        "design/specifications/fixtures.json"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "T03-AC01",
+        "T03-AC02",
+        "T03-AC03",
+        "T03-AC04",
+        "T03-AC05",
+        "T03-AC06",
+        "T03-AC07",
+        "T03-AC08",
+        "T03-AC09",
+        "T03-AC10",
+        "T03-AC11",
+        "T03-AC12",
+        "T03-AC13",
+        "T03-AC14"
+      ],
+      "viewports": [
+        "desktop",
+        "tablet",
+        "mobile"
+      ]
+    },
+    {
+      "id": "QA-M1-E2E",
+      "type": "qa",
+      "title": "Homologação integrada Módulo 1: admin → ativação → seleção → PIN → revogação",
+      "dependsOn": [
+        "QA-A01",
+        "QA-A02",
+        "QA-A03",
+        "QA-A04",
+        "QA-A05",
+        "QA-A06",
+        "QA-A07",
+        "QA-A08",
+        "QA-T01",
+        "QA-T02",
+        "QA-T03"
+      ],
+      "source": [
+        "design/specifications/flows.md",
+        "design/specifications/T01-ativacao.md",
+        "design/specifications/T02-identificacao.md",
+        "design/specifications/T03-confirmacao-pin.md"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "Fluxo ponta a ponta com dados fictícios: funcionário, perfil, PIN, terminal, ativação, seleção e confirmação",
+        "Revogação invalida sessão e retorna à T01",
+        "Falhas, tentativas inválidas e concorrência não autorizam nem vazam PIN",
+        "QA independente aprova evidências de segurança, funcionalidade e responsividade"
       ]
     }
   ]
