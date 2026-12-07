@@ -1,11 +1,18 @@
+import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { Component } from '@angular/core';
+import { RouterOutlet, provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
+import { routes } from './app/environment.routes';
 
 @Component({
   selector: 'jg-root',
-  standalone: true,
-  template: `<main><h1>Jeito Gostoso</h1><p>Sistema de gestão em desenvolvimento.</p></main>`,
+  imports: [RouterOutlet],
+  template: '<router-outlet />',
 })
 export class AppComponent {}
 
-bootstrapApplication(AppComponent).catch((error: unknown) => console.error(error));
+bootstrapApplication(AppComponent, {
+  providers: [
+    provideZonelessChangeDetection(),
+    provideRouter(routes, withComponentInputBinding(), withInMemoryScrolling({ anchorScrolling: 'enabled' })),
+  ],
+}).catch((error: unknown) => console.error(error));
