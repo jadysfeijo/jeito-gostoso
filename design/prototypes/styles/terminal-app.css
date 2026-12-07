@@ -20,8 +20,8 @@
 .tico.warn{color:var(--t-warn)}.tico.err{color:var(--t-err)}
 .tico.ok{background:#16302A;color:var(--t-pri)}
 .tico.big{width:104px;height:104px;border-radius:50%}
-.tacts{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:8px}
-.tacts.row2{flex-direction:row}.tacts.row2 .tbtn{flex:1}
+.tapp .tacts{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:8px}
+.tapp .tacts.row2{flex-direction:row}.tapp .tacts.row2 .tbtn{flex:1}
 .tlink{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 10px;margin-left:-10px;border:0;border-radius:10px;background:none;color:var(--t-text-2);font:inherit;font-size:17px;font-weight:600;cursor:pointer}
 .tscreen.center .tlink{align-self:center;margin-left:0}
 .tlink:hover{color:var(--t-text)}
@@ -67,5 +67,5 @@
 .device[data-bp=m] .tscreen h1{font-size:27px}
 .device[data-bp=m] .tlead{font-size:17px}
 .device[data-bp=m] .viewfinder{aspect-ratio:1}
-.device[data-bp=m] .tacts.row2{flex-direction:column}
+.device[data-bp=m] .tapp .tacts.row2{flex-direction:column}
 .device[data-bp=m] .tinput{font-size:18px}
