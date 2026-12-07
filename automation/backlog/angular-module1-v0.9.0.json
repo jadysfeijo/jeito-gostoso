@@ -8,10 +8,10 @@
     "sourceCommit": "941bd57ce8d22019b258753db61ef34863e63727"
   },
   "execution": {
-    "enabled": false,
+    "enabled": true,
     "requiresCoordinatorValidation": true,
     "duplicateKey": "task.id + designVersion",
-    "notes": "Dispatch disabled until n8n import validation, technical/security contracts and independent QA pilot. No automatic product approval."
+    "notes": "Execution authorized for approved backlog tasks only, subject to coordinator exclusive claim, completed dependencies, independent QA, exact SHA CI and verified merge. No production changes or automatic product approval. Coordinator must remain inactive until draft PR/CI and recovery paths are validated."
   },
   "tasks": [
     {
