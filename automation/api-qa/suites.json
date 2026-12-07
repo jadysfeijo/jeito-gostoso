@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "suites": {
+    "API-EMP-LIST": {
+      "migrations": [
+        "backend/sql/admin-list-employees.sql"
+      ],
+      "fixture": "employee-list",
+      "tests": [
+        {
+          "id": "http-no-auth",
+          "target": "api",
+          "profile": "none",
+          "method": "GET",
+          "path": "/admin/employees",
+          "statuses": [
+            401
+          ]
+        },
+        {
+          "id": "http-nonadmin",
+          "target": "api",
+          "profile": "nonadmin",
+          "method": "GET",
+          "path": "/admin/employees",
+          "statuses": [
+            403
+          ]
+        },
+        {
+          "id": "http-anonymous-session",
+          "target": "api",
+          "profile": "anonymous",
+          "method": "GET",
+          "path": "/admin/employees",
+          "statuses": [
+            403
+          ]
+        },
+        {
+          "id": "http-admin-list",
+          "target": "api",
+          "profile": "admin",
+          "method": "GET",
+          "path": "/admin/employees",
+          "statuses": [
+            200
+          ],
+          "assert": "employee-list",
+          "noStore": true
+        },
+        {
+          "id": "rpc-anon-denied",
+          "target": "rpc",
+          "profile": "anon",
+          "method": "POST",
+          "path": "/rest/v1/rpc/jg_admin_list_employees",
+          "body": {},
+          "statuses": [
+            401,
+            403
+          ]
+        },
+        {
+          "id": "rpc-nonadmin-denied",
+          "target": "rpc",
+          "profile": "nonadmin",
+          "method": "POST",
+          "path": "/rest/v1/rpc/jg_admin_list_employees",
+          "body": {},
+          "statuses": [
+            403
+          ]
+        },
+        {
+          "id": "rpc-anonymous-session-denied",
+          "target": "rpc",
+          "profile": "anonymous",
+          "method": "POST",
+          "path": "/rest/v1/rpc/jg_admin_list_employees",
+          "body": {},
+          "statuses": [
+            403
+          ]
+        },
+        {
+          "id": "rpc-admin-list",
+          "target": "rpc",
+          "profile": "admin",
+          "method": "POST",
+          "path": "/rest/v1/rpc/jg_admin_list_employees",
+          "body": {},
+          "statuses": [
+            200
+          ],
+          "assert": "employee-array"
+        },
+        {
+          "id": "rpc-private-credential-denied",
+          "target": "rpc",
+          "profile": "admin",
+          "method": "POST",
+          "path": "/rest/v1/rpc/jg_server_get_pin_credential",
+          "body": {
+            "p_employee_id": "10000000-0000-4000-8000-000000000001"
+          },
+          "statuses": [
+            401,
+            403,
+            404
+          ]
+        }
+      ],
+      "limitations": [
+        "Empty collection is not demonstrated by live admin fixture: authorization requires an active linked employee. The target unit tests cover the empty result; do not claim an HTTP empty case passed."
+      ]
+    }
+  }
+}
