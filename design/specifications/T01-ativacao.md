@@ -2,16 +2,16 @@
 id: T01
 name: Terminal — ativação do dispositivo
 version: 1.0.0
-status: in_review
-approved_at: null
+status: approved
+approved_at: 2026-12-07
 route: { view: terminal, screen: start }
 references: screens/T01/
 briefing: "§6 T01, F04; PR-01 (QR Code); A08 v1.1.0"
 ---
 
-# T01 · Terminal: ativação do dispositivo · EM REVISÃO
+# T01 · Terminal: ativação do dispositivo
 
-> Não implementar até o status mudar para `approved`. Depende de um contrato de ativação que **ainda não existe** no backend (OQ-18).
+> **Design aprovado em 07/12/2026.** A implementação depende de um contrato de ativação que **ainda não existe** no backend (OQ-18, bloqueante): o coordenador deve abrir primeiro a tarefa de alinhamento da OQ-18 e só depois as de implementação e QA desta tela.
 
 ## Objetivo
 Vincular um dispositivo compartilhado (computador, tablet ou celular) a um terminal cadastrado na A08, lendo o **QR Code** pela câmera ou **digitando o código**. Depois disso, o dispositivo fica autenticado como aquele terminal e segue para a identificação do funcionário (T02).

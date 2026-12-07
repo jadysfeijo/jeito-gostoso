@@ -2,6 +2,11 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.11.0] · 2026-12-07 · T01 aprovada
+
+### Status
+- **T01 Terminal: ativação do dispositivo 1.0.0** → **aprovada**. Implementação bloqueada até a **OQ-18** (mecanismo de ativação no backend); campo `blockedBy` no manifesto.
+
 ## [0.10.0] · 2026-12-07 · T01 Ativação do terminal (em revisão)
 
 ### Adicionado

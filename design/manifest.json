@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.10.0",
+  "designVersion": "0.11.0",
   "updatedAt": "2026-12-07",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
@@ -1014,8 +1014,8 @@
       "id": "T01",
       "name": "Terminal — ativação do dispositivo",
       "version": "1.0.0",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-07",
       "stage": "Etapa 3",
       "spec": "specifications/T01-ativacao.md",
       "briefingRef": "§6 T01; fluxo F04; PR-01; A08 v1.1.0",
@@ -1023,7 +1023,7 @@
         "view": "terminal",
         "screen": "start"
       },
-      "notes": "Depende de mecanismo de ativação inexistente no backend (OQ-18). Câmera simulada no protótipo.",
+      "notes": "Design aprovado em 07/12/2026. Implementação bloqueada até OQ-18 (mecanismo de ativação inexistente no backend). Câmera simulada no protótipo.",
       "states": [
         {
           "id": "start",
@@ -1221,6 +1221,9 @@
             "mobile"
           ]
         }
+      ],
+      "blockedBy": [
+        "OQ-18"
       ]
     }
   ],
@@ -1264,7 +1267,7 @@
         "A08",
         "T01"
       ],
-      "notes": "Lado admin aprovado (A07 1.0.0, A08 1.1.0). T01 1.0.0 em revisão; depende de OQ-18 (mecanismo de ativação inexistente)."
+      "notes": "Admin aprovado (A07 1.0.0, A08 1.1.0) e T01 aprovado (07/12). Implementação da ativação bloqueada por OQ-18."
     },
     {
       "id": "F05",

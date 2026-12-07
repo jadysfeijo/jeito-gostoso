@@ -37,6 +37,7 @@
         "briefingRef": { "type": "string" },
         "route": { "type": "object" },
         "notes": { "type": "string" },
+        "blockedBy": { "type": "array", "items": { "type": "string", "pattern": "^OQ-[0-9]+$" }, "description": "Pendências que bloqueiam a implementação (não o design)" },
         "states": { "type": "array", "items": { "$ref": "#/$defs/state" } }
       },
       "if": { "properties": { "status": { "const": "approved" } } },
