@@ -40,6 +40,7 @@ Cada item abaixo aparece no protótipo como etiqueta roxa “Pendência técnica
 |---|---|---|---|---|
 | OQ-20 | Lista de funcionários para o terminal | T02 | Nenhum endpoint/RPC acessível com a sessão do terminal | Endpoint que devolva só os funcionários ativos com perfil Operador: `id`, nome de exibição e “tem PIN” |
 | OQ-21 | Escolha e preparo da operação a autorizar | T02, T03 | `confirm` exige uma `operation_requests` já em `prepared` do mesmo terminal e sessão; só existe o tipo `jg_reference_check`; não há endpoint que prepare | Catálogo de operações do Módulo 1, endpoint de preparo e texto de exibição de cada operação |
+| OQ-22 | Granularidade da recusa na confirmação por PIN | T03 | `confirm` devolve só `denied` para PIN incorreto, falta de perfil, tentativa não admitida e operação inválida, de outro terminal ou já usada; a T03 mostra uma mensagem única, sem afirmar que o PIN está errado | Se o backend deve distinguir, sem expor dados sensíveis, operação expirada/já usada e tentativas esgotadas, e quais textos mostrar (depende da OQ-06) |
 
 ## Decisões de produto aprovadas (06/12/2026)
 

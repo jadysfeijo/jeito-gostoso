@@ -2,6 +2,19 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.14.0] · 2026-12-07 · T03 Confirmação por PIN (em revisão)
+
+### Adicionado
+- **T03 Terminal: confirmação de operação por PIN 1.0.0** (em revisão): operação e funcionário em destaque, PIN de 4 dígitos em pontos, teclado na tela e físico, confirmando, recusado (`denied`), indisponível (503), sem conexão e operação confirmada.
+- `js/screen-t03.js`, estados `t03:<estado>`, simulação `confirmDown`, testids `t03.*`, operação fictícia em `fixtures.json → demo.terminalOperation`, 24 referências.
+- Pendência **OQ-22** (granularidade da recusa `denied`).
+
+### Removido
+- Placeholder provisório da T03 (`term.t03-placeholder`, `term.back-to-t02`).
+
+### Inalterado
+- A01–A08, T01 e T02 (aprovados). Contrato `POST terminal/operations/confirm` sem alteração.
+
 ## [0.13.0] · 2026-12-07 · T02 aprovada
 
 ### Status

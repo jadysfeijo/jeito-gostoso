@@ -126,7 +126,19 @@ Convenção: `<área>.<elemento>`, em minúsculas e com hífen. Atributos auxili
 | `t02.no-results` / `t02.empty` | Busca sem resultado / nenhum elegível |
 | `t02.loading` / `t02.error` (`data-kind`) / `t02.retry` | Carregando / erro / tentar de novo |
 | `t02.selected-bar` / `t02.selected-name` / `t02.continue` | Barra inferior / quem vai operar / Continuar |
-| `term.t03-placeholder` `term.back-to-t02` | **Provisórios** até a T03 |
+
+## Terminal · T03 Confirmação por PIN
+
+| testid | Elemento |
+|---|---|
+| `t03.screen` | Tela (`data-state`: `idle`, `confirming`, `denied`, `unavailable`, `network`) |
+| `t03.operation` / `t03.operation-name` | Cartão da operação (`data-operation-id`) / nome exibido |
+| `t03.employee` | Funcionário que autoriza (`data-id`) |
+| `t03.pin-dots` | Pontos do PIN (`data-filled` 0–4; nunca o valor) |
+| `t03.key` / `t03.backspace` | Tecla numérica (`data-key`) / apagar último dígito |
+| `t03.message` | Mensagem de resultado (`data-kind`: `denied`, `unavailable`, `network`) |
+| `t03.cancel` / `t03.confirm` | Cancelar (volta à T02) / Confirmar (envio único) |
+| `t03.success` / `t03.done` | Operação confirmada / Concluir (volta à T02) |
 
 ## Genéricos
 

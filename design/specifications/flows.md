@@ -48,7 +48,7 @@ Falhas: em `saveFail`, a criação e o PIN mostram `modal.error` sem fechar o mo
 
 1. Terminal ativado abre na **T02** (`t02.screen`), sem login administrativo.
 2. Toque no nome (`t02.employee`) → selecionado (`aria-pressed="true"`, `t02.selected-name`). Sem PIN → `t02.notice`, sem seleção. A seleção **não autoriza** nada.
-3. `t02.continue` → **T03** (a desenhar): operação identificada, PIN de 4 dígitos validado pelo backend (`POST terminal/operations/confirm`).
+3. `t02.continue` → **T03** (`t03.screen`, em revisão): mostra a operação (`t03.operation`) e quem autoriza (`t03.employee`); 4 dígitos no teclado → `t03.confirm` envia **uma** chamada `POST terminal/operations/confirm`. `ok` → `t03.success`; `denied`, `unavailable` ou rede → `t03.message` com PIN limpo.
 4. Regras já definidas: identificação sem e-mail ou senha; PIN de **4 dígitos** (backend exige 6, OQ-19); sem PIN não autoriza; PIN incorreto limpa o campo; **nenhuma nova tentativa automática**; a confirmação vale só para aquela operação.
 5. Cancelada ou concluída → volta à T02 sem seleção.
 

@@ -97,6 +97,27 @@
 .tbottom .who small{display:block;font-size:13px;color:var(--t-text-2)}
 .tbottom .who b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tbottom .tbtn{width:auto;min-width:260px;padding:0 28px}
+/* T03 · confirmação por PIN (reusa .pinbox, .dots e .pad de T-COMPONENTS) */
+.t3{width:100%;max-width:1000px;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,420px);grid-template-rows:auto 1fr;gap:16px 32px;align-items:start}
+.t3-ctx{display:flex;flex-direction:column;gap:16px}
+.t3-ctx h1{font-size:32px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
+.t3-op,.t3-who{display:flex;gap:14px;align-items:center;padding:16px;border-radius:16px;background:var(--t-surface);border:1px solid var(--t-border)}
+.t3-op small,.t3-who small{display:block;font-size:13px;color:var(--t-text-2);font-weight:600}
+.t3-op b,.t3-who b{display:block;font-size:20px;line-height:1.25}
+.t3-op span:not(.tico){display:block;font-size:15px;color:var(--t-text-2);margin-top:2px}
+.t3-who .av{width:52px;height:52px;font-size:18px}
+.tico.sm{width:52px;height:52px;border-radius:14px}
+.t3-deps{display:flex;flex-wrap:wrap;gap:8px;grid-column:1;align-self:start}
+.t3-pin{grid-column:2;grid-row:1 / span 2}
+.t3-pin{display:flex;flex-direction:column;gap:6px}
+.t3-lab{text-align:center;font-size:17px;font-weight:600}
+.tapp .dots{margin:12px 0 8px}
+.tapp .dots span{width:22px;height:22px}
+.t3-msg .talert{padding:12px 14px;gap:10px}
+.t3-msg .talert b{font-size:16px}.t3-msg .talert span{font-size:14px}
+.tapp .pad{margin-top:8px}
+.tapp .pad button:disabled{opacity:.4;cursor:not-allowed}
+.t3-acts{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:12px}
 /* controles só do protótipo */
 .tproto{display:flex;flex-direction:column;gap:10px;margin-top:20px;padding:12px 14px;border:1px dashed #4A5650;border-radius:12px;font-size:14px;color:var(--t-text-2);text-align:left;width:100%}
 .tproto>span:first-child{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600}
@@ -117,3 +138,15 @@
 .device[data-bp=m] .tbottom{flex-direction:column;align-items:stretch;gap:10px;padding:12px 16px}
 .device[data-bp=m] .tbottom .tbtn{width:100%;min-width:0}
 .device[data-bp=d] .t2-head h1{font-size:36px}
+.device[data-bp=d] .t3-ctx h1{font-size:36px}
+.device[data-bp=t] .t3{grid-template-columns:minmax(0,1fr) minmax(320px,380px);gap:24px}
+.device[data-bp=m] .t3{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:16px}
+.device[data-bp=m] .t3-ctx{gap:10px}
+.device[data-bp=m] .t3-ctx h1{font-size:26px}
+.device[data-bp=m] .t3-op,.device[data-bp=m] .t3-who{padding:12px}
+.device[data-bp=m] .t3-op b,.device[data-bp=m] .t3-who b{font-size:17px}
+.device[data-bp=m] .t3-op span:not(.tico){display:none}
+.device[data-bp=m] .t3-ctx .thelp{display:none}
+.device[data-bp=m] .t3-pin{padding:14px;grid-column:1;grid-row:auto}
+.device[data-bp=m] .t3-deps{grid-column:1}
+.device[data-bp=m] .tapp .tmain.t3main{padding-top:20px}

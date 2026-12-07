@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.13.0",
+  "designVersion": "0.14.0",
   "updatedAt": "2026-12-07",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
@@ -1363,6 +1363,133 @@
         "OQ-18",
         "OQ-20"
       ]
+    },
+    {
+      "id": "T03",
+      "name": "Terminal — confirmação de operação por PIN",
+      "version": "1.0.0",
+      "status": "in_review",
+      "approvedAt": null,
+      "stage": "Etapa 3",
+      "spec": "specifications/T03-confirmacao-pin.md",
+      "briefingRef": "§6 T03; fluxo F05",
+      "route": {
+        "view": "terminal",
+        "screen": "t03"
+      },
+      "notes": "Em revisão. Contrato POST terminal/operations/confirm sem alteração. Implementação bloqueada até OQ-19 (PIN 6 × 4 dígitos) e OQ-21 (preparo/catálogo de operações); OQ-22 (granularidade do denied) não bloqueia.",
+      "states": [
+        {
+          "id": "default",
+          "description": "PIN vazio",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t03:default",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "typing",
+          "description": "2 dígitos digitados",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t03:typing",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "ready",
+          "description": "4 dígitos, Confirmar habilitado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t03:ready",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "confirming",
+          "description": "Confirmando (envio único)",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t03:confirming",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "denied",
+          "description": "Não autorizado (denied)",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t03:denied",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "unavailable",
+          "description": "Falha do servidor (unavailable)",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t03:unavailable",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "offline",
+          "description": "Sem conexão",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t03:offline",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "success",
+          "description": "Operação confirmada",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t03:success",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        }
+      ],
+      "blockedBy": [
+        "OQ-18",
+        "OQ-19",
+        "OQ-20",
+        "OQ-21"
+      ]
     }
   ],
   "flows": [
@@ -1415,7 +1542,7 @@
         "T02",
         "T03"
       ],
-      "notes": "T02 1.0.0 em revisão; T03 a desenhar. Depende de OQ-19, OQ-20 e OQ-21."
+      "notes": "T02 1.0.0 aprovada; T03 1.0.0 em revisão. Depende de OQ-19, OQ-20 e OQ-21."
     },
     {
       "id": "F06",
@@ -1430,14 +1557,7 @@
       ]
     }
   ],
-  "planned": [
-    {
-      "id": "T03",
-      "name": "Confirmação de operação por PIN",
-      "status": "draft",
-      "notes": "Não iniciado. PIN de 4 dígitos. Componentes-base em T-COMPONENTS."
-    }
-  ],
+  "planned": [],
   "layout": {
     "design-system/": "Cores, tipografia e componentes: tokens.json (fonte única), foundations.md, components.md, responsive.md",
     "prototypes/": "Código navegável exportado do Claude (index.html, styles/, js/, assets/) e ferramentas em prototypes/tools/",

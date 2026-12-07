@@ -49,15 +49,6 @@ function t02Bottom(){
     <button type="button" class="tbtn p" data-t="t2continue" data-testid="t02.continue" ${e?'':'disabled'}>Continuar${ic('arrow',22)}</button>
   </div>`;
 }
-/* Provisório até a T03: mostra quem foi selecionado e permite voltar. */
-function t03PlaceholderHTML(){
-  const e=t2Sel();
-  return `<section class="tscreen center" data-testid="term.t03-placeholder">
-    <span class="tico">${ic('key',34)}</span><h1>Confirmar com PIN</h1>
-    <p class="tlead">${e?`<b>${esc(e.n)}</b> vai confirmar a operação com o PIN pessoal.`:''} Esta etapa (T03) será desenhada a seguir.</p>
-    <div class="tacts"><button type="button" class="tbtn s" data-t="t2back" data-testid="term.back-to-t02">${ic('x',22)}Cancelar</button></div></section>`;
-}
-
 /* comportamento */
 function t2Click(k,v){
   if(k==='t2pick'){const e=t2Eligible().find(x=>x.id===+v);if(!e)return true;
@@ -65,8 +56,7 @@ function t2Click(k,v){
     T2.notice=null;T2.sel=T2.sel===e.id?null:e.id;renderTerminal();tFocus(`[data-testid="t02.employee"][data-id="${e.id}"]`);return true}
   if(k==='t2clear'){T2.q='';renderTerminal();tFocus('#t2q');return true}
   if(k==='t2retry'){T.sim='loadingList';renderTerminal();setTimeout(()=>{T.sim='normal';document.getElementById('tsimSel').value='normal';renderTerminal();tFocus('.t2-head h1')},900);return true}
-  if(k==='t2continue'){if(!t2Sel())return true;T.screen='t03';renderTerminal();tFocus('.tscreen h1');return true}
-  if(k==='t2back'){T.screen='t02';T2.sel=null;T2.notice=null;renderTerminal();tFocus('.t2-head h1');return true}
+  if(k==='t2continue'){if(!t2Sel())return true;t3Reset();T.screen='t03';renderTerminal();tFocus('.t3 h1');return true}
   return false;
 }
 document.getElementById('device').addEventListener('input',e=>{if(document.body.dataset.view!=='terminal'||e.target.id!=='t2q')return;
