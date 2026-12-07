@@ -2,16 +2,16 @@
 id: T03
 name: Terminal — confirmação de operação por PIN
 version: 1.0.0
-status: in_review
-approved_at: null
+status: approved
+approved_at: 2026-12-07
 route: { view: terminal, screen: t03 }
 references: screens/T03/
 briefing: "§6 T03, F05; OQ-06 (PIN de 4 dígitos)"
 ---
 
-# T03 · Terminal: confirmação de operação por PIN · EM REVISÃO
+# T03 · Terminal: confirmação de operação por PIN · APROVADO (07/12/2026)
 
-> Não implementar até o status mudar para `approved`.
+> Design aprovado. Implementação bloqueada até OQ-18, OQ-19, OQ-20 e OQ-21 (`blockedBy` no manifesto).
 
 ## Objetivo
 Autorizar **uma** operação já preparada com o PIN pessoal do funcionário escolhido na T02. O backend valida o PIN e executa a operação numa transação única.

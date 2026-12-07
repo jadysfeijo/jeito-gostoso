@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.14.0",
+  "designVersion": "0.15.0",
   "updatedAt": "2026-12-07",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
@@ -1368,8 +1368,8 @@
       "id": "T03",
       "name": "Terminal — confirmação de operação por PIN",
       "version": "1.0.0",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-07",
       "stage": "Etapa 3",
       "spec": "specifications/T03-confirmacao-pin.md",
       "briefingRef": "§6 T03; fluxo F05",
@@ -1377,7 +1377,7 @@
         "view": "terminal",
         "screen": "t03"
       },
-      "notes": "Em revisão. Contrato POST terminal/operations/confirm sem alteração. Implementação bloqueada até OQ-19 (PIN 6 × 4 dígitos) e OQ-21 (preparo/catálogo de operações); OQ-22 (granularidade do denied) não bloqueia.",
+      "notes": "Design aprovado em 07/12/2026. Contrato POST terminal/operations/confirm sem alteração. Implementação bloqueada até OQ-18, OQ-19 (PIN 6 × 4 dígitos), OQ-20 e OQ-21 (preparo/catálogo de operações); OQ-22 (granularidade do denied) não bloqueia.",
       "states": [
         {
           "id": "default",
@@ -1542,7 +1542,7 @@
         "T02",
         "T03"
       ],
-      "notes": "T02 1.0.0 aprovada; T03 1.0.0 em revisão. Depende de OQ-19, OQ-20 e OQ-21."
+      "notes": "T02 e T03 1.0.0 aprovadas (telas). Depende de OQ-19, OQ-20 e OQ-21."
     },
     {
       "id": "F06",

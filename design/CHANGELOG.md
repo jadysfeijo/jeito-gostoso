@@ -2,6 +2,11 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.15.0] · 2026-12-07 · T03 aprovada
+
+### Status
+- **T03 Terminal: confirmação de operação por PIN 1.0.0** → **aprovada**. Implementação bloqueada por **OQ-18**, **OQ-19**, **OQ-20** e **OQ-21** (`blockedBy`).
+
 ## [0.14.0] · 2026-12-07 · T03 Confirmação por PIN (em revisão)
 
 ### Adicionado
