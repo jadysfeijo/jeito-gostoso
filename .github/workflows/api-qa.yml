@@ -35,9 +35,11 @@ jobs:
       QA_SHA: ${{ inputs.head_sha || '6c0253f7c156ef19d6c84ac95fcbe6afbc15d00f' }}
       QA_REQUEST_HASH: ${{ inputs.request_hash || 'smoke' }}
       QA_TARGET: ${{ github.workspace }}/target
-      QA_REPORT: ${{ runner.temp }}/qa-result/report.json
-      QA_LOCAL: ${{ runner.temp }}/qa-local
     steps:
+      - name: Configure isolated local paths
+        shell: bash
+        run: |
+          printf 'QA_REPORT=%s/qa-result/report.json\nQA_LOCAL=%s/qa-local\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - name: Checkout trusted control revision
         uses: actions/checkout@v4
         with:
