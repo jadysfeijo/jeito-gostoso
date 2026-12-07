@@ -27,6 +27,21 @@ Cada item abaixo aparece no protótipo como etiqueta roxa “Pendência técnica
 | OQ-16 | Link de recuperação: validade, URL de retorno (redirect) para a tela de nova senha, modelo de e-mail em pt-BR, intervalo de reenvio | A01 | “Tempo limitado”, uso único, reenvio livre com resposta neutra | Configuração do Supabase Auth |
 | OQ-17 | Limite de tentativas de login, bloqueio e mensagem para HTTP 429 | A01 | Mensagem “Muitas tentativas. Aguarde alguns minutos e tente de novo.” | Definição técnica/segurança |
 
+### Novas pendências levantadas com a T01 (07/12/2026)
+
+| ID | Tema | Onde aparece | O que existe hoje no repositório | Precisa de |
+|---|---|---|---|---|
+| OQ-18 | **Mecanismo de ativação do terminal (bloqueante)** | T01, A08 | `POST /admin/terminals` devolve só `{terminalId}`, sem código. O terminal autentica com sessão anônima do Supabase + RPC `jg_terminal_id`, mas não há endpoint nem RPC que troque um código pela sessão vinculada | Contrato de ativação (geração e entrega do código ao admin, resgate no dispositivo, resultados: sucesso com nome, não reconhecido, expirado, 503) e persistência da sessão no dispositivo |
+| OQ-19 | **Tamanho do PIN: backend exige 6 dígitos** | A06, T03 | `admin-pin.service.ts` e `terminal-confirmation.service.ts` validam `/^[0-9]{6}$/`; a decisão de 06/12 (OQ-06) fixou **4 dígitos** | Adequar o backend à decisão (ou rever a decisão) antes de implementar A06 v2.0.0 e T03 |
+
+### Novas pendências levantadas com a T02 (07/12/2026)
+
+| ID | Tema | Onde aparece | O que existe hoje | Precisa de |
+|---|---|---|---|---|
+| OQ-20 | Lista de funcionários para o terminal | T02 | Nenhum endpoint/RPC acessível com a sessão do terminal | Endpoint que devolva só os funcionários ativos com perfil Operador: `id`, nome de exibição e “tem PIN” |
+| OQ-21 | Escolha e preparo da operação a autorizar | T02, T03 | `confirm` exige uma `operation_requests` já em `prepared` do mesmo terminal e sessão; só existe o tipo `jg_reference_check`; não há endpoint que prepare | Catálogo de operações do Módulo 1, endpoint de preparo e texto de exibição de cada operação |
+| OQ-22 | Granularidade da recusa na confirmação por PIN | T03 | `confirm` devolve só `denied` para PIN incorreto, falta de perfil, tentativa não admitida e operação inválida, de outro terminal ou já usada; a T03 mostra uma mensagem única, sem afirmar que o PIN está errado | Se o backend deve distinguir, sem expor dados sensíveis, operação expirada/já usada e tentativas esgotadas, e quais textos mostrar (depende da OQ-06) |
+
 ## Decisões de produto aprovadas (06/12/2026)
 
 - **OQ-03 — Cadastro de funcionários:** somente nome. Não acrescentar outros campos obrigatórios ou opcionais sem nova aprovação.

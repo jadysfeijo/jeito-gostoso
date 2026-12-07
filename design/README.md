@@ -15,7 +15,7 @@ Pasta de **design** do sistema de estoque do restaurante Jeito Gostoso: protóti
 | Agente de QA | Critérios de aceite em cada spec + [`specifications/testids.md`](specifications/testids.md) + [`specifications/flows.md`](specifications/flows.md) + [`screens/`](screens) + [`specifications/fixtures.json`](specifications/fixtures.json) |
 | Pessoa revisora | Abra o protótipo (abaixo) |
 
-## Estado atual (v0.9.0 · 06/12/2026)
+## Estado atual (v0.15.0 · 07/12/2026)
 
 | ID | Tela | Versão | Status |
 |---|---|---|---|
@@ -30,7 +30,9 @@ Pasta de **design** do sistema de estoque do restaurante Jeito Gostoso: protóti
 | A07 | Terminais: listagem | 1.0.0 | ✅ aprovado |
 | A08 | Terminal: cadastro, detalhe e revogação (com QR Code) | 1.1.0 | ✅ aprovado |
 | T-COMPONENTS | Componentes-base do terminal | 0.1.1 | 🔍 em revisão |
-| T01–T03 | Ativação, Identificação, PIN no terminal | — | ✏️ rascunho (não iniciado) |
+| T01 | Terminal: ativação do dispositivo | 1.0.0 | ✅ aprovado (implementação bloqueada por OQ-18) |
+| T02 | Terminal: identificação do funcionário | 1.0.0 | ✅ aprovado (implementação bloqueada por OQ-18, OQ-20) |
+| T03 | Terminal: confirmação por PIN | 1.0.0 | ✅ aprovado |
 
 A fonte de verdade dos status é o `manifest.json`. Esta tabela é só um resumo.
 
@@ -47,6 +49,7 @@ O protótipo também abre direto pelo arquivo `prototypes/index.html`, sem servi
 
 - `#design-system`: catálogo de fundamentos e componentes.
 - `#prototipo`: app administrativo com seletor de viewport e de estados simulados na barra superior.
+- `#terminal`: app do terminal (T01–T03), com seletor de viewport e de estados próprios.
 - Estado direto por URL, por exemplo `http://localhost:4300/?view=app&page=funcDet&emp=3&action=pin:3`. Lista completa em [`specifications/states.md`](specifications/states.md).
 
 ## Gerar as mesmas telas de forma reproduzível

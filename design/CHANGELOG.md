@@ -2,6 +2,55 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.15.0] · 2026-12-07 · T03 aprovada
+
+### Status
+- **T03 Terminal: confirmação de operação por PIN 1.0.0** → **aprovada**. Implementação bloqueada por **OQ-18**, **OQ-19**, **OQ-20** e **OQ-21** (`blockedBy`).
+
+## [0.14.0] · 2026-12-07 · T03 Confirmação por PIN (em revisão)
+
+### Adicionado
+- **T03 Terminal: confirmação de operação por PIN 1.0.0** (em revisão): operação e funcionário em destaque, PIN de 4 dígitos em pontos, teclado na tela e físico, confirmando, recusado (`denied`), indisponível (503), sem conexão e operação confirmada.
+- `js/screen-t03.js`, estados `t03:<estado>`, simulação `confirmDown`, testids `t03.*`, operação fictícia em `fixtures.json → demo.terminalOperation`, 24 referências.
+- Pendência **OQ-22** (granularidade da recusa `denied`).
+
+### Removido
+- Placeholder provisório da T03 (`term.t03-placeholder`, `term.back-to-t02`).
+
+### Inalterado
+- A01–A08, T01 e T02 (aprovados). Contrato `POST terminal/operations/confirm` sem alteração.
+
+## [0.13.0] · 2026-12-07 · T02 aprovada
+
+### Status
+- **T02 Terminal: identificação do funcionário 1.0.0** → **aprovada**. Implementação bloqueada por **OQ-18** e **OQ-20** (`blockedBy`).
+
+## [0.12.0] · 2026-12-07 · T02 Identificação (em revisão)
+
+### Adicionado
+- **T02 Terminal: identificação do funcionário 1.0.0** (em revisão): grade de funcionários ativos com perfil Operador, busca (a partir de 7 pessoas), seleção com ✓ e barra “Vai operar”, aviso para quem não tem PIN, carregando, erro, sem conexão, nenhum disponível e busca sem resultado.
+- `js/screen-t02.js`, estados `t02:<estado>`, simulações `loadingList`, `listError` e `noEmployees`, testids `t02.*`, 27 referências (desktop, tablet e mobile).
+- Pendências **OQ-20** (lista de funcionários para o terminal) e **OQ-21** (preparo e catálogo de operações).
+
+### Inalterado
+- A01–A08 e T01 (aprovados).
+
+## [0.11.0] · 2026-12-07 · T01 aprovada
+
+### Status
+- **T01 Terminal: ativação do dispositivo 1.0.0** → **aprovada**. Implementação bloqueada até a **OQ-18** (mecanismo de ativação no backend); campo `blockedBy` no manifesto.
+
+## [0.10.0] · 2026-12-07 · T01 Ativação do terminal (em revisão)
+
+### Adicionado
+- **T01 Terminal: ativação do dispositivo 1.0.0** (em revisão): início, leitura do QR Code (aguardando permissão, lendo, câmera indisponível, permissão negada), digitação do código com contador e validação, ativando, erros (não reconhecido, expirado, sem conexão, 503) e ativado → T02.
+- Nova visão `#terminal` no protótipo (`js/terminal-core.js`, `styles/terminal-app.css`), seletor “Simular” próprio, ação `t01:<estado>`, testids `term.*`/`t01.*`, códigos fictícios em `fixtures.json → demo.terminalActivation`.
+- 45 referências em `screens/T01/` (desktop, tablet e mobile).
+- Pendências **OQ-18** (mecanismo de ativação inexistente no backend, bloqueante) e **OQ-19** (backend exige PIN de 6 dígitos; decisão é 4).
+
+### Inalterado
+- Status e versões de A01–A08, DS-FOUNDATIONS e DS-COMPONENTS.
+
 ## [0.9.0] · 2026-12-06 · A01 aprovada
 
 ### Status

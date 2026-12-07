@@ -43,10 +43,10 @@ try {
         const page = await ctx.newPage();
         const errors = [];
         page.on('pageerror', e => errors.push(String(e)));
-        const view = state.params.view === 'ds' ? 'ds' : 'app';
+        const view = ['ds', 'terminal'].includes(state.params.view) ? state.params.view : 'app';
         await page.goto(`http://127.0.0.1:${PORT}/?embed=1&view=${view}`);
         await page.evaluate(() => window.JG.ready());
-        if (view === 'app') await page.evaluate(p => window.JG.apply(p), state.params);
+        if (view !== 'ds') await page.evaluate(p => window.JG.apply(p), state.params);
         if (state.action) await page.evaluate(a => window.JG.run(a), state.action);
         await page.evaluate(() => window.JG.ready());
         const buf = await page.screenshot({ fullPage: !!state.fullPage, animations: 'disabled', caret: 'hide' });

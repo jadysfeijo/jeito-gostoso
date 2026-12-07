@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-version="0.9.0">
+<html lang="pt-BR" data-version="0.15.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,23 +14,25 @@
 <link rel="stylesheet" href="styles/app.css">
 <link rel="stylesheet" href="styles/terminal.css">
 <link rel="stylesheet" href="styles/auth.css">
+<link rel="stylesheet" href="styles/terminal-app.css">
 </head>
 <body>
 <!-- ============ BARRA DO PROTÓTIPO (fora do produto) ============ -->
 <header class="pbar" aria-label="Controles do protótipo">
-  <span class="tag"><b>Jeito Gostoso</b> · Protótipo de design · v0.9.0</span>
+  <span class="tag"><b>Jeito Gostoso</b> · Protótipo de design · v0.15.0</span>
   <div class="seg" role="group" aria-label="Seção">
     <button type="button" data-view="ds" aria-pressed="true"><i data-i="palette" data-s="16"></i>Design System</button>
     <button type="button" data-view="app" aria-pressed="false"><i data-i="layout" data-s="16"></i>App administrativo</button>
+    <button type="button" data-view="terminal" aria-pressed="false"><i data-i="tablet" data-s="16"></i>Terminal</button>
   </div>
   <span class="grow"></span>
-  <div class="ctl app-only">
+  <div class="ctl dev-only">
     <div class="seg" role="group" aria-label="Viewport">
       <button type="button" data-vp="desktop" aria-pressed="true"><i data-i="monitor" data-s="16"></i>Desktop</button>
       <button type="button" data-vp="tablet" aria-pressed="false"><i data-i="tablet" data-s="16"></i>Tablet</button>
       <button type="button" data-vp="mobile" aria-pressed="false"><i data-i="phone" data-s="16"></i>Mobile</button>
     </div>
-    <label for="simSel">Simular
+    <label for="simSel" class="app-only">Simular
       <select id="simSel">
         <option value="normal">Normal</option>
         <option value="loggedOut">Sem sessão (tela de login)</option>
@@ -46,7 +48,20 @@
         <option value="denied">Acesso negado</option>
       </select>
     </label>
-    <label><input type="checkbox" id="soonChk" checked> Menus “Em breve”</label>
+    <label for="tsimSel" class="term-only">Simular
+      <select id="tsimSel">
+        <option value="normal">Normal</option>
+        <option value="offline">Sem conexão</option>
+        <option value="cameraUnavailable">Câmera indisponível</option>
+        <option value="cameraDenied">Permissão da câmera negada</option>
+        <option value="activationDown">Ativação indisponível (503)</option>
+        <option value="loadingList">Carregando funcionários</option>
+        <option value="listError">Erro ao carregar funcionários</option>
+        <option value="noEmployees">Nenhum funcionário disponível</option>
+        <option value="confirmDown">Confirmação indisponível (503)</option>
+      </select>
+    </label>
+    <label class="app-only"><input type="checkbox" id="soonChk" checked> Menus “Em breve”</label>
     <label><input type="checkbox" id="depChk" checked> Pendências técnicas</label>
   </div>
 </header>
@@ -199,6 +214,9 @@
 <script src="js/screen-terminals.js"></script>
 <script src="js/screen-auth.js"></script>
 <script src="js/app-render.js"></script>
+<script src="js/terminal-core.js"></script>
+<script src="js/screen-t02.js"></script>
+<script src="js/screen-t03.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

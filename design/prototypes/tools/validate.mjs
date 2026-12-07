@@ -32,7 +32,7 @@ for (const item of [...(manifest.foundations || []), ...manifest.screens]) {
   if (fm.version && fm.version !== item.version) errors.push(`${item.id}: versão da spec ${fm.version} ≠ manifesto ${item.version}`);
   if (fm.status && fm.status !== item.status) errors.push(`${item.id}: status da spec ${fm.status} ≠ manifesto ${item.status}`);
   for (const [, tid] of spec.matchAll(/`([a-z][a-z0-9-]*\.[a-z0-9.\-<>]+)`/g)) {
-    if (!/^(auth|shell|nav|dash|emp-list|emp-detail|emp-new|pin|row-menu|modal|toast|trm-list|trm-detail|trm-new|revoke|state|proto)\b/.test(tid)) continue;
+    if (!/^(term|t01|t02|t03|auth|shell|nav|dash|emp-list|emp-detail|emp-new|pin|row-menu|modal|toast|trm-list|trm-detail|trm-new|revoke|state|proto)\b/.test(tid)) continue;
     const base = tid.replace(/\.<[^>]+>$/, '').replace(/\.(administrator|stock_manager|operator|painel|funcionarios|terminais)$/, '');
     if (!code.includes(base)) errors.push(`${item.id}: data-testid "${tid}" citado na spec não existe no protótipo`);
   }

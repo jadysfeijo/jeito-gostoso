@@ -12,7 +12,7 @@ if(EMBED){document.body.classList.add('embed');if(params.get('toasts')!=='1')doc
 
 dev.innerHTML='<div id="appRoot" style="height:100%"></div><div class="toasts" role="status" aria-live="polite"></div>';
 root=document.getElementById('appRoot');
-const roDev=new ResizeObserver(()=>{const w=dev.clientWidth;if(!w)return;const bp=w<640?'m':w<1024?'t':'d';if(dev.dataset.bp!==bp){dev.dataset.bp=bp;S.drawer=false;closeRM();if(document.body.dataset.view==='app')renderApp()}});
+const roDev=new ResizeObserver(()=>{const w=dev.clientWidth;if(!w)return;const bp=w<640?'m':w<1024?'t':'d';if(dev.dataset.bp!==bp){dev.dataset.bp=bp;S.drawer=false;closeRM();if(document.body.dataset.view==='app')renderApp();if(document.body.dataset.view==='terminal')renderTerminal()}});
 roDev.observe(dev);
 const bpNow=()=>{const w=dev.clientWidth;dev.dataset.bp=w<640?'m':w<1024?'t':'d'};
 
@@ -20,10 +20,11 @@ const bpNow=()=>{const w=dev.clientWidth;dev.dataset.bp=w<640?'m':w<1024?'t':'d'
 const pbar=document.querySelector('.pbar');new ResizeObserver(()=>document.documentElement.style.setProperty('--pbh',(EMBED?0:pbar.offsetHeight)+'px')).observe(pbar);
 
 /* troca de visão (hash) */
-function setView(v){document.body.dataset.view=v;document.querySelectorAll('[data-view]').forEach(b=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',b.dataset.view===v)});closeModal();if(v==='app'){bpNow();renderApp()}if(!EMBED)window.scrollTo(0,0)}
-document.querySelectorAll('.pbar [data-view]').forEach(b=>b.onclick=()=>{const v=b.dataset.view;try{history.replaceState(null,'',v==='app'?'#prototipo':'#design-system')}catch(_){location.hash=v==='app'?'prototipo':'design-system'}setView(v)});
-const fromHash=()=>setView(params.get('view')==='app'||location.hash==='#prototipo'?'app':'ds');
-window.addEventListener('hashchange',()=>setView(location.hash==='#prototipo'?'app':'ds'));
+function setView(v){document.body.dataset.view=v;document.querySelectorAll('[data-view]').forEach(b=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',b.dataset.view===v)});closeModal();if(v==='app'){bpNow();renderApp()}if(v==='terminal'){bpNow();renderTerminal()}if(!EMBED)window.scrollTo(0,0)}
+document.querySelectorAll('.pbar [data-view]').forEach(b=>b.onclick=()=>{const v=b.dataset.view,h={app:'prototipo',terminal:'terminal',ds:'design-system'}[v];try{history.replaceState(null,'','#'+h)}catch(_){location.hash=h}setView(v)});
+const hashView=()=>location.hash==='#prototipo'?'app':location.hash==='#terminal'?'terminal':'ds';
+const fromHash=()=>setView(['app','terminal'].includes(params.get('view'))?params.get('view'):hashView());
+window.addEventListener('hashchange',()=>setView(hashView()));
 
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const L=document.getElementById('layer');if(L){if(L.dataset.dismiss)closeModal();return}const rmn=dev.querySelector('.rmenu');if(rmn){const f=rmn._from;closeRM();f?.focus();return}if(S.drawer){S.drawer=false;renderApp();dev.querySelector('[data-act=drawer]')?.focus()}else if(S.menu){S.menu=false;renderApp();dev.querySelector('[data-act=user]')?.focus()}});
 
@@ -73,6 +74,7 @@ const JG={
     if(o.tfilters)Object.assign(TF,o.tfilters);
     if(o.emp!=null)S.empId=+o.emp;
     if(o.trm!=null)S.trmId=+o.trm;
+    if(o.view==='terminal'){if(o.tsim){T.sim=o.tsim;document.getElementById('tsimSel').value=o.tsim}if(document.body.dataset.view!=='terminal')setView('terminal');else{bpNow();renderTerminal()}return JG.ready()}
     if(o.page)S.page=o.page;
     if(o.auth===false){S.auth=false;A.view='login'}
     if(o.vp&&!EMBED)document.querySelector('[data-vp='+o.vp+']')?.click();
@@ -94,6 +96,9 @@ const JG={
     'revoke-admin-role':id=>{goEmp(+id);const i=dev.querySelector('[data-role=administrator]');i.checked=false;roleChange(i)},
     'session-expired':()=>mExp(()=>{S.next=S.page;signOut('expired',true)}),
     'auth':st=>authState(st),
+    't01':st=>t01State(st),
+    't02':st=>t02State(st),
+    't03':st=>t03State(st),
     'new-terminal':()=>newTrm(),
     'terminal-created':()=>{const code=genCode(),k=Math.max(...TRM.map(x=>x.k))+1;TRM.push({k,n:FIXTURES.demo.newTerminalName,id:shortId(code),st:'pendente',code});S.newCode={k,code};goTrm(k)},
     'revoke':k=>askRevoke(byKey(k)),
@@ -106,7 +111,9 @@ window.JG=JG;
 
 /* estado inicial: hash + parâmetros de URL */
 fromHash();
-if(params.get('view')==='app'||params.has('page')){
+if(params.get('view')==='terminal'){
+  const o={view:'terminal'};if(params.has('tsim'))o.tsim=params.get('tsim');JG.apply(o);if(params.has('action'))JG.run(params.get('action'));
+}else if(params.get('view')==='app'||params.has('page')){
   const o={};['page','emp','trm','sim'].forEach(k=>{if(params.has(k))o[k]=params.get(k)});
   ['deps','soon','collapsed'].forEach(k=>{if(params.has(k))o[k]=params.get(k)==='1'});
   if(!EMBED&&params.has('vp'))o.vp=params.get('vp');

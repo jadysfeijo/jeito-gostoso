@@ -100,6 +100,46 @@ Convenção: `<área>.<elemento>`, em minúsculas e com hífen. Atributos auxili
 | `revoke.ack` | Checkbox “Entendo que…” |
 | `proto.simulate-activation` | **Só no protótipo.** Não implementar |
 
+## Terminal · T01 Ativação
+
+| testid | Elemento |
+|---|---|
+| `term.app` | Raiz do app do terminal (`data-screen`: `start`, `camera`, `manual`, `activating`, `error`, `done`) |
+| `term.topbar` / `term.name` / `term.connection` | Barra superior / nome do terminal ativado / status da conexão (`data-online`) |
+| `t01.start` `t01.scan` `t01.type-code` `t01.back` | Início e navegação |
+| `t01.camera` (`data-state`: `requesting`, `scanning`) / `t01.viewfinder` | Leitura do QR Code |
+| `t01.camera-unavailable` / `t01.camera-denied` / `t01.camera-retry` | Câmera indisponível / permissão negada / tentar de novo |
+| `t01.manual` `t01.code` `t01.code-count` `t01.activate` | Digitação do código |
+| `t01.activating` | Ativando |
+| `t01.alert` / `t01.error` (`data-kind`) / `t01.retry` | Erro na digitação / tela de erro da leitura / tentar de novo |
+| `t01.done` `t01.done-name` `t01.continue` | Ativado → T02 |
+| `proto.scan-valid` `proto.scan-invalid` `proto.scan-expired` `proto.fill-valid` `proto.fill-invalid` `proto.fill-expired` `proto.reset-terminal` | **Só no protótipo.** Não implementar |
+
+## Terminal · T02 Identificação
+
+| testid | Elemento |
+|---|---|
+| `t02.screen` | Tela (`data-state`: `ok`, `loading`, `error`, `network`, `empty`) |
+| `t02.search` / `t02.clear-search` | Busca / limpar busca |
+| `t02.list` / `t02.employee` | Grade / cartão (`data-id`, `data-pin`, `aria-pressed`, `aria-disabled` sem PIN) |
+| `t02.notice` | Aviso de funcionário sem PIN (`data-id`) |
+| `t02.no-results` / `t02.empty` | Busca sem resultado / nenhum elegível |
+| `t02.loading` / `t02.error` (`data-kind`) / `t02.retry` | Carregando / erro / tentar de novo |
+| `t02.selected-bar` / `t02.selected-name` / `t02.continue` | Barra inferior / quem vai operar / Continuar |
+
+## Terminal · T03 Confirmação por PIN
+
+| testid | Elemento |
+|---|---|
+| `t03.screen` | Tela (`data-state`: `idle`, `confirming`, `denied`, `unavailable`, `network`) |
+| `t03.operation` / `t03.operation-name` | Cartão da operação (`data-operation-id`) / nome exibido |
+| `t03.employee` | Funcionário que autoriza (`data-id`) |
+| `t03.pin-dots` | Pontos do PIN (`data-filled` 0–4; nunca o valor) |
+| `t03.key` / `t03.backspace` | Tecla numérica (`data-key`) / apagar último dígito |
+| `t03.message` | Mensagem de resultado (`data-kind`: `denied`, `unavailable`, `network`) |
+| `t03.cancel` / `t03.confirm` | Cancelar (volta à T02) / Confirmar (envio único) |
+| `t03.success` / `t03.done` | Operação confirmada / Concluir (volta à T02) |
+
 ## Genéricos
 
 | testid | Elemento |

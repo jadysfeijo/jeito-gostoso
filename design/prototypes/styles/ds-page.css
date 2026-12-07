@@ -1,6 +1,6 @@
 /* Página de documentação do Design System (não faz parte do produto). */
 #ds{display:grid;grid-template-columns:220px minmax(0,1fr);max-width:1320px;margin:0 auto;gap:40px;padding:32px 24px 80px}
-body[data-view=app] #ds{display:none}
+body[data-view=app] #ds,body[data-view=terminal] #ds{display:none}
 .toc{position:sticky;top:88px;align-self:start;display:flex;flex-direction:column;gap:2px}
 .toc b{font-size:13px;color:var(--text-3);font-weight:600;margin:0 0 6px 10px}
 .toc button{border:0;background:none;text-align:left;padding:7px 10px;border-radius:var(--r);cursor:pointer;color:var(--text-2);font-weight:500;font-size:14px}

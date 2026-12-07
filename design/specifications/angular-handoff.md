@@ -42,6 +42,7 @@ O protótipo é HTML/CSS/JS sem framework, feito para ser lido. **Não copie o J
 | (A01) login | `/login` (`?next=/admin/...`, só rotas internas) |
 | (A01) recuperar senha | `/login/recuperar` |
 | (A01) nova senha (URL de retorno do e-mail do Supabase) | `/login/nova-senha` |
+| (T01–T03) app do terminal | `/terminal` (rota própria, fora do shell administrativo, sem login de administrador) |
 | `painel` | `/admin` |
 | `funcionarios` | `/admin/funcionarios` (filtros em query params: `?status=ativos&pin=sem`) |
 | `funcDet` | `/admin/funcionarios/:id` (`#permissoes` para a âncora de Permissões) |
@@ -70,5 +71,8 @@ Os filtros vindos do painel (A02-AC04) devem chegar por query params, para o lin
 - **Foco e teclado:** modal com foco preso e devolvido ao gatilho; Esc fecha menus, gaveta e modais (menos a sessão expirada e durante envio).
 - **Segurança:** o PIN nunca vem do backend; o código de ativação só existe na resposta da criação e não deve ser guardado em estado persistente.
 - **QR Code (A08 v1.1.0):** gerar no cliente com biblioteca local (o protótipo usa `qrcode-generator`, MIT), nível de correção M, conteúdo igual ao código. Nunca usar API externa de QR. A leitura no terminal (T01) será especificada com a tela; considerar `BarcodeDetector` com fallback para uma biblioteca local de leitura.
-- **PIN:** exatamente 4 dígitos (A06 v2.0.0).
+- **PIN:** exatamente 4 dígitos (A06 v2.0.0). Atenção: o backend atual exige 6 (OQ-19).
+- **Terminal (T01):** câmera via `getUserMedia` só depois do toque em “Ler QR Code”; leitura com `BarcodeDetector` e fallback local (nunca serviço externo). Sessão do terminal = sessão anônima do Supabase vinculada ao terminal (`GET terminal/me`); mecanismo de ativação pendente (OQ-18). Nada de PIN ou dado de funcionário em armazenamento local.
+- **Terminal (T03):** PIN só em memória (sinal ou campo do componente), nunca em `FormControl` persistido, storage, log ou URL; apagado no envio, no cancelamento e ao sair. Um toque em Confirmar = uma requisição; sem retry automático (nem por interceptor HTTP). A tela trata só `ok`, `denied`, `unavailable` e erro de rede.
+- **Terminal (T02):** lista vinda da sessão do terminal (OQ-20), com só `id`, nome e “tem PIN”; a seleção vive em memória e é descartada ao concluir ou cancelar a operação.
 - **Textos:** copie os textos das specs literalmente. Eles fazem parte dos critérios de aceite.

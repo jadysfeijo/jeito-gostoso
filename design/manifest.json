@@ -1,8 +1,8 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.9.0",
-  "updatedAt": "2026-12-06",
+  "designVersion": "0.15.0",
+  "updatedAt": "2026-12-07",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
     "version": "1.1",
@@ -85,7 +85,7 @@
       "approvedAt": null,
       "stage": "Etapa 1",
       "spec": "design-system/components.md#terminal",
-      "notes": "O briefing (§9) pede aprovação do terminal separada; consolida junto com T01–T03.",
+      "notes": "O briefing (§9) pede aprovação do terminal separada; consolida junto com T01–T03. T01 usa .tbtn, tokens e tema; teclado e cartões entram em T02/T03.",
       "states": []
     }
   ],
@@ -1009,6 +1009,487 @@
         }
       ],
       "notes": "v1.1.0 aprovada em 06/12/2026: ativação por QR Code (PR-01) além da digitação. Substitui a v1.0.0 (commit 5450f4f)."
+    },
+    {
+      "id": "T01",
+      "name": "Terminal — ativação do dispositivo",
+      "version": "1.0.0",
+      "status": "approved",
+      "approvedAt": "2026-12-07",
+      "stage": "Etapa 3",
+      "spec": "specifications/T01-ativacao.md",
+      "briefingRef": "§6 T01; fluxo F04; PR-01; A08 v1.1.0",
+      "route": {
+        "view": "terminal",
+        "screen": "start"
+      },
+      "notes": "Design aprovado em 07/12/2026. Implementação bloqueada até OQ-18 (mecanismo de ativação inexistente no backend). Câmera simulada no protótipo.",
+      "states": [
+        {
+          "id": "start",
+          "description": "Dispositivo não ativado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:start",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "camera-requesting",
+          "description": "Câmera: aguardando permissão",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:camera-requesting",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "camera-scanning",
+          "description": "Câmera: lendo QR Code",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:camera-scanning",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "camera-unavailable",
+          "description": "Câmera indisponível",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:camera-unavailable",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "camera-denied",
+          "description": "Permissão da câmera negada",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:camera-denied",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "manual",
+          "description": "Digitar código (vazio)",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:manual",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "manual-filled",
+          "description": "Código digitado completo",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:manual-filled",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "manual-incomplete",
+          "description": "Código incompleto (validação)",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:manual-incomplete",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "activating",
+          "description": "Ativando terminal",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:activating",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "manual-invalid",
+          "description": "Código não reconhecido (digitação)",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:manual-invalid",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "manual-network-error",
+          "description": "Sem conexão (digitação)",
+          "params": {
+            "view": "terminal",
+            "tsim": "offline"
+          },
+          "action": "t01:manual-network-error",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "qr-invalid",
+          "description": "QR não reconhecido",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:qr-invalid",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "qr-expired",
+          "description": "QR expirado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:qr-expired",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "unavailable",
+          "description": "Ativação indisponível (503)",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:unavailable",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "done",
+          "description": "Terminal ativado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:done",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        }
+      ],
+      "blockedBy": [
+        "OQ-18"
+      ]
+    },
+    {
+      "id": "T02",
+      "name": "Terminal — identificação do funcionário",
+      "version": "1.0.0",
+      "status": "approved",
+      "approvedAt": "2026-12-07",
+      "stage": "Etapa 3",
+      "spec": "specifications/T02-identificacao.md",
+      "briefingRef": "§6 T02; fluxo F05",
+      "route": {
+        "view": "terminal",
+        "screen": "t02"
+      },
+      "notes": "Design aprovado em 07/12/2026. Implementação bloqueada até OQ-18 (sessão do terminal) e OQ-20 (lista de funcionários). Preparo da operação: OQ-21 (afeta a continuação para T03).",
+      "states": [
+        {
+          "id": "default",
+          "description": "Lista, sem seleção",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t02:default",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "selected",
+          "description": "Funcionário selecionado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t02:selected",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "no-pin-notice",
+          "description": "Aviso: funcionário sem PIN",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t02:no-pin-notice",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "search",
+          "description": "Busca com resultado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t02:search",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "search-empty",
+          "description": "Busca sem resultado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t02:search-empty",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "loading",
+          "description": "Carregando funcionários",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t02:loading",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "load-error",
+          "description": "Erro ao carregar (503)",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t02:load-error",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "offline",
+          "description": "Sem conexão",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t02:offline",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "empty",
+          "description": "Nenhum funcionário disponível",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t02:empty",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        }
+      ],
+      "blockedBy": [
+        "OQ-18",
+        "OQ-20"
+      ]
+    },
+    {
+      "id": "T03",
+      "name": "Terminal — confirmação de operação por PIN",
+      "version": "1.0.0",
+      "status": "approved",
+      "approvedAt": "2026-12-07",
+      "stage": "Etapa 3",
+      "spec": "specifications/T03-confirmacao-pin.md",
+      "briefingRef": "§6 T03; fluxo F05",
+      "route": {
+        "view": "terminal",
+        "screen": "t03"
+      },
+      "notes": "Design aprovado em 07/12/2026. Contrato POST terminal/operations/confirm sem alteração. Implementação bloqueada até OQ-18, OQ-19 (PIN 6 × 4 dígitos), OQ-20 e OQ-21 (preparo/catálogo de operações); OQ-22 (granularidade do denied) não bloqueia.",
+      "states": [
+        {
+          "id": "default",
+          "description": "PIN vazio",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t03:default",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "typing",
+          "description": "2 dígitos digitados",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t03:typing",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "ready",
+          "description": "4 dígitos, Confirmar habilitado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t03:ready",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "confirming",
+          "description": "Confirmando (envio único)",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t03:confirming",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "denied",
+          "description": "Não autorizado (denied)",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t03:denied",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "unavailable",
+          "description": "Falha do servidor (unavailable)",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t03:unavailable",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "offline",
+          "description": "Sem conexão",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t03:offline",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "success",
+          "description": "Operação confirmada",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t03:success",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        }
+      ],
+      "blockedBy": [
+        "OQ-18",
+        "OQ-19",
+        "OQ-20",
+        "OQ-21"
+      ]
     }
   ],
   "flows": [
@@ -1051,16 +1532,17 @@
         "A08",
         "T01"
       ],
-      "notes": "Lado admin aprovado (A07 1.0.0, A08 1.1.0 com QR Code); ativação no dispositivo (T01) ainda não desenhada."
+      "notes": "Admin aprovado (A07 1.0.0, A08 1.1.0) e T01 aprovado (07/12). Implementação da ativação bloqueada por OQ-18."
     },
     {
       "id": "F05",
       "name": "Operador seleciona identidade e confirma com PIN",
-      "status": "draft",
+      "status": "in_review",
       "screens": [
         "T02",
         "T03"
-      ]
+      ],
+      "notes": "T02 e T03 1.0.0 aprovadas (telas). Depende de OQ-19, OQ-20 e OQ-21."
     },
     {
       "id": "F06",
@@ -1075,26 +1557,7 @@
       ]
     }
   ],
-  "planned": [
-    {
-      "id": "T01",
-      "name": "Ativação do terminal",
-      "status": "draft",
-      "notes": "Não iniciado. Ativação por leitura do QR Code pela câmera e por digitação manual (PR-01 aprovada)."
-    },
-    {
-      "id": "T02",
-      "name": "Terminal ativo / identificação",
-      "status": "draft",
-      "notes": "Não iniciado. Componentes-base em T-COMPONENTS."
-    },
-    {
-      "id": "T03",
-      "name": "Confirmação de operação por PIN",
-      "status": "draft",
-      "notes": "Não iniciado. PIN de 4 dígitos. Componentes-base em T-COMPONENTS."
-    }
-  ],
+  "planned": [],
   "layout": {
     "design-system/": "Cores, tipografia e componentes: tokens.json (fonte única), foundations.md, components.md, responsive.md",
     "prototypes/": "Código navegável exportado do Claude (index.html, styles/, js/, assets/) e ferramentas em prototypes/tools/",

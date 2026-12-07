@@ -29,12 +29,13 @@ draft (rascunho) ──► in_review (em revisão) ──► approved (aprovado)
 
 1. Ler `manifest.json` e validar contra `manifest.schema.json`.
 2. Para cada item em `screens` com `status == "approved"`, comparar `id@version` com o que já foi implementado (o registro fica do lado da implementação, ex.: `frontend/design-lock.json`, fora de `design/`).
-3. Para cada tela nova ou com versão maior:
+3. Se o item tiver `blockedBy` (ex.: `["OQ-18"]`), abra **primeiro** as tarefas de alinhamento dessas pendências; as de implementação e QA só depois que elas forem resolvidas.
+4. Para cada tela nova ou com versão maior:
    - **Tarefa de implementação**: spec (`spec`), componentes citados (`design-system/components.md`), tokens (`design-system/tokens.json` → gerar CSS/SCSS no Angular), referências (`screens/<id>/`).
    - **Tarefa de QA**: critérios de aceite (`<id>-ACnn`) da spec, transformados em testes E2E usando os `data-testid` de `specifications/testids.md` e os dados de `specifications/fixtures.json` (incluindo `expected`).
    - **Tarefas de alinhamento** para cada pendência `OQ-xx` citada na spec e ainda aberta em `specifications/open-questions.md`. A implementação não deve inventar a regra.
-4. Cada critério de aceite vira um teste com o mesmo id no nome, para rastrear.
-5. Diferença de versão *patch*: tarefa só de ajuste visual ou de texto.
+5. Cada critério de aceite vira um teste com o mesmo id no nome, para rastrear.
+6. Diferença de versão *patch*: tarefa só de ajuste visual ou de texto.
 
 ## Validação visual da implementação
 
