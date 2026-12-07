@@ -24,7 +24,7 @@ const records: Record<'employees' | 'terminals', readonly RecordSummary[]> = {
     label: active ? 'Ativo' : 'Inativo', tone: active ? 'ok' : 'off',
   })),
   terminals: fixtures.terminals.map(({key, name, status}) => ({
-    id: key, name, ...terminalStatuses[status],
+    id: String(key), name, ...terminalStatuses[status],
   })),
 };
 
