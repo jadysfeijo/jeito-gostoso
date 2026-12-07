@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.12.0",
+  "designVersion": "0.13.0",
   "updatedAt": "2026-12-07",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
@@ -1230,8 +1230,8 @@
       "id": "T02",
       "name": "Terminal — identificação do funcionário",
       "version": "1.0.0",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-07",
       "stage": "Etapa 3",
       "spec": "specifications/T02-identificacao.md",
       "briefingRef": "§6 T02; fluxo F05",
@@ -1239,7 +1239,7 @@
         "view": "terminal",
         "screen": "t02"
       },
-      "notes": "Lista de funcionários para o terminal inexistente no backend (OQ-20); preparo da operação (OQ-21).",
+      "notes": "Design aprovado em 07/12/2026. Implementação bloqueada até OQ-18 (sessão do terminal) e OQ-20 (lista de funcionários). Preparo da operação: OQ-21 (afeta a continuação para T03).",
       "states": [
         {
           "id": "default",
@@ -1358,6 +1358,10 @@
             "mobile"
           ]
         }
+      ],
+      "blockedBy": [
+        "OQ-18",
+        "OQ-20"
       ]
     }
   ],

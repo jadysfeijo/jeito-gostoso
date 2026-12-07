@@ -2,6 +2,11 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.13.0] · 2026-12-07 · T02 aprovada
+
+### Status
+- **T02 Terminal: identificação do funcionário 1.0.0** → **aprovada**. Implementação bloqueada por **OQ-18** e **OQ-20** (`blockedBy`).
+
 ## [0.12.0] · 2026-12-07 · T02 Identificação (em revisão)
 
 ### Adicionado

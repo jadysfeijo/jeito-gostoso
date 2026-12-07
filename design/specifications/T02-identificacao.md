@@ -2,16 +2,16 @@
 id: T02
 name: Terminal — identificação do funcionário
 version: 1.0.0
-status: in_review
-approved_at: null
+status: approved
+approved_at: 2026-12-07
 route: { view: terminal, screen: t02 }
 references: screens/T02/
 briefing: "§6 T02, F05; T01 aprovado"
 ---
 
-# T02 · Terminal: identificação do funcionário · EM REVISÃO
+# T02 · Terminal: identificação do funcionário
 
-> Não implementar até o status mudar para `approved`.
+> **Design aprovado em 07/12/2026.** A implementação depende da **OQ-20** (lista de funcionários para o terminal) e da sessão do terminal (**OQ-18**). Abra primeiro as tarefas de alinhamento.
 
 ## Objetivo
 Tela principal do terminal já ativado: o funcionário escolhe **quem vai operar** com um toque, sem e-mail nem senha, e segue para a operação. **Escolher um nome não autoriza nada.** A autorização só acontece na T03, com o PIN validado pelo backend.
