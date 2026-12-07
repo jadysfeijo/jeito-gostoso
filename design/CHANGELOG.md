@@ -2,6 +2,17 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.10.0] · 2026-12-07 · T01 Ativação do terminal (em revisão)
+
+### Adicionado
+- **T01 Terminal: ativação do dispositivo 1.0.0** (em revisão): início, leitura do QR Code (aguardando permissão, lendo, câmera indisponível, permissão negada), digitação do código com contador e validação, ativando, erros (não reconhecido, expirado, sem conexão, 503) e ativado → T02.
+- Nova visão `#terminal` no protótipo (`js/terminal-core.js`, `styles/terminal-app.css`), seletor “Simular” próprio, ação `t01:<estado>`, testids `term.*`/`t01.*`, códigos fictícios em `fixtures.json → demo.terminalActivation`.
+- 45 referências em `screens/T01/` (desktop, tablet e mobile).
+- Pendências **OQ-18** (mecanismo de ativação inexistente no backend, bloqueante) e **OQ-19** (backend exige PIN de 6 dígitos; decisão é 4).
+
+### Inalterado
+- Status e versões de A01–A08, DS-FOUNDATIONS e DS-COMPONENTS.
+
 ## [0.9.0] · 2026-12-06 · A01 aprovada
 
 ### Status

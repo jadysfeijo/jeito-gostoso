@@ -100,6 +100,21 @@ Convenção: `<área>.<elemento>`, em minúsculas e com hífen. Atributos auxili
 | `revoke.ack` | Checkbox “Entendo que…” |
 | `proto.simulate-activation` | **Só no protótipo.** Não implementar |
 
+## Terminal · T01 Ativação
+
+| testid | Elemento |
+|---|---|
+| `term.app` | Raiz do app do terminal (`data-screen`: `start`, `camera`, `manual`, `activating`, `error`, `done`) |
+| `term.topbar` / `term.name` / `term.connection` | Barra superior / nome do terminal ativado / status da conexão (`data-online`) |
+| `t01.start` `t01.scan` `t01.type-code` `t01.back` | Início e navegação |
+| `t01.camera` (`data-state`: `requesting`, `scanning`) / `t01.viewfinder` | Leitura do QR Code |
+| `t01.camera-unavailable` / `t01.camera-denied` / `t01.camera-retry` | Câmera indisponível / permissão negada / tentar de novo |
+| `t01.manual` `t01.code` `t01.code-count` `t01.activate` | Digitação do código |
+| `t01.activating` | Ativando |
+| `t01.alert` / `t01.error` (`data-kind`) / `t01.retry` | Erro na digitação / tela de erro da leitura / tentar de novo |
+| `t01.done` `t01.done-name` `t01.continue` | Ativado → T02 |
+| `proto.scan-valid` `proto.scan-invalid` `proto.scan-expired` `proto.fill-valid` `proto.fill-invalid` `proto.fill-expired` `proto.reset-terminal` | **Só no protótipo.** Não implementar |
+
 ## Genéricos
 
 | testid | Elemento |

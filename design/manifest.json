@@ -1,8 +1,8 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.9.0",
-  "updatedAt": "2026-12-06",
+  "designVersion": "0.10.0",
+  "updatedAt": "2026-12-07",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
     "version": "1.1",
@@ -85,7 +85,7 @@
       "approvedAt": null,
       "stage": "Etapa 1",
       "spec": "design-system/components.md#terminal",
-      "notes": "O briefing (§9) pede aprovação do terminal separada; consolida junto com T01–T03.",
+      "notes": "O briefing (§9) pede aprovação do terminal separada; consolida junto com T01–T03. T01 usa .tbtn, tokens e tema; teclado e cartões entram em T02/T03.",
       "states": []
     }
   ],
@@ -1009,6 +1009,219 @@
         }
       ],
       "notes": "v1.1.0 aprovada em 06/12/2026: ativação por QR Code (PR-01) além da digitação. Substitui a v1.0.0 (commit 5450f4f)."
+    },
+    {
+      "id": "T01",
+      "name": "Terminal — ativação do dispositivo",
+      "version": "1.0.0",
+      "status": "in_review",
+      "approvedAt": null,
+      "stage": "Etapa 3",
+      "spec": "specifications/T01-ativacao.md",
+      "briefingRef": "§6 T01; fluxo F04; PR-01; A08 v1.1.0",
+      "route": {
+        "view": "terminal",
+        "screen": "start"
+      },
+      "notes": "Depende de mecanismo de ativação inexistente no backend (OQ-18). Câmera simulada no protótipo.",
+      "states": [
+        {
+          "id": "start",
+          "description": "Dispositivo não ativado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:start",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "camera-requesting",
+          "description": "Câmera: aguardando permissão",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:camera-requesting",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "camera-scanning",
+          "description": "Câmera: lendo QR Code",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:camera-scanning",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "camera-unavailable",
+          "description": "Câmera indisponível",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:camera-unavailable",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "camera-denied",
+          "description": "Permissão da câmera negada",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:camera-denied",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "manual",
+          "description": "Digitar código (vazio)",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:manual",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "manual-filled",
+          "description": "Código digitado completo",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:manual-filled",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "manual-incomplete",
+          "description": "Código incompleto (validação)",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:manual-incomplete",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "activating",
+          "description": "Ativando terminal",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:activating",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "manual-invalid",
+          "description": "Código não reconhecido (digitação)",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:manual-invalid",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "manual-network-error",
+          "description": "Sem conexão (digitação)",
+          "params": {
+            "view": "terminal",
+            "tsim": "offline"
+          },
+          "action": "t01:manual-network-error",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "qr-invalid",
+          "description": "QR não reconhecido",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:qr-invalid",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "qr-expired",
+          "description": "QR expirado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:qr-expired",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "unavailable",
+          "description": "Ativação indisponível (503)",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:unavailable",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "done",
+          "description": "Terminal ativado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t01:done",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        }
+      ]
     }
   ],
   "flows": [
@@ -1051,7 +1264,7 @@
         "A08",
         "T01"
       ],
-      "notes": "Lado admin aprovado (A07 1.0.0, A08 1.1.0 com QR Code); ativação no dispositivo (T01) ainda não desenhada."
+      "notes": "Lado admin aprovado (A07 1.0.0, A08 1.1.0). T01 1.0.0 em revisão; depende de OQ-18 (mecanismo de ativação inexistente)."
     },
     {
       "id": "F05",
@@ -1076,12 +1289,6 @@
     }
   ],
   "planned": [
-    {
-      "id": "T01",
-      "name": "Ativação do terminal",
-      "status": "draft",
-      "notes": "Não iniciado. Ativação por leitura do QR Code pela câmera e por digitação manual (PR-01 aprovada)."
-    },
     {
       "id": "T02",
       "name": "Terminal ativo / identificação",

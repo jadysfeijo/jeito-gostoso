@@ -1,0 +1,71 @@
+/* Terminal operacional (T01–T03): app de tela cheia no dispositivo compartilhado.
+   Tokens: grupo "terminal" de tokens.json (escopo .term). Alvos de toque ≥ 64px nas ações principais, texto base 18px. */
+.term.tapp{height:100%;display:flex;flex-direction:column;border-radius:0;padding:0;overflow-y:auto;background:var(--t-bg);color:var(--t-text);font-size:18px;line-height:1.5}
+.ttop{position:sticky;top:0;z-index:2;flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 24px;background:var(--t-bg);border-bottom:1px solid var(--t-border)}
+.ttop-id{display:flex;align-items:center;gap:12px;min-width:0}
+.ttop-id span{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+.ttop-id small{font-size:13px;color:var(--t-text-2);font-weight:500}
+.ttop-id b{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tconn{display:inline-flex;gap:8px;align-items:center;font-size:15px;font-weight:600;white-space:nowrap}
+.tconn i{width:10px;height:10px;border-radius:50%;background:currentColor}
+.tconn.on{color:var(--t-pri)}.tconn.off{color:var(--t-warn)}
+.tmain{flex:1;display:flex;justify-content:center;align-items:center;padding:40px 24px}
+.tscreen{width:100%;max-width:560px;display:flex;flex-direction:column;gap:16px}
+.tscreen.wide{max-width:640px}
+.tscreen.center{align-items:center;text-align:center}
+.tscreen h1{font-size:32px;line-height:1.15;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.tlead{color:var(--t-text-2);font-size:18px;line-height:1.5;max-width:52ch}
+.tlead b{color:var(--t-text)}
+.tico{width:72px;height:72px;border-radius:20px;background:var(--t-surface-2);color:var(--t-pri);display:grid;place-items:center;flex:none}
+.tico.warn{color:var(--t-warn)}.tico.err{color:var(--t-err)}
+.tico.ok{background:#16302A;color:var(--t-pri)}
+.tico.big{width:104px;height:104px;border-radius:50%}
+.tacts{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:8px}
+.tacts.row2{flex-direction:row}.tacts.row2 .tbtn{flex:1}
+.tlink{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 10px;margin-left:-10px;border:0;border-radius:10px;background:none;color:var(--t-text-2);font:inherit;font-size:17px;font-weight:600;cursor:pointer}
+.tscreen.center .tlink{align-self:center;margin-left:0}
+.tlink:hover{color:var(--t-text)}
+.tlink:focus-visible{outline:3px solid var(--t-pri);outline-offset:2px}
+.thelp{font-size:15px;color:var(--t-text-2)}
+.tspin{color:var(--t-pri)}
+/* visor da câmera */
+.viewfinder{position:relative;width:100%;aspect-ratio:4/3;border-radius:20px;overflow:hidden;display:grid;place-items:center;border:2px solid var(--t-border);background:radial-gradient(circle at 50% 40%,#202823 0,#0a0d0b 75%)}
+.vf-frame{position:relative;width:min(58%,260px);aspect-ratio:1}
+.vf-frame i{position:absolute;width:38px;height:38px;border:5px solid var(--t-pri)}
+.vf-frame i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:12px 0 0 0}
+.vf-frame i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 12px 0 0}
+.vf-frame i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 12px}
+.vf-frame i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 12px 0}
+.vf-line{position:absolute;left:8%;right:8%;top:50%;height:3px;border-radius:2px;background:var(--t-pri);box-shadow:0 0 14px var(--t-pri);animation:vfscan 2.2s ease-in-out infinite alternate}
+@keyframes vfscan{from{top:12%}to{top:88%}}
+.vf-hint{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:15px;color:var(--t-text-2)}
+.vf-wait{display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--t-text-2);font-size:16px}
+/* alertas do terminal */
+.talert{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:14px;border:2px solid;text-align:left}
+.talert b{display:block;font-size:18px}
+.talert span{font-size:16px}
+.talert.err{background:#2A1513;border-color:#7A2D28;color:#FFDAD6}.talert.err>svg{color:var(--t-err)}
+.talert.warn{background:#2A2312;border-color:#6B5420;color:#FFEDCC}.talert.warn>svg{color:var(--t-warn)}
+/* formulário */
+.tform{display:flex;flex-direction:column;gap:16px}
+.tfield label{display:block;margin-bottom:8px;font-size:16px;font-weight:600}
+.tinput{width:100%;padding:14px 16px;resize:none;border:2px solid var(--t-border);border-radius:14px;background:var(--t-surface);color:var(--t-text);font-size:20px;line-height:1.5;letter-spacing:.04em}
+.tinput:focus{outline:none;border-color:var(--t-pri);box-shadow:0 0 0 3px rgba(76,199,154,.3)}
+.tinput[aria-invalid=true]{border-color:var(--t-err)}
+.tfield-foot{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:15px}
+.terr{display:flex;gap:6px;align-items:center;color:var(--t-err);font-weight:600}
+.tmuted,.tcount{color:var(--t-text-2)}
+.tcount{white-space:nowrap;font-variant-numeric:tabular-nums}
+/* controles só do protótipo */
+.tproto{display:flex;flex-direction:column;gap:10px;margin-top:20px;padding:12px 14px;border:1px dashed #4A5650;border-radius:12px;font-size:14px;color:var(--t-text-2);text-align:left;width:100%}
+.tproto>span:first-child{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600}
+.tproto-row{display:flex;flex-wrap:wrap;gap:8px}
+/* responsivo (largura do viewport do dispositivo) */
+.device[data-bp=d] .tscreen h1{font-size:36px}
+.device[data-bp=m] .ttop{padding:12px 16px}
+.device[data-bp=m] .tmain{align-items:flex-start;padding:28px 18px 40px}
+.device[data-bp=m] .tscreen h1{font-size:27px}
+.device[data-bp=m] .tlead{font-size:17px}
+.device[data-bp=m] .viewfinder{aspect-ratio:1}
+.device[data-bp=m] .tacts.row2{flex-direction:column}
+.device[data-bp=m] .tinput{font-size:18px}

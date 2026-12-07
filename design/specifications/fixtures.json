@@ -1,6 +1,6 @@
 {
   "$description": "Dados fictícios fixos. Fonte única para o protótipo (gera prototypes/js/fixtures.js), para as capturas de referência e para mocks dos testes da implementação. Não contém dados reais.",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "seed": 20261204,
   "session": {
     "employeeId": 1,
@@ -180,6 +180,13 @@
     "resetPasswordSample": {
       "new": "nova-senha-123",
       "mismatch": "nova-senha-124"
+    },
+    "terminalActivation": {
+      "terminalKey": 4,
+      "validCode": "4d1102be7c93a5f6108e2d4b97c35a0f6e8d21b4c7a9f3e05d6b8c1a2e9f0e98",
+      "invalidCode": "0000aaaa1111bbbb2222cccc3333dddd4444eeee5555ffff6666aaaa7777bbbb",
+      "expiredCode": "e7c2a91f0b4d38c6a5e1f79d20b8c4e3a6d9f1b07e2c5a8d4f3b6e9c1a0d7b52",
+      "$comment": "Códigos fictícios de 64 caracteres (formato a confirmar, OQ-09/OQ-18). validCode ativa o terminal terminalKey (Câmara fria, aguardando ativação; termina em activationCodeTail 9f0e98). expiredCode simula código expirado; qualquer outro, código não reconhecido."
     }
   },
   "expected": {

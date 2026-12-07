@@ -21,6 +21,18 @@ O protótipo não tem backend. Os estados de sistema são simulados e podem ser 
 
 Latência simulada de gravação: 850ms (só no protótipo).
 
+## Terminal (visão `#terminal`)
+
+| `tsim` (seletor “Simular” da visão Terminal) | Efeito |
+|---|---|
+| `normal` | Ativação conforme o código (`specifications/fixtures.json → demo.terminalActivation`) |
+| `offline` | Barra mostra “Sem conexão”; ativação falha com `network` |
+| `cameraUnavailable` | “Ler QR Code” leva a câmera indisponível |
+| `cameraDenied` | “Ler QR Code” leva a permissão negada |
+| `activationDown` | Ativação responde 503 (`unavailable`) |
+
+Códigos de demonstração: `validCode` ativa a **Câmara fria** (key 4), que passa a Ativa também na A08; `expiredCode` simula expirado; qualquer outro, não reconhecido. A câmera é simulada: na leitura, os botões “QR válido / inválido / expirado” representam o QR lido.
+
 ## Parâmetros de URL
 
 ```
@@ -30,7 +42,8 @@ index.html?embed=1&view=app&page=funcDet&emp=3&sim=normal&action=pin:3
 | Parâmetro | Valores |
 |---|---|
 | `embed=1` | Modo captura: sem barra do protótipo, viewport do tamanho da janela, sem animações e sem toasts (`toasts=1` reativa) |
-| `view` | `app` ou `ds` (página do Design System) |
+| `view` | `app`, `terminal` ou `ds` (página do Design System) |
+| `tsim` | Estado da visão Terminal (tabela acima) |
 | `page` | `painel`, `funcionarios`, `funcDet`, `terminais`, `trmDet` |
 | `auth` | `false` abre o login (A01). Via `JG.apply({auth:false})` |
 | `emp` / `trm` | id do funcionário / key do terminal (ver fixtures) |
@@ -66,6 +79,7 @@ await JG.ready();   // espera fontes e dois frames
 | `terminal-created` | Cria “Freezer 2” e abre o detalhe com o código de ativação |
 | `revoke:<key>` | Abre a confirmação de revogação |
 | `revoke-ack:<key>` | Idem, com “Entendo que…” marcado |
+| `t01:<estado>` | Estado da T01 (requer `view:terminal`): `start`, `camera-requesting`, `camera-scanning`, `camera-unavailable`, `camera-denied`, `manual`, `manual-filled`, `manual-incomplete`, `activating`, `manual-invalid`, `manual-network-error`, `qr-invalid`, `qr-expired`, `unavailable`, `done` |
 | `auth:<estado>` | Estado de A01 (requer `auth:false`): `invalid-fields`, `password-visible`, `authenticating`, `success`, `wrong-credentials`, `network-error`, `unavailable`, `session-expired`, `logged-out`, `forgot`, `forgot-sending`, `forgot-network-error`, `forgot-sent`, `reset`, `reset-mismatch`, `reset-saving`, `reset-invalid-link`, `reset-done`, `login-after-reset` |
 
 ## Determinismo

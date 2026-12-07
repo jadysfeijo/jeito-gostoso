@@ -1,7 +1,7 @@
 /* Shell administrativo (menu, cabeçalho, conteúdo) e telas A02–A08. Viewport do protótipo (#stage/.device) no topo. */
 #stage{display:none;padding:20px;justify-content:center;align-items:flex-start;background:#E4E1DA;min-height:calc(100vh - var(--pbh,56px))}
-body[data-view=app] #stage{display:flex}
-body[data-view=app] #dsComps{display:none}
+body[data-view=app] #stage,body[data-view=terminal] #stage{display:flex}
+body[data-view=app] #dsComps,body[data-view=terminal] #dsComps{display:none}
 .device{position:relative;background:var(--bg);overflow:hidden;width:100%;max-width:1440px;height:calc(100vh - var(--pbh,56px) - 40px);min-height:600px;border-radius:12px;box-shadow:0 20px 50px rgba(26,25,23,.18);border:1px solid #CFCBC2}
 .device.tablet{width:834px;height:min(1112px,calc(100vh - var(--pbh,56px) - 40px))}
 .device.mobile{width:390px;height:min(844px,calc(100vh - var(--pbh,56px) - 40px));border-radius:32px;border:8px solid var(--n900)}

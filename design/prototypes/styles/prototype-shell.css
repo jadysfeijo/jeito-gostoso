@@ -11,8 +11,9 @@
 .pbar label{font-size:13px;color:#BDB9B0;display:inline-flex;align-items:center;gap:8px}
 .pbar select{background:#2A2926;color:#fff;border:1px solid #3E3C38;border-radius:8px;padding:6px 10px;font-size:13px;min-height:34px}
 .pbar input[type=checkbox]{accent-color:var(--g400);width:16px;height:16px}
-.pbar .app-only{display:none}
-body[data-view=app] .pbar .app-only{display:flex}
+.pbar .dev-only,.pbar .app-only,.pbar .term-only{display:none}
+body[data-view=app] .pbar .dev-only,body[data-view=terminal] .pbar .dev-only{display:flex}
+body[data-view=app] .pbar .app-only,body[data-view=terminal] .pbar .term-only{display:inline-flex}
 
 /* Modo captura (?embed=1): sem barra, viewport ocupa a janela, sem animação. Usado por prototypes/tools/capture.mjs. */
 body.embed .pbar{display:none}

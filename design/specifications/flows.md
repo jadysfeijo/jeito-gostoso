@@ -38,11 +38,11 @@ Falhas: em `saveFail`, a criação e o PIN mostram `modal.error` sem fechar o mo
 ## F04 · Cadastrar terminal → código → ativação → revogação · em revisão
 
 1. A07 → `trm-list.new` → `modal` → `trm-new.name` (obrigatório: “Informe o nome do terminal.”) → “Criar terminal”.
-2. Abre o detalhe A08 com `trm-detail.code-card`: **QR Code** (`trm-detail.qr`) e código de 64 caracteres em 8 blocos (o mesmo conteúdo), “Copiar código” e “Já anotei, ocultar código”. Status: Aguardando ativação.
-3. Tentar sair da página sem ocultar o código → `modal` “Sair sem anotar o código?” (“Voltar ao código” / “Sair mesmo assim”).
-4. Depois de ocultado, o código e o QR **nunca** são exibidos de novo: o detalhe mostra só os últimos 6 caracteres.
-5. Ativação no dispositivo (T01, ainda não desenhada), lendo o QR pela câmera ou digitando o código → status Ativo. No protótipo isso é simulado por `proto.simulate-activation`.
-6. Revogar: `trm-detail.revoke` ou `row-menu.revoke` → `modal` com `revoke.ack` obrigatório → “Revogar terminal” → status Revogado e `trm-detail.revoked-alert`. Não há reativação.
+2. O detalhe A08 abre com `trm-detail.code-card`: **QR Code** (`trm-detail.qr`) e código de 64 caracteres em 8 blocos (mesmo conteúdo), “Copiar código” e “Já anotei, ocultar código”. Status: Aguardando ativação.
+3. Sair da página sem ocultar o código → `modal` “Sair sem anotar o código?” (“Voltar ao código” / “Sair mesmo assim”).
+4. Depois de ocultado, o código e o QR **nunca** são exibidos de novo; o detalhe mostra só os últimos 6 caracteres.
+5. **No dispositivo (T01, em revisão):** `t01.start` → `t01.scan` (câmera, leitura do QR) ou `t01.type-code` (`t01.code` → `t01.activate`) → `t01.activating` → `t01.done` (nome do terminal) → `t01.continue` → T02. Erros: `t01.alert` (na digitação, código mantido) ou `t01.error` (na leitura), com `data-kind` `invalid`, `expired`, `network` ou `unavailable`; sem nova tentativa automática. Na A08, o status passa a Ativo. *Mecanismo de ativação no backend: OQ-18.*
+6. Revogar: `trm-detail.revoke` ou `row-menu.revoke` → `modal` com `revoke.ack` obrigatório → “Revogar terminal” → status Revogado e `trm-detail.revoked-alert`. Não há reativação. O dispositivo revogado volta para `t01.start`.
 
 ## F05 · Operador confirma operação por PIN · rascunho
 

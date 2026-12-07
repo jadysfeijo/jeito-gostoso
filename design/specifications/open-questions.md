@@ -27,6 +27,13 @@ Cada item abaixo aparece no protótipo como etiqueta roxa “Pendência técnica
 | OQ-16 | Link de recuperação: validade, URL de retorno (redirect) para a tela de nova senha, modelo de e-mail em pt-BR, intervalo de reenvio | A01 | “Tempo limitado”, uso único, reenvio livre com resposta neutra | Configuração do Supabase Auth |
 | OQ-17 | Limite de tentativas de login, bloqueio e mensagem para HTTP 429 | A01 | Mensagem “Muitas tentativas. Aguarde alguns minutos e tente de novo.” | Definição técnica/segurança |
 
+### Novas pendências levantadas com a T01 (07/12/2026)
+
+| ID | Tema | Onde aparece | O que existe hoje no repositório | Precisa de |
+|---|---|---|---|---|
+| OQ-18 | **Mecanismo de ativação do terminal (bloqueante)** | T01, A08 | `POST /admin/terminals` devolve só `{terminalId}`, sem código. O terminal autentica com sessão anônima do Supabase + RPC `jg_terminal_id`, mas não há endpoint nem RPC que troque um código pela sessão vinculada | Contrato de ativação (geração e entrega do código ao admin, resgate no dispositivo, resultados: sucesso com nome, não reconhecido, expirado, 503) e persistência da sessão no dispositivo |
+| OQ-19 | **Tamanho do PIN: backend exige 6 dígitos** | A06, T03 | `admin-pin.service.ts` e `terminal-confirmation.service.ts` validam `/^[0-9]{6}$/`; a decisão de 06/12 (OQ-06) fixou **4 dígitos** | Adequar o backend à decisão (ou rever a decisão) antes de implementar A06 v2.0.0 e T03 |
+
 ## Decisões de produto aprovadas (06/12/2026)
 
 - **OQ-03 — Cadastro de funcionários:** somente nome. Não acrescentar outros campos obrigatórios ou opcionais sem nova aprovação.
