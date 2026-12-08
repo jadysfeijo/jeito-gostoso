@@ -1,0 +1,185 @@
+<ng-template #brand>
+  <svg class="brand-icon" viewBox="0 0 40 40" aria-hidden="true">
+    <rect width="40" height="40" rx="10" fill="currentColor"/>
+    <path d="M8 19h24a12 12 0 0 1-24 0z" fill="var(--brand-mark)"/>
+    <path d="m15 25 3.5 3.5L26 21" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M15 9c-1.5 2 1.5 3 0 5M20 7c-1.5 2 1.5 3 0 5M25 9c-1.5 2 1.5 3 0 5"
+      fill="none" stroke="var(--brand-mark)" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  <span>Jeito Gostoso <small>Estoque · Admin</small></span>
+</ng-template>
+
+<div class="auth" data-testid="auth.screen" [attr.data-view]="screen()">
+  <aside class="auth-brand" aria-hidden="true">
+    <div class="auth-logo"><ng-container *ngTemplateOutlet="brand" /></div>
+    <svg class="shelves" width="420" height="300" viewBox="0 0 360 260">
+      <path d="M10 80h340M10 170h340M10 250h340" fill="none" stroke="white" stroke-width="10"/>
+      <g fill="white">
+        <rect x="40" y="20" width="60" height="55" rx="8"/><rect x="115" y="35" width="45" height="40" rx="8"/>
+        <rect x="175" y="10" width="70" height="65" rx="8"/><rect x="60" y="110" width="80" height="55" rx="8"/>
+        <rect x="160" y="125" width="40" height="40" rx="8"/><rect x="215" y="100" width="65" height="65" rx="8"/>
+        <rect x="30" y="200" width="55" height="45" rx="8"/><rect x="100" y="190" width="90" height="55" rx="8"/>
+      </g>
+    </svg>
+    <div><h2>Cozinha organizada, estoque sob controle.</h2>
+      <p>Painel administrativo para gerenciar funcionários e terminais do restaurante.</p></div>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-top"><ng-container *ngTemplateOutlet="brand" /></div>
+    <section class="auth-card">
+      @switch (screen()) {
+        @case ('login') {
+          <h1>Entrar no painel</h1>
+          <p class="sub">Use seu e-mail e senha de administrador.</p>
+          <form novalidate class="auth-form" (submit)="submit($event)">
+            <ng-container *ngTemplateOutlet="alert; context: { $implicit: 'auth.alert' }" />
+            <ng-container *ngTemplateOutlet="email; context: { $implicit: 'auth.email' }" />
+            <div class="login-password">
+              <ng-container *ngTemplateOutlet="password; context: {
+                field: fields.password, id: 'password', label: 'Senha', autocomplete: 'current-password'
+              }" />
+              <a class="btn link forgot-link" href="/login/recuperar" data-testid="auth.forgot-link"
+                [attr.aria-disabled]="busy() || success() ? 'true' : null"
+                (click)="$event.preventDefault(); !busy() && !success() && go('forgot')">Esqueci minha senha</a>
+            </div>
+            <button class="btn pri lg block" type="submit" data-testid="auth.submit"
+              [disabled]="busy() || success()" [class.is-success]="success()" [attr.aria-busy]="busy()">
+              @if (success()) { ✓ Acesso liberado }
+              @else if (busy()) { <span class="spinner" aria-hidden="true"></span> Entrando… }
+              @else { Entrar }
+            </button>
+          </form>
+          <p class="auth-foot">Acesso restrito a administradores. Funcionários usam os terminais da cozinha.</p>
+        }
+        @case ('forgot') {
+          <ng-container *ngTemplateOutlet="back" />
+          <h1>Recuperar senha</h1>
+          <p class="sub">Informe o e-mail da sua conta de administrador. Enviaremos um link para você criar uma nova senha.</p>
+          <form novalidate class="auth-form" (submit)="submit($event)">
+            <ng-container *ngTemplateOutlet="alert; context: { $implicit: 'auth.forgot-alert' }" />
+            <ng-container *ngTemplateOutlet="email; context: { $implicit: 'auth.forgot-email' }" />
+            <button class="btn pri lg block" type="submit" data-testid="auth.forgot-submit"
+              [disabled]="busy()" [attr.aria-busy]="busy()">{{ busy() ? 'Enviando…' : 'Enviar link' }}</button>
+          </form>
+        }
+        @case ('sent') {
+          <div class="auth-status" data-testid="auth.forgot-sent">
+            <span class="ico-tile lg" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7L22 6"/>
+            </svg></span>
+            <h1>Verifique seu e-mail</h1>
+            <p>Se existir uma conta de administrador com <strong>{{ fields.email.value }}</strong>, enviamos um link para criar uma nova senha.</p>
+            <p class="small">O link vale por tempo limitado e só pode ser usado uma vez. Não recebeu? Confira a caixa de spam ou envie de novo.</p>
+            <ng-container *ngTemplateOutlet="alert; context: { $implicit: 'auth.forgot-alert' }" />
+            @if (resent()) {
+              <p class="alert al-info" role="status">Pedido enviado. Se o e-mail estiver cadastrado, um novo link chega em instantes.</p>
+            }
+            <div class="auth-acts">
+              <a class="btn pri lg" href="/login" data-testid="auth.back-to-login" (click)="$event.preventDefault(); go('login')">Voltar para o login</a>
+              <button class="btn link" type="button" data-testid="auth.resend" [disabled]="busy()"
+                (click)="resend()">{{ busy() ? 'Enviando…' : 'Enviar de novo' }}</button>
+            </div>
+          </div>
+        }
+        @case ('checking') { <p role="status">Verificando link…</p> }
+        @case ('reset') {
+          <h1>Criar nova senha</h1>
+          <form novalidate class="auth-form" (submit)="submit($event)">
+            <ng-container *ngTemplateOutlet="alert; context: { $implicit: 'auth.reset-alert' }" />
+            <ng-container *ngTemplateOutlet="password; context: {
+              field: fields.password, id: 'new-password', label: 'Nova senha', autocomplete: 'new-password'
+            }" />
+            <ng-container *ngTemplateOutlet="password; context: {
+              field: fields.confirm, id: 'confirm-password', label: 'Confirmar nova senha', autocomplete: 'new-password'
+            }" />
+            <button class="btn pri lg block" type="submit" data-testid="auth.reset-submit"
+              [disabled]="busy()" [attr.aria-busy]="busy()">{{ busy() ? 'Salvando…' : 'Salvar nova senha' }}</button>
+          </form>
+        }
+        @case ('invalidLink') {
+          <div class="auth-status" data-testid="auth.reset-invalid">
+            <span class="ico-tile lg err" aria-hidden="true">!</span>
+            <h1>Link inválido ou expirado</h1>
+            <p>Este link de recuperação já foi usado ou passou do prazo. Solicite um novo para criar sua senha.</p>
+            <div class="auth-acts">
+              <a class="btn pri lg" href="/login/recuperar" data-testid="auth.request-new-link"
+                (click)="$event.preventDefault(); go('forgot')">Solicitar novo link</a>
+              <ng-container *ngTemplateOutlet="back" />
+            </div>
+          </div>
+        }
+        @case ('done') {
+          <div class="auth-status" data-testid="auth.reset-done">
+            <span class="ico-tile lg ok" aria-hidden="true">✓</span>
+            <h1>Senha alterada</h1>
+            <p>Sua senha foi atualizada. Entre com a nova senha para acessar o painel.</p>
+            <ng-container *ngTemplateOutlet="alert; context: { $implicit: 'auth.reset-alert' }" />
+            <button class="btn pri lg block" type="button" data-testid="auth.go-to-login" [disabled]="busy()"
+              (click)="goToLoginAfterReset()">Ir para o login</button>
+          </div>
+        }
+        @case ('denied') {
+          <div class="auth-status" data-testid="state.access-denied">
+            <span class="ico-tile lg err" aria-hidden="true">!</span>
+            <h1>Acesso não autorizado</h1>
+            <p>A conta <strong>{{ fields.email.value }}</strong> não tem acesso ao painel de administração.</p>
+            <ng-container *ngTemplateOutlet="alert; context: { $implicit: 'auth.alert' }" />
+            <button class="btn pri lg block" type="button" [disabled]="busy()"
+              (click)="signOut()">Sair e entrar com outra conta</button>
+          </div>
+        }
+      }
+    </section>
+  </main>
+</div>
+
+<ng-template #back>
+  <a class="btn link back" href="/login" data-testid="auth.back-to-login"
+    (click)="$event.preventDefault(); !busy() && go('login')">‹ Voltar para o login</a>
+</ng-template>
+
+<ng-template #alert let-testid>
+  @if (notice(); as kind) {
+    <div class="alert" [class.al-info]="kind === 'expired' || kind === 'loggedOut'" [class.al-ok]="kind === 'resetDone'"
+      [class.al-err]="kind !== 'expired' && kind !== 'loggedOut' && kind !== 'resetDone'"
+      [attr.role]="kind === 'expired' || kind === 'loggedOut' || kind === 'resetDone' ? 'status' : 'alert'"
+      [attr.data-testid]="testid" [attr.data-kind]="kind">
+      <div><b>{{ alerts[kind][0] }}</b>{{ alerts[kind][1] }}</div>
+    </div>
+  }
+</ng-template>
+
+<ng-template #email let-testid>
+  <div class="field">
+    <label for="email">E-mail</label>
+    <input id="email" name="email" type="email" inputmode="email" autocomplete="username" class="inp"
+      placeholder="nome@empresa.com" required [attr.data-testid]="testid" [value]="fields.email.value"
+      [disabled]="busy() || success()" [attr.aria-invalid]="!!fields.email.error"
+      [attr.aria-describedby]="fields.email.error ? 'email-error' : null" (input)="edit(fields.email, $event)" />
+    @if (fields.email.error) { <span class="errmsg" id="email-error">{{ fields.email.error }}</span> }
+  </div>
+</ng-template>
+
+<ng-template #password let-field="field" let-id="id" let-label="label" let-autocomplete="autocomplete">
+  <div class="field">
+    <label [for]="id">{{ label }}</label>
+    <div class="ctrl">
+      <input [id]="id" [name]="id" [type]="field.visible ? 'text' : 'password'" [autocomplete]="autocomplete"
+        class="inp has-act" required [attr.data-testid]="'auth.' + id" [value]="field.value"
+        [disabled]="busy() || success()" [attr.aria-invalid]="!!field.error"
+        [attr.aria-describedby]="field.error ? id + '-error' : id === 'new-password' ? 'new-password-help' : null"
+        (input)="edit(field, $event)" />
+      <button type="button" class="act" [attr.data-testid]="'auth.' + id + '-toggle'"
+        [attr.aria-pressed]="field.visible" [attr.aria-label]="field.visible ? 'Ocultar senha' : 'Mostrar senha'"
+        [disabled]="busy() || success()" (click)="field.visible = !field.visible">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+          @if (field.visible) { <path d="m3 3 18 18"/> }
+        </svg>
+      </button>
+    </div>
+    @if (field.error) { <span class="errmsg" [id]="id + '-error'">{{ field.error }}</span> }
+    @else if (id === 'new-password') { <span class="hint" id="new-password-help">Mínimo de 8 caracteres.</span> }
+  </div>
+</ng-template>

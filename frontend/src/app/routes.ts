@@ -1,16 +1,18 @@
 import { Route, Routes } from '@angular/router';
 import { BasePage } from './pages';
+import { requireAdmin } from './admin-auth';
+import { AuthPage } from './auth-page';
 import { Shell } from './shell';
 
 export function appRoutes(fixture: boolean, adminPage: Pick<Route, 'component' | 'loadComponent'>): Routes {
   return [
     { path: '', pathMatch: 'full', redirectTo: 'login' },
-    { path: 'login', component: BasePage, title: 'Entrar', data: { title: 'Entrar', standalone: true, entry: true, fixture } },
-    { path: 'login/recuperar', component: BasePage, title: 'Recuperar senha', data: { title: 'Recuperar senha', standalone: true } },
-    { path: 'login/nova-senha', component: BasePage, title: 'Nova senha', data: { title: 'Nova senha', standalone: true } },
+    { path: 'login', component: fixture ? BasePage : AuthPage, title: 'Entrar', data: { title: 'Entrar', standalone: true, entry: true, fixture, view: 'login' } },
+    { path: 'login/recuperar', component: AuthPage, title: 'Recuperar senha', data: { view: 'forgot' } },
+    { path: 'login/nova-senha', component: AuthPage, title: 'Nova senha', data: { view: 'reset' } },
     { path: 'terminal', component: BasePage, title: 'Terminal', data: { title: 'Terminal', standalone: true, terminal: true } },
     {
-      path: 'admin', component: Shell, children: [
+      path: 'admin', component: Shell, canActivateChild: fixture ? [] : [requireAdmin], data: { fixture }, children: [
         { path: '', ...adminPage, title: 'Painel', data: { title: 'Painel', section: 'dashboard' } },
         {
           path: 'funcionarios',
