@@ -1,0 +1,124 @@
+<h1>Funcionários</h1>
+<p>Pessoas autorizadas a operar o sistema.</p>
+
+@switch (state()) {
+  @case ('loading') { <p role="status">Carregando funcionários…</p> }
+  @case ('denied') { <p role="alert">Acesso restrito a administradores.</p> }
+  @case ('error') {
+    <p role="alert">Não foi possível carregar os funcionários</p>
+    <button type="button" (click)="load()">Tentar de novo</button>
+  }
+  @case ('ready') {
+    @if (!items().length) {
+      <section data-testid="emp-list.empty">
+        <h2>Nenhum funcionário cadastrado</h2>
+        <p>Cadastre quem vai operar o sistema. Depois você atribui perfis e configura o PIN.</p>
+      </section>
+    } @else {
+      <div role="search" class="filters">
+        <label>Buscar
+          <input type="search" placeholder="Nome do funcionário" data-testid="emp-list.search"
+            [value]="query()" (input)="query.set($any($event.target).value); page.set(1)">
+        </label>
+        <label>Status
+          <select data-testid="emp-list.filter-status" [value]="selectedStatus()"
+            (change)="selectedStatus.set($any($event.target).value); page.set(1)">
+            <option value="">Todos</option><option value="ativos">Ativos</option><option value="inativos">Inativos</option>
+          </select>
+        </label>
+        <label>Perfil
+          <select data-testid="emp-list.filter-role" [value]="selectedRole()"
+            (change)="selectedRole.set($any($event.target).value); page.set(1)">
+            <option value="">Todos</option>
+            <option value="administrator">Administrador</option>
+            <option value="stock_manager">Gestor de estoque</option>
+            <option value="operator">Operador</option>
+            <option value="sem">Sem perfil</option>
+          </select>
+        </label>
+        <label>PIN
+          <select data-testid="emp-list.filter-pin" [value]="selectedPin()"
+            (change)="selectedPin.set($any($event.target).value); page.set(1)">
+            <option value="">Todos</option><option value="com">Configurado</option><option value="sem">Sem PIN</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="results">
+        <p aria-live="polite" data-testid="emp-list.count">
+          @if (hasFilters()) { {{ results().length }} resultados de {{ items().length }} }
+          @else { {{ items().length }} funcionários }
+        </p>
+        @if (hasFilters()) {
+          <button type="button" data-testid="emp-list.clear-filters" (click)="clearFilters()">Limpar filtros</button>
+        }
+      </div>
+
+      @if (!visible().length) {
+        <section data-testid="emp-list.no-results">
+          <h2>Nenhum funcionário encontrado</h2>
+          @if (query().trim()) { <p>Nada corresponde a “{{ query().trim() }}” com os filtros atuais.</p> }
+        </section>
+      } @else {
+        <table data-testid="emp-list.table">
+          <thead>
+            <tr>
+              <th scope="col" [attr.aria-sort]="descending() ? 'descending' : 'ascending'">
+                <button type="button" (click)="descending.set(!descending()); page.set(1)">
+                  Nome {{ descending() ? 'Z–A' : 'A–Z' }}
+                </button>
+              </th>
+              <th scope="col">Status</th><th scope="col">Perfis</th><th scope="col">PIN</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of visible(); track item.id) {
+              <tr data-testid="emp-list.row">
+                <td><ng-container [ngTemplateOutlet]="name" [ngTemplateOutletContext]="{ $implicit: item }" /></td>
+                <td><ng-container [ngTemplateOutlet]="statusBadge" [ngTemplateOutletContext]="{ $implicit: item }" /></td>
+                <td><ng-container [ngTemplateOutlet]="roles" [ngTemplateOutletContext]="{ $implicit: item }" /></td>
+                <td>{{ item.hasPin ? 'PIN configurado' : 'Sem PIN' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <div class="cards" data-testid="emp-list.cards">
+          <button type="button" (click)="descending.set(!descending()); page.set(1)">
+            Nome {{ descending() ? 'Z–A' : 'A–Z' }}
+          </button>
+          <ul>
+            @for (item of visible(); track item.id) {
+              <li>
+                <ng-container [ngTemplateOutlet]="name" [ngTemplateOutletContext]="{ $implicit: item }" />
+                <div>
+                  <ng-container [ngTemplateOutlet]="statusBadge" [ngTemplateOutletContext]="{ $implicit: item }" />
+                  <ng-container [ngTemplateOutlet]="roles" [ngTemplateOutletContext]="{ $implicit: item }" />
+                  <span>{{ item.hasPin ? 'PIN configurado' : 'Sem PIN' }}</span>
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+        <nav aria-label="Paginação de funcionários" data-testid="emp-list.pagination" class="results">
+          <span>Mostrando {{ start() + 1 }}–{{ start() + visible().length }} de {{ results().length }}</span>
+          <button type="button" [disabled]="page() === 1" (click)="page.set(page() - 1)">Anterior</button>
+          <button type="button" [disabled]="page() === pageCount()" (click)="page.set(page() + 1)">Próxima</button>
+        </nav>
+      }
+    }
+  }
+}
+
+<ng-template #name let-item>
+  <a [routerLink]="[item.id]" [class.inactive]="!item.active">{{ item.displayName }}</a>
+</ng-template>
+<ng-template #statusBadge let-item>
+  <jg-badge [tone]="item.active ? 'ok' : 'off'">{{ item.active ? 'Ativo' : 'Inativo' }}</jg-badge>
+</ng-template>
+<ng-template #roles let-item>
+  @for (role of item.roles; track role) {
+    <jg-badge tone="info">{{ roleLabels[role] }}</jg-badge>
+  } @empty {
+    <jg-badge tone="off">Sem perfil</jg-badge>
+  }
+</ng-template>
