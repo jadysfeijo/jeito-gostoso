@@ -83,7 +83,7 @@ jobs:
         working-directory: target/backend
         run: |
           set -euo pipefail
-          npm ci --no-audit --no-fund
+          if [[ -f package-lock.json ]]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
           npm run build
           set -a
           source "$RUNNER_TEMP/specialized.env"
@@ -96,7 +96,7 @@ jobs:
         working-directory: target/frontend
         run: |
           set -euo pipefail
-          npm ci --no-audit --no-fund
+          if [[ -f package-lock.json ]]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
           npm run build
           cd "$GITHUB_WORKSPACE/control/automation/specialized-qa"
           npm install --no-save --no-package-lock playwright@1.56.1
@@ -120,6 +120,14 @@ jobs:
             supabase stop --no-backup >/dev/null
           fi
           rm -f "$RUNNER_TEMP/specialized.env" "$RUNNER_TEMP/specialized-start.log"
+      - name: Record infrastructure failure if suite did not produce report
+        if: always()
+        run: |
+          if [[ ! -f "$QA_REPORT" ]]; then
+            mkdir -p "$(dirname "$QA_REPORT")"
+            jq -n --arg task "$QA_TASK" --arg sha "$QA_SHA" --argjson pr "$QA_PR" --arg executor "$QA_EXECUTOR" --arg request "$QA_REQUEST_HASH" '{contract_version:1,task_id:$task,head_sha:$sha,pr_number:$pr,executor:$executor,request_hash:$request,passed:false,checks:[],limitations:["Infrastructure failed before suite report was produced"]}' > "$QA_REPORT"
+            exit 1
+          fi
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v4
