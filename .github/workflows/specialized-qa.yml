@@ -4,30 +4,61 @@ on:
     branches: [automation/security-frontend-qa]
     paths: ['.github/workflows/specialized-qa.yml', 'automation/specialized-qa/**']
   workflow_dispatch:
+    inputs:
+      task_id:
+        required: true
+        type: string
+      pr_number:
+        required: true
+        type: string
+      head_sha:
+        required: true
+        type: string
+      request_hash:
+        required: true
+        type: string
+      executor:
+        required: true
+        type: choice
+        options: [security_qa, frontend_qa]
 permissions:
   contents: read
   pull-requests: read
 jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - id: matrix
+        env:
+          EVENT: ${{ github.event_name }}
+          QA_TASK: ${{ inputs.task_id }}
+          QA_PR: ${{ inputs.pr_number }}
+          QA_SHA: ${{ inputs.head_sha }}
+          QA_EXECUTOR: ${{ inputs.executor }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT" == workflow_dispatch ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main ]]
+            matrix="$(jq -cn --arg task "$QA_TASK" --arg pr "$QA_PR" --arg sha "$QA_SHA" --arg executor "$QA_EXECUTOR" '{include:[{task:$task,pr:$pr,sha:$sha,executor:$executor}]}')"
+          else
+            matrix='{"include":[{"executor":"security_qa","task":"SEC-PIN-v0-15-0","pr":"32","sha":"9787b9c4ab9d332c5cd1ad97c58bfe49f83750d0"},{"executor":"frontend_qa","task":"ANG-A01-v0-15-0","pr":"33","sha":"2a4a9408b76768fbc30f44600097673d40c905a4"}]}'
+          fi
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
   smoke:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    needs: plan
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - executor: security_qa
-            task: SEC-PIN-v0-15-0
-            pr: '32'
-            sha: 9787b9c4ab9d332c5cd1ad97c58bfe49f83750d0
-          - executor: frontend_qa
-            task: ANG-A01-v0-15-0
-            pr: '33'
-            sha: 2a4a9408b76768fbc30f44600097673d40c905a4
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
       QA_TASK: ${{ matrix.task }}
       QA_PR: ${{ matrix.pr }}
       QA_SHA: ${{ matrix.sha }}
-      QA_REQUEST_HASH: smoke
+      QA_REQUEST_HASH: ${{ inputs.request_hash || 'smoke' }}
       QA_EXECUTOR: ${{ matrix.executor }}
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +70,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          [[ "$QA_TASK" =~ ^(ANG|SEC)-[A-Z0-9-]+-v[0-9]+-[0-9]+-[0-9]+$ && "$QA_PR" =~ ^[1-9][0-9]*$ && "$QA_SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$QA_REQUEST_HASH" == smoke || "$QA_REQUEST_HASH" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$QA_EXECUTOR" == security_qa && "$QA_TASK" == SEC-* || "$QA_EXECUTOR" == frontend_qa && "$QA_TASK" == ANG-* ]]
           gh api "repos/$GITHUB_REPOSITORY/pulls/$QA_PR" | jq -e --arg sha "$QA_SHA" --arg branch "codex/$QA_TASK" --arg repo "$GITHUB_REPOSITORY" '.state=="open" and .head.sha==$sha and .head.ref==$branch and .head.repo.full_name==$repo and .base.ref=="main"' >/dev/null
       - uses: actions/checkout@v4
         with:
