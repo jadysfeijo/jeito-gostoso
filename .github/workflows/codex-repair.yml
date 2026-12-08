@@ -90,13 +90,18 @@ jobs:
             python3 - <<'PY'
           import re, subprocess, sys
           allowed = re.compile(r"^(?:backend/src/(?:[^/]+/)*[^/]+\.spec\.ts|frontend/tests/(?:[^/]+/)*[^/]+\.(?:test|spec)\.(?:ts|mjs|js))$")
-          staged = subprocess.check_output(["git", "diff", "--cached", "--name-status", "-z", "--no-renames"]).split(b"\0")
-          pairs = list(zip(staged[0::2], staged[1::2]))
+          staged = subprocess.check_output(["git", "diff", "--cached", "--name-status", "-z", "--no-renames"])
+          fields = staged.rstrip(b"\0").split(b"\0") if staged else []
+          if len(fields) % 2:
+              sys.exit("Invalid staged diff record")
+          pairs = list(zip(fields[0::2], fields[1::2]))
           if not pairs or any(status not in (b"A", b"M") or not allowed.fullmatch(path.decode("utf-8", "strict")) for status, path in pairs):
               sys.exit("Evidence-only repair attempted non-test change")
           for _, file_path in pairs:
-              index = subprocess.check_output(["git", "ls-files", "--stage", "-z", "--", file_path.decode("utf-8", "strict")]).split(b"\0")
-              if len(index) != 2 or not index[0].startswith(b"100644 "):
+              raw = subprocess.check_output(["git", "ls-files", "--stage", "-z", "--", file_path.decode("utf-8", "strict")])
+              records = [record for record in raw.split(b"\0") if record]
+              metadata, sep, indexed_path = records[0].partition(b"\t") if len(records) == 1 else (b"", b"", b"")
+              if not sep or indexed_path != file_path or not re.fullmatch(rb"100644 [0-9a-f]{40,64} 0", metadata):
                   sys.exit("Evidence-only changes must be regular non-executable files")
           if subprocess.check_output(["git", "diff", "--name-only", "-z"]) or subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard", "-z"]):
               sys.exit("Evidence-only repair left unapproved changes")
