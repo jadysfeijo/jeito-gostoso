@@ -190,8 +190,8 @@
             "displayName": "QA multi-role",
             "active": true,
             "roles": [
-              "operator",
-              "stock_manager"
+              "stock_manager",
+              "operator"
             ],
             "hasPin": true
           },
@@ -314,8 +314,8 @@
             "displayName": "QA multi-role",
             "active": true,
             "roles": [
-              "operator",
-              "stock_manager"
+              "stock_manager",
+              "operator"
             ],
             "hasPin": true
           }
