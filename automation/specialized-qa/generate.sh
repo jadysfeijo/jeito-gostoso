@@ -20,22 +20,14 @@ case "$(basename "$out")" in
  *) stage=unknown;;
 esac
 reason=unknown; rc=0; bytes=0; attempt=0
-compact(){
- node - "$work/prompt.txt" <<'JS'
-const fs=require('fs');const p=process.argv[2];const lines=fs.readFileSync(p,'utf8').split('\n');let changed=false;
-for(let i=0;i<lines.length;i++){let c;try{c=JSON.parse(lines[i]);}catch{continue;}if(!c||!Array.isArray(c.files)||!Array.isArray(c.baseline)||!c.sql_selection)continue;
- const drop=c.files.filter(f=>f.required===false);if(!drop.length)continue;
- c.files=c.files.filter(f=>f.required!==false);c.omitted=[...new Set([...(c.omitted||[]),...drop.map(f=>f.path)])];lines[i]=JSON.stringify(c);changed=true;
-}
-if(!changed)process.exit(1);fs.writeFileSync(p,lines.join('\n'));
-JS
-}
+# Bound the complete prompt before any paid request. No retry for unchanged oversized context.
+# This is a conservative byte budget, not a model-specific token count.
+budget=120000
 for attempt in 1 2 3; do
  rm -f "$out" "$work/validator.log" "$work/codex.log"
  bytes="$(wc -c < "$work/prompt.txt" | tr -d ' ')"
- if [[ "$bytes" -gt 300000 ]]; then
-   if compact; then bytes="$(wc -c < "$work/prompt.txt" | tr -d ' ')"; fi
-   if [[ "$bytes" -gt 300000 ]]; then reason=context_budget; rc=1; record; exit 1; fi
+ if [[ "$bytes" -gt "$budget" ]]; then
+   reason=context_budget; rc=1; record; exit 1
  fi
  echo "Specialized generation attempt $attempt/3 (prompt bytes: $bytes)" >&2
  rc=0
@@ -49,7 +41,7 @@ for attempt in 1 2 3; do
    record
    case "$reason" in
      auth_or_quota|codex_exit) exit 1;;
-     context_limit) compact || exit 1;;
+     context_limit) exit 1;;
    esac
  elif [[ ! -s "$out" ]]; then reason=empty_output; rc=1; record
  elif ! node -e 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))' "$out" >/dev/null 2>&1; then reason=invalid_json; rc=1; record
