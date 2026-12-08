@@ -223,6 +223,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   independent-review:
+    outputs:
+      approved: ${{ steps.review.outputs.approved }}
     needs: publish-candidate
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
@@ -272,6 +274,7 @@ jobs:
         with:
           node-version: '22'
       - name: Independent read-only review
+        id: review
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
@@ -288,9 +291,77 @@ jobs:
           cat "$RUNNER_TEMP/source-context.json" >> "$RUNNER_TEMP/review-prompt.txt"
           bash control/automation/specialized-qa/generate.sh "$RUNNER_TEMP/review/raw.json" "$RUNNER_TEMP/review-prompt.txt" jq -e 'type=="object" and (.approved|type=="boolean") and (.criteria|type=="array" and length==4) and ([.criteria[].id]|sort)==["R1","R2","R3","R4"] and all(.criteria[]; (.status=="pass" or .status=="fail" or .status=="missing_evidence") and (.evidence|type=="string" and length>0 and length<=2000)) and (.limitations|type=="array" and length<=20 and all(.[];type=="string" and length<=1000))' "$RUNNER_TEMP/review/raw.json" >/dev/null
           jq -n --slurpfile receipt "$RUNNER_TEMP/receipt/candidate-receipt.json" --slurpfile review "$RUNNER_TEMP/review/raw.json" '$receipt[0]+{review:$review[0],review_approved:($review[0].approved==true and all($review[0].criteria[];.status=="pass") and ($review[0].limitations|length)==0),status:"review_completed",executed:false,approval_allowed:false}' > "$RUNNER_TEMP/review/review-receipt.json"
+          echo "approved=$(jq -r .review_approved "$RUNNER_TEMP/review/review-receipt.json")" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: specialized-qa-review-receipt
           path: ${{ runner.temp }}/review/review-receipt.json
+          if-no-files-found: error
+          retention-days: 7
+
+  execute-candidate:
+    needs: independent-review
+    if: needs.independent-review.outputs.approved == 'true' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      QA_TASK: ${{ inputs.task_id }}
+      QA_PR: ${{ inputs.pr_number }}
+      QA_SHA: ${{ inputs.head_sha }}
+      REQUEST_HASH: ${{ inputs.request_hash }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: control
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.head_sha }}
+          persist-credentials: false
+          path: target
+      - uses: actions/download-artifact@v4
+        with:
+          name: specialized-qa-candidate
+          path: ${{ runner.temp }}/candidate
+      - uses: actions/download-artifact@v4
+        with:
+          name: specialized-qa-review-receipt
+          path: ${{ runner.temp }}/review
+      - name: Bind reviewed source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          r="$RUNNER_TEMP/review/review-receipt.json"
+          digest="$(sha256sum "$RUNNER_TEMP/candidate/candidate.mjs" | cut -d' ' -f1)"
+          jq -e --arg task "$QA_TASK" --arg sha "$QA_SHA" --arg hash "$REQUEST_HASH" --arg base "$GITHUB_SHA" --arg digest "$digest" --argjson run "$GITHUB_RUN_ID" --argjson pr "$QA_PR" '.task_id==$task and .target_sha==$sha and .request_hash==$hash and .control_sha==$base and .source_sha256==$digest and .run_id==$run and .target_pr==$pr and .review_approved==true and .executed==false and .approval_allowed==false' "$r" >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$QA_PR" | jq -e --arg sha "$QA_SHA" --arg branch "codex/$QA_TASK" '.state=="open" and .head.sha==$sha and .head.ref==$branch and .base.ref=="main"' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$(jq -r .candidate_pr "$r")" | jq -e --arg sha "$(jq -r .candidate_sha "$r")" '.state=="open" and .draft==true and .head.sha==$sha and .base.ref=="main" and .changed_files==2' >/dev/null
+          mkdir -p "$RUNNER_TEMP/execution"
+      - name: Execute reviewed candidate in offline disposable container
+        id: isolated
+        run: |
+          set -euo pipefail
+          # Only source and synthetic context are mounted; no runner credentials, checkout or Docker socket.
+          # This limited offline executor is not a live Supabase/browser fixture.
+          docker pull node:22-bookworm-slim >/dev/null
+          set +e
+          timeout 180 docker run --rm --name specialized-candidate-$GITHUB_RUN_ID --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --pids-limit 64 --memory 512m --cpus 1 --tmpfs /tmp:rw,noexec,nosuid,size=32m --mount "type=bind,src=$RUNNER_TEMP/candidate/candidate.mjs,dst=/candidate.mjs,readonly" --entrypoint node node:22-bookworm-slim /candidate.mjs >"$RUNNER_TEMP/candidate-output.log" 2>&1
+          code=$?
+          set -e
+          docker rm -f specialized-candidate-$GITHUB_RUN_ID >/dev/null 2>&1 || true
+          # Offline execution alone is never a functional evidence claim.
+          jq --argjson exit_code "$code" '.+{contract_version:2,execution_mode:"offline_source_only",exit_code:$exit_code,executed:true,coverage_verified:false,approval_allowed:false,status:"fixture_required",limitations:["Offline sandbox only; live target application, migrations and browser/database fixture not exercised"]}' "$RUNNER_TEMP/review/review-receipt.json" > "$RUNNER_TEMP/execution/report.json"
+          rm -f "$RUNNER_TEMP/candidate-output.log"
+      - name: Publish execution receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: specialized-qa-execution-report
+          path: ${{ runner.temp }}/execution/report.json
           if-no-files-found: error
           retention-days: 7
