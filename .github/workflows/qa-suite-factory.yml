@@ -1,0 +1,150 @@
+name: QA suite factory
+run-name: "qa-suite:${{ inputs.pr_number }}:${{ inputs.head_sha }}:${{ inputs.request_hash }}"
+on:
+  workflow_dispatch:
+    inputs:
+      task_id:
+        required: true
+        type: string
+      pr_number:
+        required: true
+        type: string
+      head_sha:
+        required: true
+        type: string
+      request_hash:
+        required: true
+        type: string
+      evidence_requests:
+        required: true
+        type: string
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: qa-suite-${{ inputs.task_id }}-${{ inputs.head_sha }}-${{ inputs.request_hash }}
+  cancel-in-progress: false
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      QA_TASK: ${{ inputs.task_id }}
+      QA_PR: ${{ inputs.pr_number }}
+      QA_SHA: ${{ inputs.head_sha }}
+      REQUEST_HASH: ${{ inputs.request_hash }}
+      REQUESTS: ${{ inputs.evidence_requests }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: control
+      - name: Verify official task and exact target PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/main ]]
+          [[ "$QA_TASK" =~ ^[A-Z][A-Z0-9-]{1,60}-v[0-9]+-[0-9]+-[0-9]+$ ]]
+          [[ "$QA_PR" =~ ^[1-9][0-9]*$ && "$QA_SHA" =~ ^[a-f0-9]{40}$ && "$REQUEST_HASH" =~ ^[a-f0-9]{64}$ ]]
+          [[ "${#REQUESTS}" -le 12000 ]]
+          printf '%s' "$REQUESTS" | jq -e 'type=="array" and length>0 and length<=20' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$QA_PR" | jq -e --arg sha "$QA_SHA" --arg branch "codex/$QA_TASK" --arg repo "$GITHUB_REPOSITORY" '.state=="open" and .head.sha==$sha and .head.ref==$branch and .head.repo.full_name==$repo and .base.ref=="main"' >/dev/null
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$QA_PR/files?per_page=100" | jq -s 'add' > "$RUNNER_TEMP/changed.json"
+          jq -e 'length>0 and length<=100 and all(.[]; (.filename|startswith(".github/")|not))' "$RUNNER_TEMP/changed.json" >/dev/null
+          jq -e --arg id "${QA_TASK%-v*}" '.tasks[]|select(.id==$id)' control/automation/backlog/angular-module1-v0.9.0.json > "$RUNNER_TEMP/task.json"
+          test -s "$RUNNER_TEMP/task.json"
+          jq -e --arg id "${QA_TASK%-v*}" '.version==1 and (.suites|has($id)|not)' control/automation/api-qa/suites.json >/dev/null
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.head_sha }}
+          persist-credentials: false
+          path: target
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Codex proposes data only
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          set -euo pipefail
+          npm install --global @openai/codex
+          printf '%s' "$OPENAI_API_KEY" | codex login --with-api-key
+          mkdir -p "$RUNNER_TEMP/proposal"
+          jq -n --slurpfile task "$RUNNER_TEMP/task.json" --argjson requests "$REQUESTS" --slurpfile files "$RUNNER_TEMP/changed.json" '{task:$task[0],evidence_requests:$requests,changed_files:$files[0]}' > "$RUNNER_TEMP/factory-context.json"
+          printf '%s\n' 'Return ONLY a JSON object with fixture, migrations, tests, limitations. Inspect exact target/ source, control/automation/api-qa/suites.json and control/automation/api-qa/factory-validate.mjs. Existing fixtures: base, employee-list. Use the exact synthetic fixture IDs, local paths, real authorization matrix, expected JSON and no-store for success. Include changed and prerequisite approved migration files in execution order. Do not invent results. No code, no SQL text, no URL, no secrets, no external calls, no modifications. All test data must be synthetic. Only supported read-oriented GET /admin/... and POST jg_admin RPC cases. If not supported, return an invalid/empty suite with a limitation; validator will block.' "$(cat "$RUNNER_TEMP/factory-context.json")" > "$RUNNER_TEMP/prompt.txt"
+          codex exec --sandbox read-only --skip-git-repo-check --output-last-message "$RUNNER_TEMP/proposal.json" "$(cat "$RUNNER_TEMP/prompt.txt")"
+          node control/automation/api-qa/factory-validate.mjs "$RUNNER_TEMP/proposal.json" control/automation/api-qa/suites.json target "$RUNNER_TEMP/changed.json" "$RUNNER_TEMP/proposal/suites.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qa-suite-proposal
+          path: ${{ runner.temp }}/proposal/suites.json
+          if-no-files-found: error
+          retention-days: 7
+  publish-candidate:
+    needs: propose
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    outputs:
+      candidate_sha: ${{ steps.candidate.outputs.sha }}
+      candidate_pr: ${{ steps.candidate.outputs.pr }}
+    env:
+      QA_TASK: ${{ inputs.task_id }}
+      QA_PR: ${{ inputs.pr_number }}
+      QA_SHA: ${{ inputs.head_sha }}
+      REQUEST_HASH: ${{ inputs.request_hash }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: qa-suite-proposal
+          path: ${{ runner.temp }}/proposal
+      - name: Commit only the new suite and open a draft
+        id: candidate
+        run: |
+          set -euo pipefail
+          branch="automation/qa-suite-${QA_PR}-${REQUEST_HASH:0:20}"
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$QA_PR" | jq -e --arg sha "$QA_SHA" '.state=="open" and .head.sha==$sha' >/dev/null
+          git switch -c "$branch"
+          cp "$RUNNER_TEMP/proposal/suites.json" automation/api-qa/suites.json
+          node --input-type=module -e 'import fs from "node:fs";import {execFileSync} from "node:child_process";import {isDeepStrictEqual} from "node:util";const old=JSON.parse(execFileSync("git",["show","HEAD:automation/api-qa/suites.json"]));const cur=JSON.parse(fs.readFileSync("automation/api-qa/suites.json","utf8"));const id=process.env.QA_TASK.replace(/-v\d+-\d+-\d+$/,"");if(!Object.hasOwn(cur.suites,id)||Object.hasOwn(old.suites,id))process.exit(1);delete cur.suites[id];if(!isDeepStrictEqual(old,cur))process.exit(1);'
+          git add -- automation/api-qa/suites.json
+          [[ "$(git diff --cached --name-only)" == automation/api-qa/suites.json ]]
+          git config user.name "jeito-gostoso-codex[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "qa: propose suite for $QA_TASK"
+          sha="$(git rev-parse HEAD)"
+          git push origin "HEAD:refs/heads/$branch"
+          pr_url="$(gh pr create --base main --head "$branch" --draft --title "QA suite: $QA_TASK" --body "Declarative suite candidate for target PR #$QA_PR at $QA_SHA. Request $REQUEST_HASH. Factory run $GITHUB_RUN_ID. Requires isolated smoke and independent QA before merge.")"
+          pr="${pr_url##*/}"
+          [[ "$pr" =~ ^[1-9][0-9]*$ ]]
+          printf 'sha=%s\npr=%s\n' "$sha" "$pr" >> "$GITHUB_OUTPUT"
+          gh workflow run app-ci.yml --ref main -f target_sha="$sha"
+          gh workflow run repository-checks.yml --ref main -f target_sha="$sha"
+          jq -n --arg task "$QA_TASK" --arg head "$QA_SHA" --arg base "$GITHUB_SHA" --arg request "$REQUEST_HASH" --arg candidate "$sha" --argjson pr "$pr" --argjson target "$QA_PR" --argjson run "$GITHUB_RUN_ID" '{task_id:$task,target_pr:$target,target_sha:$head,control_sha:$base,request_hash:$request,candidate_pr:$pr,candidate_sha:$candidate,run_id:$run}' > "$RUNNER_TEMP/factory-receipt.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qa-suite-receipt
+          path: ${{ runner.temp }}/factory-receipt.json
+          if-no-files-found: error
+          retention-days: 7
+  smoke:
+    needs: publish-candidate
+    uses: ./.github/workflows/api-qa.yml
+    with:
+      task_id: ${{ inputs.task_id }}
+      pr_number: ${{ inputs.pr_number }}
+      head_sha: ${{ inputs.head_sha }}
+      request_hash: ${{ inputs.request_hash }}
+      candidate_sha: ${{ needs.publish-candidate.outputs.candidate_sha }}
