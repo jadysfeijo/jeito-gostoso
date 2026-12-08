@@ -1,0 +1,152 @@
+[
+  {
+    "pr": 32,
+    "task": "SEC-PIN-v0-15-0",
+    "sha": "9787b9c4ab9d332c5cd1ad97c58bfe49f83750d0",
+    "requests": [
+      {
+        "criterion_id": "SEC-PIN-AC03",
+        "verification_type": "api_integration_test",
+        "objects": [
+          "public.jg_admit_pin_attempt",
+          "public.jg_execute_reference_check",
+          "public.jg_record_pin_failure",
+          "public.jg_server_get_pin_credential",
+          "public.jg_server_set_employee_pin"
+        ],
+        "required_checks": [
+          "Confirmar que o sistema não confia em cabeçalhos arbitrários de encaminhamento para definir origin; validar fallback conservador (origin:unverified) nos testes.",
+          "Simular 5 falhas consecutivas dentro de 15 minutos para o mesmo funcionário/terminal/origem e verificar que as respostas da RPC/refusos correspondem ao mecanismo de bloqueio esperado (admission=false e registros de falha criados).",
+          "Simular 5 falhas consecutivas dentro de 15 minutos para o mesmo funcionário/terminal/origem e verificar que as respostas da RPC/refusos correspondem ao mecanismo de bloqueio esperado (e.g. admissão=false e registros de falha criados).",
+          "Simular 5 falhas consecutivas dentro de 15 minutos para o mesmo funcionário/terminal/origem e verificar que as respostas da RPC/refusos correspondem ao mecanismo de bloqueio esperado (ex.: admissão=false e registros de falha criados).",
+          "Testar concorrência: executar admissões simultâneas para múltiplos funcionários e terminais e confirmar escopo correto (p_employee_hash, p_terminal_hash, p_origin_hash) e que falhas concorrentes são contabilizadas e bloqueadas conforme requisito (incluir verificação de compartilhamento conservador de origin bucket).",
+          "Testar concorrência: executar admissões simultâneas para múltiplos funcionários e terminais e confirmar escopo correto (p_employee_hash, p_terminal_hash, p_origin_hash) e que falhas concurrentes são contabilizadas e bloqueadas conforme requisito (inclusive compartilhamento conservador de origin bucket).",
+          "Verificar que bloqueios aplicáveis têm duração entre 15 e 240 minutos conforme política (executar simulação controlada de tempo e confirmar escalonamento).",
+          "Verificar que bloqueios aplicáveis têm duração entre 15 e 240 minutos conforme política (executar simulação de tempo/rotina controlada e confirmar escalonamento esperado).",
+          "Verificar que jg_record_pin_failure registra entradas com os mesmos escopos fornecidos e que p_employee_hash/p_terminal_hash/p_origin_hash são distintos conforme esperado entre diferentes funcionários/terminais.",
+          "Verificar teto de 10 tentativas: após a 10ª tentativa negada, confirmar que a RPC devolve estado de bloqueio persistente e que contadores não recomeçam indevidamente."
+        ]
+      },
+      {
+        "criterion_id": "SEC-PIN-AC05",
+        "verification_type": "api_integration_test",
+        "objects": [
+          "public.jg_admit_pin_attempt",
+          "public.jg_execute_reference_check",
+          "public.jg_record_pin_failure",
+          "public.jg_server_get_pin_credential",
+          "public.jg_server_set_employee_pin"
+        ],
+        "required_checks": [
+          "Confirmar que PINs legados (6 dígitos) não são aceitos por truncamento pelo novo verificador: a tentativa de confirmar com os 4 dígitos prefixo não deve admitir o usuário; em vez disso, confirmação deve falhar e exigir redefinição administrativa (testar com jg_server_get_pin_credential retornando um formato legacy e fluxo administrativo para reset).",
+          "Confirmar que PINs legados (6 dígitos) não são aceitos por truncamento: tentativa de confirmar com os 4 dígitos prefixo deve falhar e exigir redefinição administrativa (testar com jg_server_get_pin_credential retornando formato legacy e fluxo administrativo para reset).",
+          "Testar revogação/versionamento: após gravação de nova credencial, tentativas com credential_version anterior devem ser rejeitadas; confirmar que jg_execute_reference_check recebe p_credential_version atual e que comportamentos de execução de operação seguem essa versão.",
+          "Testar revogação/versionamento: após gravação de nova credencial, tentativas com credential_version anterior devem ser rejeitadas; confirmar que jg_execute_reference_check recebe p_credential_version atual e que execução de operação usa essa versão.",
+          "Validar que a gravação de PIN via jg_server_set_employee_pin armazena p_encoded_hash com prefixo pbkdf2-sha256$600000$ (salt + hash base64) e que p_pepper_version e credential_version são manipulados conforme contrato; confirmar retorno de credential_version sem expor credencial bruta.",
+          "Validar que gravação via jg_server_set_employee_pin armazena p_encoded_hash com prefixo pbkdf2-sha256$600000$ (salt + hash base64) e que p_pepper_version e credential_version são manipulados conforme contrato; confirmar retorno de credential_version sem expor credencial bruta.",
+          "Verificar atomicidade do fluxo de emissão de ticket + gravação de credencial (ticket atômico): confirmar que, em caso de falha na emissão de ticket/RPC, não ocorre escrita parcial da credencial; em caso de sucesso, credential_version é incrementada e consistente.",
+          "Verificar atomicidade do fluxo de emissão de ticket + gravação de credencial (ticket atômico): teste deve confirmar que, em caso de falha na emissão de ticket/RPC, não ocorre escrita parcial da credencial; em caso de sucesso, credential_version é incrementada e consistente.",
+          "Verificar atomicidade do fluxo de emissão de ticket + gravação de credencial (ticket atômico): um teste de integração deve confirmar que, em caso de falha na emissão de ticket/PRC, não ocorre escrita parcial da credencial; em caso de sucesso, credential_version é incrementada e consistente.",
+          "Verificar comportamento com escopos em minúsculas: confirmar que as funções aceitam/esperam os hashes gerados a partir de UUIDs em minúsculas (employee/terminal) e que não há perda de autorização por case-sensitivity.",
+          "Verificar comportamento com escopos em minúsculas: confirmar que as funções esperam/aceitam os hashes gerados a partir de UUIDs em minúsculas (employee/terminal) e que não há perda de autorização devido a case-sensitivity."
+        ]
+      }
+    ]
+  },
+  {
+    "pr": 33,
+    "task": "ANG-A01-v0-15-0",
+    "sha": "2a4a9408b76768fbc30f44600097673d40c905a4",
+    "requests": [
+      {
+        "criterion_id": "A01-AC02",
+        "verification_type": "api_integration_test",
+        "objects": [
+          "public.auth_sessions",
+          "public.users"
+        ],
+        "required_checks": [
+          "Simulate sign-in with known invalid password for an existing admin account; verify the Supabase auth response includes an error with code 'invalid_credentials' (or equivalent) and status indicating authentication failure.",
+          "Verify the frontend (SHA 2a4a9408b76768fbc30f44600097673d40c905a4) when run against homologacao responds by showing auth.alert with data-kind='invalid', keeps email field value, and clears the password field."
+        ]
+      },
+      {
+        "criterion_id": "A01-AC05",
+        "verification_type": "authorization_test",
+        "objects": [
+          "public.admin_me"
+        ],
+        "required_checks": [
+          "Perform GET /admin/me with a valid admin access token and verify HTTP 200 is returned.",
+          "Run the frontend (PR SHA) against homologacao: authenticate as admin, then access /admin (or /admin/funcionarios with next flow). Confirm the app navigates to the admin dashboard and the navigation item 'nav.painel' is rendered with aria-current='page'."
+        ]
+      },
+      {
+        "criterion_id": "A01-AC06",
+        "verification_type": "authorization_test",
+        "objects": [
+          "public.admin_me"
+        ],
+        "required_checks": [
+          "Perform GET /admin/me with an authenticated session token for a user without admin privileges; verify server returns HTTP 403.",
+          "Run the frontend (PR SHA) and authenticate with that account; confirm the UI shows state.access-denied with the account e-mail and that the admin panel is not rendered."
+        ]
+      },
+      {
+        "criterion_id": "A01-AC07",
+        "verification_type": "api_integration_test",
+        "objects": [
+          "public.admin_me"
+        ],
+        "required_checks": [
+          "Simulate GET /admin/me returning HTTP 503 (service unavailable) for a valid session token and verify the frontend shows auth.alert with data-kind='unavailable' and does not render the admin panel."
+        ]
+      },
+      {
+        "criterion_id": "A01-AC09",
+        "verification_type": "api_integration_test",
+        "objects": [
+          "public.admin_me",
+          "public.employees"
+        ],
+        "required_checks": [
+          "From a fresh browser session (no auth), request /admin/funcionarios and confirm the frontend redirects to /login with a 'next' parameter referencing the original path.",
+          "Perform login with valid admin credentials and confirm the app returns to /admin/funcionarios and fetches /admin/employees successfully (check HTTP 200 and rendered list)."
+        ]
+      },
+      {
+        "criterion_id": "A01-AC10",
+        "verification_type": "api_integration_test",
+        "objects": [
+          "public.auth_sessions"
+        ],
+        "required_checks": [
+          "Simulate session expiration server-side (or revoke token) while a user is on an admin page; verify the frontend sets auth.expired(), shows the expired dialog, and after confirming the dialog the login screen shows notice data-kind='expired' with e-mail prefilled. After re-authentication, confirm the user is redirected back to the previous page."
+        ]
+      },
+      {
+        "criterion_id": "A01-AC13",
+        "verification_type": "api_integration_test",
+        "objects": [
+          "public.password_reset_requests"
+        ],
+        "required_checks": [
+          "Provide a valid recovery link (or strategy to create a valid token/hash) and an expired/invalid recovery link. For each case, open the frontend (PR SHA) with the corresponding fragment/query and verify openRecovery() resolves to true (valid) or false (invalid) so the UI shows reset or auth.reset-invalid accordingly.",
+          "Verify that clicking 'Solicitar novo link' navigates to the recovery form (/login/recuperar)."
+        ]
+      },
+      {
+        "criterion_id": "A01-AC14",
+        "verification_type": "api_integration_test",
+        "objects": [
+          "public.auth_sessions",
+          "public.password_reset_requests"
+        ],
+        "required_checks": [
+          "Complete the password reset flow with a valid recovery link. After the new password is saved by the recovery client, verify the frontend signs out both regular and recovery clients and clears any local session state.",
+          "Verify server-side that the previous session tokens are invalidated (no active session) after reset/sign-out, e.g., subsequent /admin/me with previous token returns 401/403 as appropriate."
+        ]
+      }
+    ]
+  }
+]
