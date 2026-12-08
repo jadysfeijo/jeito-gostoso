@@ -71,9 +71,36 @@ if(mode==='migrate'){
 if(mode!=='test')throw Error('unknown mode');
 const checks=[];
 const tokens={anon};
+
+function collectCatalog(){
+  // Only fixed, read-only catalog queries against the already validated local DB.
+  const sql = `BEGIN READ ONLY;
+SELECT json_build_object(
+'functions', (SELECT coalesce(json_agg(row_to_json(q) ORDER BY q.schema,q.name,q.arguments),'[]'::json) FROM (
+ SELECT n.nspname AS schema,p.proname AS name,pg_get_function_identity_arguments(p.oid) AS arguments,
+ pg_get_function_result(p.oid) AS return_type,pg_get_userbyid(p.proowner) AS owner,p.prosecdef AS security_definer,
+ p.proconfig AS settings,md5(pg_get_functiondef(p.oid)) AS definition_fingerprint,
+ has_function_privilege('anon',p.oid,'EXECUTE') AS anon_execute,
+ has_function_privilege('authenticated',p.oid,'EXECUTE') AS authenticated_execute,
+ EXISTS(SELECT 1 FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a WHERE a.grantee=0 AND a.privilege_type='EXECUTE') AS public_execute
+ FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname IN ('public','jg_private') AND p.prokind='f') q),
+'rls', (SELECT coalesce(json_agg(row_to_json(q) ORDER BY q.schema,q.name),'[]'::json) FROM (
+ SELECT n.nspname AS schema,c.relname AS name,c.relrowsecurity AS enabled,c.relforcerowsecurity AS forced
+ FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','jg_private') AND c.relkind IN ('r','p')) q),
+'policies',(SELECT coalesce(json_agg(row_to_json(q) ORDER BY q.schemaname,q.tablename,q.policyname),'[]'::json) FROM (
+ SELECT schemaname,tablename,policyname,permissive,roles,cmd,md5(qual) AS using_fingerprint,md5(with_check) AS check_fingerprint FROM pg_policies WHERE schemaname IN ('public','jg_private')) q)
+);
+ROLLBACK;`;
+  const r=spawnSync('psql',['--no-psqlrc','-qAt','-v','ON_ERROR_STOP=1',dbURL.toString()],{input:sql,encoding:'utf8',timeout:90000,maxBuffer:4*1024*1024});
+  if(r.status!==0)throw Error('local catalog collection failed');
+  const catalog=JSON.parse(r.stdout.trim());
+  return {status:'collected',environment:'isolated_homologacao',head_sha:sha,request_hash:requestHash,catalog_sha256:digest(JSON.stringify(catalog)),catalog};
+}
+
 function writeReport(){
   const applied=JSON.parse(fs.readFileSync(path.join(path.dirname(reportPath),'applied.json'),'utf8'));
-  const result={contract_version:1,environment:'isolated_homologacao',task_id:task,pr_number:pr,head_sha:sha,request_hash:requestHash,suite:taskBase,registry_sha256:digest(JSON.stringify(suite)),applied_migrations:applied,checks,limitations:suite.limitations||[],passed:checks.length===suite.tests.length&&checks.every(x=>x.passed),created_at:new Date().toISOString()};
+  let catalog_evidence;try{catalog_evidence=collectCatalog();}catch{catalog_evidence={status:'collection_failed'};}
+  const result={contract_version:1,catalog_evidence,environment:'isolated_homologacao',task_id:task,pr_number:pr,head_sha:sha,request_hash:requestHash,suite:taskBase,registry_sha256:digest(JSON.stringify(suite)),applied_migrations:applied,checks,limitations:suite.limitations||[],passed:catalog_evidence.status==='collected'&&checks.length===suite.tests.length&&checks.every(x=>x.passed),created_at:new Date().toISOString()};
   fs.writeFileSync(reportPath,JSON.stringify(result,null,2));
   return result;
 }
