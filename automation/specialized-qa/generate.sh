@@ -41,14 +41,25 @@ for attempt in 1 2 3; do
  rc=0
  timeout 300 codex --ask-for-approval never exec --sandbox read-only --skip-git-repo-check --output-last-message "$out" - < "$work/prompt.txt" >"$work/codex.log" 2>&1 || rc=$?
  if [[ "$rc" -ne 0 ]]; then
-   if grep -Eiq 'context_length_exceeded|context window|maximum context|too many tokens|input.*too (long|large)|prompt.*too (long|large)' "$work/codex.log"; then reason=context_limit
-   elif grep -Eiq 'invalid_api_key|authentication failed|unauthorized|invalid API key|HTTP 401|status code: 401|insufficient_quota|billing' "$work/codex.log"; then reason=auth_or_quota
+   # Classify only Codex's own output: the CLI may echo the prompt, and the prompt
+   # contains repository text (e.g. "UnauthorizedException", "Command too large")
+   # that previously produced false context_limit/auth_or_quota diagnoses.
+   grep -vxFf "$work/prompt.txt" "$work/codex.log" > "$work/codex-own.log" || true
+   errlines="$(grep -Ei '(^|[^a-z])(error|fatal|failed)([^a-z]|$)' "$work/codex-own.log" | tail -n 20 || true)"
+   if grep -Eiq 'context_length_exceeded|exceeds the context window|maximum context length|too many tokens' <<<"$errlines"; then reason=context_limit
+   elif grep -Eiq 'insufficient_quota|exceeded your current quota|billing' <<<"$errlines"; then reason=quota
+   elif grep -Eiq 'invalid_api_key|incorrect api key|authentication failed|status(:| code:)? 401|http 401' <<<"$errlines"; then reason=auth
    elif [[ "$rc" -eq 124 ]]; then reason=timeout
-   elif grep -Eiq 'rate.limit|429|503|502|504|connection|network|transport|stream disconnected|timed out' "$work/codex.log"; then reason=transport
+   elif grep -Eiq 'rate.?limit|status(:| code:)? 429|status(:| code:)? 50[234]|stream disconnected|connection (reset|refused)|timed out' <<<"$errlines"; then reason=transport
    else reason=codex_exit; fi
    record
+   # Short, redacted excerpt of Codex's own error lines (never the prompt) so the
+   # coordinator and humans can see the real cause in the job log.
+   printf '%s\n' "$errlines" | tail -n 3 | cut -c1-240 \
+     | sed -E 's/(sk-(proj-)?|gh[pousr]_)[A-Za-z0-9_-]{8,}/[REDACTED]/g; s/[Bb]earer [A-Za-z0-9._-]+/Bearer [REDACTED]/g' \
+     | sed 's/^/SPECIALIZED_GENERATION_ERROR: /' >&2 || true
    case "$reason" in
-     auth_or_quota|codex_exit) exit 1;;
+     auth|quota|codex_exit) exit 1;;
      context_limit) compact || exit 1;;
    esac
  elif [[ ! -s "$out" ]]; then reason=empty_output; rc=1; record
