@@ -5,3 +5,7 @@ import assert from 'node:assert/strict';
 test('evidence-only smoke baseline', () => {
   assert.equal([1, 2].length, 2);
 });
+
+test('evidence-only empty collection', () => {
+  assert.equal([].length, 0);
+});
