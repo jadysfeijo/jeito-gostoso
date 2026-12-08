@@ -1,5 +1,5 @@
 name: Isolated API QA
-run-name: "api-qa:${{ inputs.pr_number || '22' }}:${{ inputs.head_sha || '6c0253f7c156ef19d6c84ac95fcbe6afbc15d00f' }}:${{ inputs.request_hash || 'smoke' }}"
+run-name: "api-qa:${{ inputs.pr_number || '30' }}:${{ inputs.head_sha || '5a0c6e0a971c9cfb6a6c20e17ee287d720af6f65' }}:${{ inputs.request_hash || 'smoke' }}"
 on:
   workflow_dispatch:
     inputs:
@@ -16,7 +16,7 @@ on:
         required: true
         type: string
   push:
-    branches: [automation/api-qa-executor, automation/qa-catalog-evidence, automation/qa-catalog-proof-v2, automation/qa-empty-collection]
+    branches: [automation/api-qa-executor, automation/qa-catalog-evidence, automation/qa-catalog-proof-v2, automation/qa-empty-collection, automation/qa-suite-factory]
     paths: ['.github/workflows/api-qa.yml']
 permissions:
   contents: read
@@ -30,9 +30,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      QA_TASK: ${{ inputs.task_id || 'API-EMP-LIST-v0-15-0' }}
-      QA_PR: ${{ inputs.pr_number || '22' }}
-      QA_SHA: ${{ inputs.head_sha || '6c0253f7c156ef19d6c84ac95fcbe6afbc15d00f' }}
+      QA_TASK: ${{ inputs.task_id || 'API-EMP-DETAIL-v0-15-0' }}
+      QA_PR: ${{ inputs.pr_number || '30' }}
+      QA_SHA: ${{ inputs.head_sha || '5a0c6e0a971c9cfb6a6c20e17ee287d720af6f65' }}
       QA_REQUEST_HASH: ${{ inputs.request_hash || 'smoke' }}
       QA_TARGET: ${{ github.workspace }}/target
     steps:
@@ -59,7 +59,7 @@ jobs:
             [[ "$GITHUB_REF" == refs/heads/main ]]
             [[ "$QA_REQUEST_HASH" =~ ^[a-f0-9]{64}$ ]]
           else
-            [[ "$GITHUB_REF" == refs/heads/automation/api-qa-executor || "$GITHUB_REF" == refs/heads/automation/qa-catalog-evidence || "$GITHUB_REF" == refs/heads/automation/qa-catalog-proof-v2 || "$GITHUB_REF" == refs/heads/automation/qa-empty-collection ]]
+            [[ "$GITHUB_REF" == refs/heads/automation/api-qa-executor || "$GITHUB_REF" == refs/heads/automation/qa-catalog-evidence || "$GITHUB_REF" == refs/heads/automation/qa-catalog-proof-v2 || "$GITHUB_REF" == refs/heads/automation/qa-empty-collection || "$GITHUB_REF" == refs/heads/automation/qa-suite-factory ]]
             [[ "$QA_REQUEST_HASH" == smoke ]]
           fi
           gh api "repos/$GITHUB_REPOSITORY/pulls/$QA_PR" | jq -e \
