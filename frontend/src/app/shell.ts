@@ -14,7 +14,7 @@ import { Button } from './ui';
         @if (exitError()) { <p class="errmsg" role="alert">Não foi possível encerrar a sessão. Tente novamente.</p> }
         <button jg-button type="button" variant="pri" [disabled]="exiting()" (click)="exit(true)">Entrar novamente</button>
       </dialog>
-    </div>
+    }
     <div [hidden]="auth.expired()">
     <header>
       <button jg-button type="button" variant="ghost" class="drawer-trigger" aria-label="Abrir menu"

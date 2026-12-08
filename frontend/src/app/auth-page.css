@@ -81,7 +81,7 @@
   .auth-top { display: none; }
 }
 
-@media (640px <= width < 1024px) {
+@media (min-width: 640px) and (width < 1024px) {
   .auth-card { max-width: 460px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl); box-shadow: var(--sh-sm); padding: 32px; }
 }
 
