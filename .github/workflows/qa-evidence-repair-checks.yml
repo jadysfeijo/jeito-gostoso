@@ -1,0 +1,25 @@
+name: QA evidence-only guard
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/codex-repair.yml'
+      - '.github/workflows/qa-evidence-repair-checks.yml'
+      - 'automation/tests/evidence_repair_test.py'
+  push:
+    branches: [automation/qa-evidence-only-repair, main]
+    paths:
+      - '.github/workflows/codex-repair.yml'
+      - '.github/workflows/qa-evidence-repair-checks.yml'
+      - 'automation/tests/evidence_repair_test.py'
+permissions:
+  contents: read
+jobs:
+  evidence-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run real pre-push guard against disposable Git fixtures
+        run: python3 automation/tests/evidence_repair_test.py
