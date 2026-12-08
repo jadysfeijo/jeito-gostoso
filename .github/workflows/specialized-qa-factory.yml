@@ -346,6 +346,7 @@ jobs:
         id: isolated
         run: |
           set -euo pipefail
+          chmod 444 "$RUNNER_TEMP/candidate/candidate.mjs"
           # Only source and synthetic context are mounted; no runner credentials, checkout or Docker socket.
           # This limited offline executor is not a live Supabase/browser fixture.
           docker pull node:22-bookworm-slim >/dev/null
@@ -365,3 +366,37 @@ jobs:
           path: ${{ runner.temp }}/execution/report.json
           if-no-files-found: error
           retention-days: 7
+
+  isolation-smoke:
+    if: github.event_name == 'push'
+    needs: validators
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Exercise disposable runner with trusted synthetic fixture
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/isolation-smoke"
+          chmod 755 "$RUNNER_TEMP/isolation-smoke"
+          cat > "$RUNNER_TEMP/isolation-smoke/candidate.mjs" <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import os from 'node:os';
+          assert.equal(process.getuid(),65534);
+          assert(!process.env.GITHUB_TOKEN && !process.env.OPENAI_API_KEY);
+          assert(!fs.existsSync('/var/run/docker.sock'));
+          assert(!fs.existsSync('/github/workspace'));
+          assert.deepEqual(Object.keys(os.networkInterfaces()),['lo']);
+          assert.throws(()=>fs.writeFileSync('/candidate.mjs','tamper'));
+          assert.throws(()=>fs.writeFileSync('/outside-tmp','tamper'));
+          fs.writeFileSync('/tmp/probe','synthetic');
+          assert.equal(fs.readFileSync('/tmp/probe','utf8'),'synthetic');
+          console.log('ISOLATION_SMOKE_PASSED');
+          JS
+          chmod 444 "$RUNNER_TEMP/isolation-smoke/candidate.mjs"
+          docker pull node:22-bookworm-slim >/dev/null
+          trap 'docker rm -f specialized-smoke-$GITHUB_RUN_ID >/dev/null 2>&1 || true' EXIT
+          timeout 180 docker run --rm --name specialized-smoke-$GITHUB_RUN_ID --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --pids-limit 64 --memory 512m --cpus 1 --tmpfs /tmp:rw,noexec,nosuid,size=32m --mount "type=bind,src=$RUNNER_TEMP/isolation-smoke/candidate.mjs,dst=/candidate.mjs,readonly" --entrypoint node node:22-bookworm-slim /candidate.mjs | tee "$RUNNER_TEMP/isolation-smoke/output.txt"
+          grep -qx 'ISOLATION_SMOKE_PASSED' "$RUNNER_TEMP/isolation-smoke/output.txt"
+          if docker inspect specialized-smoke-$GITHUB_RUN_ID >/dev/null 2>&1; then echo 'container cleanup failed'; exit 1; fi
+          echo 'Disposable offline executor smoke passed; no live application coverage claimed.'
