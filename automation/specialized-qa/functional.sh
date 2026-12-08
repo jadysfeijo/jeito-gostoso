@@ -153,6 +153,6 @@ trap - EXIT
 if [[ "$mode" == candidate ]]; then
  jq '.+{cleanup_verified:true}' "$RUNNER_TEMP/execution/report.pending.json" > "$RUNNER_TEMP/execution/report.json"
  rm -f "$RUNNER_TEMP/execution/report.pending.json" "$root/candidate.stderr"
- jq -e '.passed==true' "$RUNNER_TEMP/execution/report.json" >/dev/null
+ jq -e '.status=="candidate_evidence" and .cleanup_verified==true and (.checks|length>0)' "$RUNNER_TEMP/execution/report.json" >/dev/null
 fi
 echo 'FUNCTIONAL_FIXTURE_AND_CLEANUP_PASSED'

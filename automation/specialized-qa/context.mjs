@@ -21,7 +21,7 @@ const backlog=JSON.parse(git(control,['show','HEAD:automation/backlog/angular-mo
 const tasks=backlog.tasks.filter(t=>t.id===taskId);assert.equal(tasks.length,1);
 const candidates=git(target,['ls-tree','-r','--name-only','-z','HEAD']).toString().split('\0').filter(allowed).sort((a,b)=>score(a,security)-score(b,security)||a.localeCompare(b));
 const selected=[],omitted=[],baseline=[];let bytes=0;
-const request=JSON.parse(process.env.REQUESTS||'[]');assert.equal(request.length,1);assert.equal(request[0].required_checks?.length,1);
+const request=JSON.parse(process.env.REQUESTS||'[]');assert(Array.isArray(request)&&request.length>=1&&request.length<=20);assert(request.every(r=>Array.isArray(r.required_checks)&&r.required_checks.length>=1&&r.required_checks.length<=20));assert(request.reduce((n,r)=>n+r.required_checks.length,0)<=40);
 const CAP=190000;
 const add=(repo,p,required=false)=>{
  const b=git(repo,['show','HEAD:'+p]);if(b.length>70000||bytes+b.length>CAP){if(required)throw Error('required context exceeds budget');omitted.push(p);return;}
@@ -33,7 +33,9 @@ for(const p of ['automation/specialized-qa/runtime-contract.md','automation/spec
 const migrations=git(control,['ls-tree','-r','--name-only','-z','HEAD','automation/api-qa/baseline/']).toString().split('\0').filter(p=>/^automation\/api-qa\/baseline\/[0-9][^/]*\.sql$/.test(p)).sort();
 assert(migrations.length>0,'trusted baseline missing');
 const sqlFiles=migrations.map(path=>{const b=git(control,['show','HEAD:'+path]);baseline.push({path,sha256:hash(b),bytes:b.length});const content=b.toString('utf8');assert(Buffer.from(content).equals(b),'invalid baseline encoding');assert(!/-----BEGIN [A-Z ]*PRIVATE KEY-----|sk-(?:proj-)?[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}/.test(content),'unsafe baseline');return {path,content};});
-const sql=selectSql(sqlFiles,request[0],security);
+const selections=request.flatMap(r=>r.required_checks.map(check=>selectSql(sqlFiles,{...r,required_checks:[check]},security)));
+const selectedSql=new Map(selections.flatMap(s=>s.entries).map(e=>[e.path+':'+e.offset,e]));
+const sql={entries:[...selectedSql.values()].sort((a,b)=>a.path.localeCompare(b.path)||a.offset-b.offset),objects:[...new Set(selections.flatMap(s=>s.objects))].sort(),unresolved:[...new Set(selections.flatMap(s=>s.unresolved))].sort(),method:'union of ordered per-scenario lexical dependency closures'};
 for(const e of sql.entries){const b=Buffer.from(e.text);if(bytes+b.length>CAP)throw Error('mandatory SQL context exceeds budget');selected.push({repo:control,path:e.path,offset:e.offset,sha256:hash(b),required:true,content:e.text});bytes+=b.length;}
 
 const priority=security?candidates.filter(p=>/backend\/src\/.*(?:pin|confirmation|credential|attempt|security|auth)/i.test(p)):candidates.filter(p=>/^frontend\/src\/app\/.*(?:auth|route|shell|employee|login|navigation)/i.test(p)||p==='frontend/src/index.html'||/^backend\/src\/.*(?:admin|auth|main\.ts)/i.test(p));

@@ -21,7 +21,7 @@ export function validateProposal(proposal, context, registry){
     seen.add(p.criterion_id);
     if(!Array.isArray(p.existing_checks)||new Set(p.existing_checks).size!==p.existing_checks.length||!p.existing_checks.every(k=>suite?.checks?.includes(k)))return fail('unknown_existing_check');
     const expected=context.requests.filter(r=>r.criterion_id===p.criterion_id).flatMap(r=>r.required_checks||[]);
-    if(!Array.isArray(p.missing_checks)||p.missing_checks.length>40||!p.missing_checks.every(checkText)||!expected.every(k=>p.missing_checks.includes(k)))return fail('requirements_omitted');
+    if(!Array.isArray(p.missing_checks)||p.missing_checks.length>40||!p.missing_checks.every(checkText)||new Set(expected).size!==expected.length||p.missing_checks.length!==expected.length||!expected.every((k,i)=>p.missing_checks[i]===k))return fail('requirements_omitted');
     if(!['isolated_browser','isolated_supabase','isolated_browser_supabase'].includes(p.required_fixture)||!Array.isArray(p.implementation_plan)||p.implementation_plan.length<1||p.implementation_plan.length>20||!p.implementation_plan.every(checkText))return fail('invalid_plan');
     if(executor==='security_qa'&&p.required_fixture!=='isolated_supabase')return fail('invalid_security_fixture');
   }
@@ -37,7 +37,7 @@ if(process.argv[2]==='self-test'){
  assert.equal(validateProposal(p,context,registry).valid,true);
  assert.equal(validateProposal(p,context,registry).execution_allowed,false);
  for(const bad of [{...p,executor:'security_qa'},{...p,code:'arbitrary'},{...p,requests:[{...item,criterion_id:'C2'}]},{...p,requests:[{...item,existing_checks:['invented']}]},{...p,requests:[{...item,missing_checks:[]}]},{...p,requests:[{...item,required_fixture:'production'}]},{...p,requests:[item,item]}])assert.equal(validateProposal(bad,context,registry).valid,false);
- console.log('9 proposal-validator assertions passed');
+ const multi={...context,requests:[{criterion_id:'C1',required_checks:['Real authenticated response','Second isolated check']}]}; const m={...p,requests:[{...item,missing_checks:['Real authenticated response','Second isolated check']}]}; assert.equal(validateProposal(m,multi,registry).valid,true); assert.equal(validateProposal({...m,requests:[{...m.requests[0],missing_checks:['Second isolated check','Real authenticated response']}]},multi,registry).valid,false); assert.equal(validateProposal({...m,requests:[{...m.requests[0],missing_checks:[...m.requests[0].missing_checks,'Invented']}]},multi,registry).valid,false); console.log('12 proposal-validator assertions passed');
 }else if(process.argv[2]==='validate'){
  const [proposal,context,registry]=process.argv.slice(3);const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
  const result=validateProposal(read(proposal),read(context),read(registry));console.log(JSON.stringify(result));if(!result.valid){console.error('QA_VALIDATION_REASON='+result.reason);process.exitCode=1;}
