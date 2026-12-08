@@ -15,6 +15,23 @@ on:
       request_hash:
         required: true
         type: string
+  workflow_call:
+    inputs:
+      task_id:
+        required: true
+        type: string
+      pr_number:
+        required: true
+        type: string
+      head_sha:
+        required: true
+        type: string
+      request_hash:
+        required: true
+        type: string
+      candidate_sha:
+        required: true
+        type: string
   push:
     branches: [automation/api-qa-executor, automation/qa-catalog-evidence, automation/qa-catalog-proof-v2, automation/qa-empty-collection, automation/qa-suite-factory]
     paths: ['.github/workflows/api-qa.yml']
@@ -34,6 +51,7 @@ jobs:
       QA_PR: ${{ inputs.pr_number || '30' }}
       QA_SHA: ${{ inputs.head_sha || '5a0c6e0a971c9cfb6a6c20e17ee287d720af6f65' }}
       QA_REQUEST_HASH: ${{ inputs.request_hash || 'smoke' }}
+      QA_CANDIDATE_SHA: ${{ inputs.candidate_sha || '' }}
       QA_TARGET: ${{ github.workspace }}/target
     steps:
       - name: Configure isolated local paths
@@ -43,7 +61,7 @@ jobs:
       - name: Checkout trusted control revision
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ inputs.candidate_sha || github.sha }}
           persist-credentials: false
           path: control
       - name: Verify exact PR revision
@@ -58,6 +76,10 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             [[ "$GITHUB_REF" == refs/heads/main ]]
             [[ "$QA_REQUEST_HASH" =~ ^[a-f0-9]{64}$ ]]
+            if [[ -n "$QA_CANDIDATE_SHA" ]]; then
+              [[ "$QA_CANDIDATE_SHA" =~ ^[a-f0-9]{40}$ ]]
+              gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$QA_CANDIDATE_SHA" | jq -e --arg base "$GITHUB_SHA" '.status=="ahead" and .total_commits==1 and .commits[0].parents[0].sha==$base and (.files|length)==1 and .files[0].filename=="automation/api-qa/suites.json" and .files[0].status=="modified"' >/dev/null
+            fi
           else
             [[ "$GITHUB_REF" == refs/heads/automation/api-qa-executor || "$GITHUB_REF" == refs/heads/automation/qa-catalog-evidence || "$GITHUB_REF" == refs/heads/automation/qa-catalog-proof-v2 || "$GITHUB_REF" == refs/heads/automation/qa-empty-collection || "$GITHUB_REF" == refs/heads/automation/qa-suite-factory ]]
             [[ "$QA_REQUEST_HASH" == smoke ]]
