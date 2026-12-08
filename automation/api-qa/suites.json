@@ -137,6 +137,227 @@
       "limitations": [
         "A genuinely empty employees table cannot authorize a linked administrator under the unchanged security contract. The empty-db case uses a real authenticated but not yet linked identity and requires denial; the controlled-empty case uses the real HTTP controller, service and Supabase authentication/administrator check, substituting only the list RPC response with []. It is not a live empty-database authorized response."
       ]
+    },
+    "API-EMP-DETAIL": {
+      "migrations": [
+        "backend/sql/admin-list-employees.sql",
+        "backend/sql/admin-get-employee.sql"
+      ],
+      "fixture": "employee-list",
+      "tests": [
+        {
+          "id": "detail-no-auth",
+          "target": "api",
+          "profile": "none",
+          "method": "GET",
+          "path": "/admin/employees/10000000-0000-4000-8000-000000000001",
+          "statuses": [
+            401
+          ]
+        },
+        {
+          "id": "detail-nonadmin",
+          "target": "api",
+          "profile": "nonadmin",
+          "method": "GET",
+          "path": "/admin/employees/10000000-0000-4000-8000-000000000001",
+          "statuses": [
+            403
+          ]
+        },
+        {
+          "id": "detail-anonymous-session",
+          "target": "api",
+          "profile": "anonymous",
+          "method": "GET",
+          "path": "/admin/employees/10000000-0000-4000-8000-000000000001",
+          "statuses": [
+            403
+          ]
+        },
+        {
+          "id": "detail-admin-active",
+          "target": "api",
+          "profile": "admin",
+          "method": "GET",
+          "path": "/admin/employees/10000000-0000-4000-8000-000000000001",
+          "statuses": [
+            200
+          ],
+          "assert": "json-equals",
+          "expected": {
+            "id": "10000000-0000-4000-8000-000000000001",
+            "displayName": "QA multi-role",
+            "active": true,
+            "roles": [
+              "operator",
+              "stock_manager"
+            ],
+            "hasPin": true
+          },
+          "noStore": true
+        },
+        {
+          "id": "detail-admin-inactive",
+          "target": "api",
+          "profile": "admin",
+          "method": "GET",
+          "path": "/admin/employees/10000000-0000-4000-8000-000000000002",
+          "statuses": [
+            200
+          ],
+          "assert": "json-equals",
+          "expected": {
+            "id": "10000000-0000-4000-8000-000000000002",
+            "displayName": "QA inactive",
+            "active": false,
+            "roles": [],
+            "hasPin": false
+          },
+          "noStore": true
+        },
+        {
+          "id": "detail-admin-missing",
+          "target": "api",
+          "profile": "admin",
+          "method": "GET",
+          "path": "/admin/employees/10000000-0000-4000-8000-000000000099",
+          "statuses": [
+            404
+          ]
+        },
+        {
+          "id": "detail-admin-invalid",
+          "target": "api",
+          "profile": "admin",
+          "method": "GET",
+          "path": "/admin/employees/invalid",
+          "statuses": [
+            400
+          ]
+        },
+        {
+          "id": "detail-nonadmin-invalid",
+          "target": "api",
+          "profile": "nonadmin",
+          "method": "GET",
+          "path": "/admin/employees/invalid",
+          "statuses": [
+            403
+          ]
+        },
+        {
+          "id": "detail-no-auth-invalid",
+          "target": "api",
+          "profile": "none",
+          "method": "GET",
+          "path": "/admin/employees/invalid",
+          "statuses": [
+            401
+          ]
+        },
+        {
+          "id": "detail-rpc-anon",
+          "target": "rpc",
+          "profile": "anon",
+          "method": "POST",
+          "path": "/rest/v1/rpc/jg_admin_get_employee",
+          "body": {
+            "p_employee_id": "10000000-0000-4000-8000-000000000001"
+          },
+          "statuses": [
+            401,
+            403
+          ]
+        },
+        {
+          "id": "detail-rpc-nonadmin",
+          "target": "rpc",
+          "profile": "nonadmin",
+          "method": "POST",
+          "path": "/rest/v1/rpc/jg_admin_get_employee",
+          "body": {
+            "p_employee_id": "10000000-0000-4000-8000-000000000001"
+          },
+          "statuses": [
+            403
+          ]
+        },
+        {
+          "id": "detail-rpc-anonymous",
+          "target": "rpc",
+          "profile": "anonymous",
+          "method": "POST",
+          "path": "/rest/v1/rpc/jg_admin_get_employee",
+          "body": {
+            "p_employee_id": "10000000-0000-4000-8000-000000000001"
+          },
+          "statuses": [
+            403
+          ]
+        },
+        {
+          "id": "detail-rpc-admin",
+          "target": "rpc",
+          "profile": "admin",
+          "method": "POST",
+          "path": "/rest/v1/rpc/jg_admin_get_employee",
+          "body": {
+            "p_employee_id": "10000000-0000-4000-8000-000000000001"
+          },
+          "statuses": [
+            200
+          ],
+          "assert": "json-equals",
+          "expected": {
+            "id": "10000000-0000-4000-8000-000000000001",
+            "displayName": "QA multi-role",
+            "active": true,
+            "roles": [
+              "operator",
+              "stock_manager"
+            ],
+            "hasPin": true
+          }
+        },
+        {
+          "id": "detail-rpc-inactive",
+          "target": "rpc",
+          "profile": "admin",
+          "method": "POST",
+          "path": "/rest/v1/rpc/jg_admin_get_employee",
+          "body": {
+            "p_employee_id": "10000000-0000-4000-8000-000000000002"
+          },
+          "statuses": [
+            200
+          ],
+          "assert": "json-equals",
+          "expected": {
+            "id": "10000000-0000-4000-8000-000000000002",
+            "displayName": "QA inactive",
+            "active": false,
+            "roles": [],
+            "hasPin": false
+          }
+        },
+        {
+          "id": "detail-rpc-missing",
+          "target": "rpc",
+          "profile": "admin",
+          "method": "POST",
+          "path": "/rest/v1/rpc/jg_admin_get_employee",
+          "body": {
+            "p_employee_id": "10000000-0000-4000-8000-000000000099"
+          },
+          "statuses": [
+            200
+          ],
+          "assert": "json-equals",
+          "expected": null
+        }
+      ],
+      "limitations": []
     }
   }
 }
