@@ -62,6 +62,15 @@ jobs:
           [ "$(git rev-parse HEAD)" = "$EXPECTED_SHA" ]
           git config user.name "jeito-gostoso-codex[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Bring the branch up to date with main so the repair builds against the current
+          # harness (e.g. backend/integration/fixture.ts). On conflict keep the branch as is.
+          git fetch origin main
+          if git merge --no-edit origin/main; then
+            echo "Merged origin/main into codex/$TASK_ID"
+          else
+            git merge --abort
+            echo "::warning::origin/main could not be merged cleanly; repairing on the original branch"
+          fi
       - name: Run bounded Codex repair
         shell: bash
         run: |
@@ -75,7 +84,7 @@ jobs:
         run: |
           set -euo pipefail
           git add -- frontend backend docs
-          if git diff --cached --quiet; then
+          if git diff --cached --quiet && [ "$(git rev-parse HEAD)" = "$EXPECTED_SHA" ]; then
             echo "::error::No allowed repair changes"
             exit 1
           fi
@@ -84,7 +93,7 @@ jobs:
             exit 1
           fi
           git diff --cached --name-only > /tmp/codex-repair-files.txt
-          git commit -m "fix(codex): QA repair $TASK_ID attempt $ATTEMPT"
+          if ! git diff --cached --quiet; then git commit -m "fix(codex): QA repair $TASK_ID attempt $ATTEMPT"; fi
           git push origin "HEAD:refs/heads/codex/$TASK_ID" --force-with-lease="refs/heads/codex/$TASK_ID:$EXPECTED_SHA"
       - name: Dispatch CI for bot-authored commit
         shell: bash

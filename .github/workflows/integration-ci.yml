@@ -83,6 +83,11 @@ jobs:
       - name: Build backend under test
         working-directory: target/backend
         run: |
+          # Branches older than the harness: provide the trusted fixture and build config before compiling,
+          # so tests importing ./fixture typecheck and nest build keeps dist/main.js.
+          mkdir -p integration
+          if [ -f ../../control/backend/integration/fixture.ts ]; then cp ../../control/backend/integration/fixture.ts integration/fixture.ts; fi
+          if [ ! -f tsconfig.build.json ] && [ -f ../../control/backend/tsconfig.build.json ]; then cp ../../control/backend/tsconfig.build.json tsconfig.build.json; fi
           npm install --no-audit --no-fund
           # Older PR branches predate the pg dev dependency used by the fixture.
           node -e 'process.exit(require("./package.json").devDependencies?.pg?0:1)' || npm install --no-audit --no-fund --no-save pg@8.16.3 @types/pg@8
