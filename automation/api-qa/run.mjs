@@ -28,6 +28,7 @@ function localURL(value, port) {
 const digest = input => createHash('sha256').update(input).digest('hex');
 const fixtureId='10000000-0000-4000-8000-000000000001';
 const inactiveId='10000000-0000-4000-8000-000000000002';
+const stages = new Set(['live','empty-db','controlled-empty']);
 const profiles = new Set(['none','anon','nonadmin','anonymous','admin']);
 function validateSuite(s) {
   if (!Array.isArray(s.tests)||!s.tests.length||s.tests.length>100||!Array.isArray(s.migrations)||s.migrations.length>50) throw Error('invalid suite');
@@ -36,6 +37,7 @@ function validateSuite(s) {
     if(!/^[a-z0-9-]{1,100}$/.test(t.id)||ids.has(t.id)||!['api','rpc'].includes(t.target)||!profiles.has(t.profile)||!['GET','POST','PATCH','DELETE'].includes(t.method)||
       typeof t.path!=='string'||!/^\/[a-zA-Z0-9_/-]+$/.test(t.path)||t.path.includes('//')||t.path.includes('..')||(t.target==='rpc'&&!t.path.startsWith('/rest/v1/rpc/'))||
       !Array.isArray(t.statuses)||!t.statuses.length||t.statuses.some(x=>!Number.isInteger(x)||x<100||x>599)||!['employee-list','employee-array',undefined].includes(t.assert)) throw Error('invalid test manifest');
+    if(!stages.has(t.stage||'live')||((t.stage==='empty-db'||t.stage==='controlled-empty')&&(s.fixture!=='employee-list'||t.target!=='api'||t.profile!=='admin'||t.method!=='GET'||t.path!=='/admin/employees')))throw Error('invalid test stage');
     ids.add(t.id);
   }
   if (s.fixture!=='employee-list'&&s.fixture!=='base') throw Error('unregistered fixture');
@@ -189,29 +191,88 @@ function employeeArray(data){
   const a=data.find(x=>x.id===fixtureId),b=data.find(x=>x.id===inactiveId);
   return !!a&&a.active===true&&a.hasPin===true&&a.roles.length===2&&a.roles.includes('operator')&&a.roles.includes('stock_manager')&&!!b&&b.active===false&&b.hasPin===false&&b.roles.length===0;
 }
+
+function controlledEmpty(token) {
+  // Separate test-only HTTP process in the disposable backend container.
+  // Only the list RPC response is substituted; GoTrue and jg_is_admin are real.
+  const script = `
+const http=require('node:http');
+const {NestFactory}=require('@nestjs/core');
+const {AppModule}=require('/app/dist/app.module.js');
+const token=${JSON.stringify(token)};
+const upstream=new URL(process.env.SUPABASE_URL);
+if(upstream.protocol!=='http:'||!['127.0.0.1','localhost'].includes(upstream.hostname)||upstream.port!=='54321')process.exit(2);
+let app, proxy, authCalls=0, adminCalls=0, listCalls=0;
+const bearer='Bearer '+token;
+async function main(){
+  proxy=http.createServer((req,res)=>{
+    const route=new URL(req.url,'http://127.0.0.1');
+    const realAuth=req.method==='GET'&&route.pathname==='/auth/v1/user';
+    const realAdmin=req.method==='POST'&&route.pathname==='/rest/v1/rpc/jg_is_admin';
+    const simulatedList=req.method==='POST'&&route.pathname==='/rest/v1/rpc/jg_admin_list_employees';
+    if(req.headers.authorization!==bearer||route.search||(!realAuth&&!realAdmin&&!simulatedList)){res.writeHead(403);res.end();return;}
+    if(simulatedList){
+      if(authCalls<1||adminCalls<1){res.writeHead(403);res.end();return;}
+      listCalls++;req.resume();res.writeHead(200,{'content-type':'application/json'});res.end('[]');return;
+    }
+    const dest=http.request(new URL(route.pathname,upstream),{method:req.method,headers:{...req.headers,host:upstream.host}},reply=>{
+      if(reply.statusCode===200){if(realAuth)authCalls++;if(realAdmin)adminCalls++;}
+      res.writeHead(reply.statusCode,reply.headers);reply.pipe(res);
+    });
+    dest.on('error',()=>{res.writeHead(502);res.end();});req.pipe(dest);
+  });
+  await new Promise((resolve,reject)=>{proxy.once('error',reject);proxy.listen(0,'127.0.0.1',resolve);});
+  process.env.SUPABASE_URL='http://127.0.0.1:'+proxy.address().port;
+  app=await NestFactory.create(AppModule,{logger:false,abortOnError:false});
+  await app.listen(0,'127.0.0.1');
+  const response=await fetch('http://127.0.0.1:'+app.getHttpServer().address().port+'/admin/employees',{headers:{Authorization:bearer},signal:AbortSignal.timeout(15000)});
+  const data=await response.json();
+  const noStore=response.headers.get('cache-control')==='no-store';
+  const exactEmpty=data&&Object.keys(data).join(',')==='items'&&Array.isArray(data.items)&&data.items.length===0;
+  process.stdout.write(JSON.stringify({status:response.status,passed:response.status===200&&noStore&&exactEmpty&&authCalls>=1&&adminCalls>=1&&listCalls===1,real_auth:authCalls>=1,real_admin_check:adminCalls>=1,simulated_list_rpc:listCalls===1,empty_items:!!exactEmpty,no_store:noStore}));
+}
+main().catch(()=>{process.exitCode=1;}).finally(async()=>{if(app)await app.close();if(proxy)await new Promise(r=>proxy.close(r));});
+`;
+  const proc=spawnSync('docker',['exec','-i','jg-api-qa','node','-'],{input:script,encoding:'utf8',timeout:45000,maxBuffer:65536});
+  if(proc.status!==0)throw Error('controlled HTTP test failed');
+  const result=JSON.parse(proc.stdout);
+  return {status:result.status,passed:result.passed===true&&result.real_auth===true&&result.real_admin_check===true&&result.simulated_list_rpc===true&&result.empty_items===true&&result.no_store===true,observations:{real_auth:result.real_auth===true,real_admin_check:result.real_admin_check===true,simulated_list_rpc:result.simulated_list_rpc===true,empty_items:result.empty_items===true,no_store:result.no_store===true}};
+}
+
+async function runCase(t){
+  let observed=null,passed=false,reason=null,observations=null;
+  try{
+    if(t.stage==='controlled-empty'){
+      const result=controlledEmpty(tokens.admin);observed=result.status;observations=result.observations;passed=t.statuses.includes(observed)&&result.passed;
+    }else{
+      if(t.stage==='empty-db'){
+        const count=localQuery("BEGIN READ ONLY; SELECT to_json(count(*)) FROM public.employees; ROLLBACK;");
+        if(count!==0)throw Error('expected empty fixture');
+        observations={employee_count:0,real_authorization:true};
+      }
+      const r=await request(t.target==='api'?api:supabase,t.path,{method:t.method,body:t.body,token:tokens[t.profile],key:t.target==='rpc'?anon:undefined});
+      observed=r.status;passed=t.statuses.includes(r.status);
+      if(t.noStore)passed=passed&&r.noStore;
+      if(t.assert==='employee-list')passed=passed&&r.data&&Object.keys(r.data).join(',')==='items'&&employeeArray(r.data.items);
+      if(t.assert==='employee-array')passed=passed&&employeeArray(r.data);
+    }
+    if(!passed)reason='status_or_contract_mismatch';
+  }catch{reason='request_failed';}
+  checks.push({id:t.id,profile:t.profile,target:t.target,stage:t.stage||'live',expected_statuses:t.statuses,observed_status:observed,passed:!!passed,observations,reason});
+  console.log(t.id+': '+(passed?'PASS':'FAIL')+' ('+(observed??'no response')+')');
+}
 try{
   tokens.admin=await createProfile('admin-qa@example.test');
   tokens.nonadmin=await createProfile('nonadmin-qa@example.test');
   const anonSession=await request(supabase,'/auth/v1/signup',{method:'POST',key:anon,body:{data:{}}});
   if(![200,201].includes(anonSession.status)||typeof anonSession.data?.access_token!=='string')throw Error('synthetic anonymous login failed');
   tokens.anonymous=anonSession.data.access_token;
+  for(const t of suite.tests.filter(t=>t.stage==='empty-db'))await runCase(t);
   psql("SELECT jg_private.bootstrap_first_admin('admin-qa@example.test','QA administrator');");
   if(suite.fixture==='employee-list'){
     psql("INSERT INTO public.employees(id,display_name,active) VALUES ('"+fixtureId+"','QA multi-role',true),('"+inactiveId+"','QA inactive',false); INSERT INTO public.employee_roles(employee_id,role) VALUES ('"+fixtureId+"','operator'),('"+fixtureId+"','stock_manager'); INSERT INTO jg_private.employee_credentials(employee_id,encoded_hash,algorithm,parameters,pepper_version,credential_version) VALUES ('"+fixtureId+"','QA-NOT-A-REAL-CREDENTIAL-NONUSABLE','pbkdf2-sha256','{}',1,1);");
   }
-  for(const t of suite.tests){
-    let observed=null,passed=false,reason=null;
-    try{
-      const r=await request(t.target==='api'?api:supabase,t.path,{method:t.method,body:t.body,token:tokens[t.profile],key:t.target==='rpc'?anon:undefined});
-      observed=r.status;passed=t.statuses.includes(r.status);
-      if(t.noStore)passed=passed&&r.noStore;
-      if(t.assert==='employee-list')passed=passed&&r.data&&Object.keys(r.data).join(',')==='items'&&employeeArray(r.data.items);
-      if(t.assert==='employee-array')passed=passed&&employeeArray(r.data);
-      if(!passed)reason='status_or_contract_mismatch';
-    }catch{reason='request_failed';}
-    checks.push({id:t.id,profile:t.profile,target:t.target,expected_statuses:t.statuses,observed_status:observed,passed:!!passed,reason});
-    console.log(t.id+': '+(passed?'PASS':'FAIL')+' ('+(observed??'no response')+')');
-  }
+  for(const t of suite.tests.filter(t=>t.stage!=='empty-db'))await runCase(t);
 }catch{checks.push({id:'prepare-fixtures',passed:false,reason:'synthetic auth or fixture preparation failed'});}
 const report=writeReport();
 if(!report.passed)process.exitCode=1;
