@@ -1,0 +1,139 @@
+name: Integration CI
+# Real integration tests for the exact PR SHA against a disposable local Supabase.
+# No OpenAI/Codex tokens and no repository secrets: only throwaway local credentials.
+run-name: "Integration CI SHA ${{ inputs.target_sha || github.event.pull_request.head.sha || github.sha }}"
+on:
+  workflow_dispatch:
+    inputs:
+      target_sha:
+        required: true
+        type: string
+  pull_request:
+    paths-ignore: ['docs/**', 'design/**', '**/*.md']
+permissions:
+  contents: read
+concurrency:
+  group: integration-ci-${{ inputs.target_sha || github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+jobs:
+  integration:
+    name: Integration tests (local Supabase)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      TARGET_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.target_sha || github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Validate target
+        run: '[[ "$TARGET_SHA" =~ ^[a-f0-9]{40}$ ]]'
+      - name: Checkout trusted harness
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.event.pull_request.base.sha }}
+          path: control
+          persist-credentials: false
+      - name: Checkout code under test
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TARGET_SHA }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: supabase/setup-cli@v3
+        with:
+          version: '2.122.1'
+      - name: Start disposable Supabase
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sb" && cd "$RUNNER_TEMP/sb"
+          supabase init >/dev/null
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api > "$RUNNER_TEMP/sb-start.log" 2>&1 || { tail -40 "$RUNNER_TEMP/sb-start.log"; exit 1; }
+          supabase status -o env > "$RUNNER_TEMP/sb.env"
+      - name: Apply schema (baseline + PR SQL)
+        run: |
+          set -euo pipefail
+          set -a; source "$RUNNER_TEMP/sb.env"; set +a
+          applied=0
+          # Baseline mirrors the reviewed production schema; the PR copy is used so schema changes in the PR are exercised.
+          for f in target/automation/api-qa/baseline/[0-9]*.sql target/backend/sql/*.sql; do
+            [[ -f "$f" ]] || continue
+            echo "apply ${f#target/}"
+            psql --no-psqlrc -q -v ON_ERROR_STOP=1 "$DB_URL" -f "$f" >/dev/null
+            applied=$((applied+1))
+          done
+          [[ "$applied" -gt 0 ]]
+          psql --no-psqlrc -q -v ON_ERROR_STOP=1 "$DB_URL" -c "NOTIFY pgrst, 'reload schema';" >/dev/null
+      - name: Seed synthetic identities
+        run: |
+          set -euo pipefail
+          set -a; source "$RUNNER_TEMP/sb.env"; set +a
+          password="$(openssl rand -hex 18)"
+          echo "::add-mask::$password"
+          for email in admin-it@example.test nonadmin-it@example.test; do
+            jq -nc --arg email "$email" --arg password "$password" '{email:$email,password:$password,email_confirm:true}' \
+              | curl -fsS --max-time 20 -X POST "$API_URL/auth/v1/admin/users" -H "apikey: $SERVICE_ROLE_KEY" -H "Authorization: Bearer $SERVICE_ROLE_KEY" -H 'Content-Type: application/json' -d @- >/dev/null
+          done
+          psql --no-psqlrc -q -v ON_ERROR_STOP=1 "$DB_URL" -c "SELECT jg_private.bootstrap_first_admin('admin-it@example.test','IT administrator');" >/dev/null
+          {
+            echo "IT_PASSWORD=$password"
+            echo "IT_PIN_PEPPER=$(openssl rand -hex 32)"
+            echo "IT_ATTEMPT_HMAC=$(openssl rand -hex 32)"
+          } > "$RUNNER_TEMP/it.env"
+      - name: Build backend under test
+        working-directory: target/backend
+        run: |
+          npm install --no-audit --no-fund
+          # Older PR branches predate the pg dev dependency used by the fixture.
+          node -e 'process.exit(require("./package.json").devDependencies?.pg?0:1)' || npm install --no-audit --no-fund --no-save pg@8.16.3 @types/pg@8
+          npm run build
+      - name: Start backend under test
+        run: |
+          set -euo pipefail
+          set -a; source "$RUNNER_TEMP/sb.env"; source "$RUNNER_TEMP/it.env"; set +a
+          cd target/backend
+          SUPABASE_URL="$API_URL" SUPABASE_ANON_KEY="$ANON_KEY" JG_SUPABASE_SERVICE_KEY="$SERVICE_ROLE_KEY" SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY" \
+          PIN_PEPPER_V1="$IT_PIN_PEPPER" ATTEMPT_HMAC_KEY="$IT_ATTEMPT_HMAC" PORT=3000 CORS_ORIGIN=http://localhost:4200 \
+            nohup node dist/main.js > "$RUNNER_TEMP/backend.log" 2>&1 &
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:3000/health >/dev/null 2>&1 && exit 0; sleep 0.5; done
+          tail -40 "$RUNNER_TEMP/backend.log"; exit 1
+      - name: Run integration tests
+        id: tests
+        run: |
+          set -a; source "$RUNNER_TEMP/sb.env"; source "$RUNNER_TEMP/it.env"; set +a
+          mkdir -p target/backend/integration
+          # Trusted harness (base branch / main) always wins over any PR copy; the PR copy is
+          # used only while the base does not have the harness yet (bootstrap).
+          h=control/automation/integration-ci; [[ -d "$h" ]] || h=target/automation/integration-ci
+          echo "HARNESS_DIR=$h" >> "$GITHUB_ENV"
+          cp "$h/jest.config.cjs" target/backend/jest.integration.ci.cjs
+          f=control/backend/integration/fixture.ts; [[ -f "$f" ]] || f=target/backend/integration/fixture.ts
+          [[ "$f" == target/* ]] || cp "$f" target/backend/integration/fixture.ts
+          cp "$h/smoke.int.spec.ts" target/backend/integration/ci-smoke.int.spec.ts
+          cd target/backend
+          code=0
+          IT_API_URL=http://127.0.0.1:3000 IT_SUPABASE_URL="$API_URL" IT_ANON_KEY="$ANON_KEY" IT_SERVICE_KEY="$SERVICE_ROLE_KEY" IT_DB_URL="$DB_URL" \
+          IT_ADMIN_EMAIL=admin-it@example.test IT_NONADMIN_EMAIL=nonadmin-it@example.test \
+            npx jest -c jest.integration.ci.cjs --runInBand --json --outputFile="$RUNNER_TEMP/jest.json" || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: Build criteria report
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/report"
+          node "${HARNESS_DIR:-control/automation/integration-ci}/report.mjs" "$RUNNER_TEMP/jest.json" "$RUNNER_TEMP/report/integration-report.json" "$TARGET_SHA" "$GITHUB_RUN_ID"
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-report
+          path: ${{ runner.temp }}/report/integration-report.json
+          retention-days: 30
+      - name: Backend log on failure
+        if: failure() || steps.tests.outputs.code != '0'
+        run: tail -60 "$RUNNER_TEMP/backend.log" || true
+      - name: Fail when tests failed
+        if: steps.tests.outputs.code != '0'
+        run: exit 1
+      - name: Stop Supabase
+        if: always()
+        run: cd "$RUNNER_TEMP/sb" && supabase stop --no-backup || true
