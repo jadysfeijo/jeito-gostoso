@@ -1,0 +1,11 @@
+{
+  "contract": "qa-evidence-repair-v1",
+  "mode": "evidence_only",
+  "allowed_paths": [
+    "backend/src/**/*.spec.ts",
+    "frontend/tests/**/*.{test,spec}.{ts,mjs,js}"
+  ],
+  "max_attempts": 3,
+  "approval": "independent_qa_required",
+  "production_code_changes": false
+}
