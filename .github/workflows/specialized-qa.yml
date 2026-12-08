@@ -1,0 +1,130 @@
+name: Specialized isolated QA
+on:
+  push:
+    branches: [automation/security-frontend-qa]
+    paths: ['.github/workflows/specialized-qa.yml', 'automation/specialized-qa/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - executor: security_qa
+            task: SEC-PIN-v0-15-0
+            pr: '32'
+            sha: 9787b9c4ab9d332c5cd1ad97c58bfe49f83750d0
+          - executor: frontend_qa
+            task: ANG-A01-v0-15-0
+            pr: '33'
+            sha: 2a4a9408b76768fbc30f44600097673d40c905a4
+    env:
+      QA_TASK: ${{ matrix.task }}
+      QA_PR: ${{ matrix.pr }}
+      QA_SHA: ${{ matrix.sha }}
+      QA_REQUEST_HASH: smoke
+      QA_EXECUTOR: ${{ matrix.executor }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: control
+      - name: Verify target revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$QA_PR" | jq -e --arg sha "$QA_SHA" --arg branch "codex/$QA_TASK" --arg repo "$GITHUB_REPOSITORY" '.state=="open" and .head.sha==$sha and .head.ref==$branch and .head.repo.full_name==$repo and .base.ref=="main"' >/dev/null
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+          path: target
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare report path
+        run: |
+          mkdir -p "$RUNNER_TEMP/specialized-report"
+          echo "QA_REPORT=$RUNNER_TEMP/specialized-report/report.json" >> "$GITHUB_ENV"
+          echo "QA_LOCAL=$RUNNER_TEMP/specialized-local" >> "$GITHUB_ENV"
+      - uses: supabase/setup-cli@v3
+        if: matrix.executor == 'security_qa'
+        with:
+          version: '2.122.1'
+      - name: Prepare disposable database
+        if: matrix.executor == 'security_qa'
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$QA_LOCAL"
+          cd "$QA_LOCAL"
+          supabase init
+          sed -i 's/^enable_anonymous_sign_ins = false$/enable_anonymous_sign_ins = true/' supabase/config.toml
+          grep -q '^enable_anonymous_sign_ins = true$' supabase/config.toml
+          supabase start >"$RUNNER_TEMP/specialized-start.log" 2>&1
+          supabase status -o env >"$RUNNER_TEMP/specialized.env"
+          set -a
+          source "$RUNNER_TEMP/specialized.env"
+          set +a
+          [[ "$API_URL" == http://127.0.0.1:54321 ]]
+          [[ "$DB_URL" == postgresql://*localhost:54322/* || "$DB_URL" == postgresql://*127.0.0.1:54322/* ]]
+          for file in "$GITHUB_WORKSPACE"/control/automation/api-qa/baseline/[0-9]*.sql; do
+            psql --no-psqlrc -q -v ON_ERROR_STOP=1 "$DB_URL" -f "$file" >/dev/null
+          done
+          psql --no-psqlrc -q -v ON_ERROR_STOP=1 "$DB_URL" -c "NOTIFY pgrst, 'reload schema';"
+      - name: Build backend and run isolated security suite
+        if: matrix.executor == 'security_qa'
+        working-directory: target/backend
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm run build
+          set -a
+          source "$RUNNER_TEMP/specialized.env"
+          set +a
+          export SUPABASE_URL="$API_URL" SUPABASE_ANON_KEY="$ANON_KEY" JG_SUPABASE_SERVICE_KEY="$SERVICE_ROLE_KEY"
+          export PIN_PEPPER_V1="$(openssl rand -hex 32)" ATTEMPT_HMAC_KEY="$(openssl rand -hex 32)"
+          node "$GITHUB_WORKSPACE/control/automation/specialized-qa/security.cjs"
+      - name: Build frontend and run isolated browser suite
+        if: matrix.executor == 'frontend_qa'
+        working-directory: target/frontend
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm run build
+          cd "$GITHUB_WORKSPACE/control/automation/specialized-qa"
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          cd "$GITHUB_WORKSPACE/target/frontend"
+          npm start -- --port 4200 --host 127.0.0.1 >"$RUNNER_TEMP/specialized-browser.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4200/login >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:4200/login >/dev/null
+          node "$GITHUB_WORKSPACE/control/automation/specialized-qa/frontend.mjs"
+      - name: Clean disposable database
+        if: always() && matrix.executor == 'security_qa'
+        run: |
+          set -euo pipefail
+          if [[ -d "$QA_LOCAL/supabase" ]]; then
+            cd "$QA_LOCAL"
+            supabase stop --no-backup >/dev/null
+          fi
+          rm -f "$RUNNER_TEMP/specialized.env" "$RUNNER_TEMP/specialized-start.log"
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: specialized-${{ matrix.executor }}-report
+          path: ${{ runner.temp }}/specialized-report/report.json
+          if-no-files-found: error
+          retention-days: 7
