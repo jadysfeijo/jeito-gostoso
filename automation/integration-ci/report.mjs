@@ -33,4 +33,7 @@ const lines = ['## Integration CI (Supabase local)', '', 'Fixture: ' + (report.f
 if (Object.keys(criteria).length) { lines.push('| Critério | Resultado | Testes |', '|---|---|---|'); for (const [c, e] of Object.entries(criteria).sort()) lines.push(`| ${c} | ${e.status} | ${e.passed}✅ ${e.failed}❌ |`); }
 else lines.push('_Nenhum teste marcado com critério (ex.: `[AC03]`)._');
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
-console.log('INTEGRATION_REPORT ' + JSON.stringify({ fixture_ok: report.fixture_ok, totals: report.totals, criteria: Object.fromEntries(Object.entries(criteria).map(([k, v]) => [k, v.status])) }));
+const compact = JSON.stringify({ contract: report.contract, head_sha: sha, run_id: report.run_id, fixture_ok: report.fixture_ok, totals: report.totals, criteria: Object.fromEntries(Object.entries(criteria).map(([k, v]) => [k, { status: v.status, passed: v.passed, failed: v.failed, tests: v.tests.slice(0, 8).map(t => t.slice(0, 160)) }])) });
+console.log('INTEGRATION_REPORT ' + compact);
+// Check-run annotation: lets the QA coordinator read the result through the REST API without artifacts.
+console.log('::notice title=integration-report::' + compact.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A'));
