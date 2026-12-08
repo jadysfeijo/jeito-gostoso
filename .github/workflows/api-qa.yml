@@ -1,4 +1,5 @@
 name: Isolated API QA
+# Factory smoke verifies the exact registry revision and the target PR.
 run-name: "api-qa:${{ inputs.pr_number || '30' }}:${{ inputs.head_sha || '5a0c6e0a971c9cfb6a6c20e17ee287d720af6f65' }}:${{ inputs.request_hash || 'smoke' }}"
 on:
   workflow_dispatch:
