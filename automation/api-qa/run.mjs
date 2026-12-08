@@ -54,15 +54,62 @@ function psql(sql,args=[]) {
   const r=spawnSync('psql',['--no-psqlrc','-v','ON_ERROR_STOP=1',dbURL.toString(),...args],{input:sql,encoding:'utf8',timeout:90000});
   if(r.status!==0)throw Error('local SQL execution failed');
 }
+
+function localQuery(sql) {
+  const r=spawnSync('psql',['--no-psqlrc','-qAt','-v','ON_ERROR_STOP=1',dbURL.toString()],{input:sql,encoding:'utf8',timeout:90000,maxBuffer:4*1024*1024});
+  if(r.status!==0)throw Error('local read-only catalog query failed');
+  return JSON.parse(r.stdout.trim());
+}
+// The source bodies are used only inside the disposable runner for exact
+// comparison against applied files. They are never placed in a report or log.
+function snapshotFunctions(){
+  return localQuery(`BEGIN READ ONLY;
+SELECT coalesce(json_agg(row_to_json(q) ORDER BY q.schema,q.name,q.arguments),'[]'::json) FROM (
+ SELECT n.nspname AS schema,p.proname AS name,pg_get_function_identity_arguments(p.oid) AS arguments,
+ p.prosrc AS body,encode(sha256(convert_to(pg_get_functiondef(p.oid),'UTF8')),'hex') AS definition_sha256,
+ encode(sha256(convert_to(p.prosrc,'UTF8')),'hex') AS body_sha256
+ FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname IN ('public','jg_private') AND p.prokind='f') q;
+ROLLBACK;`);
+}
+function gitBytes(repo,commit,relative,workingFile) {
+  const object=spawnSync('git',['-C',repo,'rev-parse',commit+':'+relative],{encoding:'utf8'});
+  const blob=object.stdout?.trim();
+  if(object.status!==0||! /^[a-f0-9]{40}$/.test(blob))throw Error('migration Git object not resolved');
+  const data=spawnSync('git',['-C',repo,'cat-file','blob',blob],{maxBuffer:4*1024*1024});
+  const bytes=fs.readFileSync(workingFile);
+  if(data.status!==0||!Buffer.isBuffer(data.stdout)||!data.stdout.equals(bytes))throw Error('migration file differs from verified Git blob');
+  return {blob,bytes};
+}
+const functionKey=f=>JSON.stringify([f.schema,f.name,f.arguments]);
+function applyVerifiedMigration(repo,commit,relative,workingFile,reportedName,source){
+  const {blob,bytes}=gitBytes(repo,commit,relative,workingFile);
+  const content=bytes.toString('utf8');
+  if(!Buffer.from(content,'utf8').equals(bytes))throw Error('migration is not valid UTF-8');
+  const before=new Map(snapshotFunctions().map(f=>[functionKey(f),f]));
+  psql(content);
+  const applied_at=new Date().toISOString();
+  const after=snapshotFunctions();
+  const changes=after.filter(f=>before.get(functionKey(f))?.definition_sha256!==f.definition_sha256).map(f=>{
+    // Dollar-quoted source body equality, not a claim that pg_get_functiondef
+    // reproduces the original migration file formatting.
+    const bodyMatch=f.body.length>0&&Array.from(content.matchAll(/\$[A-Za-z_][A-Za-z0-9_]*\$|\$\$/g)).some(m=>content.slice(m.index).startsWith(m[0]+f.body+m[0]));
+    return {schema:f.schema,name:f.name,arguments:f.arguments,definition_sha256:f.definition_sha256,body_sha256:f.body_sha256,source_body_match:bodyMatch,previous_definition_sha256:before.get(functionKey(f))?.definition_sha256||null};
+  });
+  return {file:reportedName,source,source_commit_sha:commit,git_blob_sha:blob,sha256:digest(bytes),applied_at,function_changes:changes};
+}
 if(mode==='migrate'){
   const applied=[];
+  const controlRepo=path.resolve(here,'../..');
+  const ctl=spawnSync('git',['-C',controlRepo,'rev-parse','HEAD'],{encoding:'utf8'});
+  const controlCommit=ctl.stdout?.trim();
+  if(ctl.status!==0||! /^[a-f0-9]{40}$/.test(controlCommit))throw Error('control revision missing');
   for(const name of fs.readdirSync(path.join(here,'baseline')).filter(x=>/^\d{14}_[a-z0-9_]+\.sql$/.test(x)).sort()){
-    const content=fs.readFileSync(path.join(here,'baseline',name),'utf8'); psql(content);applied.push({file:name,sha256:digest(content)});
+    applied.push(applyVerifiedMigration(controlRepo,controlCommit,'automation/api-qa/baseline/'+name,path.join(here,'baseline',name),name,'control_baseline'));
   }
   for(const name of suite.migrations){
     const file=path.join(target,name);
     if(fs.lstatSync(file).isSymbolicLink()||!fs.realpathSync(file).startsWith(target+path.sep))throw Error('migration path escaped');
-    const content=fs.readFileSync(file,'utf8');psql(content);applied.push({file:name,sha256:digest(content)});
+    applied.push(applyVerifiedMigration(target,sha,name,file,name,'target_pr'));
   }
   psql("NOTIFY pgrst, 'reload schema';");
   fs.writeFileSync(path.join(path.dirname(reportPath),'applied.json'),JSON.stringify(applied));
@@ -79,14 +126,28 @@ SELECT json_build_object(
 'functions', (SELECT coalesce(json_agg(row_to_json(q) ORDER BY q.schema,q.name,q.arguments),'[]'::json) FROM (
  SELECT n.nspname AS schema,p.proname AS name,pg_get_function_identity_arguments(p.oid) AS arguments,
  pg_get_function_result(p.oid) AS return_type,pg_get_userbyid(p.proowner) AS owner,p.prosecdef AS security_definer,
- p.proconfig AS settings,md5(pg_get_functiondef(p.oid)) AS definition_fingerprint,
+ p.proconfig AS settings,l.lanname AS language,p.provolatile AS volatility,md5(pg_get_functiondef(p.oid)) AS definition_fingerprint,
+ encode(sha256(convert_to(pg_get_functiondef(p.oid),'UTF8')),'hex') AS definition_sha256,
+ encode(sha256(convert_to(p.prosrc,'UTF8')),'hex') AS body_sha256,
+ (SELECT coalesce(json_agg(row_to_json(a) ORDER BY a.grantee,a.grantor,a.privilege),'[]'::json) FROM (SELECT CASE WHEN x.grantee=0 THEN 'PUBLIC' ELSE pg_get_userbyid(x.grantee) END AS grantee,pg_get_userbyid(x.grantor) AS grantor,x.privilege_type AS privilege,x.is_grantable FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) x) a) AS acl,
+ (SELECT coalesce(json_agg(row_to_json(o) ORDER BY o.role),'[]'::json) FROM (SELECT pg_get_userbyid(owners.oid) AS role,has_function_privilege(owners.oid,p.oid,'EXECUTE') AS allowed FROM (SELECT DISTINCT p2.proowner AS oid FROM pg_proc p2 JOIN pg_namespace n2 ON n2.oid=p2.pronamespace WHERE n2.nspname IN ('public','jg_private') AND p2.prokind='f') owners) o) AS owner_execute_roles,
+ has_function_privilege('service_role',p.oid,'EXECUTE') AS service_role_execute,
  has_function_privilege('anon',p.oid,'EXECUTE') AS anon_execute,
  has_function_privilege('authenticated',p.oid,'EXECUTE') AS authenticated_execute,
  EXISTS(SELECT 1 FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a WHERE a.grantee=0 AND a.privilege_type='EXECUTE') AS public_execute
- FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname IN ('public','jg_private') AND p.prokind='f') q),
+ FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace JOIN pg_language l ON l.oid=p.prolang WHERE n.nspname IN ('public','jg_private') AND p.prokind='f') q),
 'rls', (SELECT coalesce(json_agg(row_to_json(q) ORDER BY q.schema,q.name),'[]'::json) FROM (
  SELECT n.nspname AS schema,c.relname AS name,c.relrowsecurity AS enabled,c.relforcerowsecurity AS forced
  FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','jg_private') AND c.relkind IN ('r','p')) q),
+'table_grants',(SELECT coalesce(json_agg(row_to_json(q) ORDER BY q.schema,q.name,q.role,q.privilege),'[]'::json) FROM (
+ SELECT n.nspname AS schema,c.relname AS name,r.role,v.privilege,
+ CASE WHEN r.role='PUBLIC' THEN EXISTS(SELECT 1 FROM aclexplode(coalesce(c.relacl,acldefault('r',c.relowner))) a WHERE a.grantee=0 AND a.privilege_type=v.privilege)
+ ELSE has_table_privilege(r.role,c.oid,v.privilege) END AS allowed
+ FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace CROSS JOIN (VALUES ('PUBLIC'),('anon'),('authenticated'),('service_role')) r(role)
+ CROSS JOIN (VALUES ('SELECT'),('INSERT'),('UPDATE'),('DELETE'),('TRUNCATE'),('REFERENCES'),('TRIGGER')) v(privilege)
+ WHERE n.nspname IN ('public','jg_private') AND c.relkind IN ('r','p')) q),
+'columns',(SELECT coalesce(json_agg(row_to_json(q) ORDER BY q.schema,q.name,q.column),'[]'::json) FROM (
+ SELECT table_schema AS schema,table_name AS name,column_name AS column,data_type AS type,is_nullable AS nullable FROM information_schema.columns WHERE table_schema IN ('public','jg_private')) q),
 'policies',(SELECT coalesce(json_agg(row_to_json(q) ORDER BY q.schemaname,q.tablename,q.policyname),'[]'::json) FROM (
  SELECT schemaname,tablename,policyname,permissive,roles,cmd,md5(qual) AS using_fingerprint,md5(with_check) AS check_fingerprint FROM pg_policies WHERE schemaname IN ('public','jg_private')) q)
 );
@@ -94,7 +155,7 @@ ROLLBACK;`;
   const r=spawnSync('psql',['--no-psqlrc','-qAt','-v','ON_ERROR_STOP=1',dbURL.toString()],{input:sql,encoding:'utf8',timeout:90000,maxBuffer:4*1024*1024});
   if(r.status!==0)throw Error('local catalog collection failed');
   const catalog=JSON.parse(r.stdout.trim());
-  return {status:'collected',environment:'isolated_homologacao',head_sha:sha,request_hash:requestHash,catalog_sha256:digest(JSON.stringify(catalog)),catalog};
+  return {status:'collected',catalog_contract_version:2,environment:'isolated_homologacao',head_sha:sha,request_hash:requestHash,catalog_sha256:digest(JSON.stringify(catalog)),catalog};
 }
 
 function writeReport(){
