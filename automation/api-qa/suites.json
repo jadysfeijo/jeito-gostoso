@@ -8,6 +8,17 @@
       "fixture": "employee-list",
       "tests": [
         {
+          "id": "http-empty-db-denies-unlinked-identity",
+          "target": "api",
+          "profile": "admin",
+          "method": "GET",
+          "path": "/admin/employees",
+          "statuses": [
+            403
+          ],
+          "stage": "empty-db"
+        },
+        {
           "id": "http-no-auth",
           "target": "api",
           "profile": "none",
@@ -109,10 +120,22 @@
             403,
             404
           ]
+        },
+        {
+          "id": "http-controlled-empty-collection",
+          "target": "api",
+          "profile": "admin",
+          "method": "GET",
+          "path": "/admin/employees",
+          "statuses": [
+            200
+          ],
+          "stage": "controlled-empty",
+          "noStore": true
         }
       ],
       "limitations": [
-        "Empty collection is not demonstrated by live admin fixture: authorization requires an active linked employee. The target unit tests cover the empty result; do not claim an HTTP empty case passed."
+        "A genuinely empty employees table cannot authorize a linked administrator under the unchanged security contract. The empty-db case uses a real authenticated but not yet linked identity and requires denial; the controlled-empty case uses the real HTTP controller, service and Supabase authentication/administrator check, substituting only the list RPC response with []. It is not a live empty-database authorized response."
       ]
     }
   }
