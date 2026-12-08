@@ -63,13 +63,15 @@ WORKDIR /app
 COPY package*.json ./
 RUN if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
 COPY . .
-RUN ./node_modules/.bin/ng build
+RUN ./node_modules/.bin/ng build && test -f /app/dist/jeito-gostoso/browser/index.html
 COPY qa-server.mjs /app/qa-server.mjs
 USER node
 CMD ["node","/app/qa-server.mjs"]
 DOCKER
   cp control/automation/specialized-qa/qa-server.mjs "$root/build/frontend/qa-server.mjs"
   docker build -q -f "$root/build/frontend/Dockerfile.qa" -t jg-functional-frontend:local "$root/build/frontend" >/dev/null
+  # Validate the actual optimized HTML and server startup before starting Supabase.
+  docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges -e QA_PUBLIC_KEY=synthetic-public-key --entrypoint node jg-functional-frontend:local --input-type=module -e 'import("./qa-server.mjs");for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,100));try{const r=await fetch("http://127.0.0.1:4200/login");const body=await r.text();if(r.ok&&body.includes("synthetic-public-key")&&body.includes("http://qa-backend:3000"))process.exit(0);}catch{}}process.exit(1);'
 fi
 (
  cd "$localdir"
@@ -126,7 +128,16 @@ fi
 printf 'QA_TASK=%s\nQA_API_URL=http://qa-backend:3000\nQA_SUPABASE_URL=http://qa-supabase:8000\nQA_FRONTEND_URL=http://qa-frontend:4200\nQA_ANON_KEY=%s\nQA_SERVICE_KEY=%s\nQA_DB_URL=postgresql://postgres:postgres@qa-db:5432/postgres\nQA_ADMIN_EMAIL=admin-qa@example.test\nQA_NONADMIN_EMAIL=nonadmin-qa@example.test\nQA_PASSWORD=%s\nQA_PIN_PEPPER=%s\nQA_ATTEMPT_HMAC=%s\nHOME=/tmp\n' "$QA_TASK" "$ANON_KEY" "$SERVICE_ROLE_KEY" "$password" "$pepper" "$attempt" > "$root/runner.env"
 chmod 444 control/automation/specialized-qa/functional-smoke.mjs
 common=(--rm --network "$net" --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --pids-limit 256 --memory 2g --cpus 2 --tmpfs /tmp:rw,nosuid,size=512m --shm-size 256m --env-file "$root/runner.env")
-timeout 180 docker run "${common[@]}" --mount "type=bind,src=$GITHUB_WORKSPACE/control/automation/specialized-qa/functional-smoke.mjs,dst=/qa/smoke.mjs,readonly" --entrypoint node jg-functional-runner:local /qa/smoke.mjs
+if ! timeout 180 docker run "${common[@]}" --mount "type=bind,src=$GITHUB_WORKSPACE/control/automation/specialized-qa/functional-smoke.mjs,dst=/qa/smoke.mjs,readonly" --entrypoint node jg-functional-runner:local /qa/smoke.mjs; then
+ for service in "$backend" "$frontend"; do
+  if docker inspect "$service" >/dev/null 2>&1; then
+   docker inspect --format 'service={{.Name}} state={{.State.Status}} exit={{.State.ExitCode}}' "$service"
+  fi
+ done
+ # The trusted frontend server never logs fixture credentials; backend logs are not printed.
+ if [[ "$QA_TASK" == ANG-* ]]; then docker logs --tail 15 "$frontend" 2>&1 | grep -E 'frontend meta tag missing|frontend public key missing|ENOENT|SyntaxError|Error: listen' || true; fi
+ exit 1
+fi
 if [[ "$mode" == candidate ]]; then
   chmod 444 "$RUNNER_TEMP/candidate/candidate.mjs"
   set +e

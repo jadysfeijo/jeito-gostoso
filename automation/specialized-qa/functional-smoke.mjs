@@ -6,7 +6,7 @@ const e=process.env;
 assert.equal(process.getuid(),65534);
 assert(!e.GITHUB_TOKEN&&!e.OPENAI_API_KEY&&!fs.existsSync('/var/run/docker.sock'));
 assert.throws(()=>fs.writeFileSync('/qa/smoke.mjs','tamper'));
-async function ready(url){for(let i=0;i<40;i++){try{const r=await fetch(url,{signal:AbortSignal.timeout(2000)});if(r.ok)return;}catch{}await new Promise(r=>setTimeout(r,1000));}throw Error('local fixture unavailable');}
+async function ready(url){let reason='unknown';for(let i=0;i<40;i++){try{const r=await fetch(url,{signal:AbortSignal.timeout(2000)});if(r.ok){console.log('READY '+url);return;}reason='HTTP '+r.status;}catch(e){reason=e.cause?.code||e.name;}await new Promise(r=>setTimeout(r,1000));}throw Error('local fixture unavailable: '+url+' ('+reason+')');}
 await ready(e.QA_API_URL+'/health');
 await ready(e.QA_SUPABASE_URL+'/auth/v1/health');
 const db=new pg.Client({connectionString:e.QA_DB_URL});await db.connect();try{assert.equal((await db.query('select 1 as n')).rows[0].n,1);}finally{await db.end();}

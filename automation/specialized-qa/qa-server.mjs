@@ -1,10 +1,18 @@
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-const root='/app/dist/jeito-gostoso/browser';
+const root=process.env.QA_WEB_ROOT || '/app/dist/jeito-gostoso/browser';
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json','.woff2':'font/woff2','.svg':'image/svg+xml'};
-const index=(await fs.readFile(path.join(root,'index.html'),'utf8')).replace(/(<meta name="jg-supabase-url" content=")[^"]*"/,'$1http://qa-supabase:8000"').replace(/(<meta name="jg-supabase-public-key" content=")[^"]*"/,(_m,p)=>p+process.env.QA_PUBLIC_KEY+'"').replace(/(<meta name="jg-api-base" content=")[^"]*"/,'$1http://qa-backend:3000"');
-if(!index.includes('http://qa-supabase:8000')||!index.includes('http://qa-backend:3000')||!index.includes(process.env.QA_PUBLIC_KEY||'MISSING_KEY'))throw Error('frontend local configuration missing');
+const publicKey=process.env.QA_PUBLIC_KEY;
+if(!publicKey)throw Error('frontend public key missing');
+let index=await fs.readFile(path.join(root,'index.html'),'utf8');
+const values={'jg-supabase-url':'http://qa-supabase:8000','jg-supabase-public-key':publicKey,'jg-api-base':'http://qa-backend:3000'};
+for(const [name,value] of Object.entries(values)){
+ const matches=[...index.matchAll(/<meta\b[^>]*>/gi)].filter(m=>new RegExp('\\bname\\s*=\\s*(?:"'+name+'"|\\x27'+name+'\\x27|'+name+'(?=\\s|\\/?>))','i').test(m[0]));
+ if(matches.length!==1)throw Error('frontend meta tag missing or duplicated: '+name);
+ const escaped=value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+ index=index.replace(matches[0][0],'<meta name="'+name+'" content="'+escaped+'">');
+}
 http.createServer(async(req,res)=>{
  try{
   const u=new URL(req.url,'http://qa-frontend:4200');
