@@ -2,7 +2,7 @@ name: Specialized QA factory
 run-name: "specialized-factory:${{ inputs.pr_number || 'self-test' }}:${{ inputs.head_sha || github.sha }}:${{ inputs.request_hash || 'self-test' }}"
 on:
   push:
-    branches: [automation/security-frontend-qa, automation/specialized-qa-resilient-cycle, automation/specialized-qa-repair-loop, automation/specialized-qa-static-context, automation/specialized-qa-atomic-scenarios]
+    branches: [automation/security-frontend-qa, automation/specialized-qa-resilient-cycle, automation/specialized-qa-repair-loop, automation/specialized-qa-static-context, automation/specialized-qa-atomic-scenarios, automation/specialized-qa-diagnostic-context]
     paths: ['.github/workflows/specialized-qa-factory.yml', 'automation/specialized-qa/*.mjs', 'automation/specialized-qa/*.sh', 'automation/specialized-qa/*.md', 'automation/specialized-qa/registry.json']
   workflow_dispatch:
     inputs:
@@ -44,6 +44,7 @@ jobs:
           node automation/specialized-qa/context.mjs self-test
           node automation/specialized-qa/source-validate.mjs self-test
           bash -n automation/specialized-qa/generate.sh
+          node automation/specialized-qa/sql-context.mjs self-test
           bash -n automation/specialized-qa/functional.sh
           bash -n automation/specialized-qa/repair-loop.sh
           node automation/specialized-qa/execution-report.mjs self-test
@@ -111,6 +112,15 @@ jobs:
           path: ${{ runner.temp }}/specialized-proposal/
           if-no-files-found: error
           retention-days: 7
+      - name: Publish sanitized generation diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: specialized-qa-diagnostic-propose
+          path: ${{ runner.temp }}/specialized-qa-diagnostic.jsonl
+          if-no-files-found: ignore
+          retention-days: 7
+
   implement:
     needs: propose
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
@@ -121,6 +131,7 @@ jobs:
       QA_PR: ${{ inputs.pr_number }}
       QA_SHA: ${{ inputs.head_sha }}
       REQUEST_HASH: ${{ inputs.request_hash }}
+      REQUESTS: ${{ inputs.evidence_requests }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -165,6 +176,15 @@ jobs:
           path: ${{ runner.temp }}/candidate/
           if-no-files-found: error
           retention-days: 7
+      - name: Publish sanitized generation diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: specialized-qa-diagnostic-implement
+          path: ${{ runner.temp }}/specialized-qa-diagnostic.jsonl
+          if-no-files-found: ignore
+          retention-days: 7
+
   repair-review:
     needs: implement
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
@@ -177,6 +197,7 @@ jobs:
       QA_PR: ${{ inputs.pr_number }}
       QA_SHA: ${{ inputs.head_sha }}
       REQUEST_HASH: ${{ inputs.request_hash }}
+      REQUESTS: ${{ inputs.evidence_requests }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -219,6 +240,15 @@ jobs:
           path: ${{ runner.temp }}/candidate/
           if-no-files-found: error
           retention-days: 7
+      - name: Publish sanitized generation diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: specialized-qa-diagnostic-repair-review
+          path: ${{ runner.temp }}/specialized-qa-diagnostic.jsonl
+          if-no-files-found: ignore
+          retention-days: 7
+
   publish-candidate:
     needs: repair-review
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
@@ -295,6 +325,7 @@ jobs:
       QA_PR: ${{ inputs.pr_number }}
       QA_SHA: ${{ inputs.head_sha }}
       REQUEST_HASH: ${{ inputs.request_hash }}
+      REQUESTS: ${{ inputs.evidence_requests }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -355,6 +386,15 @@ jobs:
           name: specialized-qa-review-receipt
           path: ${{ runner.temp }}/review/review-receipt.json
           if-no-files-found: error
+          retention-days: 7
+
+      - name: Publish sanitized generation diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: specialized-qa-diagnostic-independent-review
+          path: ${{ runner.temp }}/specialized-qa-diagnostic.jsonl
+          if-no-files-found: ignore
           retention-days: 7
 
   execute-candidate:

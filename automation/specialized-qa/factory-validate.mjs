@@ -40,5 +40,5 @@ if(process.argv[2]==='self-test'){
  console.log('9 proposal-validator assertions passed');
 }else if(process.argv[2]==='validate'){
  const [proposal,context,registry]=process.argv.slice(3);const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
- const result=validateProposal(read(proposal),read(context),read(registry));console.log(JSON.stringify(result));if(!result.valid)process.exitCode=1;
+ const result=validateProposal(read(proposal),read(context),read(registry));console.log(JSON.stringify(result));if(!result.valid){console.error('QA_VALIDATION_REASON='+result.reason);process.exitCode=1;}
 }
