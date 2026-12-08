@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { AdminAuthorizationService } from '../auth/admin-authorization.service';
@@ -30,17 +30,27 @@ export class AdminOperationsService {
   async listEmployees(token: string | undefined): Promise<{ items: EmployeeSummary[] }> {
     const data = await this.call(token, 'jg_admin_list_employees', {});
     if (!Array.isArray(data)) throw new ServiceUnavailableException('Unexpected database result');
-    const items = data.map((row: Partial<EmployeeSummary> | null) => {
-      if (!row || typeof row.id !== 'string' || !UUID.test(row.id) ||
-          typeof row.displayName !== 'string' || typeof row.active !== 'boolean' ||
-          !Array.isArray(row.roles) || !row.roles.every(role => EMPLOYEE_ROLES.includes(role)) ||
-          typeof row.hasPin !== 'boolean') {
-        throw new ServiceUnavailableException('Unexpected database result');
-      }
-      const { id, displayName, active, roles, hasPin } = row;
-      return { id, displayName, active, roles, hasPin };
-    });
-    return { items };
+    return { items: data.map(row => this.employeeSummary(row)) };
+  }
+  async getEmployee(token: string | undefined, id: string): Promise<EmployeeSummary> {
+    if (!UUID.test(id)) {
+      await this.authorization.requireAdmin(token);
+      throw new BadRequestException('Invalid employee id');
+    }
+    const data = await this.call(token, 'jg_admin_get_employee', { p_employee_id: id });
+    if (data === null) throw new NotFoundException('Employee not found');
+    return this.employeeSummary(data);
+  }
+  private employeeSummary(data: unknown): EmployeeSummary {
+    const row = data as Partial<EmployeeSummary> | null;
+    if (!row || typeof row.id !== 'string' || !UUID.test(row.id) ||
+        typeof row.displayName !== 'string' || typeof row.active !== 'boolean' ||
+        !Array.isArray(row.roles) || !row.roles.every(role => EMPLOYEE_ROLES.includes(role)) ||
+        typeof row.hasPin !== 'boolean') {
+      throw new ServiceUnavailableException('Unexpected database result');
+    }
+    const { id, displayName, active, roles, hasPin } = row;
+    return { id, displayName, active, roles, hasPin };
   }
   async createEmployee(token: string | undefined, name: unknown): Promise<{ employeeId: string }> {
     if (typeof name !== 'string' || !name.trim() || name.trim().length > 120) throw new BadRequestException('Invalid employee name');
