@@ -3,6 +3,7 @@ import path from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const registry = JSON.parse(fs.readFileSync(path.join(here, 'suites.json'), 'utf8'));
@@ -36,8 +37,10 @@ function validateSuite(s) {
   for(const t of s.tests){
     if(!/^[a-z0-9-]{1,100}$/.test(t.id)||ids.has(t.id)||!['api','rpc'].includes(t.target)||!profiles.has(t.profile)||!['GET','POST','PATCH','DELETE'].includes(t.method)||
       typeof t.path!=='string'||!/^\/[a-zA-Z0-9_/-]+$/.test(t.path)||t.path.includes('//')||t.path.includes('..')||(t.target==='rpc'&&!t.path.startsWith('/rest/v1/rpc/'))||
-      !Array.isArray(t.statuses)||!t.statuses.length||t.statuses.some(x=>!Number.isInteger(x)||x<100||x>599)||!['employee-list','employee-array',undefined].includes(t.assert)) throw Error('invalid test manifest');
+      !Array.isArray(t.statuses)||!t.statuses.length||t.statuses.some(x=>!Number.isInteger(x)||x<100||x>599)||!['employee-list','employee-array','json-equals',undefined].includes(t.assert)) throw Error('invalid test manifest');
     if(!stages.has(t.stage||'live')||((t.stage==='empty-db'||t.stage==='controlled-empty')&&(s.fixture!=='employee-list'||t.target!=='api'||t.profile!=='admin'||t.method!=='GET'||t.path!=='/admin/employees')))throw Error('invalid test stage');
+    if(t.assert==='json-equals'&&(!Object.hasOwn(t,'expected')||JSON.stringify(t.expected).length>8192))throw Error('invalid expected JSON');
+    if(t.body!==undefined&&JSON.stringify(t.body).length>8192)throw Error('request JSON too large');
     ids.add(t.id);
   }
   if (s.fixture!=='employee-list'&&s.fixture!=='base') throw Error('unregistered fixture');
@@ -173,8 +176,8 @@ async function request(base,route,{method='GET',token,key,body}={}){
   if(key)headers.apikey=key;
   if(body!==undefined)headers['Content-Type']='application/json';
   const r=await fetch(base+route,{method,headers,body:body===undefined?undefined:JSON.stringify(body),redirect:'manual',signal:AbortSignal.timeout(15000)});
-  let data=null;try{data=await r.json()}catch{}
-  return {status:r.status,data,noStore:/\bno-store\b/i.test(r.headers.get('cache-control')||'')};
+  let data=null,parsed=false;try{data=await r.json();parsed=true}catch{}
+  return {status:r.status,data,parsed,noStore:/\bno-store\b/i.test(r.headers.get('cache-control')||'')};
 }
 async function createProfile(email){
   const password=randomUUID()+randomUUID();
@@ -255,6 +258,8 @@ async function runCase(t){
       if(t.noStore)passed=passed&&r.noStore;
       if(t.assert==='employee-list')passed=passed&&r.data&&Object.keys(r.data).join(',')==='items'&&employeeArray(r.data.items);
       if(t.assert==='employee-array')passed=passed&&employeeArray(r.data);
+      if(t.assert==='json-equals')passed=passed&&r.parsed===true&&isDeepStrictEqual(r.data,t.expected);
+      observations={...(observations||{}),no_store:t.noStore?r.noStore:null,assertion:t.assert||null,assertion_passed:t.assert?!!passed:null};
     }
     if(!passed)reason='status_or_contract_mismatch';
   }catch{reason='request_failed';}

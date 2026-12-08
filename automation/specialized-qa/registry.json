@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "suites": {
+    "SEC-PIN": {
+      "executor": "security_qa",
+      "entrypoint": "security.cjs",
+      "environment": "isolated_homologacao",
+      "checks": [
+        "incorrect-PIN-denied",
+        "invalid-JWT-not-accepted",
+        "correct-PIN-confirmed",
+        "replay-rejected",
+        "five-failures-block-subsequent-correct-PIN",
+        "operation-state-and-successful-execution-audit"
+      ],
+      "coverage": {
+        "SEC-PIN-AC03": {
+          "status": "partial",
+          "checks": [
+            "five-failures-block-subsequent-correct-PIN"
+          ]
+        },
+        "SEC-PIN-AC05": {
+          "status": "missing",
+          "checks": []
+        }
+      }
+    },
+    "ANG-A01": {
+      "executor": "frontend_qa",
+      "entrypoint": "frontend.mjs",
+      "environment": "isolated_browser",
+      "checks": [
+        "A01-AC01",
+        "A01-AC03",
+        "A01-AC13-invalid-link",
+        "A01-AC15"
+      ],
+      "coverage": {
+        "A01-AC01": {
+          "status": "partial",
+          "checks": [
+            "A01-AC01"
+          ]
+        },
+        "A01-AC03": {
+          "status": "partial",
+          "checks": [
+            "A01-AC03"
+          ]
+        },
+        "A01-AC13": {
+          "status": "partial",
+          "checks": [
+            "A01-AC13-invalid-link"
+          ]
+        },
+        "A01-AC15": {
+          "status": "partial",
+          "checks": [
+            "A01-AC15"
+          ]
+        }
+      }
+    }
+  }
+}

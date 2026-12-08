@@ -17,7 +17,11 @@ O cliente obtém o token via provedor Angular `ADMIN_ACCESS_TOKEN` e usa uma rot
 
 ## API-EMP-DETAIL
 
-GET /admin/employees/:id → mesmos campos da lista; UUID inválido 400, inexistente 404 para admin autorizado. Manter edição de nome desabilitada; cadastro somente nome; não inventar campos.
+`GET /admin/employees/:id` exige `Authorization: Bearer <JWT>` de uma identidade administrativa não anônima. Retorna 200 com `{id,displayName,active,roles,hasPin}` e `Cache-Control: no-store`, inclusive para funcionários inativos. Após a autorização, UUID inválido retorna 400 e funcionário inexistente retorna 404.
+
+O backend chama `jg_admin_get_employee` com o JWT do solicitante. A RPC em `backend/sql/admin-get-employee.sql` consulta pelo UUID sob RLS e depende de `jg_admin_employee_has_pin`, definida em `backend/sql/admin-list-employees.sql`. A revisão independente deve conferir os grants, a execução sob RLS e o acesso direto à RPC como anônimo, autenticado não administrador e administrador.
+
+Pela OQ-02, a edição de nome permanece desabilitada até decisão explícita. O cadastro continua aceitando apenas o nome, conforme a OQ-03.
 
 ## SEC-PIN
 
