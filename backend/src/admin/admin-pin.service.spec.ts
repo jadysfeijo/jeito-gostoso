@@ -27,14 +27,16 @@ describe('AdminPinService', () => {
     }
   });
   it('denies invalid PIN and mismatch without creating tickets', async () => {
-    await expect(service.save('Bearer test', id, '12345', '12345')).resolves.toEqual({ ok: false, reason: 'invalid_pin' });
-    await expect(service.save('Bearer test', id, '123456', '654321')).resolves.toEqual({ ok: false, reason: 'invalid_pin' });
+    for (const pin of ['123', '12345', '123456', '０１２３', '0123\n', 1234]) {
+      await expect(service.save('Bearer test', id, pin, pin)).resolves.toEqual({ ok: false, reason: 'invalid_pin' });
+    }
+    await expect(service.save('Bearer test', id, '0123', '0124')).resolves.toEqual({ ok: false, reason: 'invalid_pin' });
     expect(adminRpc).not.toHaveBeenCalled();
     expect(privilegedRpc).not.toHaveBeenCalled();
   });
   it('fails closed for non-admin before any privileged RPC', async () => {
     authorize.mockRejectedValue(new Error('denied'));
-    await expect(service.save('Bearer test', id, '123456', '123456')).resolves.toEqual({ ok: false, reason: 'unavailable' });
+    await expect(service.save('Bearer test', id, '0123', '0123')).resolves.toEqual({ ok: false, reason: 'unavailable' });
     expect(clientMock).not.toHaveBeenCalled();
   });
   it('does not expose the stored credential when reading status', async () => {
@@ -44,12 +46,20 @@ describe('AdminPinService', () => {
   });
   it('does not execute credential update when ticket issuance fails', async () => {
     adminRpc.mockResolvedValue({ data: null, error: { message: 'expired' } });
-    await expect(service.save('Bearer test', id, '123456', '123456')).resolves.toEqual({ ok: false, reason: 'unavailable' });
+    await expect(service.save('Bearer test', id, '0123', '0123')).resolves.toEqual({ ok: false, reason: 'unavailable' });
     expect(privilegedRpc).not.toHaveBeenCalled();
+  });
+  it('returns only the version after saving a PIN with a leading zero', async () => {
+    await expect(service.save('Bearer test', id, '0123', '0123')).resolves.toEqual({ ok: true, credentialVersion: 2 });
+    expect(privilegedRpc).toHaveBeenCalledWith('jg_server_set_employee_pin', {
+      p_ticket_id: id,
+      p_encoded_hash: expect.stringMatching(/^pbkdf2-sha256\$600000\$/),
+      p_pepper_version: 1,
+    });
   });
   it('does not retry uncertain writes', async () => {
     privilegedRpc.mockResolvedValue({ data: null, error: { message: 'timeout' } });
-    await expect(service.save('Bearer test', id, '123456', '123456')).resolves.toEqual({ ok: false, reason: 'unavailable' });
+    await expect(service.save('Bearer test', id, '0123', '0123')).resolves.toEqual({ ok: false, reason: 'unavailable' });
     expect(adminRpc).toHaveBeenCalledTimes(1);
     expect(privilegedRpc).toHaveBeenCalledTimes(1);
   });

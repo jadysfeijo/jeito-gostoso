@@ -3,6 +3,7 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { createHmac, pbkdf2 as pbkdf2Callback, randomUUID, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { TerminalAuthService } from './terminal-auth.service';
+import { isEmployeePin } from '../security/employee-pin';
 
 const pbkdf2 = promisify(pbkdf2Callback);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -14,7 +15,7 @@ function scope(key: string, type: string, value: string) {
 }
 async function verify(pin: string, pepper: string, encoded: string): Promise<boolean> {
   const m = hashPattern.exec(encoded);
-  if (!m || !/^[0-9]{6}$/.test(pin)) return false;
+  if (!m || !isEmployeePin(pin)) return false;
   const iterations = Number(m[1]);
   if (iterations < 600000 || iterations > 5000000) return false;
   const salt = Buffer.from(m[2], 'base64'), expected = Buffer.from(m[3], 'base64');
@@ -54,8 +55,8 @@ export class TerminalConfirmationService {
           Object.keys(operation.command).length !== 2 || operation.command.kind !== 'reference_check' || operation.command.v !== 1)
         return { ok: false, reason: 'denied' };
       // Conservative shared origin bucket until a trusted edge adapter is configured.
-      const scopes = { p_employee_hash: scope(attemptKey, 'employee', employeeId),
-        p_terminal_hash: scope(attemptKey, 'terminal', terminal.terminalId),
+      const scopes = { p_employee_hash: scope(attemptKey, 'employee', employeeId.toLowerCase()),
+        p_terminal_hash: scope(attemptKey, 'terminal', terminal.terminalId.toLowerCase()),
         p_origin_hash: scope(attemptKey, 'origin', 'origin:unverified') };
       const admitted = await privileged.rpc('jg_admit_pin_attempt', scopes);
       if (admitted.error || !Array.isArray(admitted.data)) return { ok: false, reason: 'unavailable' };
