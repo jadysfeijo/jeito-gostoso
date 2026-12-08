@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, InjectionToken, OnInit, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EmployeeSummary, filterEmployees, pageSize, roleLabels } from './employee-list-model';
+import { AdminAuth } from './admin-auth';
 import { Badge } from './ui';
 
 export const ADMIN_ACCESS_TOKEN = new InjectionToken<() => Promise<string | undefined>>('Admin access token provider');
@@ -26,6 +27,7 @@ export class EmployeeList implements OnInit {
   readonly state = signal<'loading' | 'ready' | 'denied' | 'error'>('loading');
   readonly roleLabels: Readonly<Record<string, string>> = roleLabels;
 
+  private readonly auth = inject(AdminAuth);
   private readonly accessToken = inject(ADMIN_ACCESS_TOKEN, { optional: true });
   readonly hasFilters = computed(() => Boolean(this.query().trim() || this.selectedStatus() || this.selectedRole() || this.selectedPin()));
   readonly results = computed(() => filterEmployees(this.items(), {
@@ -53,16 +55,17 @@ export class EmployeeList implements OnInit {
         this.items.set(fixtures.employees.map(({ id, name, active, roles, hasPin }) =>
           ({ id: String(id), displayName: name, active, roles, hasPin })));
       } else {
-        const token = await this.accessToken?.();
+        const token = await (this.accessToken ? this.accessToken() : this.auth.accessToken());
         if (!token) {
           this.state.set('denied');
           return;
         }
-        const response = await fetch('/admin/employees', {
+        const response = await fetch(`${this.auth.apiBase}/admin/employees`, {
           headers: { Authorization: `Bearer ${token}` },
           cache: 'no-store',
           redirect: 'error',
         });
+        if (response.status === 401) this.auth.expire();
         if (response.status === 401 || response.status === 403) {
           this.state.set('denied');
           return;
