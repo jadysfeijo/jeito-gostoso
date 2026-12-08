@@ -26,3 +26,7 @@ Read the provided functional.sh, functional-smoke.mjs, qa-server.mjs and executi
 ## Application QA (after execution)
 
 Only the independently reviewed exact candidate, actual runtime results, official criteria, target source and trusted runner receipts may inform application QA. Missing or failed tests remain unresolved until evaluated. Do not mark application criteria satisfied based on static review alone.
+
+## Atomic scenarios and actual database definitions
+
+The coordinator dispatches one original required_checks string per request. The full original check is preserved verbatim: all subconditions within that check must be asserted. Passing one scenario is not passing its entire acceptance criterion. No duplicate or overlapping request may be silently removed unless its text is identical. The context includes full numbered SQL files from the pinned control baseline, with SHA-256 digests in execution order. The functional runner applies those exact files; target SQL is reference only unless a separate reviewed migration plan exists. Missing or oversized mandatory baseline fails closed instead of inventing definitions. Use actual SQL signatures, columns, constraints, return/error contracts, and transaction behavior. Do not substitute arbitrary HTTP failure for an expected typed error. Assert state before/after negative paths and version changes, where requested. If an original check is internally compound, cover all its conditions in the one scenario; never report partial success as a pass.
