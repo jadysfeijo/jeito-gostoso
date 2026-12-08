@@ -3,10 +3,10 @@ import { randomBytes, randomUUID, pbkdf2 as pbkdf2Callback } from 'node:crypto';
 import { promisify } from 'node:util';
 import { createClient } from '@supabase/supabase-js';
 import { AdminAuthorizationService } from '../auth/admin-authorization.service';
+import { isEmployeePin } from '../security/employee-pin';
 
 const pbkdf2 = promisify(pbkdf2Callback);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const pinPattern = /^[0-9]{6}$/;
 type PinSave = { ok: true; credentialVersion: number } | { ok: false; reason: 'invalid_pin' | 'denied' | 'unavailable' };
 type PinStatus = { ok: true; configured: boolean; credentialVersion: number } | { ok: false; reason: 'denied' | 'unavailable' };
 
@@ -46,7 +46,7 @@ export class AdminPinService {
 
   async save(bearer: string | undefined, employeeId: string, pin: unknown, confirmation: unknown): Promise<PinSave> {
     if (!uuid.test(employeeId)) return { ok: false, reason: 'denied' };
-    if (typeof pin !== 'string' || !pinPattern.test(pin) || pin !== confirmation) return { ok: false, reason: 'invalid_pin' };
+    if (!isEmployeePin(pin) || pin !== confirmation) return { ok: false, reason: 'invalid_pin' };
     try {
       let { admin, privileged } = await this.clients(bearer);
       const pepper = process.env.PIN_PEPPER_V1;

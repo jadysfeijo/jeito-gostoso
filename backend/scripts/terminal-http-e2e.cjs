@@ -12,7 +12,7 @@ const attemptKey = process.env.ATTEMPT_HMAC_KEY;
 if (!base?.endsWith('uxdlobvqebropitefkdm.supabase.co') || ref !== 'uxdlobvqebropitefkdm') throw Error('Refusing non-homologation project');
 for (const [name, value] of Object.entries({ serviceKey, anonKey, token, pepper, attemptKey })) if (!value) throw Error('Missing ' + name);
 const ids = { employee: randomUUID(), terminal: randomUUID(), operation: randomUUID(), user: null, session: null };
-const pin = '642918', wrong = '000000';
+const pin = '0429', wrong = '0000';
 let server;
 const sqlString = x => "'" + String(x).replaceAll("'", "''") + "'";
 async function query(sql) {
