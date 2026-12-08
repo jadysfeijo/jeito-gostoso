@@ -16,7 +16,7 @@ on:
         required: true
         type: string
   push:
-    branches: [automation/api-qa-executor]
+    branches: [automation/api-qa-executor, automation/qa-catalog-evidence]
     paths: ['.github/workflows/api-qa.yml']
 permissions:
   contents: read
@@ -59,7 +59,7 @@ jobs:
             [[ "$GITHUB_REF" == refs/heads/main ]]
             [[ "$QA_REQUEST_HASH" =~ ^[a-f0-9]{64}$ ]]
           else
-            [[ "$GITHUB_REF" == refs/heads/automation/api-qa-executor ]]
+            [[ "$GITHUB_REF" == refs/heads/automation/api-qa-executor || "$GITHUB_REF" == refs/heads/automation/qa-catalog-evidence ]]
             [[ "$QA_REQUEST_HASH" == smoke ]]
           fi
           gh api "repos/$GITHUB_REPOSITORY/pulls/$QA_PR" | jq -e \
