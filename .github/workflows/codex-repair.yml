@@ -62,6 +62,13 @@ jobs:
           [ "$(git rev-parse HEAD)" = "$EXPECTED_SHA" ]
           git config user.name "jeito-gostoso-codex[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Classify bounded repair scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          MODE="$(printf '%s' "$REPAIR_PROMPT" | jq -er 'if type == "object" then (.mode // "bug_fix") else error("invalid repair plan") end')"
+          [[ "$MODE" == bug_fix || "$MODE" == evidence_only ]]
+          printf 'REPAIR_MODE=%s\n' "$MODE" >> "$GITHUB_ENV"
       - name: Run bounded Codex repair
         shell: bash
         run: |
@@ -69,12 +76,27 @@ jobs:
           npm install --global @openai/codex
           printf '%s' "$OPENAI_API_KEY" | codex login --with-api-key
           printf '%s\n' "Repair existing draft PR #$PR_NUMBER on codex/$TASK_ID, attempt $ATTEMPT of 3." "Do not create a branch or PR. Only modify frontend/, backend/, docs/ and relevant tests. Do not read or change secrets, workflows, infrastructure, permissions, database or deployments." "Independent QA findings and required fixes:" "$REPAIR_PROMPT" > /tmp/codex-repair-task.txt
+          if [[ "$REPAIR_MODE" == evidence_only ]]; then
+            printf '%s\n' "EVIDENCE ONLY: add or amend tests in backend/src/**/*.spec.ts or frontend/tests/**/*.{test,spec}.{ts,mjs,js}. No production code, docs, workflow, migration, configuration or permission changes. Run relevant tests. Preserve real authorization; mocks must be test-local and labeled. If impossible, report the precise limitation; do not change the security contract." >> /tmp/codex-repair-task.txt
+          fi
           codex exec --sandbox workspace-write --skip-git-repo-check --output-last-message /tmp/codex-repair-result.txt "$(cat /tmp/codex-repair-task.txt)"
       - name: Validate and push existing PR branch
         shell: bash
         run: |
           set -euo pipefail
           git add -- frontend backend docs
+          if [[ "$REPAIR_MODE" == evidence_only ]]; then
+            python3 - <<'PY'
+          import re, subprocess, sys
+          allowed = re.compile(r"^(?:backend/src/(?:[^/]+/)*[^/]+\.spec\.ts|frontend/tests/(?:[^/]+/)*[^/]+\.(?:test|spec)\.(?:ts|mjs|js))$")
+          staged = subprocess.check_output(["git", "diff", "--cached", "--name-status", "-z", "--no-renames"]).split(b"\0")
+          pairs = list(zip(staged[0::2], staged[1::2]))
+          if not pairs or any(status not in (b"A", b"M") or not allowed.fullmatch(path.decode("utf-8", "strict")) for status, path in pairs):
+              sys.exit("Evidence-only repair attempted non-test change")
+          if subprocess.check_output(["git", "diff", "--name-only", "-z"]) or subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard", "-z"]):
+              sys.exit("Evidence-only repair left unapproved changes")
+          PY
+          fi
           if git diff --cached --quiet; then
             echo "::error::No allowed repair changes"
             exit 1
