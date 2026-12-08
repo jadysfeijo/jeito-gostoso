@@ -48,6 +48,44 @@ jobs:
           bash -n automation/specialized-qa/functional.sh
           bash -n automation/specialized-qa/repair-loop.sh
           node automation/specialized-qa/execution-report.mjs self-test
+  context-preflight:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/automation/specialized-qa-context-budget'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pr: 32
+            sha: 9787b9c4ab9d332c5cd1ad97c58bfe49f83750d0
+          - pr: 33
+            sha: 2a4a9408b76768fbc30f44600097673d40c905a4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Measure real context without OpenAI
+        env:
+          PR_NUMBER: ${{ matrix.pr }}
+        run: |
+          set -euo pipefail
+          jq --argjson pr "$PR_NUMBER" '.[] | select(.pr == $pr)' control/automation/specialized-qa/context-preflight-fixtures.json > "$RUNNER_TEMP/fixture.json"
+          node control/automation/specialized-qa/context-preflight.mjs "$RUNNER_TEMP/fixture.json" "$RUNNER_TEMP/context.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: context-preflight-pr-${{ matrix.pr }}
+          path: ${{ runner.temp }}/context.txt.report.json
+          if-no-files-found: ignore
   propose:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: validators
