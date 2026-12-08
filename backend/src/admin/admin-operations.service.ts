@@ -13,12 +13,24 @@ export interface EmployeeSummary {
   roles: EmployeeRole[];
   hasPin: boolean;
 }
+const TERMINAL_STATUSES = ['awaiting_activation', 'active', 'revoked'] as const;
+type TerminalStatus = typeof TERMINAL_STATUSES[number];
+
+interface TerminalSummary {
+  id: string;
+  name: string;
+  status: TerminalStatus;
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 @Injectable()
 export class AdminOperationsService {
   constructor(private readonly authorization: AdminAuthorizationService) {}
   async call(authorization: string | undefined, fn: string, args: Record<string, unknown>): Promise<unknown> {
     await this.authorization.requireAdmin(authorization);
+    return this.callAsCaller(authorization, fn, args);
+  }
+  private async callAsCaller(authorization: string | undefined, fn: string, args: Record<string, unknown>): Promise<unknown> {
     const url = process.env.SUPABASE_URL;
     const key = process.env.SUPABASE_ANON_KEY;
     if (!url || !key) throw new ServiceUnavailableException('Supabase not configured');
@@ -57,6 +69,26 @@ export class AdminOperationsService {
     const data = await this.call(token, 'jg_admin_create_employee', { p_display_name: name.trim(), p_correlation_id: randomUUID() });
     if (typeof data !== 'string' || !UUID.test(data)) throw new ServiceUnavailableException('Unexpected database result');
     return { employeeId: data };
+  }
+  async listTerminals(token: string | undefined, search: unknown, status: unknown): Promise<{ items: TerminalSummary[] }> {
+    await this.authorization.requireAdmin(token);
+    if (search !== undefined && typeof search !== 'string') throw new BadRequestException('Invalid terminal search');
+    if (status !== undefined && !TERMINAL_STATUSES.includes(status as TerminalStatus)) {
+      throw new BadRequestException('Invalid terminal status');
+    }
+
+    const data = await this.callAsCaller(token, 'jg_admin_list_terminals', {
+      p_search: search?.trim() ?? '',
+      p_status: status ?? null,
+    });
+    if (!Array.isArray(data)) throw new ServiceUnavailableException('Unexpected database result');
+    return { items: data.map((row: Partial<TerminalSummary> | null) => {
+      if (!row || typeof row.id !== 'string' || !UUID.test(row.id) ||
+          typeof row.name !== 'string' || !row.status || !TERMINAL_STATUSES.includes(row.status)) {
+        throw new ServiceUnavailableException('Unexpected database result');
+      }
+      return { id: row.id, name: row.name, status: row.status };
+    }) };
   }
   async createTerminal(token: string | undefined, name: unknown): Promise<{ terminalId: string }> {
     if (typeof name !== 'string' || !name.trim() || name.trim().length > 120) throw new BadRequestException('Invalid terminal name');
