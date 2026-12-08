@@ -8,6 +8,11 @@ export class EmployeesController {
   list(@Headers('authorization') token: string | undefined) {
     return this.operations.listEmployees(token);
   }
+  @Get(':id')
+  @Header('Cache-Control', 'no-store')
+  detail(@Headers('authorization') token: string | undefined, @Param('id') id: string) {
+    return this.operations.getEmployee(token, id);
+  }
   @Post() create(@Headers('authorization') token: string | undefined, @Body() body: { name?: unknown }): Promise<{ employeeId: string }> {
     return this.operations.createEmployee(token, body?.name);
   }
