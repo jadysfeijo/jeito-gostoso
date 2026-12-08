@@ -64,8 +64,10 @@ COPY package*.json ./
 RUN if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
 COPY . .
 RUN ./node_modules/.bin/ng build && test -f /app/dist/jeito-gostoso/browser/index.html
-COPY qa-server.mjs /app/qa-server.mjs
+COPY --chown=root:root --chmod=0444 qa-server.mjs /app/qa-server.mjs
+RUN chmod -R a+rX /app/dist/jeito-gostoso/browser
 USER node
+RUN test -r /app/qa-server.mjs && test -r /app/dist/jeito-gostoso/browser/index.html
 CMD ["node","/app/qa-server.mjs"]
 DOCKER
   cp control/automation/specialized-qa/qa-server.mjs "$root/build/frontend/qa-server.mjs"
