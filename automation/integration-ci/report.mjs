@@ -1,5 +1,5 @@
 // Turns jest --json output into a per-criterion report the QA coordinator can consume.
-// Criteria are tagged in test titles as [AC03] (backend/security tasks) or [A01-AC05] (screen tasks).
+// Criteria are tagged in test titles with the id QA uses, e.g. [SEC-PIN-AC03] or [A01-AC05]; bare [AC03] means the task's own criterion.
 import fs from 'node:fs';
 const [input, output, sha, runId] = process.argv.slice(2);
 let raw = null;
@@ -9,7 +9,7 @@ for (const file of raw?.testResults || []) {
   const rel = String(file.name || '').replace(/^.*\/backend\//, 'backend/');
   for (const a of file.assertionResults || []) {
     const title = [...(a.ancestorTitles || []), a.title].join(' › ');
-    tests.push({ file: rel, title, status: a.status, criteria: [...new Set([...title.matchAll(/\[((?:[A-Z0-9]+-)?AC\d{2})\]/g)].map(m => m[1]))] });
+    tests.push({ file: rel, title, status: a.status, criteria: [...new Set([...title.matchAll(/\[((?:[A-Z0-9]+-)*AC\d{2})\]/g)].map(m => m[1]))] });
   }
   if ((file.assertionResults || []).length === 0 && file.status === 'failed') tests.push({ file: rel, title: '(suite failed to load)', status: 'failed', criteria: [], message: String(file.message || '').slice(0, 500) });
 }
