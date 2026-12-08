@@ -2,7 +2,7 @@ name: Specialized QA factory
 run-name: "specialized-factory:${{ inputs.pr_number || 'self-test' }}:${{ inputs.head_sha || github.sha }}:${{ inputs.request_hash || 'self-test' }}"
 on:
   push:
-    branches: [automation/security-frontend-qa, automation/specialized-qa-resilient-cycle]
+    branches: [automation/security-frontend-qa, automation/specialized-qa-resilient-cycle, automation/specialized-qa-repair-loop]
     paths: ['.github/workflows/specialized-qa-factory.yml', 'automation/specialized-qa/*.mjs', 'automation/specialized-qa/*.sh', 'automation/specialized-qa/registry.json']
   workflow_dispatch:
     inputs:
@@ -45,6 +45,7 @@ jobs:
           node automation/specialized-qa/source-validate.mjs self-test
           bash -n automation/specialized-qa/generate.sh
           bash -n automation/specialized-qa/functional.sh
+          bash -n automation/specialized-qa/repair-loop.sh
           node automation/specialized-qa/execution-report.mjs self-test
   propose:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
@@ -163,8 +164,62 @@ jobs:
           path: ${{ runner.temp }}/candidate/
           if-no-files-found: error
           retention-days: 7
-  publish-candidate:
+  repair-review:
     needs: implement
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      QA_TASK: ${{ inputs.task_id }}
+      QA_PR: ${{ inputs.pr_number }}
+      QA_SHA: ${{ inputs.head_sha }}
+      REQUEST_HASH: ${{ inputs.request_hash }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: control
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.head_sha }}
+          persist-credentials: false
+          path: target
+      - uses: actions/download-artifact@v4
+        with:
+          name: specialized-qa-candidate
+          path: ${{ runner.temp }}/candidate
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Independent pre-review and bounded repair
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap
+          npm install --global @openai/codex
+          printf '%s' "$OPENAI_API_KEY" | codex login --with-api-key
+          jq -e --arg task "$QA_TASK" --arg sha "$QA_SHA" --argjson pr "$QA_PR" --arg hash "$REQUEST_HASH" '.valid==true and .task_id==$task and .head_sha==$sha and .pr_number==$pr and .request_hash==$hash and .execution_allowed==false' "$RUNNER_TEMP/candidate/proposal-receipt.json" >/dev/null
+          bash control/automation/specialized-qa/repair-loop.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: specialized-qa-repair-history
+          path: ${{ runner.temp }}/repair-history/*.bound
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: specialized-qa-repaired-candidate
+          path: ${{ runner.temp }}/candidate/
+          if-no-files-found: error
+          retention-days: 7
+  publish-candidate:
+    needs: repair-review
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
@@ -184,7 +239,7 @@ jobs:
           persist-credentials: true
       - uses: actions/download-artifact@v4
         with:
-          name: specialized-qa-candidate
+          name: specialized-qa-repaired-candidate
           path: ${{ runner.temp }}/candidate
       - name: Publish restricted draft candidate
         run: |
@@ -199,7 +254,7 @@ jobs:
           digest="$(sha256sum "$src/candidate.mjs" | cut -d' ' -f1)"
           [[ "$digest" == "$(cat "$src/source.sha256")" ]]
           jq -e --arg task "$QA_TASK" --arg sha "$QA_SHA" --argjson pr "$QA_PR" --arg hash "$REQUEST_HASH" '.valid==true and .task_id==$task and .head_sha==$sha and .pr_number==$pr and .request_hash==$hash and .execution_allowed==false and .requires_review==true' "$src/proposal-receipt.json" >/dev/null
-          branch="automation/specialized-suite-$QA_PR-$REQUEST_HASH"
+          branch="automation/specialized-suite-$QA_PR-$REQUEST_HASH-$GITHUB_RUN_ID"
           if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null 2>&1; then echo "Existing candidate requires reconciliation"; exit 1; fi
           git switch -c "$branch"
           dir="automation/specialized-qa/generated/$QA_TASK/$REQUEST_HASH"
@@ -252,7 +307,7 @@ jobs:
           path: target
       - uses: actions/download-artifact@v4
         with:
-          name: specialized-qa-candidate
+          name: specialized-qa-repaired-candidate
           path: ${{ runner.temp }}/candidate
       - uses: actions/download-artifact@v4
         with:
@@ -268,7 +323,7 @@ jobs:
           jq -e --arg task "$QA_TASK" --arg target "$QA_SHA" --arg hash "$REQUEST_HASH" --arg base "$GITHUB_SHA" --arg digest "$digest" --argjson pr "$QA_PR" --argjson run "$GITHUB_RUN_ID" '.task_id==$task and .target_sha==$target and .request_hash==$hash and .control_sha==$base and .source_sha256==$digest and .target_pr==$pr and .run_id==$run and .executed==false and .approval_allowed==false and (.candidate_sha|test("^[a-f0-9]{40}$")) and (.candidate_pr|type=="number")' "$receipt" >/dev/null
           pr="$(jq -r .candidate_pr "$receipt")"
           sha="$(jq -r .candidate_sha "$receipt")"
-          gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" | jq -e --arg sha "$sha" --arg branch "automation/specialized-suite-$QA_PR-$REQUEST_HASH" --arg repo "$GITHUB_REPOSITORY" '.state=="open" and .draft==true and .head.sha==$sha and .head.ref==$branch and .head.repo.full_name==$repo and .base.ref=="main" and .changed_files==2' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" | jq -e --arg sha "$sha" --arg branch "automation/specialized-suite-$QA_PR-$REQUEST_HASH-$GITHUB_RUN_ID" --arg repo "$GITHUB_REPOSITORY" '.state=="open" and .draft==true and .head.sha==$sha and .head.ref==$branch and .head.repo.full_name==$repo and .base.ref=="main" and .changed_files==2' >/dev/null
           dir="automation/specialized-qa/generated/$QA_TASK/$REQUEST_HASH"
           gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$sha" | jq -e --arg a "$dir/candidate.mjs" --arg b "$dir/proposal-receipt.json" --arg base "$GITHUB_SHA" '.status=="ahead" and .total_commits==1 and .commits[0].parents[0].sha==$base and (.files|length)==2 and ([.files[].filename]|sort)==([$a,$b]|sort) and all(.files[];.status=="added")' >/dev/null
           gh api "repos/$GITHUB_REPOSITORY/contents/$dir/candidate.mjs?ref=$sha" --jq .content | base64 -d | sha256sum | grep -q "^$digest "
@@ -327,7 +382,7 @@ jobs:
           path: target
       - uses: actions/download-artifact@v4
         with:
-          name: specialized-qa-candidate
+          name: specialized-qa-repaired-candidate
           path: ${{ runner.temp }}/candidate
       - uses: actions/download-artifact@v4
         with:
