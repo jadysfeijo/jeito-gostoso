@@ -1,0 +1,28 @@
+name: QA suite factory checks
+on:
+  pull_request:
+    paths:
+      - 'automation/api-qa/**'
+      - '.github/workflows/qa-suite-factory*.yml'
+      - '.github/workflows/api-qa.yml'
+  push:
+    branches: [automation/qa-suite-factory, main]
+    paths:
+      - 'automation/api-qa/**'
+      - '.github/workflows/qa-suite-factory*.yml'
+      - '.github/workflows/api-qa.yml'
+permissions:
+  contents: read
+jobs:
+  validator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check automation/api-qa/run.mjs
+      - run: node --test automation/api-qa/factory-validate.test.mjs
