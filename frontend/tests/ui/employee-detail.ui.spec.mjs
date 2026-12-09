@@ -33,14 +33,57 @@ test('[A04-AC03] atualiza checklist ao conceder perfil e configurar PIN sem reca
   await page.goto(FIXTURE + detail('novo'));
   await page.getByTestId('emp-new.name').fill('Joana');
   await page.getByRole('button', { name: 'Criar funcionário' }).click();
+  const detailUrl = page.url();
+  const navigations = [];
+  const recordNavigation = frame => {
+    if (frame === page.mainFrame()) navigations.push(frame.url());
+  };
+  page.on('framenavigated', recordNavigation);
+
+  try {
+    await page.getByTestId('emp-detail.grant-role').click();
+    await page.getByRole('button', { name: 'Salvar perfil' }).click();
+    await expect(page.getByTestId('emp-detail.checklist')).toContainText('Perfil atribuído');
+    await expect(page).toHaveURL(detailUrl);
+    expect(navigations).toEqual([]);
+
+    await page.getByTestId('emp-detail.configure-pin').click();
+    await page.getByTestId('pin.new').fill('0429');
+    await page.getByTestId('pin.confirm').fill('0429');
+    await page.getByRole('button', { name: 'Salvar PIN' }).click();
+    await expect(page.getByTestId('emp-detail.checklist')).toContainText('Cadastro completo');
+    await expect(page).toHaveURL(detailUrl);
+    expect(navigations).toEqual([]);
+  } finally {
+    page.off('framenavigated', recordNavigation);
+  }
+});
+
+test('[A04-AC03] PIN inválido não conclui o checklist nem navega', async ({ page }) => {
+  await page.goto(FIXTURE + detail('novo'));
+  await page.getByTestId('emp-new.name').fill('Joana');
+  await page.getByRole('button', { name: 'Criar funcionário' }).click();
   await page.getByTestId('emp-detail.grant-role').click();
   await page.getByRole('button', { name: 'Salvar perfil' }).click();
-  await expect(page.getByTestId('emp-detail.checklist')).toContainText('Perfil atribuído');
-  await page.getByTestId('emp-detail.configure-pin').click();
-  await page.locator('input[type=password]').nth(0).fill('0429');
-  await page.locator('input[type=password]').nth(1).fill('0429');
-  await page.getByRole('button', { name: 'Salvar PIN' }).click();
-  await expect(page.getByTestId('emp-detail.checklist')).toContainText('Cadastro completo');
+  const detailUrl = page.url();
+  const navigations = [];
+  const recordNavigation = frame => {
+    if (frame === page.mainFrame()) navigations.push(frame.url());
+  };
+  page.on('framenavigated', recordNavigation);
+
+  try {
+    await page.getByTestId('emp-detail.configure-pin').click();
+    await page.getByTestId('pin.new').fill('0429');
+    await page.getByTestId('pin.confirm').fill('1111');
+    await page.getByRole('button', { name: 'Salvar PIN' }).click();
+    await expect(page.getByTestId('modal.error')).toBeVisible();
+    await expect(page.getByTestId('emp-detail.checklist')).not.toContainText('Cadastro completo');
+    await expect(page).toHaveURL(detailUrl);
+    expect(navigations).toEqual([]);
+  } finally {
+    page.off('framenavigated', recordNavigation);
+  }
 });
 
 test('[A04-AC04] exige confirmação ao desativar e não exige ao reativar', async ({ page }) => {
