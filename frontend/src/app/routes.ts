@@ -3,6 +3,7 @@ import { BasePage } from './pages';
 import { requireAdmin } from './admin-auth';
 import { AuthPage } from './auth-page';
 import { Shell } from './shell';
+import { terminalDetailCanDeactivate } from './terminal-detail';
 
 export function appRoutes(fixture: boolean, adminPage: Pick<Route, 'component' | 'loadComponent'>): Routes {
   return [
@@ -27,7 +28,7 @@ export function appRoutes(fixture: boolean, adminPage: Pick<Route, 'component' |
           data: { title: 'Funcionário', section: 'employees', fixture },
         },
         { path: 'terminais', ...adminPage, title: 'Terminais', data: { title: 'Terminais', section: 'terminals', fixture } },
-        { path: 'terminais/:id', ...adminPage, title: 'Terminal', data: { title: 'Terminal', section: 'terminals', fixture } },
+        { path: 'terminais/:id', loadComponent: () => import('./terminal-detail').then(module => module.TerminalDetail), canDeactivate: [terminalDetailCanDeactivate], title: 'Terminal', data: { title: 'Terminal', section: 'terminals', fixture } },
       ],
     },
     { path: '**', component: BasePage, title: 'Página não encontrada', data: { title: 'Página não encontrada' } },
