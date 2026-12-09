@@ -1,9 +1,16 @@
+import { randomUUID } from 'node:crypto';
 import {
   BadRequestException, ConflictException, Injectable, ServiceUnavailableException, UnauthorizedException,
 } from '@nestjs/common';
 import { createClient } from '@supabase/supabase-js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const TERMINAL_OPERATION = {
+  type: 'jg_reference_check',
+  name: 'Verificação de referência',
+  description: 'Verificação técnica da autorização do terminal, sem alteração de estoque.',
+} as const;
 
 @Injectable()
 export class TerminalAuthService {
@@ -55,6 +62,25 @@ export class TerminalAuthService {
       return { id: item.id, displayName: item.displayName, hasPin: item.hasPin };
     });
     return { items };
+  }
+
+  async prepareOperation(bearer: string | undefined, type: unknown, idempotencyKey: unknown) {
+    const { client } = await this.verifyDevice(bearer);
+    if (type !== TERMINAL_OPERATION.type || typeof idempotencyKey !== 'string' || !UUID.test(idempotencyKey)) {
+      throw new BadRequestException('Invalid operation type or idempotency key');
+    }
+    const { data, error, status } = await client.rpc('jg_prepare_operation', {
+      p_operation_type: TERMINAL_OPERATION.type,
+      p_idempotency_key: idempotencyKey,
+      p_command: { kind: 'reference_check', v: 1 },
+      p_correlation_id: randomUUID(),
+    });
+    if (status === 401 || status === 403) throw new UnauthorizedException();
+    if (error?.code === 'PT409') throw new ConflictException('Idempotency key already used');
+    if (error || typeof data !== 'string' || !UUID.test(data)) {
+      throw new ServiceUnavailableException('Terminal operation preparation unavailable');
+    }
+    return { operationId: data };
   }
 
   async activate(bearer: string | undefined, code: unknown): Promise<{ terminalId: string; name: string }> {
