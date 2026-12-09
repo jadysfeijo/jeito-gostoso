@@ -143,6 +143,7 @@ export class EmployeeDetail {
   closeModal(): void {
     if (this.busy()) return;
     if (this.modal() === 'role-confirm') this.pendingRoleRemoval.set(undefined);
+    if (this.modal() === 'pin') this.clearPinFields();
     this.modal.set(undefined);
   }
 
@@ -238,8 +239,25 @@ export class EmployeeDetail {
 
   async savePin(): Promise<void> {
     const current = this.employee();
-    if (!current || this.pin().length < 4 || this.pin() !== this.pinConfirmation()) {
-      this.modalError.set('Informe um PIN válido e confirme o mesmo número.');
+    if (!current) return;
+    if (!this.pin()) {
+      this.modalError.set('Informe o novo PIN.');
+      this.focusPinNew();
+      return;
+    }
+    if (this.pin().length !== 4) {
+      this.modalError.set('O PIN precisa ter 4 números.');
+      this.focusPinNew();
+      return;
+    }
+    if (!this.pinConfirmation()) {
+      this.modalError.set('Confirme o PIN.');
+      this.focusPinConfirmation();
+      return;
+    }
+    if (this.pin() !== this.pinConfirmation()) {
+      this.modalError.set('Os PINs não conferem. Digite o mesmo PIN nos dois campos.');
+      this.focusPinConfirmation();
       return;
     }
     this.busy.set(true);
@@ -250,9 +268,40 @@ export class EmployeeDetail {
         if (!response.ok) throw new Error('pin failed');
       }
       this.employee.set({ ...current, hasPin: true });
+      const replacing = current.hasPin;
+      this.clearPinFields();
       this.modal.set(undefined);
+      this.toast.set({ title: replacing ? 'PIN substituído' : 'PIN configurado', message: `${current.displayName} já pode confirmar operações no terminal.` });
     } catch {
-      this.modalError.set('Não foi possível configurar o PIN. Verifique a conexão e tente de novo.');
+      this.clearPinFields();
+      this.modalError.set('Não foi possível salvar o PIN. Nada foi alterado; digite-o de novo.');
+      this.focusPinNew();
     } finally { this.busy.set(false); }
+  }
+
+  openPin(): void {
+    this.clearPinFields();
+    this.modalError.set('');
+    this.modal.set('pin');
+  }
+
+  updatePin(field: 'new' | 'confirm', input: HTMLInputElement): void {
+    const value = input.value.replace(/\D/g, '').slice(0, 4);
+    if (input.value !== value) input.value = value;
+    if (field === 'new') this.pin.set(value);
+    else this.pinConfirmation.set(value);
+  }
+
+  private clearPinFields(): void {
+    this.pin.set('');
+    this.pinConfirmation.set('');
+  }
+
+  private focusPinNew(): void {
+    document.querySelector<HTMLInputElement>('[data-testid="pin.new"]')?.focus();
+  }
+
+  private focusPinConfirmation(): void {
+    document.querySelector<HTMLInputElement>('[data-testid="pin.confirm"]')?.focus();
   }
 }
