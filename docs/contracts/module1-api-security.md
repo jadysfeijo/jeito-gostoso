@@ -64,7 +64,9 @@ Os testes de integração dos critérios AC02 e AC03 verificam o contrato HTTP d
 
 ## API-TERM-EMPLOYEES
 
-GET /terminal/employees → {items:[{id,displayName,hasPin}]} somente ativos com papel operator; adaptar jg_employee_picker para verificar sessão e flag de credencial sem expor hash; ordenação pt-BR; testar revogação e exclusão de não operadores.
+`GET /terminal/employees` retorna `200` e `Cache-Control: no-store` com `{items:[{id,displayName,hasPin}]}`. A lista inclui funcionários ativos com papel `operator`, inclusive quem também tiver outro papel. A ordenação usa o nome em pt-BR e o ID para desempate. `hasPin` indica a existência de uma credencial na versão atual do funcionário.
+
+A RPC `jg_employee_picker` valida a sessão vinculada ao terminal antes de consultar os funcionários, usando o JWT do dispositivo. Uma sessão inválida ou revogada recebe `401`. Indisponibilidade do Auth ou do banco recebe `503`. A resposta contém somente os campos do contrato. A proposta em `backend/sql/terminal-employees.sql` usa a collation ICU `pt-BR-x-icu` do PostgreSQL.
 
 ## API-TERM-OPERATIONS
 
@@ -75,4 +77,4 @@ GET /terminal/operations → {items:[{type,name,description}]} e POST /terminal/
 POST /terminal/operations/confirm {operationId,employeeId,pin} → {ok:true,operationId} ou {ok:false,reason:'denied'|'unavailable'}; preservar resposta neutra e RPC transacional, revalidar papel, credencial, sessão, hash, versão e estado prepared. Testar PIN 4 dígitos, revogação, concorrência, replay, falha de DB e ausência de logs sensíveis. Não repetir escrita de resultado incerto.
 
 ## Evidências e limites
-RPCs existentes: jg_activate_terminal, jg_admin_create_terminal_enrollment, jg_employee_picker, jg_prepare_operation, jg_admin_revoke_terminal_session, jg_admit_pin_attempt, jg_record_pin_failure, jg_execute_reference_check. A listagem atual do picker não filtra operator; a emissão de convites ocorre apenas no cadastro do terminal; prepare aceita comandos genéricos e reuso sem checar sessão. Os testes de integração são condições de aceite, não resultados já obtidos. OQ-14 a OQ-17 de autenticação administrativa continuam sujeitos a verificação específica. Dispatch global permanece desabilitado até homologação do coordenador.
+RPCs existentes: jg_activate_terminal, jg_admin_create_terminal_enrollment, jg_employee_picker, jg_prepare_operation, jg_admin_revoke_terminal_session, jg_admit_pin_attempt, jg_record_pin_failure, jg_execute_reference_check. A emissão de convites ocorre apenas no cadastro do terminal. O prepare aceita comandos genéricos e reuso sem checar sessão. Os testes de integração são condições de aceite, não resultados já obtidos. OQ-14 a OQ-17 de autenticação administrativa continuam sujeitos a verificação específica. Dispatch global permanece desabilitado até homologação do coordenador.

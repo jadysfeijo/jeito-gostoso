@@ -15,4 +15,8 @@ export class TerminalController {
   @Get('me')
   @Header('Cache-Control', 'no-store')
   me(@Headers('authorization') bearer?: string) { return this.auth.authenticate(bearer); }
+
+  @Get('employees')
+  @Header('Cache-Control', 'no-store')
+  employees(@Headers('authorization') bearer?: string) { return this.auth.listEmployees(bearer); }
 }
