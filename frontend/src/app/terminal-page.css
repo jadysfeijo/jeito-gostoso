@@ -30,6 +30,27 @@ label { display:block; text-align:left; font-weight:700; margin-top:24px; } text
 .t02-bottom strong { color: var(--t-text); font-size: 18px; }
 .t02-bottom .tbtn { min-width: 220px; }
 .empty { text-align: center; }
-.t03 { text-align: center; }
-.t03 .tbtn { margin: 8px; }
+.t03, .t03-success { width: min(920px, 100%); text-align: center; }
+.t03 { display: grid; grid-template-columns: 1fr minmax(320px, 420px); gap: 48px; align-items: center; text-align: left; }
+.t03-context h1 { text-align: left; }
+.t03-operation, .t03-employee { display: flex; flex-direction: column; gap: 4px; padding: 18px; margin-top: 16px; border: 1px solid var(--t-border); border-radius: 12px; background: var(--t-surface); }
+.t03-operation strong, .t03-employee strong { font-size: 20px; }
+.t03-operation small, .t03-employee small { color: var(--t-text-2); }
+.t03-operation span, .t03-help { color: var(--t-text-2); }
+.t03-pin { padding: 24px; border: 1px solid var(--t-border); border-radius: 16px; background: var(--t-surface); text-align: center; }
+.t03-pin > p { margin: 0 0 18px; }
+.pin-dots { display: flex; justify-content: center; gap: 16px; margin: 8px 0 20px; }
+.pin-dots span { width: 22px; height: 22px; border: 2px solid var(--t-text-2); border-radius: 50%; }
+.pin-dots span.filled { background: var(--t-pri); border-color: var(--t-pri); }
+.t03-message { display: flex; flex-direction: column; gap: 3px; min-height: 72px; margin-bottom: 12px; padding: 12px; border: 1px solid var(--t-err); border-radius: 8px; text-align: left; color: var(--t-text); }
+.t03-message span { color: var(--t-text-2); font-size: 14px; line-height: 1.4; }
+.t03-message[data-kind="network"] { border-color: var(--t-warn); }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 64px); justify-content: center; gap: 8px; }
+.pin-key { width: 64px; height: 64px; border: 1px solid var(--t-border); border-radius: 8px; background: var(--t-surface-2); color: var(--t-text); font-size: 24px; font-weight: 700; cursor: pointer; }
+.pin-key:disabled { cursor: default; opacity: .45; }
+.t03-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 16px; }
+.t03-actions .tbtn { margin: 0; }
+.t03-success { text-align: center; }
+.t03-success .tbtn { min-width: 220px; }
 @media (max-width:639px) { .employee-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .employee-card { min-height: 120px; } .t02-bottom { flex-direction: column; align-items: stretch; padding: 12px 16px; } .t02-bottom .tbtn { width: 100%; min-width: 0; } .app:has(.t02-bottom) { padding-bottom: 150px; } }
+@media (max-width:639px) { .app:has(.t03), .app:has(.t03-success) { padding: 16px 0; } .t03 { display: block; } .t03-context h1 { text-align: center; margin: 0 0 10px; } .t03-operation, .t03-employee { padding: 9px 12px; margin-top: 8px; } .t03-operation span, .t03-help { display: none; } .t03-operation strong, .t03-employee strong { font-size: 16px; } .t03-pin { margin-top: 10px; padding: 12px; } .t03-pin > p { margin-bottom: 8px; font-size: 15px; } .pin-dots { margin: 6px 0 10px; } .t03-message { min-height: 0; margin-bottom: 8px; padding: 8px; } .pin-pad { gap: 5px; } .pin-key { width: 64px; height: 64px; } .t03-actions { margin-top: 8px; } }

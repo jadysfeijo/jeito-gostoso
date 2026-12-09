@@ -1,11 +1,18 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, ElementRef, OnInit, inject, input, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, inject, input, signal, viewChild } from '@angular/core';
 import { fixtures } from './fixtures';
 
 type Screen = 'start' | 'camera' | 'unavailable' | 'denied' | 'manual' | 'activating' | 'error' | 'done' | 't02' | 't03';
 type ErrorKind = 'invalid' | 'expired' | 'network' | 'unavailable';
 type T02State = 'loading' | 'ready' | 'error' | 'empty';
 type Employee = { id: string | number; displayName?: string; name?: string; active?: boolean; roles?: readonly string[]; hasPin: boolean };
+type T03Message = 'denied' | 'unavailable' | 'network';
+
+const terminalOperation = {
+  id: '7b1e2c90-4a6d-4f3b-9c1e-2d5a8f0b3c47',
+  name: 'Conferência de acesso',
+  description: 'Verificação de teste do terminal (Módulo 1).',
+};
 
 const fixtureCode = '4d1102be'.repeat(8);
 
@@ -30,6 +37,11 @@ export class TerminalPage implements OnInit {
   readonly selectedEmployee = signal<Employee | undefined>(undefined);
   readonly pinNotice = signal<Employee | undefined>(undefined);
   readonly t03Employee = signal<Employee | undefined>(undefined);
+  readonly t03Operation = terminalOperation;
+  readonly pin = signal('');
+  readonly t03Message = signal<T03Message | undefined>(undefined);
+  readonly t03Success = signal(false);
+  readonly t03Confirming = signal(false);
   readonly camera = viewChild<ElementRef<HTMLTextAreaElement>>('codeInput');
   private readonly document = inject(DOCUMENT);
   private stream?: MediaStream;
@@ -187,6 +199,45 @@ export class TerminalPage implements OnInit {
     this.selectedEmployee.set(this.selectedEmployee()?.id === employee.id ? undefined : employee);
   }
   continueEmployee(): void { const employee = this.selectedEmployee(); if (employee) { this.t03Employee.set(employee); this.screen.set('t03'); } }
-  leaveT03(): void { this.t03Employee.set(undefined); this.selectedEmployee.set(undefined); this.screen.set('t02'); }
+  leaveT03(): void { this.clearPin(); this.t03Employee.set(undefined); this.selectedEmployee.set(undefined); this.t03Message.set(undefined); this.t03Success.set(false); this.t03Confirming.set(false); this.screen.set('t02'); }
+  addPinDigit(digit: string): void {
+    if (this.t03Confirming() || this.t03Success() || this.pin().length >= 4 || !/^[0-9]$/.test(digit)) return;
+    this.pin.update(value => value + digit);
+    this.t03Message.set(undefined);
+  }
+  removePinDigit(): void { if (!this.t03Confirming() && !this.t03Success()) this.pin.update(value => value.slice(0, -1)); }
+  private clearPin(): void { this.pin.set(''); }
+  pinFilled(): number { return this.t03Confirming() ? 4 : this.pin().length; }
+  async confirmPin(): Promise<void> {
+    if (this.t03Confirming() || this.t03Success() || this.pin().length !== 4) return;
+    const employee = this.t03Employee();
+    if (!employee) return;
+    const pin = this.pin();
+    this.clearPin();
+    this.t03Message.set(undefined);
+    this.t03Confirming.set(true);
+    try {
+      let response: Response;
+      if (this.fixture()) {
+        response = new Response(JSON.stringify(pin === '1234' ? { ok: true, operationId: this.t03Operation.id } : { ok: false, reason: 'denied' }), { status: 200 });
+      } else {
+        response = await fetch(`${this.apiBase}/terminal/operations/confirm`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ operationId: this.t03Operation.id, employeeId: String(employee.id), pin }), cache: 'no-store', redirect: 'error',
+        });
+      }
+      const data = await response.json() as { ok?: boolean; reason?: string };
+      if (response.ok && data.ok) { this.t03Success.set(true); return; }
+      this.t03Message.set(data.reason === 'unavailable' ? 'unavailable' : 'denied');
+    } catch { this.online.set(false); this.t03Message.set('network'); }
+    finally { this.t03Confirming.set(false); }
+  }
+  @HostListener('document:keydown', ['$event'])
+  onTerminalKey(event: KeyboardEvent): void {
+    if (this.screen() !== 't03' || this.t03Success() || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (/^[0-9]$/.test(event.key)) { event.preventDefault(); this.addPinDigit(event.key); }
+    else if (event.key === 'Backspace') { event.preventDefault(); this.removePinDigit(); }
+    else if (event.key === 'Enter' && this.pin().length === 4) { event.preventDefault(); void this.confirmPin(); }
+  }
   async keySubmit(event: Event): Promise<void> { event.preventDefault(); await this.submit(); }
 }
