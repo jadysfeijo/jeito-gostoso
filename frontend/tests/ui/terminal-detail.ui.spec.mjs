@@ -10,8 +10,12 @@ test('[A08-AC01] exibe o código completo em oito blocos e o status aguardando a
   await page.getByTestId('trm-new.name').fill('Freezer 2');
   await page.getByRole('button', { name: 'Criar terminal' }).click();
   await expect(page.getByTestId('trm-detail.code')).toBeVisible();
-  await expect(page.getByTestId('trm-detail.code').locator('span')).toHaveCount(8);
-  await expect(page.getByTestId('trm-detail.code')).toHaveText('01234567 89abcdef 01234567 89abcdef 01234567 89abcdef 01234567 89abcdef');
+  const blocks = page.getByTestId('trm-detail.code').locator('span');
+  await expect(blocks).toHaveCount(8);
+  await expect(blocks).toHaveText([
+    '01234567', '89abcdef', '01234567', '89abcdef',
+    '01234567', '89abcdef', '01234567', '89abcdef',
+  ]);
   await expect(page.getByTestId('trm-detail.badges')).toContainText('Aguardando ativação');
 });
 
