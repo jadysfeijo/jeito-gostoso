@@ -1,6 +1,6 @@
 {
   "framework": "angular",
-  "buildCommand": "npx ng build",
+  "buildCommand": "npx ng build && node scripts/configure-deployment.mjs",
   "outputDirectory": "dist/jeito-gostoso/browser",
   "rewrites": [
     {
