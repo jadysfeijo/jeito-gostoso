@@ -1,21 +1,45 @@
-.filters, .results { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
+.filters, .results { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.filters { align-items: end; }
 .filters label { display: grid; gap: var(--space-1); }
 .results { align-items: center; margin-block: var(--space-3); }
 .results p { margin: 0; }
-table { width: 100%; border-collapse: collapse; }
-th, td { padding: var(--space-2); text-align: start; border-bottom: 1px solid var(--border); }
-jg-badge { margin-inline-end: var(--space-1); }
-.inactive { color: var(--text-2); }
 .cards { display: none; }
+.heading { display: flex; justify-content: space-between; align-items: end; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-5); }
+.heading h1, .heading p, .notice p { margin: 0; }
+.heading p, .results { color: var(--text-2); }
+.notice { padding: var(--space-3); margin-bottom: var(--space-3); border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); }
+.filters label { flex: 1 1 0; min-width: 0; font-size: 13px; }
+.filters label:first-child { flex-grow: 3; }
+.filters input, .filters select { width: 100%; min-width: 0; padding: 0 var(--space-3); min-height: 40px; border: 1px solid var(--border-2); border-radius: var(--r); background: var(--surface); color: var(--text); font: inherit; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); }
+th, td { padding: var(--space-3) var(--space-4); text-align: start; border-bottom: 1px solid var(--border); }
+th { background: var(--surface-2); }
+tr:last-child td { border-bottom: 0; }
+.actions { width: 1%; padding-block: 0; }
+.person, .card-heading { display: flex; align-items: center; gap: var(--space-2); }
+.card-heading { justify-content: space-between; }
+.person a { color: var(--text); font-weight: 700; }
+.person a.inactive { color: var(--text-2); }
+.initials { display: grid; place-items: center; flex: 0 0 32px; height: 32px; border-radius: 50%; background: var(--a100); color: var(--a700); font-size: 12px; font-weight: 700; }
+.row-menu { position: fixed; position-area: block-end span-inline-start; position-try-fallbacks: flip-block, flip-inline; inset: auto; margin: 0; min-width: 180px; padding: var(--space-1); border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); color: var(--text); box-shadow: var(--sh-sm); }
+.row-menu [role="menuitem"] { display: block; width: 100%; text-align: start; text-decoration: none; padding: var(--space-2); border: 0; border-radius: var(--r); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.row-menu [role="menuitem"]:is(:focus-visible, :hover):not(:disabled) { background: var(--primary-soft); }
+.row-menu .danger { color: var(--err); }
+.row-menu button:disabled { opacity: .5; cursor: not-allowed; }
+.skeleton { height: 40px; margin-block: var(--space-2); border-radius: var(--r); background: var(--n100); }
+
 @container (width <= 900px) { .filters label:first-child { flex-basis: 100%; } }
 @container (width <= 720px) {
   table { display: none; }
   .cards { display: block; }
-  ul { padding: 0; list-style: none; }
-  li { margin-block: var(--space-2); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--r); }
-  li div { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
+  .cards ul { padding: 0; list-style: none; }
+  .cards li { margin-block: var(--space-2); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); }
+  .card-badges { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-2); }
 }
+@container (width <= 640px) { .heading .btn { width: 100%; } }
 @container (width <= 520px) {
   .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .filters label:first-child { grid-column: 1 / -1; }
+  .filters label:first-child, .filters label:last-child { grid-column: 1 / -1; }
 }
+td jg-badge + jg-badge { margin-inline-start: var(--space-1); }
+.no-role { display: inline-block; border: 1px dashed var(--border-2); border-radius: var(--r-sm); }

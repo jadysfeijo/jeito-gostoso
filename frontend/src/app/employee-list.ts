@@ -18,6 +18,10 @@ export class EmployeeList implements OnInit {
   readonly status = input('');
   readonly pin = input('');
   readonly role = input('');
+  readonly q = input('');
+  readonly pg = input('');
+  readonly sim = input('');
+  readonly canManage = signal(false);
   readonly query = signal('');
   readonly selectedStatus = signal('');
   readonly selectedRole = signal('');
@@ -45,16 +49,21 @@ export class EmployeeList implements OnInit {
     this.selectedStatus.set(['ativos', 'inativos'].includes(this.status()) ? this.status() : '');
     this.selectedPin.set(['com', 'sem'].includes(this.pin()) ? this.pin() : '');
     this.selectedRole.set(this.role() === 'sem' || Object.hasOwn(roleLabels, this.role()) ? this.role() : '');
+    this.query.set(this.q() ?? '');
     void this.load();
   }
 
-  async load(): Promise<void> {
+  async load(retry = false): Promise<void> {
+    this.canManage.set(false);
     this.items.set([]);
     this.state.set('loading');
     try {
       if (this.fixture()) {
+        if (this.sim() === 'loadingPage') return;
+        if (this.sim() === 'listError' && !retry) throw new Error('Fixture load error');
         const { fixtures } = await import('./fixtures');
-        this.items.set(fixtures.employees.map(({ id, name, active, roles, hasPin }) =>
+        this.canManage.set(this.sim() !== 'noPerm');
+        this.items.set((this.sim() === 'empty' ? [] : fixtures.employees).map(({ id, name, active, roles, hasPin }) =>
           ({ id: String(id), displayName: name, active, roles, hasPin })));
       } else {
         const token = await (this.accessToken ? this.accessToken() : this.auth.accessToken());
@@ -73,15 +82,38 @@ export class EmployeeList implements OnInit {
           return;
         }
         if (!response.ok) throw new Error('Employee list unavailable');
-        const { items } = await response.json() as { items: EmployeeSummary[] };
+        const { items, canManage } = await response.json() as { items: EmployeeSummary[]; canManage?: boolean };
         if (!Array.isArray(items)) throw new Error('Invalid employee list');
         this.items.set(items);
+        this.canManage.set(canManage === undefined || canManage === true);
       }
-      this.page.set(1);
+      const requestedPage = Number(this.pg());
+      this.page.set(!retry && this.fixture() && Number.isInteger(requestedPage)
+        ? Math.max(1, Math.min(requestedPage, this.pageCount())) : 1);
       this.state.set('ready');
     } catch {
       this.state.set('error');
     }
+  }
+
+  initials(name: string): string {
+    const words = name.trim().split(/\s+/);
+    return (words.length > 1 ? words[0][0] + words.at(-1)![0] : name.slice(0, 2)).toLocaleUpperCase('pt-BR');
+  }
+
+  moveMenuFocus(event: KeyboardEvent, menu: HTMLElement): void {
+    const items = Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)'));
+    const index = items.indexOf(event.target as HTMLElement);
+    let next: number;
+    switch (event.key) {
+      case 'ArrowDown': next = (index + 1) % items.length; break;
+      case 'ArrowUp': next = (index - 1 + items.length) % items.length; break;
+      case 'Home': next = 0; break;
+      case 'End': next = items.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    items[next].focus();
   }
 
   clearFilters(): void {
