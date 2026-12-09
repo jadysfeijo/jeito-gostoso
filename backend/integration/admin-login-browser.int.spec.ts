@@ -60,7 +60,6 @@ beforeAll(async () => {
   const { NestFactory } = require('@nestjs/core');
   const { AppModule } = require(join(backend, 'dist/app.module.js'));
   unavailableApp = await NestFactory.create(AppModule, { logger: false });
-  unavailableApp.enableCors({ origin: true });
   await unavailableApp.listen(0, '127.0.0.1');
   unavailableOrigin = await unavailableApp.getUrl();
 
@@ -70,12 +69,18 @@ beforeAll(async () => {
     'supabase-public-key', fixtureSetting('IT_ANON_KEY'),
   );
   const normalIndex = configureMeta(index, 'api-base', '/api');
-  const unavailableIndex = configureMeta(index, 'api-base', unavailableOrigin);
+  const unavailableIndex = configureMeta(index, 'api-base', '/unavailable-api');
   const types: Record<string, string> = { '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2' };
   web = createServer(async (request, response) => {
     try {
       const url = new URL(request.url ?? '/', origin);
-      if (url.pathname.startsWith('/api/')) {
+      if (url.pathname === '/unavailable-api/admin/me') {
+        const upstream = await fetch(unavailableOrigin + '/admin/me', {
+          headers: { authorization: request.headers.authorization ?? '' },
+        });
+        const body = await upstream.text();
+        response.writeHead(upstream.status, { 'Content-Type': 'application/json' }).end(body);
+      } else if (url.pathname.startsWith('/api/')) {
         const token = request.headers.authorization?.replace(/^Bearer /i, '');
         const upstream = await api(request.method ?? 'GET', url.pathname.slice(4) + url.search, token);
         response.writeHead(upstream.status, { 'Content-Type': 'application/json' }).end(upstream.text);
@@ -244,12 +249,16 @@ browserTest('[A01-AC07] a real Nest 503 leaves the user on login with an unavail
   // Only the in-process Nest instance loses its public Auth URL. The CI API
   // and the browser's real Supabase connection remain configured.
   const url = process.env.SUPABASE_URL;
-  const profile = page.waitForResponse((response: any) =>
-    response.url() === unavailableOrigin + '/admin/me' && response.request().method() === 'GET');
   try {
     delete process.env.SUPABASE_URL;
-    await page.getByTestId('auth.submit').click();
-    expect((await profile).status()).toBe(503);
+    const [profile, signIn] = await Promise.all([
+      page.waitForResponse(origin + '/unavailable-api/admin/me', { timeout: 10_000 }),
+      page.waitForResponse(passwordRequest, { timeout: 10_000 }),
+      page.getByTestId('auth.submit').click(),
+    ]);
+    expect(signIn.status()).toBe(200);
+    expect(profile.status()).toBe(503);
+    expect(await profile.json()).toMatchObject({ message: 'Authentication is not configured' });
   } finally {
     if (url !== undefined) process.env.SUPABASE_URL = url;
   }
