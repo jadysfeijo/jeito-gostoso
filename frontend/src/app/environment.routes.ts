@@ -1,4 +1,5 @@
-import { BasePage } from './pages';
 import { appRoutes } from './routes';
 
-export const routes = appRoutes(false, { component: BasePage });
+export const routes = appRoutes(false, {
+  loadComponent: () => import('./terminal-list').then(module => module.TerminalList),
+});
