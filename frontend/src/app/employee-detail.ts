@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AdminAuth } from './admin-auth';
 import { fixtures } from './fixtures';
@@ -41,10 +41,8 @@ export class EmployeeDetail {
   private readonly auth = inject(AdminAuth);
 
   constructor() {
-    effect(() => {
-      const employeeId = this.id();
-      this.created();
-      if (employeeId === 'novo') this.openNew();
+    queueMicrotask(() => {
+      if (this.id() === 'novo') this.openNew();
       else void this.load();
     });
   }
