@@ -417,7 +417,7 @@
         "design/screens/A03/",
         "design/design-system/"
       ],
-      "status": "blocked_by_contract",
+      "status": "ready_after_dependencies",
       "states": [
         "default",
         "page-2",
@@ -512,7 +512,7 @@
         "design/screens/A04/",
         "design/design-system/"
       ],
-      "status": "blocked_by_contract",
+      "status": "ready_after_dependencies",
       "states": [
         "new-modal",
         "new-invalid",
@@ -680,7 +680,7 @@
         "design/screens/A06/",
         "design/design-system/"
       ],
-      "status": "blocked_by_contract",
+      "status": "ready_after_dependencies",
       "states": [
         "configure",
         "replace",
@@ -764,7 +764,7 @@
         "design/screens/A07/",
         "design/design-system/"
       ],
-      "status": "blocked_by_contract",
+      "status": "ready_after_dependencies",
       "states": [
         "default",
         "filtered-pending",
@@ -839,7 +839,7 @@
         "design/screens/A08/",
         "design/design-system/"
       ],
-      "status": "blocked_by_contract",
+      "status": "ready_after_dependencies",
       "states": [
         "new-modal",
         "created-code",
@@ -1023,7 +1023,7 @@
         "design/screens/T01/",
         "design/design-system/"
       ],
-      "status": "blocked_by_contract",
+      "status": "ready_after_dependencies",
       "states": [
         "start",
         "camera-requesting",
@@ -1155,7 +1155,7 @@
         "design/screens/T02/",
         "design/design-system/"
       ],
-      "status": "blocked_by_contract",
+      "status": "ready_after_dependencies",
       "states": [
         "default",
         "selected",
@@ -1278,7 +1278,7 @@
         "design/screens/T03/",
         "design/design-system/"
       ],
-      "status": "blocked_by_contract",
+      "status": "ready_after_dependencies",
       "states": [
         "default",
         "typing",
