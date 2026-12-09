@@ -47,7 +47,12 @@ A rota exige JWT de administrador e consulta a RPC `jg_admin_get_terminal` sob o
 
 ## API-TERM-ACTIVATION
 
-POST /admin/terminals {name} → {terminalId,activationCode,expiresAt}; criação e emissão atômicas, reaproveitar lógica RPC existente; 64 hex, 15 min, hash apenas, uma emissão por terminal, impedir reemissão inclusive via RPC direta; perda exige revogar e recadastrar. QR local equivalente; Cache-Control no-store; não logar/persistir código no cliente; testar falha parcial e concorrência.
+- **API-TERM-ACTIVATION-AC01** O administrador recebe o código completo exclusivamente na resposta que conclui o cadastro. Listagem e detalhe retornam os metadados do terminal. A tela A08 apresenta o código e o QR somente no fluxo imediatamente após o cadastro.
+- **API-TERM-ACTIVATION-AC02** A08 gera o QR no navegador a partir do mesmo valor hexadecimal usado na digitação manual, sem URL, metadados ou chamadas a serviços de QR. Espaços e separadores da exibição manual ficam fora do QR.
+- **API-TERM-ACTIVATION-AC03** A08 mantém o código e o QR em memória enquanto o cartão está visível e descarta ambos ao ocultar o cartão ou sair do detalhe. O cliente deve excluir o código de URLs, histórico de navegação, armazenamento persistente, logs e telemetria.
+- **API-TERM-ACTIVATION-AC04** `POST /admin/terminals` recebe `{name}` e responde `201` com `{terminalId, activationCode, expiresAt}` e `Cache-Control: no-store`. A RPC `jg_admin_create_terminal_with_code` reaproveita as funções internas de cadastro e emissão na mesma transação. O segredo tem 64 caracteres hexadecimais minúsculos. A persistência do convite guarda o SHA-256 e a expiração, exatamente 15 minutos após a emissão. As RPCs internas não estão disponíveis aos papéis do PostgREST. A emissão bloqueia o terminal e rejeita convites anteriores, inclusive consumidos ou expirados. Se perder o código, revogue o terminal e cadastre outro. Uma falha de emissão reverte o terminal, o convite e a auditoria. Cadastros distintos podem ocorrer simultaneamente.
+
+Os testes de integração dos critérios AC02 e AC03 verificam o contrato HTTP do código hexadecimal, a diretiva `Cache-Control: no-store` na emissão e a ausência do código nas consultas posteriores e na auditoria. A geração e a leitura do QR, o descarte ao ocultar o cartão ou sair do detalhe e a ausência do código em URLs, histórico, armazenamento persistente, logs e telemetria ainda exigem evidência de navegador na tarefa A08.
 
 ## API-TERM-SESSION
 
@@ -59,7 +64,9 @@ POST /admin/terminals {name} → {terminalId,activationCode,expiresAt}; criaçã
 
 ## API-TERM-EMPLOYEES
 
-GET /terminal/employees → {items:[{id,displayName,hasPin}]} somente ativos com papel operator; adaptar jg_employee_picker para verificar sessão e flag de credencial sem expor hash; ordenação pt-BR; testar revogação e exclusão de não operadores.
+`GET /terminal/employees` retorna `200` e `Cache-Control: no-store` com `{items:[{id,displayName,hasPin}]}`. A lista inclui funcionários ativos com papel `operator`, inclusive quem também tiver outro papel. A ordenação usa o nome em pt-BR e o ID para desempate. `hasPin` indica a existência de uma credencial na versão atual do funcionário.
+
+A RPC `jg_employee_picker` valida a sessão vinculada ao terminal antes de consultar os funcionários, usando o JWT do dispositivo. Uma sessão inválida ou revogada recebe `401`. Indisponibilidade do Auth ou do banco recebe `503`. A resposta contém somente os campos do contrato. A proposta em `backend/sql/terminal-employees.sql` usa a collation ICU `pt-BR-x-icu` do PostgreSQL.
 
 ## API-TERM-OPERATIONS
 
@@ -70,4 +77,4 @@ GET /terminal/operations → {items:[{type,name,description}]} e POST /terminal/
 POST /terminal/operations/confirm {operationId,employeeId,pin} → {ok:true,operationId} ou {ok:false,reason:'denied'|'unavailable'}; preservar resposta neutra e RPC transacional, revalidar papel, credencial, sessão, hash, versão e estado prepared. Testar PIN 4 dígitos, revogação, concorrência, replay, falha de DB e ausência de logs sensíveis. Não repetir escrita de resultado incerto.
 
 ## Evidências e limites
-RPCs existentes: jg_activate_terminal, jg_admin_create_terminal_enrollment, jg_employee_picker, jg_prepare_operation, jg_admin_revoke_terminal_session, jg_admit_pin_attempt, jg_record_pin_failure, jg_execute_reference_check. A listagem atual do picker não filtra operator; a emissão de convites ocorre apenas no cadastro do terminal; prepare aceita comandos genéricos e reuso sem checar sessão. Os testes de integração são condições de aceite, não resultados já obtidos. OQ-14 a OQ-17 de autenticação administrativa continuam sujeitos a verificação específica. Dispatch global permanece desabilitado até homologação do coordenador.
+RPCs existentes: jg_activate_terminal, jg_admin_create_terminal_enrollment, jg_employee_picker, jg_prepare_operation, jg_admin_revoke_terminal_session, jg_admit_pin_attempt, jg_record_pin_failure, jg_execute_reference_check. A emissão de convites ocorre apenas no cadastro do terminal. O prepare aceita comandos genéricos e reuso sem checar sessão. Os testes de integração são condições de aceite, não resultados já obtidos. OQ-14 a OQ-17 de autenticação administrativa continuam sujeitos a verificação específica. Dispatch global permanece desabilitado até homologação do coordenador.
