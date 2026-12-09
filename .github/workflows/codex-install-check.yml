@@ -1,0 +1,21 @@
+name: Codex CLI installation check
+on:
+  pull_request:
+    paths:
+      - 'automation/ci/install-codex.sh'
+      - '.github/workflows/codex-install-check.yml'
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash -n automation/ci/install-codex.sh
+      - run: bash automation/ci/install-codex.sh
