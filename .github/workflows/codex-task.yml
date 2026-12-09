@@ -27,10 +27,11 @@ concurrency:
 jobs:
   develop:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     permissions:
       contents: write
       pull-requests: write
+      issues: write
       actions: write
     env:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -130,6 +131,13 @@ jobs:
           gh workflow run repository-checks.yml --ref main -f target_sha="$COMMIT_SHA"
           gh workflow run integration-ci.yml --ref main -f target_sha="$COMMIT_SHA"
           gh workflow run migration-backend-ci.yml --ref "codex/$TASK_ID"
+      - name: Wake the coordinator when CI finishes
+        # CI dispatched with GITHUB_TOKEN does not trigger "Notify coordinator"; wait here instead.
+        if: success()
+        shell: bash
+        env:
+          REPO: ${{ github.repository }}
+        run: bash automation/ci/notify-ci-complete.sh "$(git rev-parse HEAD)" 1500
       - name: Upload execution evidence
         if: always()
         uses: actions/upload-artifact@v4
