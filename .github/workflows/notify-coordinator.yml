@@ -20,7 +20,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Notify when all required CI for the PR head is complete
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Label the PR when all required CI for its head is complete
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -34,21 +38,4 @@ jobs:
           # Dispatched runs check out "target_sha" and carry it in the run name ("<Workflow> SHA <sha>").
           sha="$(printf '%s' "$RUN_TITLE" | grep -oE 'SHA [a-f0-9]{40}$' | cut -d' ' -f2 || true)"
           [ -n "$sha" ] || sha="$RUN_SHA"
-          [[ "$sha" =~ ^[a-f0-9]{40}$ ]] || exit 0
-          pr="$(gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" --jq ".[] | select(.head.sha == \"$sha\" and (.head.ref | startswith(\"codex/\")) and .head.repo.full_name == \"$REPO\") | .number" | head -1)"
-          [ -n "$pr" ] || { echo "No open codex PR at $sha"; exit 0; }
-          # Same matching rule as the coordinator ("Codex QA - Validar CI"): pull_request run on the SHA,
-          # or dispatch run named "<Workflow> SHA <sha>" (Migration backend CI: dispatch on the PR branch).
-          pending=0
-          for pair in "App CI:app-ci.yml" "Repository checks:repository-checks.yml" "Migration backend CI:migration-backend-ci.yml" "Integration CI:integration-ci.yml"; do
-            name="${pair%%:*}"; file="${pair##*:}"
-            state="$(gh api "repos/$REPO/actions/workflows/$file/runs?per_page=100" --jq "[.workflow_runs[] | select(.conclusion != \"action_required\") | select((.event == \"pull_request\" and .head_sha == \"$sha\") or (.event == \"workflow_dispatch\" and ((\"$name\" == \"Migration backend CI\" and .head_sha == \"$sha\") or .display_title == \"$name SHA $sha\")))] | sort_by(.created_at) | last | if . == null then \"missing\" else .status end")"
-            echo "$name: $state"
-            [ "$state" = "completed" ] || pending=1
-          done
-          if [ "$pending" = 1 ]; then echo "CI still running or missing for PR #$pr; the last workflow to finish will notify"; exit 0; fi
-          gh api "repos/$REPO/labels/ci-complete" >/dev/null 2>&1 || gh api -X POST "repos/$REPO/labels" -f name=ci-complete -f color=0e8a16 -f description="Required CI finished for the PR head (wakes the coordinator)" >/dev/null
-          # Re-apply so each completed head produces a fresh "labeled" event.
-          gh api -X DELETE "repos/$REPO/issues/$pr/labels/ci-complete" >/dev/null 2>&1 || true
-          gh api -X POST "repos/$REPO/issues/$pr/labels" -f "labels[]=ci-complete" >/dev/null
-          echo "ci-complete label applied to PR #$pr at $sha"
+          bash automation/ci/notify-ci-complete.sh "$sha" 0
