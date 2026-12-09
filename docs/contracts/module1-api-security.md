@@ -41,7 +41,9 @@ A rota exige JWT de administrador e consulta a RPC `jg_admin_list_terminals` sob
 
 ## API-TERM-DETAIL
 
-GET /admin/terminals/:id → {id,name,status}; UUID inválido 400, ausente 404 após autorização; sem renomear, sem datas de uso não aprovadas, sem código.
+`GET /admin/terminals/:id` retorna `200` com `{"id":"<uuid>","name":"<nome>","status":"<estado>"}`. O estado segue as mesmas regras da listagem. O detalhe é somente leitura e contém apenas esses três campos. O código de ativação é exibido exclusivamente no fluxo de cadastro A08.
+
+A rota exige JWT de administrador e consulta a RPC `jg_admin_get_terminal` sob o JWT do solicitante, com a política RLS de `public.terminals`. JWT ausente ou inválido retorna `401` e usuário autenticado sem autorização administrativa retorna `403`. Após autorização, UUID inválido retorna `400` e terminal ausente retorna `404`.
 
 ## API-TERM-ACTIVATION
 
