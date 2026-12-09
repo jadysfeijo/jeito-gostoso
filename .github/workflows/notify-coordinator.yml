@@ -1,16 +1,17 @@
 name: Notify coordinator
 # Event-driven wake-up for the n8n coordinator, costing one n8n execution per PR commit:
-# when the last required CI workflow of an open codex/* PR finishes, emit a single
-# repository_dispatch (event_type ci_complete). The coordinator's existing GitHub webhook
-# subscribes to it; intermediate workflow_run events stay here in GitHub Actions.
+# when the last required CI workflow of an open codex/* PR finishes, (re)apply the
+# "ci-complete" label. The coordinator's existing pull_request webhook reacts to that
+# "labeled" event; intermediate workflow_run events stay here in GitHub Actions.
 on:
   workflow_run:
     workflows: ["App CI", "Repository checks", "Migration backend CI", "Integration CI"]
     types: [completed]
 permissions:
-  contents: write
+  contents: read
   actions: read
-  pull-requests: read
+  pull-requests: write
+  issues: write
 concurrency:
   group: notify-coordinator-${{ github.event.workflow_run.id }}
   cancel-in-progress: false
@@ -46,6 +47,8 @@ jobs:
             [ "$state" = "completed" ] || pending=1
           done
           if [ "$pending" = 1 ]; then echo "CI still running or missing for PR #$pr; the last workflow to finish will notify"; exit 0; fi
-          jq -nc --argjson pr "$pr" --arg sha "$sha" '{event_type:"ci_complete",client_payload:{pr_number:$pr,head_sha:$sha}}' \
-            | gh api -X POST "repos/$REPO/dispatches" --input - >/dev/null
-          echo "repository_dispatch ci_complete sent for PR #$pr at $sha"
+          gh api "repos/$REPO/labels/ci-complete" >/dev/null 2>&1 || gh api -X POST "repos/$REPO/labels" -f name=ci-complete -f color=0e8a16 -f description="Required CI finished for the PR head (wakes the coordinator)" >/dev/null
+          # Re-apply so each completed head produces a fresh "labeled" event.
+          gh api -X DELETE "repos/$REPO/issues/$pr/labels/ci-complete" >/dev/null 2>&1 || true
+          gh api -X POST "repos/$REPO/issues/$pr/labels" -f "labels[]=ci-complete" >/dev/null
+          echo "ci-complete label applied to PR #$pr at $sha"
