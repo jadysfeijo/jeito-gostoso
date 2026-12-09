@@ -170,6 +170,11 @@ export class EmployeeDetail {
     const current = this.employee();
     if (!current || this.roleBusy()) return;
     if (role === 'administrator' && !granted) {
+      // The native checkbox has already toggled by the time the change
+      // handler runs. Keep the role granted while the destructive action is
+      // awaiting confirmation so cancelling cannot leave the control out of
+      // sync with the employee state.
+      this.employee.set({ ...current, roles: [...current.roles] });
       this.selectedRole.set(role);
       this.modalError.set('');
       this.modal.set('role-confirm');
