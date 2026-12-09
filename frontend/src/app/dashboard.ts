@@ -60,12 +60,15 @@ export class Dashboard implements OnInit {
         if (this.sim() === 'listError' && !retry) throw new Error('Fixture load error');
         if (this.sim() !== 'empty') {
           const { fixtures } = await import('./fixtures');
-          this.employees.set(fixtures.employees.map(({ id, name, active, roles, hasPin }) =>
+          const reduced = this.sim() === 'reducedDashboard';
+          const employees = reduced ? fixtures.employees.filter(({ id }) => id !== 3 && id !== 5 && id !== 11) : fixtures.employees;
+          const terminals = reduced ? fixtures.terminals.filter(({ key }) => key !== 1 && key !== 5) : fixtures.terminals;
+          this.employees.set(employees.map(({ id, name, active, roles, hasPin }) =>
             ({
               id: String(id), displayName: name, active, hasPin,
               roles: this.sim() === 'inactiveWithoutCredentials' && !active && !hasPin ? [] : roles,
             })));
-          this.terminals.set(fixtures.terminals.map(({ key, name, status }) =>
+          this.terminals.set(terminals.map(({ key, name, status }) =>
             ({ id: String(key), name, status: status === 'pending' ? 'awaiting_activation' : status })));
         }
       } else {

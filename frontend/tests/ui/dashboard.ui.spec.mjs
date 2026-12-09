@@ -30,6 +30,7 @@ test('[A02-AC02] displays exactly three pending categories in order with their c
     const row = rows.nth(index);
     await expect(row).toBeVisible();
     await expect(row).toHaveAttribute('data-kind', kind);
+    await expect(row).toHaveAttribute('data-count', count);
     await expect(row.getByText(label, { exact: true })).toBeVisible();
     await expect(row.locator('jg-badge')).toHaveText(count);
   }
@@ -169,6 +170,23 @@ test('[A02-AC11] restores pending counts when navigating back from the empty das
   await expect(page).toHaveURL(admin);
   await expect(total).toHaveText('5 ocorrências');
   await expect(firstSteps).toHaveCount(0);
+});
+
+test('[A02-AC11] recomputes every displayed dashboard count for a smaller dataset', async ({ page }) => {
+  await page.goto(admin + '?sim=reducedDashboard');
+  await expect(page.getByTestId('dash.card-employees').locator('jg-badge')).toHaveText(['8 ativos', '1 inativo']);
+  await expect(page.getByTestId('dash.card-terminals').locator('jg-badge')).toHaveText(['2 ativos']);
+  const total = page.getByTestId('dash.pending-total');
+  await expect(total).toHaveAttribute('data-value', '2');
+  await expect(total).toHaveText('2 ocorrências');
+  await expect(page.getByTestId('dash.pending-item')).toHaveCount(2);
+  for (const kind of ['employee-without-pin', 'terminal-pending-activation']) {
+    const row = pendingRow(page, kind);
+    await expect(row).toHaveAttribute('data-count', '1');
+    await expect(row.locator('jg-badge')).toHaveText('1');
+  }
+  await expect(pendingRow(page, 'employee-without-role')).toHaveCount(0);
+  await expect(page.getByTestId('dash.terminal-status').getByRole('listitem')).toHaveCount(3);
 });
 
 test('[A02-AC06] retries a 503 and shows first steps after both lists load empty', async ({ page }) => {
