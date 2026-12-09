@@ -33,7 +33,11 @@ A confirmação mantém a admissão e o registro de falhas nas RPCs existentes. 
 
 ## API-TERM-LIST
 
-GET /admin/terminals → {items:[{id,name,status}]} status revoked se revoked_at, active se active, senão awaiting_activation. JWT admin e RLS; não retornar código, hash ou identidade auth; filtros e paginação conforme A07.
+`GET /admin/terminals` retorna `200` com `{"items":[{"id":"<uuid>","name":"<nome>","status":"<estado>"}]}`. O estado é `revoked` quando `revoked_at` está preenchido, `active` quando `active` é verdadeiro e `awaiting_activation` nos demais casos. Cada item contém apenas os três campos do exemplo, sem código de ativação, hash ou identidade Auth.
+
+A busca opcional `search` filtra por trecho literal do nome, ignora caixa e descarta espaços nas extremidades do termo. O filtro opcional `status` aceita `awaiting_activation`, `active` e `revoked`. A omissão do filtro inclui todos os estados. A API combina os filtros e retorna `{"items":[]}` quando não há correspondência. A ordenação segue A07, com aguardando ativação primeiro, depois ativos e revogados, por nome em cada grupo e com desempate por UUID. A listagem é entregue sem paginação nesta versão.
+
+A rota exige JWT de administrador e consulta a RPC `jg_admin_list_terminals` sob o JWT do solicitante, com a política RLS de `public.terminals`. JWT ausente ou inválido retorna `401`. Usuário autenticado sem autorização administrativa retorna `403`. Filtro inválido retorna `400` após autorização.
 
 ## API-TERM-DETAIL
 
