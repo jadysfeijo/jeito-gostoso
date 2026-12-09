@@ -92,7 +92,7 @@ jobs:
           head -c 12000 /tmp/ci-failures.txt > /tmp/ci-failures.trimmed && mv /tmp/ci-failures.trimmed /tmp/ci-failures.txt
           echo "CI failure context: $(wc -l < /tmp/ci-failures.txt) lines"
           for d in backend frontend; do
-            [ -f "$d/package.json" ] && (cd "$d" && npm install --no-audit --no-fund >/dev/null 2>&1 || echo "::warning::npm install failed in $d")
+            [ -f "$d/package.json" ] && (cd "$d" && npm install --no-audit --no-fund --no-package-lock >/dev/null 2>&1 || echo "::warning::npm install failed in $d")
           done
           exit 0
       - name: Run bounded Codex repair
@@ -107,6 +107,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Never commit lockfiles produced by the repair environment (the repo tracks none in frontend/ or backend/).
+          git ls-files --others --exclude-standard -- 'frontend/package-lock.json' 'backend/package-lock.json' | xargs -r rm -f
           git add -- frontend backend docs
           if git diff --cached --quiet && [ "$(git rev-parse HEAD)" = "$EXPECTED_SHA" ]; then
             echo "::error::No allowed repair changes"
