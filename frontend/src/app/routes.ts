@@ -4,6 +4,7 @@ import { requireAdmin } from './admin-auth';
 import { AuthPage } from './auth-page';
 import { Shell } from './shell';
 import { terminalDetailCanDeactivate } from './terminal-detail';
+import { TerminalPage } from './terminal-page';
 
 export function appRoutes(fixture: boolean, adminPage: Pick<Route, 'component' | 'loadComponent'>): Routes {
   return [
@@ -11,7 +12,7 @@ export function appRoutes(fixture: boolean, adminPage: Pick<Route, 'component' |
     { path: 'login', component: fixture ? BasePage : AuthPage, title: 'Entrar', data: { title: 'Entrar', standalone: true, entry: true, fixture, view: 'login' } },
     { path: 'login/recuperar', component: AuthPage, title: 'Recuperar senha', data: { view: 'forgot' } },
     { path: 'login/nova-senha', component: AuthPage, title: 'Nova senha', data: { view: 'reset' } },
-    { path: 'terminal', component: BasePage, title: 'Terminal', data: { title: 'Terminal', standalone: true, terminal: true } },
+    { path: 'terminal', component: TerminalPage, title: 'Terminal', data: { fixture, terminal: true } },
     {
       path: 'admin', component: Shell, canActivateChild: fixture ? [] : [requireAdmin], data: { fixture }, children: [
         { path: '', loadComponent: () => import('./dashboard').then(module => module.Dashboard), title: 'Painel', data: { fixture } },
