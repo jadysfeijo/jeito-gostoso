@@ -155,7 +155,11 @@ test('[A05-AC02] reverte switch e mostra erro na linha quando o servidor falha',
   await mockApi(page, '/admin/employees/emp-a05', 200, { id: 'emp-a05', displayName: 'Pessoa A05', active: true, roles: [], hasPin: false });
   await page.goto(APP + detail('emp-a05'));
   const operator = page.getByTestId('emp-detail.role.operator');
-  await operator.check();
+  // The mocked 503 resolves immediately, so the UI can roll the native
+  // switch back before Playwright's `check()` postcondition is evaluated.
+  // A click exercises the same user interaction without incorrectly
+  // requiring the optimistic state to outlive the failed request.
+  await operator.click();
   await expect(operator).not.toBeChecked();
   await expect(page.getByTestId('emp-detail.role-row.operator')).toContainText('Não foi possível salvar. Tente de novo.');
   await expect(operator).toHaveAttribute('aria-describedby', 'emp-detail.role-error.operator');
