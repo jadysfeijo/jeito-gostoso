@@ -1,14 +1,14 @@
 name: Notify coordinator
 # Event-driven wake-up for the n8n coordinator, costing one n8n execution per PR commit:
-# when the last required CI workflow of an open codex/* PR finishes, POST once to the
-# coordinator webhook. Intermediate events (requested/in_progress, other workflows) are
-# handled here in GitHub Actions and never reach n8n.
+# when the last required CI workflow of an open codex/* PR finishes, emit a single
+# repository_dispatch (event_type ci_complete). The coordinator's existing GitHub webhook
+# subscribes to it; intermediate workflow_run events stay here in GitHub Actions.
 on:
   workflow_run:
     workflows: ["App CI", "Repository checks", "Migration backend CI", "Integration CI"]
     types: [completed]
 permissions:
-  contents: read
+  contents: write
   actions: read
   pull-requests: read
 concurrency:
@@ -26,12 +26,9 @@ jobs:
           RUN_TITLE: ${{ github.event.workflow_run.display_title }}
           RUN_SHA: ${{ github.event.workflow_run.head_sha }}
           RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
-          N8N_URL: ${{ secrets.N8N_COORDINATOR_URL }}
-          N8N_TOKEN: ${{ secrets.N8N_COORDINATOR_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
-          if [ -z "${N8N_URL:-}" ] || [ -z "${N8N_TOKEN:-}" ]; then echo "::notice::Coordinator secrets not configured; skipping"; exit 0; fi
           [ "$RUN_CONCLUSION" = "action_required" ] && { echo "Waiting for approval; nothing to report"; exit 0; }
           # Dispatched runs check out "target_sha" and carry it in the run name ("<Workflow> SHA <sha>").
           sha="$(printf '%s' "$RUN_TITLE" | grep -oE 'SHA [a-f0-9]{40}$' | cut -d' ' -f2 || true)"
@@ -49,6 +46,6 @@ jobs:
             [ "$state" = "completed" ] || pending=1
           done
           if [ "$pending" = 1 ]; then echo "CI still running or missing for PR #$pr; the last workflow to finish will notify"; exit 0; fi
-          jq -nc --arg token "$N8N_TOKEN" --argjson pr "$pr" --arg sha "$sha" '{token:$token,kind:"ci_complete",pr_number:$pr,head_sha:$sha}' \
-            | curl -fsS --max-time 20 -X POST "$N8N_URL" -H 'content-type: application/json' --data @- >/dev/null
-          echo "Coordinator notified for PR #$pr at $sha"
+          jq -nc --argjson pr "$pr" --arg sha "$sha" '{event_type:"ci_complete",client_payload:{pr_number:$pr,head_sha:$sha}}' \
+            | gh api -X POST "repos/$REPO/dispatches" --input - >/dev/null
+          echo "repository_dispatch ci_complete sent for PR #$pr at $sha"
