@@ -1,6 +1,6 @@
 <header class="heading">
   <div><h1>Terminais</h1><p>Dispositivos compartilhados usados na cozinha e no estoque.</p></div>
-  <button type="button" class="btn pri" data-testid="trm-list.new" [disabled]="!canManage()">Novo terminal</button>
+  <button type="button" class="btn pri" data-testid="trm-list.new" [disabled]="!canManage()" (click)="openNew()">Novo terminal</button>
 </header>
 
 @if (state() === 'ready' && !canManage()) {
@@ -39,3 +39,7 @@
     @if (item.status !== 'revoked') { <button type="button" role="menuitem" tabindex="-1" class="danger" data-testid="row-menu.revoke" [disabled]="!canManage()">Revogar</button> }
   </div>
 </ng-template>
+
+@if (modal()) {
+  <dialog open class="modal" data-testid="trm-list.new-modal"><form novalidate (submit)="$event.preventDefault(); create()"><h2>Novo terminal</h2><p>Cadastre o dispositivo compartilhado. Depois de criar, você recebe o código para ativá-lo.</p><jg-field controlId="trm-new.name" label="Nome do terminal" hint="Use um nome que identifique o local, como “Balcão de produção”." [required]="true" [error]="modalError()" [(value)]="name" /> <div class="modal-actions"><button jg-button type="button" variant="ghost" (click)="closeNew()">Cancelar</button><button jg-button type="submit" [busy]="busy()">Criar terminal</button></div></form></dialog>
+}

@@ -1,16 +1,18 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, InjectionToken, OnInit, computed, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AdminAuth } from './admin-auth';
 import { fixtures } from './fixtures';
 import { Badge } from './ui';
+import { Button, Field } from './ui';
+import { TerminalSession } from './terminal-session';
 import { filterTerminals, terminalStatusLabels, type TerminalStatus, type TerminalSummary } from './terminal-list-model';
 
 export const TERMINAL_ACCESS_TOKEN = new InjectionToken<() => Promise<string | undefined>>('Terminal access token provider');
 
 @Component({
   selector: 'jg-terminal-list',
-  imports: [RouterLink, Badge, NgTemplateOutlet],
+  imports: [RouterLink, Badge, Button, Field, NgTemplateOutlet],
   templateUrl: './terminal-list.html',
   styleUrl: './terminal-list.css',
 })
@@ -27,9 +29,15 @@ export class TerminalList implements OnInit {
   readonly labels = terminalStatusLabels;
   readonly results = computed(() => filterTerminals(this.items(), this.query(), this.selectedStatus()));
   readonly hasFilters = computed(() => Boolean(this.query().trim() || this.selectedStatus()));
+  readonly modal = signal(false);
+  readonly name = signal('');
+  readonly modalError = signal('');
+  readonly busy = signal(false);
 
   private readonly auth = inject(AdminAuth);
   private readonly accessToken = inject(TERMINAL_ACCESS_TOKEN, { optional: true });
+  private readonly session = inject(TerminalSession);
+  private readonly router = inject(Router);
 
   ngOnInit(): void {
     this.query.set(this.q() ?? '');
@@ -69,6 +77,30 @@ export class TerminalList implements OnInit {
     } catch {
       this.state.set('error');
     }
+  }
+
+  openNew(): void { this.name.set(''); this.modalError.set(''); this.modal.set(true); }
+  closeNew(): void { if (!this.busy()) this.modal.set(false); }
+  async create(): Promise<void> {
+    const name = this.name().trim().replace(/\s+/g, ' ');
+    if (!name) { this.modalError.set('Informe o nome do terminal.'); return; }
+    this.busy.set(true); this.modalError.set('');
+    try {
+      let id = `fixture-terminal-${Date.now()}`;
+      let code = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+      if (!this.fixture()) {
+        const token = await (this.accessToken ? this.accessToken() : this.auth.accessToken());
+        const response = await fetch(`${this.auth.apiBase}/admin/terminals`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token ?? ''}` }, body: JSON.stringify({ name }), cache: 'no-store', redirect: 'error' });
+        if (response.status === 401) this.auth.expire();
+        if (!response.ok) throw new Error('create failed');
+        const result = await response.json() as { terminalId: string; activationCode: string };
+        id = result.terminalId; code = result.activationCode;
+      }
+      this.session.setCode(id, code);
+      this.modal.set(false);
+      await this.router.navigate(['/admin/terminais', id], { state: { terminalName: name, created: true } });
+    } catch { this.modalError.set('Não foi possível criar o terminal. Verifique a conexão e tente de novo.'); }
+    finally { this.busy.set(false); }
   }
 
   clearFilters(): void {
