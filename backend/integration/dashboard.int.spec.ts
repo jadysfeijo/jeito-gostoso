@@ -10,11 +10,23 @@ function buildPath(fixture: boolean): string {
   return resolve(frontend, 'dist', fixture ? 'jeito-gostoso-fixture/browser' : 'jeito-gostoso/browser');
 }
 
+function runFrontend(command: string, args: string[], timeout: number) {
+  try {
+    execFileSync(command, args, { cwd: frontend, encoding: 'utf8', timeout });
+  } catch (error) {
+    const failure = error as Error & { stdout?: string; stderr?: string };
+    throw new Error([failure.message, failure.stdout, failure.stderr].filter(Boolean).join('\n'));
+  }
+}
+
 function ensureBuild(fixture: boolean) {
   const root = buildPath(fixture);
   if (!existsSync(resolve(root, 'index.html'))) {
-    const args = fixture ? ['run', 'build:fixture'] : ['run', 'build'];
-    execFileSync('npm', args, { cwd: frontend, stdio: 'inherit', timeout: 120_000 });
+    const cli = resolve(frontend, 'node_modules/@angular/cli/bin/ng.js');
+    if (!existsSync(cli)) {
+      runFrontend('npm', ['install', '--include=dev', '--no-package-lock', '--no-audit', '--no-fund'], 240_000);
+    }
+    runFrontend(process.execPath, [cli, 'build', ...(fixture ? ['--configuration', 'fixture'] : [])], 120_000);
   }
   return root;
 }
@@ -39,7 +51,7 @@ async function withPage(
 }
 
 describe('Angular dashboard and shell fixture', () => {
-  beforeAll(() => { ensureBuild(true); }, 130_000);
+  beforeAll(() => { ensureBuild(true); }, 370_000);
 
   test('[A02-AC01] shows five pending occurrences and omits the total when empty', async () => {
     await withPage({}, async page => {
@@ -67,6 +79,16 @@ describe('Angular dashboard and shell fixture', () => {
     await withPage({ path: '/admin?sim=empty' }, async page => {
       await page.wait("visible(byId('dash.first-steps'))");
       expect(await page.read("all('dash.pending-item').length")).toBe(0);
+    });
+  });
+
+  test('[A02-AC03] excludes an inactive employee without a PIN or role from both pending counts', async () => {
+    await withPage({ path: '/admin?sim=inactiveWithoutCredentials' }, async page => {
+      await page.wait("visible(byId('dash.pending'))");
+      expect(await page.read(`['employee-without-pin', 'employee-without-role'].map(kind => {
+        const row = all('dash.pending-item').find(item => item.dataset.kind === kind);
+        return [row.dataset.count, row.innerText.includes('Sônia')];
+      })`)).toEqual([['3', false], ['1', false]]);
     });
   });
 
@@ -140,6 +162,32 @@ describe('Angular dashboard and shell fixture', () => {
       await page.wait(width + ' === 256');
     });
   });
+
+  test('[A02-AC10] keeps the session expiration modal open after Escape and backdrop click', async () => {
+    await withPage({ path: '/admin?sim=session-expired' }, async page => {
+      const modal = "byId('state.session-expired')";
+      await page.wait(`${modal}?.matches(':modal')`);
+      await page.escape();
+      expect(await page.read(`${modal}.matches(':modal')`)).toBe(true);
+      expect(await page.read(`${modal}.getBoundingClientRect().left > 10`)).toBe(true);
+      await page.click(10, 10);
+      expect(await page.read(`${modal}.matches(':modal')`)).toBe(true);
+      expect(await page.read("location.pathname")).toBe('/admin');
+    });
+  });
+
+  test('[A02-AC11] renders counts again when returning from the empty dashboard', async () => {
+    await withPage({ path: '/admin?sim=empty' }, async page => {
+      await page.wait("visible(byId('dash.first-steps'))");
+      expect(await page.read("all('dash.pending-total').length")).toBe(0);
+      await page.read("byId('dash.card-employees').querySelector('a[href=\"/admin/funcionarios\"]').click()");
+      await page.wait("location.pathname === '/admin/funcionarios'");
+      await page.read("byId('shell.sidebar').querySelector('a[href=\"/admin\"]').click()");
+      await page.wait("visible(byId('dash.pending-total'))");
+      expect(await page.read("byId('dash.pending-total').dataset.value")).toBe('5');
+      expect(await page.read("all('dash.first-steps').length")).toBe(0);
+    });
+  });
 });
 
 test('[A02-AC09] a signed-in user without administrator access sees denial and no sidebar', async () => {
@@ -164,4 +212,4 @@ test('[A02-AC09] a signed-in user without administrator access sees denial and n
     expect(await page.read(`[location.pathname, all('shell.sidebar').length, all('dash.pending').length]`))
       .toEqual(['/login', 0, 0]);
   });
-}, 150_000);
+}, 390_000);

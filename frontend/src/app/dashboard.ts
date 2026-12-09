@@ -61,7 +61,10 @@ export class Dashboard implements OnInit {
         if (this.sim() !== 'empty') {
           const { fixtures } = await import('./fixtures');
           this.employees.set(fixtures.employees.map(({ id, name, active, roles, hasPin }) =>
-            ({ id: String(id), displayName: name, active, roles, hasPin })));
+            ({
+              id: String(id), displayName: name, active, hasPin,
+              roles: this.sim() === 'inactiveWithoutCredentials' && !active && !hasPin ? [] : roles,
+            })));
           this.terminals.set(fixtures.terminals.map(({ key, name, status }) =>
             ({ id: String(key), name, status: status === 'pending' ? 'awaiting_activation' : status })));
         }

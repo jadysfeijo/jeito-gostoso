@@ -133,6 +133,11 @@ export async function dashboardBrowser(width: number, script = '') {
           await command('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
         }
       },
+      async click(x: number, y: number) {
+        for (const type of ['mousePressed', 'mouseReleased']) {
+          await command('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+        }
+      },
     };
   } catch (error) {
     await close();
