@@ -75,6 +75,9 @@ jobs:
       - name: Prepare offline context for Codex (CI logs and dependencies)
         shell: bash
         run: |
+          # Best-effort context: Actions runs this shell with -e, and a grep that finds nothing
+          # (exit 1) aborted the whole repair before Codex ran, still consuming the attempt.
+          set +e
           set -uo pipefail
           # Codex runs sandboxed without network: give it the failing CI output and installed
           # dependencies so it can reproduce and verify locally (typecheck/tests).

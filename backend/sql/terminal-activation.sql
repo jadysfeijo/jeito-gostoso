@@ -2,10 +2,43 @@
 -- enrollment RPC is internal to this operation, including for administrators.
 BEGIN;
 
+-- Keep the creation primitive internal so callers cannot strand a terminal
+-- without an invitation by bypassing the atomic entry point.
+REVOKE ALL ON FUNCTION public.jg_admin_create_terminal(text, uuid)
+ FROM PUBLIC, anon, authenticated, service_role;
+
+CREATE OR REPLACE FUNCTION public.jg_admin_create_terminal_enrollment(p_terminal_id uuid, p_correlation_id uuid)
+RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE t public.terminals; raw text; issued_at timestamptz;
+BEGIN
+ IF NOT public.jg_is_admin() THEN RAISE EXCEPTION 'Administrator privileges required'; END IF;
+ SELECT * INTO t FROM public.terminals WHERE id = p_terminal_id FOR UPDATE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Terminal not found'; END IF;
+ IF t.active OR t.revoked_at IS NOT NULL OR EXISTS (
+  SELECT 1 FROM jg_private.terminal_enrollments WHERE terminal_id = p_terminal_id
+ ) THEN
+  RAISE SQLSTATE 'PT409' USING MESSAGE = 'Terminal not available for enrollment';
+ END IF;
+
+ -- Write the locked row so a concurrent issuer with an older snapshot
+ -- gets a serialization failure even at REPEATABLE READ.
+ UPDATE public.terminals SET active = false WHERE id = p_terminal_id;
+ issued_at := clock_timestamp();
+ raw := replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');
+ INSERT INTO jg_private.terminal_enrollments(terminal_id, token_hash, created_by, created_at, expires_at)
+ VALUES (p_terminal_id, encode(sha256(convert_to(raw, 'UTF8')), 'hex'), auth.uid(),
+  issued_at, issued_at + interval '15 minutes');
+ PERFORM jg_private.write_audit('terminal_enrollment_created', p_correlation_id, NULL,
+  auth.uid(), p_terminal_id, NULL, NULL,
+  jsonb_build_object('expires_at', issued_at + interval '15 minutes'));
+ RETURN raw;
+END;
+$$;
+
 REVOKE ALL ON FUNCTION public.jg_admin_create_terminal_enrollment(uuid, uuid)
  FROM PUBLIC, anon, authenticated, service_role;
 
-CREATE FUNCTION public.jg_admin_create_terminal_with_code(p_name text, p_correlation_id uuid)
+CREATE OR REPLACE FUNCTION public.jg_admin_create_terminal_with_code(p_name text, p_correlation_id uuid)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE terminal_id uuid; code text; expires_at timestamptz;
 BEGIN

@@ -47,7 +47,12 @@ A rota exige JWT de administrador e consulta a RPC `jg_admin_get_terminal` sob o
 
 ## API-TERM-ACTIVATION
 
-POST /admin/terminals {name} → {terminalId,activationCode,expiresAt}; criação e emissão atômicas, reaproveitar lógica RPC existente; 64 hex, 15 min, hash apenas, uma emissão por terminal, impedir reemissão inclusive via RPC direta; perda exige revogar e recadastrar. QR local equivalente; Cache-Control no-store; não logar/persistir código no cliente; testar falha parcial e concorrência.
+- **API-TERM-ACTIVATION-AC01** O administrador recebe o código completo exclusivamente na resposta que conclui o cadastro. Listagem e detalhe retornam os metadados do terminal. A tela A08 apresenta o código e o QR somente no fluxo imediatamente após o cadastro.
+- **API-TERM-ACTIVATION-AC02** A08 gera o QR no navegador a partir do mesmo valor hexadecimal usado na digitação manual, sem URL, metadados ou chamadas a serviços de QR. Espaços e separadores da exibição manual ficam fora do QR.
+- **API-TERM-ACTIVATION-AC03** A08 mantém o código e o QR em memória enquanto o cartão está visível e descarta ambos ao ocultar o cartão ou sair do detalhe. O cliente deve excluir o código de URLs, histórico de navegação, armazenamento persistente, logs e telemetria.
+- **API-TERM-ACTIVATION-AC04** `POST /admin/terminals` recebe `{name}` e responde `201` com `{terminalId, activationCode, expiresAt}` e `Cache-Control: no-store`. A RPC `jg_admin_create_terminal_with_code` reaproveita as funções internas de cadastro e emissão na mesma transação. O segredo tem 64 caracteres hexadecimais minúsculos. A persistência do convite guarda o SHA-256 e a expiração, exatamente 15 minutos após a emissão. As RPCs internas não estão disponíveis aos papéis do PostgREST. A emissão bloqueia o terminal e rejeita convites anteriores, inclusive consumidos ou expirados. Se perder o código, revogue o terminal e cadastre outro. Uma falha de emissão reverte o terminal, o convite e a auditoria. Cadastros distintos podem ocorrer simultaneamente.
+
+Os testes de integração dos critérios AC02 e AC03 verificam o contrato HTTP do código hexadecimal, a diretiva `Cache-Control: no-store` na emissão e a ausência do código nas consultas posteriores e na auditoria. A geração e a leitura do QR, o descarte ao ocultar o cartão ou sair do detalhe e a ausência do código em URLs, histórico, armazenamento persistente, logs e telemetria ainda exigem evidência de navegador na tarefa A08.
 
 ## API-TERM-SESSION
 
