@@ -31,7 +31,8 @@ function fixtureSetting(name: string): string {
 }
 
 function configureMeta(html: string, name: string, value: string) {
-  const marker = new RegExp(`name="jg-${name}" content(?:="")?(?=>)`);
+  // Accept any placeholder the frontend ships (empty, blank or absent value); only the meta tag must exist.
+  const marker = new RegExp(`name="jg-${name}" content(?:="[^"]*")?(?=>)`);
   if (!marker.test(html)) throw new Error(`Missing frontend metadata jg-${name}`);
   const escaped = value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
   return html.replace(marker, () => `name="jg-${name}" content="${escaped}"`);
