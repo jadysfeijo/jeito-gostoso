@@ -44,6 +44,10 @@ export class EmployeeDetail {
   readonly pinConfirmation = signal('');
   readonly busy = signal(false);
   readonly roleBusy = signal<EmployeeRole | undefined>(undefined);
+  // A role removal is intentionally only a visual pending state until the
+  // administrator confirms it. Keeping it separate from employee.roles
+  // means that cancel never mutates the saved employee model.
+  readonly pendingRoleRemoval = signal<EmployeeRole | undefined>(undefined);
   readonly roleErrors = signal<Partial<Record<EmployeeRole, string>>>({});
   readonly toast = signal<{ title: string; message: string; error?: boolean } | undefined>(undefined);
   readonly checklist = signal(false);
@@ -137,7 +141,9 @@ export class EmployeeDetail {
   }
 
   closeModal(): void {
-    if (!this.busy()) this.modal.set(undefined);
+    if (this.busy()) return;
+    if (this.modal() === 'role-confirm') this.pendingRoleRemoval.set(undefined);
+    this.modal.set(undefined);
   }
 
   askDeactivate(): void {
@@ -170,11 +176,10 @@ export class EmployeeDetail {
     const current = this.employee();
     if (!current || this.roleBusy()) return;
     if (role === 'administrator' && !granted) {
-      // The native checkbox has already toggled by the time the change
-      // handler runs. Keep the role granted while the destructive action is
-      // awaiting confirmation so cancelling cannot leave the control out of
-      // sync with the employee state.
-      this.employee.set({ ...current, roles: [...current.roles] });
+      // The native checkbox has already toggled. Reflect that pending intent
+      // in a signal so Angular can restore the checked state on cancellation.
+      // The employee's actual roles are left untouched until confirmation.
+      this.pendingRoleRemoval.set(role);
       this.selectedRole.set(role);
       this.modalError.set('');
       this.modal.set('role-confirm');
@@ -184,9 +189,11 @@ export class EmployeeDetail {
   }
 
   async confirmRoleRemoval(): Promise<void> {
-    const role = this.selectedRole();
+    const role = this.pendingRoleRemoval();
+    if (!role) return;
     this.modal.set(undefined);
     await this.updateRole(role, false);
+    this.pendingRoleRemoval.set(undefined);
   }
 
   private async updateRole(role: EmployeeRole, granted: boolean): Promise<void> {
