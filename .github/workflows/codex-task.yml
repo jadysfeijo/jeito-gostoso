@@ -96,6 +96,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Never commit lockfiles created while Codex experimented (the repo tracks none in frontend/ or backend/).
+          git ls-files --others --exclude-standard -- 'frontend/package-lock.json' 'backend/package-lock.json' | xargs -r rm -f
           git add -- frontend backend docs
           if git diff --cached --quiet; then
             echo "::error::Codex produced no allowed file changes"
