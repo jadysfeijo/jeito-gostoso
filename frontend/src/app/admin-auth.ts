@@ -25,6 +25,20 @@ export class AdminAuth {
   readonly expired = signal(false);
   readonly welcome = signal('');
 
+  identity(): { name: string; email: string } {
+    const user = this.authorized?.user;
+    const email = user?.email ?? '';
+    const fullName = user?.user_metadata['full_name'];
+    return { name: typeof fullName === 'string' && fullName.trim() ? fullName.trim() : email, email };
+  }
+
+  denyAccess(): Promise<boolean> {
+    this.loginState = { email: this.identity().email, denied: true };
+    this.authorized = undefined;
+    this.handoff = undefined;
+    return this.router.navigate(['/login'], { queryParams: { next: this.router.url } });
+  }
+
   get supabase(): SupabaseClient | undefined {
     if (!this.client && this.url && this.key) {
       this.client = createClient(this.url, this.key, { auth: { detectSessionInUrl: false } });

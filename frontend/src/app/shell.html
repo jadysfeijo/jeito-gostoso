@@ -1,0 +1,122 @@
+<ng-template #brand>
+  <svg class="symbol" viewBox="0 0 40 40" aria-hidden="true">
+    <rect width="40" height="40" rx="10" fill="currentColor"/>
+    <path d="M8 19h24a12 12 0 0 1-24 0z" fill="var(--brand-mark)"/>
+    <path d="m15 25 3.5 3.5L26 21" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M15 9c-1.5 2 1.5 3 0 5M20 7c-1.5 2 1.5 3 0 5M25 9c-1.5 2 1.5 3 0 5"
+      fill="none" stroke="var(--brand-mark)" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  <span class="brand-label"><strong>Jeito Gostoso</strong><small>Estoque · Admin</small></span>
+</ng-template>
+
+<ng-template #navigation let-drawer>
+  <nav aria-label="Administração">
+    @for (link of links; track link.path) {
+      <a [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ paths: link.exact ? 'exact' : 'subset', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' }"
+        [attr.aria-label]="link.label" [attr.data-testid]="link.testId" [title]="link.label" (click)="drawer?.close()">
+        <span class="nav-icon" aria-hidden="true">{{ link.icon }}</span><span class="link-label">{{ link.label }}</span>
+      </a>
+    }
+    <small class="link-label group-label">Em breve</small>
+    @for (item of unavailable; track item.key) {
+      <a tabindex="0" aria-disabled="true" [attr.aria-label]="item.label + ', Em breve'"
+        [attr.data-testid]="'nav.' + item.key" [title]="item.label + ' · Em breve'">
+        <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span><span class="link-label">{{ item.label }}</span>
+        <span class="link-label badge b-soon">Em breve</span>
+      </a>
+    }
+  </nav>
+</ng-template>
+
+@if (sessionExpired()) {
+  <dialog #expiredDialog class="expired-dialog" data-testid="state.session-expired" aria-labelledby="expired-title" (cancel)="$event.preventDefault()">
+    <h2 id="expired-title">Sua sessão expirou</h2>
+    <p>Por segurança, entre novamente para continuar. O que não foi salvo pode se perder.</p>
+    @if (exitError()) { <p class="errmsg" role="alert">Não foi possível encerrar a sessão. Tente novamente.</p> }
+    <button jg-button type="button" variant="pri" [disabled]="exiting()" (click)="exit(true)">Entrar novamente</button>
+  </dialog>
+}
+
+@if (fixture() && sim() === 'denied') {
+  <section class="standalone" data-testid="state.access-denied">
+    <h1>Acesso não autorizado</h1>
+    <p>A conta {{ identity().email }} entrou, mas não tem perfil de Administrador. Peça acesso a um administrador ou entre com outra conta.</p>
+    <button jg-button (click)="exit()">Sair e entrar com outra conta</button>
+  </section>
+} @else if (fixture() && sim() === 'loadingSession') {
+  <section class="standalone" role="status" aria-busy="true">
+    <ng-container [ngTemplateOutlet]="brand" />
+    <span class="session-spinner" aria-hidden="true"></span><p>Verificando sua sessão…</p>
+  </section>
+} @else {
+  <div class="layout" [class.collapsed]="collapsed()" [hidden]="sessionExpired()">
+    <aside data-testid="shell.sidebar">
+      <a class="brand" routerLink="/admin"><ng-container [ngTemplateOutlet]="brand" /></a>
+      <ng-container [ngTemplateOutlet]="navigation" />
+      <footer>
+        <button jg-button type="button" variant="ghost" class="collapse" data-testid="shell.collapse"
+          [attr.aria-label]="collapsed() ? 'Expandir menu' : 'Recolher menu'"
+          [title]="collapsed() ? 'Expandir menu' : 'Recolher menu'" (click)="collapsed.set(!collapsed())">
+          <span class="nav-icon" aria-hidden="true">{{ collapsed() ? '»' : '«' }}</span><span class="link-label">Recolher menu</span>
+        </button>
+        <button jg-button type="button" variant="ghost" data-testid="shell.logout" title="Sair" aria-label="Sair" [disabled]="exiting()" (click)="exit()">
+          <span class="nav-icon" aria-hidden="true">↪</span><span class="link-label">Sair</span>
+        </button>
+      </footer>
+    </aside>
+    <div class="workspace">
+      <header data-testid="shell.header">
+        <button jg-button type="button" variant="ghost" class="drawer-trigger" data-testid="shell.menu-toggle"
+          aria-label="Abrir menu" aria-haspopup="dialog" (click)="openDrawer(drawer)">☰</button>
+        <a class="brand mobile-brand" routerLink="/admin"><ng-container [ngTemplateOutlet]="brand" /></a>
+        <nav class="breadcrumb" data-testid="shell.breadcrumb" aria-label="Breadcrumb">
+          <a routerLink="/admin">Início</a><span aria-hidden="true">›</span>
+          @if (detail()) {
+            <a [routerLink]="current().path">{{ current().label }}</a><span aria-hidden="true">›</span><span aria-current="page">{{ detail() }}</span>
+          } @else {
+            <span aria-current="page">{{ current().label }}</span>
+          }
+        </nav>
+        <div class="account" (keydown.escape)="menuOpen.set(false); userButton.focus(); $event.stopPropagation()">
+          <button #userButton type="button" class="btn ghost" data-testid="shell.user-menu"
+            [attr.aria-label]="identity().name || 'Menu do usuário'" aria-haspopup="menu"
+            [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen()); menuOpen() && focusMenuItem(signOut)">
+            <span class="avatar" aria-hidden="true">{{ initials() || 'A' }}</span>
+            <span class="account-label">{{ identity().name }}<small>Administrador</small></span>
+          </button>
+          <div class="popover" role="menu" [hidden]="!menuOpen()">
+            <strong>{{ identity().name }}</strong><small>{{ identity().email }}</small>
+            <span class="badge b-role">Administrador</span>
+            <button #signOut jg-button type="button" role="menuitem" variant="ghost" [disabled]="exiting()" (click)="exit()">Sair</button>
+          </div>
+        </div>
+      </header>
+      @if (offline() || (fixture() && sim() === 'offline')) {
+        <div class="alert al-warn offline" role="status" data-testid="shell.offline-banner">
+          <p><strong>Sem conexão com o servidor.</strong> As informações podem estar desatualizadas e as alterações não serão salvas.</p>
+          <button jg-button type="button" variant="sec" (click)="retryConnection()">Tentar de novo</button>
+        </div>
+      }
+      <main><div class="content"><router-outlet /></div></main>
+    </div>
+    @if (exitError()) { <p class="errmsg" role="alert">Não foi possível encerrar a sessão. Tente novamente.</p> }
+    @if (auth.welcome(); as welcome) {
+      <div class="welcome alert al-ok" role="status">
+        <div><b>{{ welcome }}</b>Você entrou no painel.</div>
+        <button jg-button type="button" variant="ghost" aria-label="Fechar aviso" (click)="auth.welcome.set('')">×</button>
+      </div>
+    }
+    <dialog #drawer class="drawer" aria-label="Menu de administração" data-testid="shell.drawer"
+      (click)="$event.target === drawer && drawer.close()">
+      <div class="drawer-content">
+        <a class="brand" routerLink="/admin" (click)="drawer.close()"><ng-container [ngTemplateOutlet]="brand" /></a>
+        <ng-container [ngTemplateOutlet]="navigation" [ngTemplateOutletContext]="{ $implicit: drawer }" />
+        <footer>
+          <button jg-button type="button" variant="ghost" [disabled]="exiting()" (click)="drawer.close(); exit()">Sair</button>
+          <button jg-button type="button" variant="sec" (click)="drawer.close()">Fechar menu</button>
+        </footer>
+      </div>
+    </dialog>
+  </div>
+}

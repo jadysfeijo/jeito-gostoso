@@ -13,7 +13,7 @@ export function appRoutes(fixture: boolean, adminPage: Pick<Route, 'component' |
     { path: 'terminal', component: BasePage, title: 'Terminal', data: { title: 'Terminal', standalone: true, terminal: true } },
     {
       path: 'admin', component: Shell, canActivateChild: fixture ? [] : [requireAdmin], data: { fixture }, children: [
-        { path: '', ...adminPage, title: 'Painel', data: { title: 'Painel', section: 'dashboard' } },
+        { path: '', loadComponent: () => import('./dashboard').then(module => module.Dashboard), title: 'Painel', data: { fixture } },
         {
           path: 'funcionarios',
           loadComponent: () => import('./employee-list').then(module => module.EmployeeList),

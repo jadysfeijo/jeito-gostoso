@@ -17,6 +17,7 @@ export class EmployeeList implements OnInit {
   readonly fixture = input.required<boolean>();
   readonly status = input('');
   readonly pin = input('');
+  readonly role = input('');
   readonly query = signal('');
   readonly selectedStatus = signal('');
   readonly selectedRole = signal('');
@@ -43,6 +44,7 @@ export class EmployeeList implements OnInit {
   ngOnInit(): void {
     this.selectedStatus.set(['ativos', 'inativos'].includes(this.status()) ? this.status() : '');
     this.selectedPin.set(['com', 'sem'].includes(this.pin()) ? this.pin() : '');
+    this.selectedRole.set(this.role() === 'sem' || Object.hasOwn(roleLabels, this.role()) ? this.role() : '');
     void this.load();
   }
 
