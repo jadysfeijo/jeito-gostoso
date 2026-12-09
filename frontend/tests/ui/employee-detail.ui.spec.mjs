@@ -95,3 +95,64 @@ test('[A04-AC08] remove checklist ao sair e não o restaura ao reabrir', async (
   await expect(page.getByTestId('emp-detail.checklist')).toHaveCount(0);
 });
 
+test('[A05-AC01] concede operador a funcionário sem papel e mostra sucesso', async ({ page }) => {
+  await page.goto(FIXTURE + detail('5'));
+  const operator = page.getByTestId('emp-detail.role.operator');
+  await operator.check();
+  await expect(operator).toBeChecked();
+  await expect(page.getByTestId('emp-detail.role-row.operator')).toContainText('Concedido');
+  await expect(page.getByRole('status')).toContainText('Perfil concedido');
+});
+
+test('[A05-AC02] reverte switch e mostra erro na linha quando o servidor falha', async ({ page }) => {
+  await isolateBackend(page);
+  await mockSession(page);
+  await mockApi(page, '/admin/me', 200, {});
+  await mockApi(page, '/admin/employees/emp-a05/role', 503, {});
+  await mockApi(page, '/admin/employees/emp-a05', 200, { id: 'emp-a05', displayName: 'Pessoa A05', active: true, roles: [], hasPin: false });
+  await page.goto(APP + detail('emp-a05'));
+  const operator = page.getByTestId('emp-detail.role.operator');
+  await operator.check();
+  await expect(operator).not.toBeChecked();
+  await expect(page.getByTestId('emp-detail.role-row.operator')).toContainText('Não foi possível salvar. Tente de novo.');
+  await expect(operator).toHaveAttribute('aria-describedby', 'emp-detail.role-error.operator');
+  await expect(page.getByRole('status')).toContainText('Não foi possível salvar o perfil');
+});
+
+test('[A05-AC03] pede confirmação para remover administrador e cancelar mantém o papel', async ({ page }) => {
+  await page.goto(FIXTURE + detail('1'));
+  const administrator = page.getByTestId('emp-detail.role.administrator');
+  await administrator.uncheck();
+  await expect(page.getByTestId('emp-detail.modal')).toContainText('Remover seu perfil de Administrador?');
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(administrator).toBeChecked();
+  await expect(page.getByTestId('emp-detail.modal')).toHaveCount(0);
+});
+
+test('[A05-AC04] mantém dois papéis ligados ao mesmo tempo', async ({ page }) => {
+  await page.goto(FIXTURE + detail('5'));
+  await page.getByTestId('emp-detail.role.operator').check();
+  await page.getByTestId('emp-detail.role.stock_manager').check();
+  await expect(page.getByTestId('emp-detail.role.operator')).toBeChecked();
+  await expect(page.getByTestId('emp-detail.role.stock_manager')).toBeChecked();
+  await expect(page.getByTestId('emp-detail.permissions')).toContainText('Concedido');
+});
+
+test('[A05-AC05] desabilita o interruptor enquanto grava', async ({ page }) => {
+  await isolateBackend(page);
+  await mockSession(page);
+  await mockApi(page, '/admin/me', 200, {});
+  await mockApi(page, '/admin/employees/emp-a05-busy/role', 200, {});
+  await page.route('http://api.test/admin/employees/emp-a05-busy/role', async route => {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    await route.fulfill({ status: 200, json: {}, headers: {
+      'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
+    } });
+  });
+  await mockApi(page, '/admin/employees/emp-a05-busy', 200, { id: 'emp-a05-busy', displayName: 'Pessoa A05', active: true, roles: [], hasPin: false });
+  await page.goto(APP + detail('emp-a05-busy'));
+  const operator = page.getByTestId('emp-detail.role.operator');
+  await operator.check();
+  await expect(operator).toBeDisabled();
+});
+
