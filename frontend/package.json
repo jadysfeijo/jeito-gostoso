@@ -25,6 +25,7 @@
     "@angular/build": "^20.3.0",
     "@angular/cli": "^20.3.0",
     "@angular/compiler-cli": "^20.3.0",
+    "@playwright/test": "1.56.1",
     "typescript": "~5.9.2"
   }
 }
