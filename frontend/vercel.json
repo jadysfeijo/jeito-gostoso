@@ -1,0 +1,11 @@
+{
+  "framework": "angular",
+  "buildCommand": "npx ng build",
+  "outputDirectory": "dist/jeito-gostoso/browser",
+  "rewrites": [
+    {
+      "source": "/((?!.*\\.).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
