@@ -128,6 +128,57 @@ test('[API-TERM-ACTIVATION-AC01] restricts disclosure to administrator creation'
   expect(list.body).toEqual({ items: [detail.body] });
 });
 
+test('[API-TERM-ACTIVATION-AC02] activation accepts the raw issued hex and rejects display formatting and wrappers', async () => {
+  const owner = await admin();
+  const terminal = await enroll(owner.token);
+  const client = await device();
+  const { code } = terminal;
+  const groups = code.match(/.{8}/g)!;
+  for (const payload of [
+    groups.join(' '),
+    groups.join('-'),
+    `https://example.invalid/activate?code=${code}`,
+    JSON.stringify({ code, terminalId: terminal.terminalId }),
+  ]) {
+    const result = await api('POST', activatePath, client.token, { code: payload });
+    expect(result.status).toBe(400);
+    expect(result.text).not.toContain(code);
+  }
+  expect((await api('GET', mePath, client.token)).status).toBe(401);
+
+  const result = await api('POST', activatePath, client.token, { code });
+  expect(result.status).toBe(200);
+  expect(result.body).toEqual({ terminalId: terminal.terminalId, name: terminal.name });
+});
+
+test('[API-TERM-ACTIVATION-AC03] API marks issuance no-store and omits the code from subsequent reads and audit data', async () => {
+  const owner = await admin();
+  const terminal = await enroll(owner.token);
+  const client = await device();
+  const detailPath = `${adminPath}/${terminal.terminalId}`;
+  const listPath = `${adminPath}?search=${encodeURIComponent(terminal.name)}`;
+
+  async function expectMetadataOnly(status: string) {
+    const metadata = { id: terminal.terminalId, name: terminal.name, status };
+    const detail = await api('GET', detailPath, owner.token);
+    const list = await api('GET', listPath, owner.token);
+    expect(detail.status).toBe(200);
+    expect(detail.body).toEqual(metadata);
+    expect(list.status).toBe(200);
+    expect(list.body).toEqual({ items: [metadata] });
+  }
+
+  await expectMetadataOnly('awaiting_activation');
+  const redeemed = await api('POST', activatePath, client.token, { code: terminal.code });
+  expect(redeemed.status).toBe(200);
+  expect(redeemed.text).not.toContain(terminal.code);
+  await expectMetadataOnly('active');
+
+  const audit = await sql('select event_type, details from public.audit_events where terminal_id = $1', [terminal.terminalId]);
+  expect(audit).toEqual(expect.arrayContaining([expect.objectContaining({ event_type: 'terminal_enrollment_created' })]));
+  expect(JSON.stringify(audit)).not.toContain(terminal.code);
+});
+
 test('[API-TERM-ACTIVATION-AC04] creates concurrent terminals with distinct codes, each stored only as a hash for 15 minutes', async () => {
   const owner = await admin();
   const terminals = await Promise.all([enroll(owner.token), enroll(owner.token)]);
