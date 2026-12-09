@@ -81,7 +81,7 @@
         <div class="account" (keydown.escape)="menuOpen.set(false); userButton.focus(); $event.stopPropagation()">
           <button #userButton type="button" class="btn ghost" data-testid="shell.user-menu"
             [attr.aria-label]="identity().name || 'Menu do usuário'" aria-haspopup="menu"
-            [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen()); menuOpen() && focusMenuItem(signOut)">
+            [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen()); menuOpen() && focusMenuItem()">
             <span class="avatar" aria-hidden="true">{{ initials() || 'A' }}</span>
             <span class="account-label">{{ identity().name }}<small>Administrador</small></span>
           </button>

@@ -49,6 +49,7 @@ export class Shell {
   readonly exiting = signal(false);
   readonly exitError = signal(false);
   private readonly expiredDialog = viewChild<ElementRef<HTMLDialogElement>>('expiredDialog');
+  private readonly signOutButton = viewChild<Button, ElementRef<HTMLButtonElement>>('signOut', { read: ElementRef });
 
   constructor() {
     effect(() => this.collapsed.set(this.fixture() && this.collapsedParam() === '1'));
@@ -77,9 +78,9 @@ export class Shell {
     drawer.querySelector<HTMLElement>('nav a')?.focus();
   }
 
-  focusMenuItem(item: HTMLButtonElement): void {
+  focusMenuItem(): void {
     requestAnimationFrame(() => {
-      if (this.menuOpen()) item.focus();
+      if (this.menuOpen()) this.signOutButton()?.nativeElement.focus();
     });
   }
 

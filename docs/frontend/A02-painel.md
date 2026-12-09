@@ -18,7 +18,7 @@ O painel está em `/admin` e usa as listagens administrativas de funcionários e
 | A02-AC10 | Esc e clique no backdrop aguardam validação no navegador. |
 | A02-AC11 | Teste unitário confirmou que conjuntos vazios e alterados recalculam os indicadores. A leitura HTTP e a renderização aguardam validação. |
 
-A instalação das dependências falhou com `EAI_AGAIN` no registro npm. O ambiente rejeitou a solicitação de execução com acesso ao registro. O build Angular parou com `ng: not found`; a validação de templates e navegador ficou pendente. A reserva da tarefa permite escrever em `frontend/` e `docs/frontend/`. Por isso este registro está aqui, e a cobertura com HTTP real, Auth e Supabase ficou pendente.
+Na revisão da PR #66, o build local reproduziu o erro TS2345 no template do Shell. Após corrigir a referência ao botão Sair, `npm run typecheck`, `npm test` e `npm run build` passaram em `frontend/`, incluindo os builds de produção e de fixtures. A validação no navegador e com HTTP, Auth e Supabase reais segue pendente.
 
 ## Roteiro para validar com fixtures
 
