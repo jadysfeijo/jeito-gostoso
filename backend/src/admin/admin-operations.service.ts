@@ -16,7 +16,7 @@ export interface EmployeeSummary {
 const TERMINAL_STATUSES = ['awaiting_activation', 'active', 'revoked'] as const;
 type TerminalStatus = typeof TERMINAL_STATUSES[number];
 
-interface TerminalSummary {
+export interface TerminalSummary {
   id: string;
   name: string;
   status: TerminalStatus;
