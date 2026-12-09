@@ -1,9 +1,11 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, ElementRef, OnInit, inject, input, signal, viewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { fixtures } from './fixtures';
 
-type Screen = 'start' | 'camera' | 'unavailable' | 'denied' | 'manual' | 'activating' | 'error' | 'done' | 't02';
+type Screen = 'start' | 'camera' | 'unavailable' | 'denied' | 'manual' | 'activating' | 'error' | 'done' | 't02' | 't03';
 type ErrorKind = 'invalid' | 'expired' | 'network' | 'unavailable';
+type T02State = 'loading' | 'ready' | 'error' | 'empty';
+type Employee = { id: string | number; displayName?: string; name?: string; active?: boolean; roles?: readonly string[]; hasPin: boolean };
 
 const fixtureCode = '4d1102be'.repeat(8);
 
@@ -22,9 +24,14 @@ export class TerminalPage implements OnInit {
   readonly terminalName = signal('');
   readonly online = signal(true);
   readonly busy = signal(false);
+  readonly t02State = signal<T02State>('loading');
+  readonly employees = signal<readonly Employee[]>([]);
+  readonly employeeQuery = signal('');
+  readonly selectedEmployee = signal<Employee | undefined>(undefined);
+  readonly pinNotice = signal<Employee | undefined>(undefined);
+  readonly t03Employee = signal<Employee | undefined>(undefined);
   readonly camera = viewChild<ElementRef<HTMLTextAreaElement>>('codeInput');
   private readonly document = inject(DOCUMENT);
-  private readonly router = inject(Router);
   private stream?: MediaStream;
   private lastSubmitted = '';
 
@@ -39,7 +46,7 @@ export class TerminalPage implements OnInit {
       if (response.ok) {
         const data = await response.json() as { name?: string; terminalName?: string };
         this.terminalName.set(data.name ?? data.terminalName ?? saved);
-        this.screen.set('t02');
+        await this.openT02();
       } else if (response.status === 401) {
         localStorage.removeItem('jg-terminal-name');
       }
@@ -147,6 +154,39 @@ export class TerminalPage implements OnInit {
     this.screen.set(kind === 'invalid' && !fromQr ? 'manual' : 'error');
   }
   async retry(): Promise<void> { if (this.lastSubmitted) await this.activate(this.lastSubmitted, true); }
-  continue(): void { this.screen.set('t02'); void this.router.navigate(['/terminal']); }
+  async continue(): Promise<void> { await this.openT02(); }
+  async openT02(): Promise<void> {
+    this.screen.set('t02'); this.t02State.set('loading'); this.employeeQuery.set('');
+    this.selectedEmployee.set(undefined); this.pinNotice.set(undefined);
+    if (this.fixture()) {
+      this.employees.set(fixtures.employees);
+      this.t02State.set(this.eligibleEmployees().length ? 'ready' : 'empty');
+      return;
+    }
+    try {
+      const response = await fetch(`${this.apiBase}/terminal/employees`, { cache: 'no-store', redirect: 'error' });
+      if (!response.ok) { this.online.set(true); this.t02State.set('error'); return; }
+      const data = await response.json() as { items?: readonly Employee[] };
+      if (!Array.isArray(data.items)) throw new Error('Invalid employee data');
+      this.employees.set(data.items); this.t02State.set(this.eligibleEmployees().length ? 'ready' : 'empty');
+    } catch { this.online.set(false); this.t02State.set('error'); }
+  }
+  eligibleEmployees(): readonly Employee[] {
+    return this.employees().filter(employee => employee.active !== false && (employee.roles?.includes('operator') ?? true))
+      .sort((a, b) => this.employeeName(a).localeCompare(this.employeeName(b), 'pt-BR'));
+  }
+  employeeName(employee: Employee): string { return employee.displayName ?? employee.name ?? ''; }
+  visibleEmployees(): readonly Employee[] {
+    const query = this.employeeQuery().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim();
+    if (!query) return this.eligibleEmployees();
+    return this.eligibleEmployees().filter(employee => this.employeeName(employee).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').includes(query));
+  }
+  selectEmployee(employee: Employee): void {
+    this.pinNotice.set(undefined);
+    if (!employee.hasPin) { this.selectedEmployee.set(undefined); this.pinNotice.set(employee); return; }
+    this.selectedEmployee.set(this.selectedEmployee()?.id === employee.id ? undefined : employee);
+  }
+  continueEmployee(): void { const employee = this.selectedEmployee(); if (employee) { this.t03Employee.set(employee); this.screen.set('t03'); } }
+  leaveT03(): void { this.t03Employee.set(undefined); this.selectedEmployee.set(undefined); this.screen.set('t02'); }
   async keySubmit(event: Event): Promise<void> { event.preventDefault(); await this.submit(); }
 }

@@ -8,3 +8,28 @@ section { width:100%; text-align:center; } h1 { font-size:36px; line-height:1.15
 .viewfinder { aspect-ratio:4/3; display:grid; place-items:center; margin:24px auto; background:var(--t-surface); border:2px solid var(--t-pri); border-radius:12px; color:var(--t-text-2); } [data-state="requesting"] .viewfinder { border-color:var(--t-border); } .spinner { display:block; width:56px; height:56px; margin:0 auto 24px; border:4px solid var(--t-border); border-top-color:var(--t-pri); border-radius:50%; animation:spin .8s linear infinite; }
 label { display:block; text-align:left; font-weight:700; margin-top:24px; } textarea { display:block; width:100%; margin-top:8px; min-height:128px; resize:vertical; padding:16px; border:2px solid var(--t-border); border-radius:8px; background:var(--t-surface); color:var(--t-text); font:20px/1.5 var(--mono); } textarea:focus { outline:3px solid var(--t-pri); } textarea[aria-invalid="true"] { border-color:var(--t-err); } #code-count { text-align:right; margin-top:8px; color:var(--t-text-2); font-family:var(--mono); } .field-error,.alert { display:block; text-align:left; color:var(--t-err); margin-top:8px; } .alert { padding:16px; border:1px solid var(--t-err); border-radius:8px; background:color-mix(in srgb, var(--t-err) 12%, transparent); } .done-icon { display:grid; place-items:center; width:104px; height:104px; margin:0 auto 24px; border-radius:50%; background:var(--t-pri); color:var(--t-pri-ink); font-size:56px; } 
 @media (max-width:639px) { .topbar { padding:0 16px; } .app { width:min(100% - 24px, 560px); align-items:start; padding:32px 0; } h1 { font-size:27px; } .actions { flex-direction:column; } .viewfinder { aspect-ratio:1; } }
+.t02 { max-width: 900px; text-align: left; }
+.t02-head { text-align: center; }
+.t02-head p { margin-top: 0; }
+.search-label { display: block; margin: 24px 0 6px; font-size: 14px; color: var(--t-text-2); }
+.t02-search { display: block; width: 100%; min-height: 52px; padding: 12px 16px; border: 1px solid var(--t-border); border-radius: 8px; background: var(--t-surface); color: var(--t-text); font-size: 17px; }
+.employee-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+.employee-card { min-height: 136px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 14px; border: 1px solid var(--t-border); border-radius: 12px; background: var(--t-surface); color: var(--t-text); cursor: pointer; text-align: center; }
+.employee-card:hover, .employee-card.selected { border-color: var(--t-pri); background: #16302A; }
+.employee-card small { margin: 0; color: var(--t-text-2); font-size: 13px; }
+.employee-card.selected small { color: var(--t-pri); }
+.avatar { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--t-surface-2); color: var(--t-pri); font-weight: 800; font-size: 20px; }
+.skeleton { background: linear-gradient(90deg, var(--t-surface), var(--t-surface-2), var(--t-surface)); }
+.t02-notice, .t02-error { display: flex; gap: 10px; flex-direction: column; margin-top: 18px; padding: 14px 16px; border: 1px solid var(--t-warn); border-radius: 8px; color: var(--t-text); }
+.t02-error { border-color: var(--t-err); }
+.t02-notice span, .t02-error span { color: var(--t-text-2); }
+.t02-no-results { margin: 32px 0; text-align: center; color: var(--t-text-2); }
+.t02-bottom { position: fixed; bottom: 0; left: 0; right: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px max(24px, calc((100vw - 900px) / 2)); background: var(--t-bg); border-top: 1px solid var(--t-border); }
+.t02-bottom span { display: flex; flex-direction: column; color: var(--t-text-2); }
+.t02-bottom small { margin: 0; font-size: 13px; }
+.t02-bottom strong { color: var(--t-text); font-size: 18px; }
+.t02-bottom .tbtn { min-width: 220px; }
+.empty { text-align: center; }
+.t03 { text-align: center; }
+.t03 .tbtn { margin: 8px; }
+@media (max-width:639px) { .employee-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .employee-card { min-height: 120px; } .t02-bottom { flex-direction: column; align-items: stretch; padding: 12px 16px; } .t02-bottom .tbtn { width: 100%; min-width: 0; } .app:has(.t02-bottom) { padding-bottom: 150px; } }
