@@ -99,11 +99,18 @@ export class AdminOperationsService {
     }
     return { id: row.id, name: row.name, status: row.status };
   }
-  async createTerminal(token: string | undefined, name: unknown): Promise<{ terminalId: string }> {
+  async createTerminal(token: string | undefined, name: unknown): Promise<{ terminalId: string; activationCode: string; expiresAt: string }> {
+    await this.authorization.requireAdmin(token);
     if (typeof name !== 'string' || !name.trim() || name.trim().length > 120) throw new BadRequestException('Invalid terminal name');
-    const data = await this.call(token, 'jg_admin_create_terminal', { p_name: name.trim(), p_correlation_id: randomUUID() });
-    if (typeof data !== 'string' || !UUID.test(data)) throw new ServiceUnavailableException('Unexpected database result');
-    return { terminalId: data };
+    const data = await this.callAsCaller(token, 'jg_admin_create_terminal_with_code', {
+      p_name: name.trim(), p_correlation_id: randomUUID(),
+    }) as { terminalId?: unknown; activationCode?: unknown; expiresAt?: unknown } | null;
+    if (typeof data?.terminalId !== 'string' || !UUID.test(data.terminalId) ||
+        typeof data.activationCode !== 'string' || !/^[0-9a-f]{64}$/.test(data.activationCode) ||
+        typeof data.expiresAt !== 'string' || !Number.isFinite(Date.parse(data.expiresAt))) {
+      throw new ServiceUnavailableException('Unexpected database result');
+    }
+    return { terminalId: data.terminalId, activationCode: data.activationCode, expiresAt: data.expiresAt };
   }
   async setEmployeeActive(token: string | undefined, id: string, active: unknown): Promise<{ ok: true }> {
     if (!UUID.test(id) || typeof active !== 'boolean') throw new BadRequestException();
