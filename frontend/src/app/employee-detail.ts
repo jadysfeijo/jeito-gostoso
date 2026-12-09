@@ -13,6 +13,14 @@ interface Employee {
   hasPin: boolean;
 }
 
+const permissionRoles: readonly EmployeeRole[] = ['administrator', 'stock_manager', 'operator'];
+const permissionLabels: Record<EmployeeRole, string> = {
+  administrator: 'Administrador', stock_manager: 'Gestor de estoque', operator: 'Operador',
+};
+const permissionDescriptions: Record<EmployeeRole, string> = {
+  administrator: 'Acesso ao painel administrativo.', stock_manager: 'Gestão de estoque.', operator: 'Uso dos terminais compartilhados.',
+};
+
 @Component({
   selector: 'jg-employee-detail',
   imports: [RouterLink, Badge, Button, Card, Field],
@@ -27,7 +35,7 @@ export class EmployeeDetail {
   readonly sim = input('');
   readonly employee = signal<Employee | undefined>(undefined);
   readonly state = signal<'loading' | 'ready' | 'error'>('loading');
-  readonly modal = signal<'new' | 'deactivate' | 'role' | 'pin' | undefined>(undefined);
+  readonly modal = signal<'new' | 'deactivate' | 'role' | 'role-confirm' | 'pin' | undefined>(undefined);
   readonly modalError = signal('');
   readonly name = signal('');
   readonly nameError = signal('');
@@ -35,8 +43,18 @@ export class EmployeeDetail {
   readonly pin = signal('');
   readonly pinConfirmation = signal('');
   readonly busy = signal(false);
+  readonly roleBusy = signal<EmployeeRole | undefined>(undefined);
+  // A role removal is intentionally only a visual pending state until the
+  // administrator confirms it. Keeping it separate from employee.roles
+  // means that cancel never mutates the saved employee model.
+  readonly pendingRoleRemoval = signal<EmployeeRole | undefined>(undefined);
+  readonly roleErrors = signal<Partial<Record<EmployeeRole, string>>>({});
+  readonly toast = signal<{ title: string; message: string; error?: boolean } | undefined>(undefined);
   readonly checklist = signal(false);
   readonly roleLabels = roleLabels;
+  readonly permissionRoles = permissionRoles;
+  readonly permissionLabels = permissionLabels;
+  readonly permissionDescriptions = permissionDescriptions;
   readonly router = inject(Router);
   private readonly auth = inject(AdminAuth);
 
@@ -123,7 +141,9 @@ export class EmployeeDetail {
   }
 
   closeModal(): void {
-    if (!this.busy()) this.modal.set(undefined);
+    if (this.busy()) return;
+    if (this.modal() === 'role-confirm') this.pendingRoleRemoval.set(undefined);
+    this.modal.set(undefined);
   }
 
   askDeactivate(): void {
@@ -149,6 +169,53 @@ export class EmployeeDetail {
       this.modalError.set(active ? 'Não foi possível reativar. Verifique a conexão e tente de novo.' : 'Não foi possível desativar. Verifique a conexão e tente de novo.');
     } finally {
       this.busy.set(false);
+    }
+  }
+
+  async toggleRole(role: EmployeeRole, granted: boolean): Promise<void> {
+    const current = this.employee();
+    if (!current || this.roleBusy()) return;
+    if (role === 'administrator' && !granted) {
+      // The native checkbox has already toggled. Reflect that pending intent
+      // in a signal so Angular can restore the checked state on cancellation.
+      // The employee's actual roles are left untouched until confirmation.
+      this.pendingRoleRemoval.set(role);
+      this.selectedRole.set(role);
+      this.modalError.set('');
+      this.modal.set('role-confirm');
+      return;
+    }
+    await this.updateRole(role, granted);
+  }
+
+  async confirmRoleRemoval(): Promise<void> {
+    const role = this.pendingRoleRemoval();
+    if (!role) return;
+    this.modal.set(undefined);
+    await this.updateRole(role, false);
+    this.pendingRoleRemoval.set(undefined);
+  }
+
+  private async updateRole(role: EmployeeRole, granted: boolean): Promise<void> {
+    const current = this.employee();
+    if (!current) return;
+    const previousRoles = current.roles;
+    const nextRoles = granted ? [...new Set([...previousRoles, role])] : previousRoles.filter(item => item !== role);
+    this.roleErrors.update(errors => ({ ...errors, [role]: undefined }));
+    this.employee.set({ ...current, roles: nextRoles });
+    this.roleBusy.set(role);
+    try {
+      if (!this.fixture()) {
+        const response = await this.request(`/admin/employees/${encodeURIComponent(current.id)}/role`, { method: 'PATCH', body: JSON.stringify({ role, granted }) });
+        if (!response.ok) throw new Error('role failed');
+      }
+      this.toast.set({ title: granted ? 'Perfil concedido' : 'Perfil revogado', message: `${permissionLabels[role]} · ${current.displayName}` });
+    } catch {
+      this.employee.set({ ...current, roles: previousRoles });
+      this.roleErrors.update(errors => ({ ...errors, [role]: 'Não foi possível salvar. Tente de novo.' }));
+      this.toast.set({ title: 'Não foi possível salvar o perfil', message: 'Nada foi alterado. Tente de novo.', error: true });
+    } finally {
+      this.roleBusy.set(undefined);
     }
   }
 
