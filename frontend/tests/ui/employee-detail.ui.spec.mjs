@@ -156,3 +156,80 @@ test('[A05-AC05] desabilita o interruptor enquanto grava', async ({ page }) => {
   await expect(operator).toBeDisabled();
 });
 
+test('[A06-AC01] usa campos de senha numéricos para o PIN novo e confirmação', async ({ page }) => {
+  await page.goto(FIXTURE + detail('3'));
+  await page.getByTestId('emp-detail.configure-pin').click();
+  for (const field of ['pin.new', 'pin.confirm']) {
+    await expect(page.getByTestId(field)).toHaveAttribute('type', 'password');
+    await expect(page.getByTestId(field)).toHaveAttribute('inputmode', 'numeric');
+  }
+});
+
+test('[A06-AC02] descarta caracteres não numéricos ao digitar o novo PIN', async ({ page }) => {
+  await page.goto(FIXTURE + detail('3'));
+  await page.getByTestId('emp-detail.configure-pin').click();
+  await page.getByTestId('pin.new').pressSequentially('12a4');
+  await expect(page.getByTestId('pin.new')).toHaveValue('124');
+});
+
+test('[A06-AC03] valida tamanho e confirmação sem gravar PIN inválido', async ({ page }) => {
+  await page.goto(FIXTURE + detail('3'));
+  await page.getByTestId('emp-detail.configure-pin').click();
+  await page.getByTestId('pin.new').fill('123');
+  await page.getByTestId('pin.confirm').fill('123');
+  await page.getByRole('button', { name: 'Salvar PIN' }).click();
+  await expect(page.getByTestId('modal.error')).toHaveText('O PIN precisa ter 4 números.');
+  await page.getByTestId('pin.new').fill('1234');
+  await page.getByTestId('pin.confirm').fill('1235');
+  await page.getByRole('button', { name: 'Salvar PIN' }).click();
+  await expect(page.getByTestId('modal.error')).toHaveText('Os PINs não conferem. Digite o mesmo PIN nos dois campos.');
+  await expect(page.getByTestId('emp-detail.modal')).toBeVisible();
+  await expect(page.getByTestId('emp-detail.badges')).toContainText('Sem PIN');
+});
+
+test('[A06-AC04] configura PIN e atualiza os dois badges e a ação do card', async ({ page }) => {
+  await page.goto(FIXTURE + detail('3'));
+  await page.getByTestId('emp-detail.configure-pin').click();
+  await page.getByTestId('pin.new').fill('1234');
+  await page.getByTestId('pin.confirm').fill('1234');
+  await page.getByRole('button', { name: 'Salvar PIN' }).click();
+  await expect(page.getByTestId('emp-detail.badges')).toContainText('PIN configurado');
+  await expect(page.locator('jg-card').filter({ hasText: 'PIN' }).getByText('PIN configurado')).toBeVisible();
+  await expect(page.getByTestId('emp-detail.configure-pin')).toHaveText('Substituir PIN');
+});
+
+test('[A06-AC05] limpa os campos e mostra modal.error quando salvar falha', async ({ page }) => {
+  await isolateBackend(page);
+  await mockSession(page);
+  await mockApi(page, '/admin/me', 200, {});
+  await mockApi(page, '/admin/employees/emp-a06/pin', 503, {});
+  await mockApi(page, '/admin/employees/emp-a06', 200, { id: 'emp-a06', displayName: 'Pessoa A06', active: true, roles: [], hasPin: false });
+  await page.goto(APP + detail('emp-a06'));
+  await page.getByTestId('emp-detail.configure-pin').click();
+  await page.getByTestId('pin.new').fill('1234');
+  await page.getByTestId('pin.confirm').fill('1234');
+  await page.getByRole('button', { name: 'Salvar PIN' }).click();
+  await expect(page.getByTestId('modal.error')).toHaveText('Não foi possível salvar o PIN. Nada foi alterado; digite-o de novo.');
+  await expect(page.getByTestId('pin.new')).toHaveValue('');
+  await expect(page.getByTestId('pin.confirm')).toHaveValue('');
+});
+
+test('[A06-AC06] nunca exibe o PIN salvo na tela após configurar', async ({ page }) => {
+  await page.goto(FIXTURE + detail('3'));
+  await page.getByTestId('emp-detail.configure-pin').click();
+  await page.getByTestId('pin.new').fill('2468');
+  await page.getByTestId('pin.confirm').fill('2468');
+  await page.getByRole('button', { name: 'Salvar PIN' }).click();
+  await expect(page.locator('body')).not.toContainText('2468');
+  await expect(page.getByTestId('emp-detail.badges')).toContainText('PIN configurado');
+});
+
+test('[A06-AC07] limita cada campo a quatro dígitos', async ({ page }) => {
+  await page.goto(FIXTURE + detail('3'));
+  await page.getByTestId('emp-detail.configure-pin').click();
+  await page.getByTestId('pin.new').pressSequentially('123456');
+  await page.getByTestId('pin.confirm').pressSequentially('123456');
+  await expect(page.getByTestId('pin.new')).toHaveValue('1234');
+  await expect(page.getByTestId('pin.confirm')).toHaveValue('1234');
+});
+

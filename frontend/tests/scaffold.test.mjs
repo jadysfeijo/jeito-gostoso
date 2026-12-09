@@ -24,8 +24,9 @@ test('fixture routes are enabled only by explicit Angular configuration', () => 
     replace: 'src/app/environment.routes.ts',
     with: 'src/app/environment.routes.fixture.ts',
   }]);
-  assert.match(read('../src/app/environment.routes.ts'), /appRoutes\(false, \{ component: BasePage \}\)/);
-  assert.match(read('../src/app/environment.routes.fixture.ts'), /import\('\.\/fixture-page'\)/);
+  assert.match(read('../src/app/environment.routes.ts'), /appRoutes\(false, \{/);
+  assert.match(read('../src/app/environment.routes.ts'), /import\('\.\/terminal-list'\)/);
+  assert.match(read('../src/app/environment.routes.fixture.ts'), /import\('\.\/terminal-list'\)/);
 });
 
 test('fixture records contain only the approved synthetic read fields', () => {

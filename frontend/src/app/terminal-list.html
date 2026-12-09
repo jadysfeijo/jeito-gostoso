@@ -1,0 +1,41 @@
+<header class="heading">
+  <div><h1>Terminais</h1><p>Dispositivos compartilhados usados na cozinha e no estoque.</p></div>
+  <button type="button" class="btn pri" data-testid="trm-list.new" [disabled]="!canManage()">Novo terminal</button>
+</header>
+
+@if (state() === 'ready' && !canManage()) {
+  <aside class="notice" data-testid="state.read-only"><strong>Somente consulta</strong><p>Seu perfil não permite cadastrar ou revogar terminais.</p></aside>
+}
+
+@switch (state()) {
+  @case ('loading') { <div role="status" aria-label="Carregando terminais">@for (row of [1, 2, 3, 4, 5]; track row) { <div class="skeleton" aria-hidden="true"></div> }</div> }
+  @case ('denied') { <p role="alert">Acesso restrito a administradores.</p> }
+  @case ('error') { <p role="alert" data-testid="state.load-error">Não foi possível carregar os terminais</p><button type="button" (click)="load(true)">Tentar de novo</button> }
+  @case ('ready') {
+    @if (!items().length) { <section data-testid="trm-list.empty"><h2>Nenhum terminal cadastrado</h2><p>Cadastre o tablet ou computador que fica na cozinha. Você recebe um código para ativá-lo no próprio dispositivo.</p></section> }
+    @else {
+      <div role="search" aria-label="Filtrar terminais" class="filters">
+        <label>Buscar<input type="search" placeholder="Nome do terminal" data-testid="trm-list.search" [value]="query()" (input)="query.set($any($event.target).value)"></label>
+        <label>Status<select data-testid="trm-list.filter-status" [value]="selectedStatus()" (change)="selectedStatus.set($any($event.target).value)"><option value="">Todos</option><option value="active">Ativos</option><option value="awaiting_activation">Aguardando ativação</option><option value="revoked">Revogados</option></select></label>
+      </div>
+      <div class="results"><p aria-live="polite" data-testid="trm-list.count">{{ hasFilters() ? results().length + ' resultados de ' + items().length : items().length + ' terminais' }}</p>@if (hasFilters()) { <button type="button" data-testid="trm-list.clear-filters" (click)="clearFilters()">Limpar filtros</button> }</div>
+      @if (!results().length) { <section data-testid="trm-list.no-results"><h2>Nenhum terminal encontrado</h2><p>Nenhum terminal corresponde à busca e aos filtros atuais.</p></section> }
+      @else {
+        <table data-testid="trm-list.table"><thead><tr><th>Nome</th><th>Status</th><th>Identificação</th><th aria-label="Ações"></th></tr></thead><tbody>
+          @for (item of results(); track item.id) { <tr data-testid="trm-list.row" [attr.data-status]="item.status === 'awaiting_activation' ? 'pendente' : item.status === 'active' ? 'ativo' : 'revogado'"><td><span class="person"><span class="terminal-icon" [class.revoked]="item.status === 'revoked'" aria-hidden="true">▣</span><a [routerLink]="[item.id]" [class.revoked]="item.status === 'revoked'">{{ item.name }}</a></span></td><td><ng-container [ngTemplateOutlet]="statusBadge" [ngTemplateOutletContext]="{ $implicit: item }" /></td><td><code>{{ item.id }}</code></td><td class="actions"><ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{ $implicit: item, layout: 'table' }" /></td></tr> }
+        </tbody></table>
+        <div class="cards" data-testid="trm-list.cards"><ul>@for (item of results(); track item.id) { <li data-testid="trm-list.card"><div class="card-heading"><span class="person"><span class="terminal-icon" [class.revoked]="item.status === 'revoked'" aria-hidden="true">▣</span><a [routerLink]="[item.id]">{{ item.name }}</a></span><ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{ $implicit: item, layout: 'cards' }" /></div><div class="card-badges"><ng-container [ngTemplateOutlet]="statusBadge" [ngTemplateOutletContext]="{ $implicit: item }" /><code>{{ item.id }}</code></div></li> }</ul></div>
+      }
+    }
+  }
+}
+
+<ng-template #statusBadge let-item><jg-badge [tone]="item.status === 'active' ? 'ok' : item.status === 'revoked' ? 'err' : 'info'">{{ statusLabel(item.status) }}</jg-badge></ng-template>
+<ng-template #actions let-item let-layout="layout">
+  <button type="button" class="btn icon ghost" [attr.aria-label]="'Ações para ' + item.name" aria-haspopup="menu" aria-expanded="false" [attr.popovertarget]="'terminal-actions-' + layout + '-' + item.id" #trigger>⋯</button>
+  <div popover role="menu" class="row-menu" [id]="'terminal-actions-' + layout + '-' + item.id" [attr.aria-label]="'Ações para ' + item.name" (toggle)="trigger.setAttribute('aria-expanded', $any($event.target).matches(':popover-open') ? 'true' : 'false')" (keydown)="moveMenuFocus($event, $any($event.target))">
+    <a role="menuitem" tabindex="-1" data-testid="row-menu.details" [routerLink]="[item.id]">Ver detalhes</a>
+    @if (item.status === 'awaiting_activation') { <a role="menuitem" tabindex="-1" data-testid="row-menu.activation" [routerLink]="[item.id]">Instruções de ativação</a> }
+    @if (item.status !== 'revoked') { <button type="button" role="menuitem" tabindex="-1" class="danger" data-testid="row-menu.revoke" [disabled]="!canManage()">Revogar</button> }
+  </div>
+</ng-template>
