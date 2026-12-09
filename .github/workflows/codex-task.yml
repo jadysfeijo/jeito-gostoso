@@ -55,7 +55,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install Codex CLI
-        run: npm install --global @openai/codex
+        run: bash automation/ci/install-codex.sh
       - name: Prepare isolated task branch
         shell: bash
         run: |
