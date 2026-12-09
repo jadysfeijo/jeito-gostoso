@@ -20,7 +20,12 @@ export function appRoutes(fixture: boolean, adminPage: Pick<Route, 'component' |
           title: 'Funcionários',
           data: { fixture },
         },
-        { path: 'funcionarios/:id', ...adminPage, title: 'Funcionário', data: { title: 'Funcionário', section: 'employees' } },
+        {
+          path: 'funcionarios/:id',
+          loadComponent: () => import('./employee-detail').then(module => module.EmployeeDetail),
+          title: 'Funcionário',
+          data: { title: 'Funcionário', section: 'employees', fixture },
+        },
         { path: 'terminais', ...adminPage, title: 'Terminais', data: { title: 'Terminais', section: 'terminals' } },
         { path: 'terminais/:id', ...adminPage, title: 'Terminal', data: { title: 'Terminal', section: 'terminals' } },
       ],

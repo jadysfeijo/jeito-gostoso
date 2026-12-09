@@ -1,0 +1,28 @@
+@if (state() === 'loading') { <p role="status">Carregando funcionário…</p> }
+@else if (state() === 'error') { <p role="alert">Não foi possível carregar o funcionário</p> }
+@else if (employee(); as person) {
+  <a class="back" routerLink="/admin/funcionarios">‹ Funcionários</a>
+  <header class="detail-heading">
+    <div class="identity"><span class="avatar" aria-hidden="true">{{ person.displayName.slice(0, 2).toUpperCase() }}</span><div><h1 data-testid="emp-detail.name">{{ person.displayName }}</h1><div class="badges" data-testid="emp-detail.badges"><jg-badge [tone]="person.active ? 'ok' : 'off'">{{ person.active ? 'Ativo' : 'Inativo' }}</jg-badge><jg-badge [tone]="person.hasPin ? 'info' : 'warn'">{{ person.hasPin ? 'PIN configurado' : 'Sem PIN' }}</jg-badge></div></div></div>
+    @if (person.active) { <button jg-button variant="dan-o" data-testid="emp-detail.deactivate" (click)="askDeactivate()">Desativar</button> }
+    @else { <button jg-button variant="sec" data-testid="emp-detail.reactivate" (click)="setActive(true)">Reativar</button> }
+  </header>
+  @if (checklist()) {
+    <aside class="checklist" data-testid="emp-detail.checklist"><strong>{{ person.roles.length && person.hasPin ? 'Cadastro completo' : 'Funcionário criado. Faltam dois passos' }}</strong><span [class.done]="true">✓ Cadastro</span><span [class.done]="person.roles.length > 0">{{ person.roles.length ? '✓' : '○' }} Perfil atribuído</span><span [class.done]="person.hasPin">{{ person.hasPin ? '✓' : '○' }} PIN configurado</span></aside>
+  }
+  @if (!person.active) { <aside class="inactive-alert" data-testid="emp-detail.inactive-alert"><strong>Funcionário inativo</strong><span>Não consegue operar os terminais até ser reativado.</span></aside> }
+  <div class="grid">
+    <jg-card><h2 card-header>Permissões</h2><div class="card-content">@for (role of person.roles; track role) { <jg-badge tone="role">{{ roleLabels[role] }}</jg-badge> } @empty { <p>Sem perfil atribuído.</p> }<button jg-button variant="sec" data-testid="emp-detail.grant-role" (click)="selectedRole.set('operator'); modal.set('role')">Conceder um papel</button></div></jg-card>
+    <jg-card><h2 card-header>PIN</h2><div class="card-content"><p>{{ person.hasPin ? 'PIN configurado' : 'Nenhum PIN configurado' }}</p><button jg-button variant="sec" data-testid="emp-detail.configure-pin" (click)="modal.set('pin')">{{ person.hasPin ? 'Substituir PIN' : 'Configurar PIN' }}</button></div></jg-card>
+    <jg-card><h2 card-header>Dados</h2><div class="card-content"><p><strong>Nome</strong><br>{{ person.displayName }}</p><p><strong>Status</strong><br>{{ person.active ? 'Ativo' : 'Inativo' }}</p><p><strong>Identificador</strong><br><code>{{ person.id }}</code></p><button jg-button variant="ghost" data-testid="emp-detail.edit-name" disabled>Editar nome</button></div></jg-card>
+  </div>
+}
+
+@if (modal(); as open) {
+  <dialog open class="modal" data-testid="emp-detail.modal" (click)="$event.target === $event.currentTarget ? closeModal() : null">
+    @if (open === 'new') { <form novalidate (submit)="$event.preventDefault(); create()"><h2>Novo funcionário</h2><p>Só o nome é necessário agora. Perfis e PIN vêm na tela seguinte.</p><jg-field controlId="emp-new.name" label="Nome" hint="Como vai aparecer no terminal." [required]="true" [error]="nameError()" [(value)]="name" />@if (modalError()) { <p class="errmsg" role="alert" data-testid="modal.error">{{ modalError() }}</p> }<div class="modal-actions"><button jg-button type="button" variant="ghost" (click)="router.navigate(['/admin/funcionarios'])">Cancelar</button><button jg-button type="submit" [busy]="busy()">Criar funcionário</button></div></form> }
+    @if (open === 'deactivate') { <h2>Desativar {{ employee()?.displayName }}?</h2><p>Essa pessoa deixa de operar os terminais na hora. Dá para reativar quando quiser.</p>@if (modalError()) { <p class="errmsg" role="alert" data-testid="modal.error">{{ modalError() }}</p> }<div class="modal-actions"><button jg-button type="button" variant="ghost" (click)="closeModal()">Cancelar</button><button jg-button type="button" variant="dan" [busy]="busy()" (click)="setActive(false)">Desativar funcionário</button></div> }
+    @if (open === 'role') { <h2>Conceder um papel</h2><label>Perfil<select [value]="selectedRole()" (change)="selectedRole.set($any($event.target).value)"><option value="operator">Operador</option><option value="stock_manager">Gestor de estoque</option><option value="administrator">Administrador</option></select></label>@if (modalError()) { <p class="errmsg" role="alert" data-testid="modal.error">{{ modalError() }}</p> }<div class="modal-actions"><button jg-button type="button" variant="ghost" (click)="closeModal()">Cancelar</button><button jg-button type="button" (click)="saveRole()" [busy]="busy()">Salvar perfil</button></div> }
+    @if (open === 'pin') { <h2>Configurar PIN</h2><label>PIN<input type="password" inputmode="numeric" [value]="pin()" (input)="pin.set($any($event.target).value)" /></label><label>Confirmar PIN<input type="password" inputmode="numeric" [value]="pinConfirmation()" (input)="pinConfirmation.set($any($event.target).value)" /></label>@if (modalError()) { <p class="errmsg" role="alert" data-testid="modal.error">{{ modalError() }}</p> }<div class="modal-actions"><button jg-button type="button" variant="ghost" (click)="closeModal()">Cancelar</button><button jg-button type="button" (click)="savePin()" [busy]="busy()">Salvar PIN</button></div> }
+  </dialog>
+}

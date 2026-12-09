@@ -41,7 +41,7 @@ export class Badge {
     <div class="field">
       <label [attr.for]="controlId()">{{ label() }} @if (required()) { <span class="req" aria-hidden="true">*</span> }</label>
       @if (options(); as choices) {
-        <select #select class="inp" [id]="controlId()" [value]="value()" [required]="required()" [attr.aria-required]="required() || null"
+        <select #select class="inp" [id]="controlId()" [attr.data-testid]="controlId()" [value]="value()" [required]="required()" [attr.aria-required]="required() || null"
           [disabled]="disabled()" [attr.aria-invalid]="error() ? 'true' : null"
           [attr.aria-describedby]="descriptionId" (change)="value.set(select.value)">
           @for (choice of choices; track choice.value) {
@@ -49,7 +49,7 @@ export class Badge {
           }
         </select>
       } @else {
-        <input #field class="inp" [id]="controlId()" [type]="type()" [value]="value()"
+        <input #field class="inp" [id]="controlId()" [attr.data-testid]="controlId()" [type]="type()" [value]="value()"
           [required]="required()" [attr.aria-required]="required() || null" [disabled]="disabled()" [readOnly]="readOnly()"
           [attr.aria-invalid]="error() ? 'true' : null" [attr.aria-describedby]="descriptionId"
           (input)="value.set(field.value)" />
