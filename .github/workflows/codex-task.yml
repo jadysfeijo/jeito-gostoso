@@ -31,6 +31,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      actions: write
     env:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       TASK_ID: ${{ inputs.task_id }}
@@ -117,6 +118,18 @@ jobs:
             --title "Codex: $TASK_ID" \
             --body "Automated development for task $TASK_ID. Commit: $COMMIT_SHA. Independent QA and CI required; do not merge without review." \
             --draft
+      - name: Dispatch required CI for the bot-authored commit
+        env:
+          COMMIT_SHA: ${{ steps.changes.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Bot pushes do not trigger pull_request CI; start all required checks now so the
+          # "Notify coordinator" workflow can wake the coordinator as soon as they finish.
+          gh workflow run app-ci.yml --ref main -f target_sha="$COMMIT_SHA"
+          gh workflow run repository-checks.yml --ref main -f target_sha="$COMMIT_SHA"
+          gh workflow run integration-ci.yml --ref main -f target_sha="$COMMIT_SHA"
+          gh workflow run migration-backend-ci.yml --ref "codex/$TASK_ID"
       - name: Upload execution evidence
         if: always()
         uses: actions/upload-artifact@v4
