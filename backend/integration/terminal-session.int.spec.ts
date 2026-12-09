@@ -140,12 +140,17 @@ test('[API-TERM-ACTIVATION-AC02] activation accepts the raw issued hex and rejec
     groups.join(' '),
     groups.join('-'),
     `https://example.invalid/activate?code=${code}`,
+    `data:text/plain,${code}`,
     JSON.stringify({ code, terminalId: terminal.terminalId }),
   ]) {
     const result = await api('POST', activatePath, client.token, { code: payload });
     expect(result.status).toBe(400);
     expect(result.text).not.toContain(code);
   }
+  const alteredCode = (code.startsWith('0') ? '1' : '0') + code.slice(1);
+  const altered = await api('POST', activatePath, client.token, { code: alteredCode });
+  expect(altered.status).toBe(409);
+  expect(altered.text).not.toContain(alteredCode);
   expect((await api('GET', mePath, client.token)).status).toBe(401);
   expect(await sql('select used_at from jg_private.terminal_enrollments where terminal_id = $1', [terminal.terminalId]))
     .toEqual([{ used_at: null }]);
@@ -166,21 +171,29 @@ test('[API-TERM-ACTIVATION-AC03] API marks issuance no-store and omits the code 
   const detailPath = `${adminPath}/${terminalId}`;
   const listPath = `${adminPath}?search=${encodeURIComponent(name)}`;
 
-  async function expectMetadataOnly(status: string) {
+  async function expectMetadataOnly(status: string, token: string) {
     const metadata = { id: terminalId, name, status };
-    const detail = await api('GET', detailPath, owner.token);
-    const list = await api('GET', listPath, owner.token);
+    const detail = await api('GET', detailPath, token);
+    const list = await api('GET', listPath, token);
     expect(detail.status).toBe(200);
     expect(detail.body).toEqual(metadata);
     expect(list.status).toBe(200);
     expect(list.body).toEqual({ items: [metadata] });
   }
 
-  await expectMetadataOnly('awaiting_activation');
+  await expectMetadataOnly('awaiting_activation', owner.token);
+  const denied = await api('GET', detailPath, client.token);
+  expect(denied.status).toBe(403);
+  expect(denied.text).not.toContain(activationCode);
+
   const redeemed = await api('POST', activatePath, client.token, { code: activationCode });
   expect(redeemed.status).toBe(200);
   expect(redeemed.text).not.toContain(activationCode);
-  await expectMetadataOnly('active');
+  await expectMetadataOnly('active', await login(owner.email));
+  const resumed = await api('GET', mePath, client.token);
+  expect(resumed.status).toBe(200);
+  expect(resumed.body).toEqual({ terminalId, sessionId: expect.any(String) });
+  expect(resumed.text).not.toContain(activationCode);
   const replay = await api('POST', activatePath, client.token, { code: activationCode });
   expect(replay.status).toBe(409);
   expect(replay.text).not.toContain(activationCode);
