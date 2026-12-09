@@ -10,7 +10,7 @@ const fail = async (keys: string[]) => (await sql<{ blocked: Date | null }>(
   'select public.jg_record_pin_failure($1, $2, $3) as blocked', keys,
 ))[0].blocked;
 
-test('[SEC-PIN-AC03] [SEC-PIN-AC05] fifth failure within 15 minutes escalates blocks from 15 to 240 minutes', async () => {
+test('[SEC-TERM-CONFIRM-AC02] [SEC-PIN-AC03] [SEC-PIN-AC05] fifth failure within 15 minutes escalates blocks from 15 to 240 minutes', async () => {
   const keys = scopes();
   for (const minutes of [15, 30, 60, 120, 240, 240]) {
     for (let attempt = 0; attempt < 4; attempt++) {
@@ -39,7 +39,7 @@ test('[SEC-PIN-AC03] [SEC-PIN-AC05] fifth failure within 15 minutes escalates bl
   expect(await admit(expired)).toBe(true);
 });
 
-test('[SEC-PIN-AC03] [SEC-PIN-AC05] concurrent reservations stop at the tenth attempt in each shared scope', async () => {
+test('[SEC-TERM-CONFIRM-AC02] [SEC-PIN-AC03] [SEC-PIN-AC05] concurrent reservations stop at the tenth attempt in each shared scope', async () => {
   for (const [index, scope] of scopeNames.entries()) {
     const shared = scopes()[index];
     const withSharedScope = () => scopes().map((key, i) => i === index ? shared : key);
@@ -100,7 +100,7 @@ async function terminal(createdBy: string) {
     values ($1, $2, $3, true, $4, now()) returning id, auth_user_id
   ) insert into jg_private.terminal_sessions (session_id, terminal_id, auth_user_id)
     select $5, id, auth_user_id from created`, [id, `PIN terminal ${id}`, user.id, createdBy, sessionId]);
-  return { id, sessionId, token };
+  return { id, sessionId, token, email: user.email, userId: user.id };
 }
 
 async function prepare(device: Awaited<ReturnType<typeof terminal>>) {
@@ -119,7 +119,7 @@ const credential = async (employeeId: string) => (await sql<{
 }>(`select encoded_hash, pepper_version, credential_version::int as version
   from jg_private.employee_credentials where employee_id = $1`, [employeeId]))[0];
 
-test('[SEC-PIN-AC03] [SEC-PIN-AC05] real terminal keeps one origin and one employee scope across spoofed headers and UUID case', async () => {
+test('[SEC-PIN-AC03] [SEC-PIN-AC05] [SEC-TERM-CONFIRM-AC01] [SEC-TERM-CONFIRM-AC02] [SEC-TERM-CONFIRM-AC03] [SEC-TERM-CONFIRM-AC04] real terminal keeps one origin and one employee scope across spoofed headers and UUID case', async () => {
   const owner = await admin();
   const device = await terminal(owner.id);
   const employeeId = await employee('operator');
@@ -189,6 +189,64 @@ test('[SEC-PIN-AC03] [SEC-PIN-AC05] real terminal keeps one origin and one emplo
   expect((await api('POST', legacyPath, owner.token, { pin: '0012', confirmation: '0012' })).body)
     .toEqual({ ok: true, credentialVersion: 2 });
   expect((await confirmLegacy('0012')).body).toEqual({ ok: true, operationId: legacyOperation });
+
+  const pending = await prepare(device);
+  const request = (id: string, token = device.token) => api('POST', '/terminal/operations/confirm', token,
+    { operationId: id, employeeId, pin: '0042' });
+  const denied = { ok: false, reason: 'denied' };
+  const otherDevice = await terminal(owner.id);
+  expect((await request(pending, otherDevice.token)).body).toEqual(denied);
+  const secondToken = await login(device.email);
+  const { session_id: secondSession } = JSON.parse(Buffer.from(secondToken.split('.')[1], 'base64url').toString('utf8'));
+  expect(secondSession).not.toBe(device.sessionId);
+  await sql('insert into jg_private.terminal_sessions (session_id, terminal_id, auth_user_id) values ($1, $2, $3)',
+    [secondSession, device.id, device.userId]);
+  expect((await request(pending, secondToken)).body).toEqual(denied);
+  const audit = (id: string) => sql('select event_type, details from public.audit_events where operation_id = $1 order by event_type', [id]);
+
+  // Fail the final audit insert for this operation only, after the earlier transactional writes.
+  const constraint = 'confirm_test_' + pending.replaceAll('-', '');
+  await sql(`alter table public.audit_events add constraint ${constraint}
+    check (operation_id <> '${pending}' or event_type <> 'reference_command_executed') not valid`);
+  try {
+    const response = await request(pending);
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ ok: false, reason: 'unavailable' });
+    expect(await audit(pending)).toEqual([]);
+    expect(await sql('select id from jg_private.operation_authorizations where operation_id = $1', [pending])).toEqual([]);
+    expect(await sql('select state, result from public.operation_requests where id = $1', [pending]))
+      .toEqual([{ state: 'prepared', result: null }]);
+  } finally {
+    await sql(`alter table public.audit_events drop constraint ${constraint}`);
+  }
+
+  const contested = await prepare(device);
+  const responses = await Promise.all([request(contested), request(contested)]);
+  expect(responses.map(response => response.status)).toEqual([200, 200]);
+  expect(responses.map(response => response.body)).toEqual(expect.arrayContaining([{ ok: true, operationId: contested }, denied]));
+  expect((await request(contested)).body).toEqual(denied);
+  expect(await audit(contested)).toEqual([
+    { event_type: 'command_authorization_consumed', details: { credential_version: 2, required_role: 'operator' } },
+    { event_type: 'reference_command_executed', details: { synthetic: true, stock_effect: false } },
+  ]);
+  expect(await sql('select used_at is not null as used from jg_private.operation_authorizations where operation_id = $1', [contested]))
+    .toEqual([{ used: true }]);
+  const revoked = await prepare(device);
+  const [{ command_hash: hash }] = await sql('select command_hash from public.operation_requests where id = $1', [revoked]);
+  const execute = (version: number, commandHash: string, credentialVersion: number) =>
+    sql("select public.jg_execute_reference_check($1,$2,$3,$4,$5,$6,$7,'operator',$8)",
+      [revoked, version, commandHash, device.id, device.sessionId, employeeId, credentialVersion, randomUUID()]);
+  const rejection = { code: 'PT403' };
+  await expect(execute(1, hash, 1)).rejects.toMatchObject(rejection);
+  await expect(execute(2, hash, 2)).rejects.toMatchObject(rejection);
+  await expect(execute(1, '0'.repeat(64), 2)).rejects.toMatchObject(rejection);
+  await sql("delete from public.employee_roles where employee_id = $1 and role = 'operator'", [employeeId]);
+  await expect(execute(1, hash, 2)).rejects.toMatchObject(rejection);
+  await sql("insert into public.employee_roles (employee_id, role) values ($1, 'operator')", [employeeId]);
+  await sql('update jg_private.terminal_sessions set revoked_at = now() where session_id = $1', [device.sessionId]);
+  await expect(execute(1, hash, 2)).rejects.toMatchObject(rejection);
+  expect((await request(revoked)).body).toEqual(denied);
+  expect(await sql('select state from public.operation_requests where id = $1', [revoked])).toEqual([{ state: 'prepared' }]);
 });
 
 test('[SEC-PIN-AC05] failed credential write preserves ticket, concurrent replay saves once and revokes old authorization', async () => {

@@ -82,5 +82,17 @@ O catálogo do Módulo 1 (OQ-21) contém apenas `jg_reference_check`, com nome *
 
 POST /terminal/operations/confirm {operationId,employeeId,pin} → {ok:true,operationId} ou {ok:false,reason:'denied'|'unavailable'}; preservar resposta neutra e RPC transacional, revalidar papel, credencial, sessão, hash, versão e estado prepared. Testar PIN 4 dígitos, revogação, concorrência, replay, falha de DB e ausência de logs sensíveis. Não repetir escrita de resultado incerto.
 
+A confirmação mantém uma recusa única para PIN inválido, ausência de autorização,
+bloqueio de tentativas, terminal ou sessão inválidos e operação incompatível ou
+já confirmada. Uma disputa concorrente pela mesma operação também resulta em
+`denied` para a chamada que perdeu. Falhas de infraestrutura ou de resultado
+incerto retornam `unavailable`. O servidor executa a RPC de confirmação uma só
+vez por chamada. Uma resposta `unavailable` não comprova que a transação falhou.
+
+A RPC confere o hash e a versão do comando preparado e bloqueia os registros
+da operação, do funcionário, da credencial, do papel e do terminal/sessão
+durante a execução. Consumo da autorização, resultado e auditoria são gravados
+na mesma transação. As respostas HTTP 200 usam `Cache-Control: no-store`.
+
 ## Evidências e limites
 RPCs existentes: jg_activate_terminal, jg_admin_create_terminal_enrollment, jg_employee_picker, jg_prepare_operation, jg_admin_revoke_terminal_session, jg_admit_pin_attempt, jg_record_pin_failure, jg_execute_reference_check. A emissão de convites ocorre apenas no cadastro do terminal. Os testes de integração são condições de aceite, não resultados já obtidos. OQ-14 a OQ-17 de autenticação administrativa continuam sujeitos a verificação específica. Dispatch global permanece desabilitado até homologação do coordenador.

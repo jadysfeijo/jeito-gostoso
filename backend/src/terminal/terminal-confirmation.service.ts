@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { createHmac, pbkdf2 as pbkdf2Callback, randomUUID, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
@@ -38,7 +38,14 @@ export class TerminalConfirmationService {
       const attemptKey = process.env.ATTEMPT_HMAC_KEY;
       if (!url || !publicKey || !serviceKey || !pepper || !attemptKey) return { ok: false, reason: 'unavailable' };
       const auth = { persistSession: false, autoRefreshToken: false };
+      const sentPosts = new Set<string>();
       const privileged: SupabaseClient = createClient(url, serviceKey, { auth, global: { fetch: (input, init) => {
+        // Each RPC POST in this flow is issued once, even if the SDK retries a failed fetch.
+        if (init?.method === 'POST') {
+          const url = input instanceof Request ? input.url : String(input);
+          if (sentPosts.has(url)) throw new Error('Confirmation RPC already sent');
+          sentPosts.add(url);
+        }
         const headers = new Headers(init?.headers);
         if (serviceKey.startsWith('sb_') && headers.get('Authorization') === `Bearer ${serviceKey}`) headers.delete('Authorization');
         headers.set('apikey', serviceKey);
@@ -67,9 +74,11 @@ export class TerminalConfirmationService {
       const { data: roles, error: rolesError } = await privileged.from('employee_roles').select('role').eq('employee_id', employeeId);
       if (rolesError || !Array.isArray(roles)) return { ok: false, reason: 'unavailable' };
       const permitted = roles.some((r: { role: string }) => r.role === 'operator');
-      const matched = await verify(pin, pepper,
-        row?.pepper_version === 1 && typeof row?.encoded_hash === 'string' ? row.encoded_hash : DUMMY_HASH);
-      if (!matched || !permitted || !Number.isSafeInteger(Number(row?.credential_version)) || Number(row.credential_version) < 1) {
+      const credentialVersion = Number(row?.credential_version);
+      const hasCredential = row?.pepper_version === 1 && typeof row.encoded_hash === 'string' &&
+        Number.isSafeInteger(credentialVersion) && credentialVersion > 0;
+      const matched = await verify(pin, pepper, hasCredential ? row.encoded_hash : DUMMY_HASH);
+      if (!hasCredential || !matched || !permitted) {
         const failed = await privileged.rpc('jg_record_pin_failure', scopes);
         if (failed.error) return { ok: false, reason: 'unavailable' };
         return { ok: false, reason: 'denied' };
@@ -79,10 +88,13 @@ export class TerminalConfirmationService {
       const committed = await privileged.rpc('jg_execute_reference_check', {
         p_operation_id: operationId, p_operation_version: operation.version, p_command_hash: operation.command_hash,
         p_terminal_id: terminal.terminalId, p_session_id: terminal.sessionId, p_employee_id: employeeId,
-        p_credential_version: Number(row.credential_version), p_required_role: 'operator', p_correlation_id: randomUUID(),
+        p_credential_version: credentialVersion, p_required_role: 'operator', p_correlation_id: randomUUID(),
       });
+      if (committed.error?.code === 'PT403') return { ok: false, reason: 'denied' };
       if (committed.error || committed.data !== operationId) return { ok: false, reason: 'unavailable' };
       return { ok: true, operationId };
-    } catch { return { ok: false, reason: 'unavailable' }; }
+    } catch (error) {
+      return { ok: false, reason: error instanceof UnauthorizedException ? 'denied' : 'unavailable' };
+    }
   }
 }
