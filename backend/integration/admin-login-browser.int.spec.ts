@@ -244,7 +244,8 @@ browserTest('[A01-AC06] a signed-in non-admin sees access denied', async page =>
 
 browserTest('[A01-AC07] a real Nest 503 leaves the user on login with an unavailable alert', async page => {
   const { email } = await createAdministrator();
-  await page.goto(origin + '/login?unavailable');
+  const loginUrl = origin + '/login?unavailable=1';
+  await page.goto(loginUrl);
   await fillLogin(page, email);
   // Only the in-process Nest instance loses its public Auth URL. The CI API
   // and the browser's real Supabase connection remain configured.
@@ -263,7 +264,7 @@ browserTest('[A01-AC07] a real Nest 503 leaves the user on login with an unavail
     if (url !== undefined) process.env.SUPABASE_URL = url;
   }
   await check(page.getByTestId('auth.alert')).toHaveAttribute('data-kind', 'unavailable');
-  await check(page).toHaveURL(origin + '/login?unavailable');
+  await check(page).toHaveURL(loginUrl);
   await check(page.getByTestId('nav.painel')).toHaveCount(0);
 });
 
