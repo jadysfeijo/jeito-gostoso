@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, effect, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AdminAuth } from './admin-auth';
 import { fixtures } from './fixtures';
@@ -41,8 +41,14 @@ export class EmployeeDetail {
   private readonly auth = inject(AdminAuth);
 
   constructor() {
-    queueMicrotask(() => {
-      if (this.id() === 'novo') this.openNew();
+    effect(() => {
+      const employeeId = this.id();
+      this.created();
+      // Route inputs are assigned after construction. Wait for the first
+      // value, and also react when navigation reuses this component instance
+      // (for example, /novo -> /fixture-...).
+      if (!employeeId) return;
+      if (employeeId === 'novo') this.openNew();
       else void this.load();
     });
   }
