@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Headers, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, Headers, Param, Post, Query } from '@nestjs/common';
 import { AdminOperationsService } from './admin-operations.service';
 @Controller('admin/terminals')
 export class TerminalsController {
@@ -11,7 +11,9 @@ export class TerminalsController {
   detail(@Headers('authorization') token: string | undefined, @Param('id') id: string) {
     return this.operations.getTerminal(token, id);
   }
-  @Post() create(@Headers('authorization') token: string | undefined, @Body() body: { name?: unknown }): Promise<{ terminalId: string }> {
+  @Post()
+  @Header('Cache-Control', 'no-store')
+  create(@Headers('authorization') token: string | undefined, @Body() body: { name?: unknown }): Promise<{ terminalId: string; activationCode: string; expiresAt: string }> {
     return this.operations.createTerminal(token, body?.name);
   }
   @Delete(':id') revoke(@Headers('authorization') token: string | undefined, @Param('id') id: string): Promise<{ ok: true }> {

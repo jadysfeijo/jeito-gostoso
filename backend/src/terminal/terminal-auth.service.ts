@@ -1,31 +1,59 @@
-import { Injectable, UnauthorizedException, ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadRequestException, ConflictException, Injectable, ServiceUnavailableException, UnauthorizedException,
+} from '@nestjs/common';
 import { createClient } from '@supabase/supabase-js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-/** Terminal JWT is independent from the administrator JWT. */
+
 @Injectable()
 export class TerminalAuthService {
-  async authenticate(bearer: string | undefined): Promise<{ terminalId: string; sessionId: string }> {
+  private async verifyDevice(bearer: string | undefined) {
     if (!bearer || !/^Bearer [^\s]+$/.test(bearer)) throw new UnauthorizedException();
-    const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_ANON_KEY;
+    const token = bearer.slice(7);
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_ANON_KEY;
     if (!url || !key) throw new ServiceUnavailableException('Terminal authorization unavailable');
     const client = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: bearer } },
     });
-    const { data: identity, error: authError } = await client.auth.getUser(bearer.slice(7));
-    if (authError || !identity.user || identity.user.is_anonymous !== true) throw new UnauthorizedException();
-    const { data: terminalId, error } = await client.rpc('jg_terminal_id');
-    if (error || typeof terminalId !== 'string' || !UUID.test(terminalId)) throw new UnauthorizedException();
-    // Do not trust an unverified client-provided session id.
-    const tokenPart = bearer.slice(7).split('.')[1];
+    const { data: identity, error } = await client.auth.getUser(token);
+    if (error && (!error.status || error.status === 429 || error.status >= 500)) {
+      throw new ServiceUnavailableException('Terminal authorization unavailable');
+    }
+    if (error || identity.user?.is_anonymous !== true) throw new UnauthorizedException();
+
+    // Only read the session claim after Supabase verifies the JWT.
     let sessionId: unknown;
     try {
-      if (!tokenPart) throw new Error();
-      const claims = JSON.parse(Buffer.from(tokenPart, 'base64url').toString('utf8')) as Record<string, unknown>;
-      sessionId = claims.session_id;
+      sessionId = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8')).session_id;
     } catch { throw new UnauthorizedException(); }
     if (typeof sessionId !== 'string' || !UUID.test(sessionId)) throw new UnauthorizedException();
+    return { client, sessionId };
+  }
+
+  async authenticate(bearer: string | undefined): Promise<{ terminalId: string; sessionId: string }> {
+    const { client, sessionId } = await this.verifyDevice(bearer);
+    const { data: terminalId, error, status } = await client.rpc('jg_terminal_id');
+    if (status === 401 || status === 403) throw new UnauthorizedException();
+    if (error) throw new ServiceUnavailableException('Terminal authorization unavailable');
+    if (typeof terminalId !== 'string' || !UUID.test(terminalId)) throw new UnauthorizedException();
     return { terminalId, sessionId };
+  }
+
+  async activate(bearer: string | undefined, code: unknown): Promise<{ terminalId: string; name: string }> {
+    if (typeof code !== 'string' || code.length !== 64 || /[^0-9a-f]/i.test(code)) {
+      throw new BadRequestException('Invalid activation code');
+    }
+    const { client } = await this.verifyDevice(bearer);
+    const { data, error, status } = await client.rpc('jg_activate_terminal_with_name', { p_token: code.toLowerCase() });
+    if (status === 401 || status === 403) throw new UnauthorizedException();
+    if (error?.code === 'PT409' || error?.code === '23505') {
+      throw new ConflictException('Activation code unavailable');
+    }
+    if (error || typeof data?.terminalId !== 'string' || !UUID.test(data.terminalId) || typeof data.name !== 'string') {
+      throw new ServiceUnavailableException('Terminal activation unavailable');
+    }
+    return { terminalId: data.terminalId, name: data.name };
   }
 }
