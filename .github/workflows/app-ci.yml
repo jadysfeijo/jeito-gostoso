@@ -28,6 +28,16 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: UI tests (headless Chromium, per-criterion report)
+        shell: bash
+        run: |
+          # Commits from before the UI harness have no test:ui script; nothing to run there.
+          if ! node -e "process.exit(require('./package.json').scripts?.['test:ui'] ? 0 : 1)"; then echo "No UI test harness on this commit"; exit 0; fi
+          npx playwright install --with-deps chromium
+          npm run test:ui
+        env:
+          UI_HEAD_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.target_sha || github.event.pull_request.head.sha || github.sha }}
+          UI_RUN_ID: ${{ github.run_id }}
   backend:
     runs-on: ubuntu-latest
     defaults:
