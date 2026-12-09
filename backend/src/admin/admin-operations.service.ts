@@ -82,13 +82,22 @@ export class AdminOperationsService {
       p_status: status ?? null,
     });
     if (!Array.isArray(data)) throw new ServiceUnavailableException('Unexpected database result');
-    return { items: data.map((row: Partial<TerminalSummary> | null) => {
-      if (!row || typeof row.id !== 'string' || !UUID.test(row.id) ||
-          typeof row.name !== 'string' || !row.status || !TERMINAL_STATUSES.includes(row.status)) {
-        throw new ServiceUnavailableException('Unexpected database result');
-      }
-      return { id: row.id, name: row.name, status: row.status };
-    }) };
+    return { items: data.map(row => this.terminalSummary(row)) };
+  }
+  async getTerminal(token: string | undefined, id: string): Promise<TerminalSummary> {
+    await this.authorization.requireAdmin(token);
+    if (!UUID.test(id)) throw new BadRequestException('Invalid terminal id');
+    const data = await this.callAsCaller(token, 'jg_admin_get_terminal', { p_terminal_id: id });
+    if (data === null) throw new NotFoundException('Terminal not found');
+    return this.terminalSummary(data);
+  }
+  private terminalSummary(data: unknown): TerminalSummary {
+    const row = data as Partial<TerminalSummary> | null;
+    if (!row || typeof row.id !== 'string' || !UUID.test(row.id) ||
+        typeof row.name !== 'string' || !row.status || !TERMINAL_STATUSES.includes(row.status)) {
+      throw new ServiceUnavailableException('Unexpected database result');
+    }
+    return { id: row.id, name: row.name, status: row.status };
   }
   async createTerminal(token: string | undefined, name: unknown): Promise<{ terminalId: string }> {
     if (typeof name !== 'string' || !name.trim() || name.trim().length > 120) throw new BadRequestException('Invalid terminal name');
