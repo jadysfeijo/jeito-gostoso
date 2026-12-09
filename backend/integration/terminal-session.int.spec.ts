@@ -25,8 +25,7 @@ async function device() {
   return { ...user, token: await login(user.email) };
 }
 
-async function enroll(token: string) {
-  const name = `Terminal ${randomBytes(16).toString('hex')}`;
+async function enroll(token: string, name = `Terminal ${randomBytes(16).toString('hex')}`) {
   const response = await api('POST', adminPath, token, { name });
   expect(response.status).toBe(201);
   expect(response.headers.get('cache-control')).toBe('no-store');
@@ -135,6 +134,9 @@ test('[API-TERM-ACTIVATION-AC02] activation accepts the raw issued hex and rejec
   const { code } = terminal;
   const groups = code.match(/.{8}/g)!;
   for (const payload of [
+    [code],
+    { code },
+    code.slice(0, -1) + '\n',
     groups.join(' '),
     groups.join('-'),
     `https://example.invalid/activate?code=${code}`,
@@ -145,6 +147,8 @@ test('[API-TERM-ACTIVATION-AC02] activation accepts the raw issued hex and rejec
     expect(result.text).not.toContain(code);
   }
   expect((await api('GET', mePath, client.token)).status).toBe(401);
+  expect(await sql('select used_at from jg_private.terminal_enrollments where terminal_id = $1', [terminal.terminalId]))
+    .toEqual([{ used_at: null }]);
 
   const result = await api('POST', activatePath, client.token, { code });
   expect(result.status).toBe(200);
@@ -153,13 +157,17 @@ test('[API-TERM-ACTIVATION-AC02] activation accepts the raw issued hex and rejec
 
 test('[API-TERM-ACTIVATION-AC03] API marks issuance no-store and omits the code from subsequent reads and audit data', async () => {
   const owner = await admin();
-  const terminal = await enroll(owner.token);
+  const name = `Cache contract ${owner.id}`;
+  const issuance = await api('POST', adminPath, owner.token, { name });
+  expect(issuance.status).toBe(201);
+  expect(issuance.headers.get('cache-control')).toBe('no-store');
+  const { terminalId, activationCode } = issuance.body;
   const client = await device();
-  const detailPath = `${adminPath}/${terminal.terminalId}`;
-  const listPath = `${adminPath}?search=${encodeURIComponent(terminal.name)}`;
+  const detailPath = `${adminPath}/${terminalId}`;
+  const listPath = `${adminPath}?search=${encodeURIComponent(name)}`;
 
   async function expectMetadataOnly(status: string) {
-    const metadata = { id: terminal.terminalId, name: terminal.name, status };
+    const metadata = { id: terminalId, name, status };
     const detail = await api('GET', detailPath, owner.token);
     const list = await api('GET', listPath, owner.token);
     expect(detail.status).toBe(200);
@@ -169,14 +177,17 @@ test('[API-TERM-ACTIVATION-AC03] API marks issuance no-store and omits the code 
   }
 
   await expectMetadataOnly('awaiting_activation');
-  const redeemed = await api('POST', activatePath, client.token, { code: terminal.code });
+  const redeemed = await api('POST', activatePath, client.token, { code: activationCode });
   expect(redeemed.status).toBe(200);
-  expect(redeemed.text).not.toContain(terminal.code);
+  expect(redeemed.text).not.toContain(activationCode);
   await expectMetadataOnly('active');
+  const replay = await api('POST', activatePath, client.token, { code: activationCode });
+  expect(replay.status).toBe(409);
+  expect(replay.text).not.toContain(activationCode);
 
-  const audit = await sql('select event_type, details from public.audit_events where terminal_id = $1', [terminal.terminalId]);
+  const audit = await sql('select event_type, details from public.audit_events where terminal_id = $1', [terminalId]);
   expect(audit).toEqual(expect.arrayContaining([expect.objectContaining({ event_type: 'terminal_enrollment_created' })]));
-  expect(JSON.stringify(audit)).not.toContain(terminal.code);
+  expect(JSON.stringify(audit)).not.toContain(activationCode);
 });
 
 test('[API-TERM-ACTIVATION-AC04] creates concurrent terminals with distinct codes, each stored only as a hash for 15 minutes', async () => {
@@ -216,10 +227,22 @@ test('[API-TERM-ACTIVATION-AC04] denies direct RPCs and rejects concurrent inter
 
   expect((await api('DELETE', `${adminPath}/${terminal.terminalId}`, owner.token)).status).toBe(200);
   await expect(reissue()).rejects.toMatchObject({ code: 'PT409' });
-  const replacement = await api('POST', adminPath, owner.token, { name: terminal.name });
-  expect(replacement.status).toBe(201);
-  expect(replacement.body.terminalId).not.toBe(terminal.terminalId);
-  expect(replacement.body.activationCode).not.toBe(terminal.code);
+  const replacement = await enroll(owner.token, terminal.name);
+  expect(replacement.terminalId).not.toBe(terminal.terminalId);
+  expect(replacement.code).not.toBe(terminal.code);
+  const client = await device();
+  expect((await api('POST', activatePath, client.token, { code: terminal.code })).status).toBe(409);
+  expect((await api('POST', activatePath, client.token, { code: replacement.code })).status).toBe(200);
+
+  await expect(sql(`with caller as materialized (select set_config('request.jwt.claims', $1, true))
+    select public.jg_admin_create_terminal_enrollment($2, gen_random_uuid()) from caller`, [claims, replacement.terminalId]))
+    .rejects.toMatchObject({ code: 'PT409' });
+  const consumed = await sql('select token_hash, used_at from jg_private.terminal_enrollments where terminal_id = $1',
+    [replacement.terminalId]);
+  expect(consumed).toEqual([{
+    token_hash: createHash('sha256').update(replacement.code).digest('hex'),
+    used_at: expect.any(Date),
+  }]);
 });
 
 test('[API-TERM-ACTIVATION-AC04] rolls back terminal, invitation and audit when enrollment fails', async () => {
