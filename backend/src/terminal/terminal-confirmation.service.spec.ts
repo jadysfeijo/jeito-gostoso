@@ -1,3 +1,4 @@
+import { UnauthorizedException } from '@nestjs/common';
 import { pbkdf2Sync } from 'node:crypto';
 import { TerminalConfirmationService } from './terminal-confirmation.service';
 import { TerminalAuthService } from './terminal-auth.service';
@@ -97,6 +98,33 @@ describe('TerminalConfirmationService', () => {
     expect(auth.authenticate).not.toHaveBeenCalled();
     expect(client).not.toHaveBeenCalled();
   });
+  it('maps rejected terminal sessions to the neutral denial', async () => {
+    auth.authenticate.mockRejectedValue(new UnauthorizedException());
+    await expect(service.confirm('Bearer token', operationId, employeeId, '0123')).resolves.toEqual({ ok: false, reason: 'denied' });
+    expect(client).not.toHaveBeenCalled();
+  });
+
+  it('does not retry or log an uncertain domain write', async () => {
+    const rpc = mockPreparedOperation('0123');
+    const stdout = jest.spyOn(process.stdout, 'write').mockImplementation(() => true);
+    const stderr = jest.spyOn(process.stderr, 'write').mockImplementation(() => true);
+    try {
+      const implementation = rpc.getMockImplementation()!;
+      rpc.mockImplementation(async (name, args) => {
+        if (name === 'jg_execute_reference_check') throw new Error('sensitive upstream error');
+        return implementation(name, args);
+      });
+      await expect(service.confirm('Bearer token', operationId, employeeId, '0123'))
+        .resolves.toEqual({ ok: false, reason: 'unavailable' });
+      expect(rpc.mock.calls.filter(([name]) => name === 'jg_execute_reference_check')).toHaveLength(1);
+      expect(stdout).not.toHaveBeenCalled();
+      expect(stderr).not.toHaveBeenCalled();
+    } finally {
+      stdout.mockRestore();
+      stderr.mockRestore();
+    }
+  });
+
   it('fails closed when the terminal cannot authenticate', async () => {
     auth.authenticate.mockRejectedValue(new Error('denied'));
     await expect(service.confirm('Bearer token', operationId, employeeId, '0123')).resolves.toEqual({ ok: false, reason: 'unavailable' });

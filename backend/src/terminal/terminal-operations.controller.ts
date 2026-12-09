@@ -24,6 +24,8 @@ export class TerminalOperationsController {
   }
 
   @Post('confirm')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
   confirm(@Headers('authorization') bearer: string | undefined, @Body() body: { operationId?: unknown; employeeId?: unknown; pin?: unknown }) {
     return this.confirmation.confirm(bearer, body?.operationId, body?.employeeId, body?.pin);
   }
