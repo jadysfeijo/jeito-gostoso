@@ -4,7 +4,7 @@ O painel está em `/admin` e usa as listagens administrativas de funcionários e
 
 ## Cobertura automatizada
 
-Os testes de navegador em `backend/integration/dashboard.int.spec.ts` executam o Angular compilado em Chromium headless. Quando a variante necessária ainda não foi compilada, a preparação instala as dependências do frontend se o Angular CLI estiver ausente e compila a variante.
+Os testes em `frontend/tests/ui/dashboard.ui.spec.mjs` executam o Angular compilado com Playwright em Chromium headless. Em `frontend/`, execute `npm run build` e depois `npm run test:ui`. O App CI publica o resultado por critério no relatório `UI_REPORT`.
 
 | Critério | Verificação |
 | --- | --- |
@@ -14,11 +14,11 @@ Os testes de navegador em `backend/integration/dashboard.int.spec.ts` executam o
 | A02-AC05 | Contagens exibidas nos cards de funcionários e terminais. |
 | A02-AC06 | Primeiros passos no cenário vazio e pendências quando há cadastros. |
 | A02-AC07 / A02-AC08 | Gaveta em 390px, fechamento com Esc e alternância desktop entre 256px e 76px. |
-| A02-AC09 | Sessão emitida pelo Supabase local para usuário criado pelo teste, resposta HTTP 403, tela de acesso negado e ausência da barra lateral. |
-| A02-AC10 | O modal de sessão expirada permanece aberto após Esc e clique no fundo. |
+| A02-AC09 | Sessão de teste, resposta HTTP 403 simulada em `/admin/me`, tela de acesso negado e ausência da barra lateral. |
+| A02-AC10 | Uma resposta HTTP 401 ao carregar a lista abre o modal de sessão expirada, que permanece aberto após Esc e clique no fundo. |
 | A02-AC11 | O painel volta a exibir as contagens ao retornar do cenário vazio, passando pela lista de funcionários. |
 
-Os cenários de layout e conteúdo usam os fixtures da aplicação. O cenário de acesso usa a variante de produção e encaminha a requisição do navegador de `/admin/me` à API de integração.
+Os cenários de layout e conteúdo usam os fixtures da aplicação. Os cenários de acesso, sessão expirada e recuperação após HTTP 503 usam a variante de produção com respostas simuladas no navegador.
 
 ## Roteiro para validar com fixtures
 
