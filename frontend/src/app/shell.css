@@ -1,0 +1,65 @@
+.layout { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); height: 100dvh; }
+.layout[hidden], .popover[hidden] { display: none; }
+.layout.collapsed { grid-template-columns: var(--sidebar-rail-w) minmax(0, 1fr); }
+aside { background: var(--surface); border-inline-end: 1px solid var(--border); padding: var(--space-3); overflow: auto; }
+aside, .workspace, .drawer-content { display: flex; flex-direction: column; min-height: 0; }
+.brand { display: flex; align-items: center; gap: var(--space-2); text-decoration: none; padding: var(--space-2); }
+.symbol { flex: 0 0 36px; width: 36px; color: var(--primary); --brand-mark: var(--n0); }
+.avatar {
+  display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px;
+  border-radius: var(--r); background: var(--primary-soft); color: var(--primary); font-weight: 800;
+}
+.avatar { border-radius: 50%; }
+small { display: block; }
+nav { display: grid; gap: var(--space-1); }
+nav a { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border-radius: var(--r); text-decoration: none; }
+nav a:not([aria-disabled]):hover, nav a.active { background: var(--primary-soft); }
+nav a[aria-disabled], .group-label { color: var(--text-3); }
+.group-label { padding: var(--space-3) var(--space-2) var(--space-1); }
+.nav-icon { display: inline-grid; place-items: center; flex: 0 0 24px; font-size: 1.2rem; }
+footer { margin-top: auto; display: grid; gap: var(--space-1); }
+footer button { justify-content: start; gap: var(--space-2); }
+.collapsed aside :is(.link-label, .brand-label) { display: none; }
+header { display: flex; align-items: center; gap: var(--space-2); min-height: var(--header-h);
+  padding-inline: var(--space-6); background: var(--surface); border-bottom: 1px solid var(--border); }
+.breadcrumb { display: flex; align-items: center; flex-wrap: wrap; }
+.account { position: relative; margin-inline-start: auto; }
+.account-label { text-align: start; }
+.popover { position: absolute; z-index: 2; inset: 100% 0 auto auto; min-width: 210px; overflow-wrap: anywhere;
+  background: var(--surface); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--r); }
+.popover button { display: flex; margin-top: var(--space-2); }
+main { overflow: auto; flex: 1; padding: var(--space-6); }
+.content { container-type: inline-size; max-width: var(--content-max); margin-inline: auto; }
+.drawer-trigger, .mobile-brand { display: none; }
+dialog { border: 0; background: var(--surface); color: var(--text); }
+dialog::backdrop { background: rgb(0 0 0 / 48%); }
+.drawer { margin: 0; height: 100%; max-height: none; width: min(288px, 86vw); padding: 0; }
+.drawer-content { min-height: 100%; padding: var(--space-4); }
+.expired-dialog { width: min(440px, calc(100% - 32px)); border-radius: var(--r-lg); padding: var(--space-5); }
+.expired-dialog p { margin-block: var(--space-3); }
+.welcome { position: fixed; inset: auto 16px 16px auto; z-index: 1; }
+.offline { align-items: center; justify-content: space-between; }
+.offline p { margin: 0; }
+.standalone { max-width: 440px; margin: 12vh auto; padding: var(--space-5); text-align: center; }
+.standalone .symbol { margin-inline: auto; }
+@media (width < 1024px) {
+  .drawer-trigger { display: inline-flex; }
+  .layout { grid-template-columns: var(--sidebar-rail-w) minmax(0, 1fr); }
+  aside :is(.collapse, .link-label, .brand-label) { display: none; }
+}
+@media (width < 640px) {
+  .layout, .layout.collapsed { grid-template-columns: minmax(0, 1fr); }
+  aside, .breadcrumb, .account-label, .mobile-brand small { display: none; }
+  .mobile-brand { display: flex; padding: 0; }
+  header, main { padding-inline: var(--space-4); }
+  .expired-dialog { margin: auto 0 0; width: 100%; border-radius: var(--r-lg) var(--r-lg) 0 0; }
+}
+
+aside > .brand { border-bottom: 1px solid var(--border); margin-bottom: var(--space-3); }
+aside footer { border-top: 1px solid var(--border); padding-top: var(--space-2); }
+aside nav .badge { margin-inline-start: auto; }
+.session-spinner {
+  display: block; width: 24px; height: 24px; margin: var(--space-3) auto;
+  border: 2px solid var(--border); border-top-color: var(--primary); border-radius: 50%;
+  animation: spin .7s linear infinite;
+}

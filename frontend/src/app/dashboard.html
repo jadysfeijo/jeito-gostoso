@@ -1,0 +1,110 @@
+<h1>Painel</h1>
+<p class="intro">{{ greeting }}{{ firstName() ? ', ' + firstName() : '' }}. Gerencie quem acessa o sistema e os terminais do restaurante.</p>
+
+@switch (state()) {
+  @case ('loading') {
+    <div role="status" aria-busy="true" aria-label="Carregando painel">
+      <div class="cards shortcuts" aria-hidden="true">
+        <jg-card class="placeholder" /><jg-card class="placeholder" />
+      </div>
+      <div class="cards details" aria-hidden="true">
+        <jg-card class="placeholder" /><jg-card class="placeholder" />
+      </div>
+    </div>
+  }
+  @case ('error') {
+    <jg-card data-testid="state.load-error" role="alert">
+      <h2>Não foi possível carregar o painel</h2>
+      <button jg-button variant="sec" (click)="load(true)">Tentar de novo</button>
+    </jg-card>
+  }
+  @case ('denied') {
+    <p role="alert" data-testid="state.access-denied">Acesso não autorizado</p>
+  }
+  @case ('ready') {
+    @let counts = summary();
+    <div class="cards shortcuts">
+      <jg-card data-testid="dash.card-employees">
+        <h2 card-header>Funcionários</h2>
+        @if (employees().length) {
+          <p>Pessoas autorizadas a operar o sistema, com perfis e PIN.</p>
+          <jg-badge tone="ok">{{ counts.activeEmployees }} {{ counts.activeEmployees === 1 ? 'ativo' : 'ativos' }}</jg-badge>
+          @if (counts.inactiveEmployees) {
+            <jg-badge tone="off">{{ counts.inactiveEmployees }} {{ counts.inactiveEmployees === 1 ? 'inativo' : 'inativos' }}</jg-badge>
+          }
+        } @else {
+          <p>Nenhum funcionário cadastrado ainda.</p>
+        }
+        <div card-footer class="actions">
+          <a class="btn sec" routerLink="/admin/funcionarios">Ver funcionários →</a>
+          <a class="btn" [class]="employees().length ? 'ghost' : 'pri'" routerLink="/admin/funcionarios/novo">Novo funcionário</a>
+        </div>
+      </jg-card>
+      <jg-card data-testid="dash.card-terminals">
+        <h2 card-header>Terminais</h2>
+        @if (terminals().length) {
+          <p>Dispositivos compartilhados usados na cozinha e no estoque.</p>
+          <jg-badge tone="ok">{{ counts.activeTerminals }} {{ counts.activeTerminals === 1 ? 'ativo' : 'ativos' }}</jg-badge>
+          @if (counts.revokedTerminals) {
+            <jg-badge tone="err">{{ counts.revokedTerminals }} {{ counts.revokedTerminals === 1 ? 'revogado' : 'revogados' }}</jg-badge>
+          }
+        } @else {
+          <p>Nenhum terminal cadastrado ainda.</p>
+        }
+        <div card-footer class="actions">
+          <a class="btn sec" routerLink="/admin/terminais">Ver terminais →</a>
+          <a class="btn" [class]="terminals().length ? 'ghost' : 'pri'" routerLink="/admin/terminais/novo">Novo terminal</a>
+        </div>
+      </jg-card>
+    </div>
+    <div class="cards details">
+      @if (!employees().length && !terminals().length) {
+        <jg-card data-testid="dash.first-steps">
+          <h2 card-header>Primeiros passos</h2>
+          <ol>
+            <li>Cadastre um funcionário</li>
+            <li>Defina o perfil e configure o PIN</li>
+            <li>Cadastre e ative um terminal</li>
+          </ol>
+        </jg-card>
+      } @else {
+        <jg-card data-testid="dash.pending">
+          <div card-header class="heading">
+            <h2>Pendências de configuração</h2>
+            <jg-badge tone="warn" data-testid="dash.pending-total" [attr.data-value]="counts.pendingTotal">{{ counts.pendingTotal }} {{ counts.pendingTotal === 1 ? 'ocorrência' : 'ocorrências' }}</jg-badge>
+          </div>
+          <ul>
+            @for (item of pending(); track item.kind) {
+              <li class="pending-row" data-testid="dash.pending-item" [attr.data-kind]="item.kind" [attr.data-count]="item.count">
+                <jg-badge [tone]="item.kind === 'terminal-pending-activation' ? 'info' : 'warn'" [attr.aria-label]="item.count + (item.count === 1 ? ' ocorrência' : ' ocorrências')">{{ item.count }}</jg-badge>
+                <div><strong>{{ item.title }}</strong><div class="description">{{ item.description }}</div></div>
+                <a class="btn sec sm" [routerLink]="item.path" [queryParams]="item.query">{{ item.action }}</a>
+              </li>
+            } @empty {
+              <li>Nada pendente</li>
+            }
+          </ul>
+        </jg-card>
+      }
+      <jg-card data-testid="dash.terminal-status">
+        <div card-header class="heading">
+          <h2>Status dos terminais</h2>
+          <a class="btn ghost sm" routerLink="/admin/terminais">Gerenciar</a>
+        </div>
+        <ul>
+          @for (terminal of terminals(); track terminal.id) {
+            <li class="terminal-row">
+              <div>
+                <a [routerLink]="['/admin/terminais', terminal.id]">{{ terminal.name }}</a>
+                <code>{{ terminal.id }}</code>
+              </div>
+              <jg-badge [tone]="statuses[terminal.status].tone">{{ statuses[terminal.status].label }}</jg-badge>
+            </li>
+          } @empty {
+            <li>Nenhum terminal cadastrado ainda.</li>
+          }
+        </ul>
+      </jg-card>
+    </div>
+  }
+}
