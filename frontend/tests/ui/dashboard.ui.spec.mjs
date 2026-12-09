@@ -173,7 +173,22 @@ test('[A02-AC11] restores pending counts when navigating back from the empty das
 });
 
 test('[A02-AC11] recomputes every displayed dashboard count for a smaller dataset', async ({ page }) => {
-  await page.goto(admin + '?sim=reducedDashboard');
+  await mockAdminSession(page);
+  const employees = Array.from({ length: 9 }, (_, index) => ({
+    id: String(index + 1),
+    displayName: `Funcionário ${index + 1}`,
+    active: index < 8,
+    hasPin: index > 0,
+    roles: ['operator'],
+  }));
+  const terminals = [
+    { id: '1', name: 'Caixa 1', status: 'active' },
+    { id: '2', name: 'Caixa 2', status: 'active' },
+    { id: '3', name: 'Caixa 3', status: 'awaiting_activation' },
+  ];
+  await mockApi(page, '/admin/employees', 200, { items: employees });
+  await mockApi(page, '/admin/terminals', 200, { items: terminals });
+  await page.goto(APP + '/admin');
   await expect(page.getByTestId('dash.card-employees').locator('jg-badge')).toHaveText(['8 ativos', '1 inativo']);
   await expect(page.getByTestId('dash.card-terminals').locator('jg-badge')).toHaveText(['2 ativos']);
   const total = page.getByTestId('dash.pending-total');
