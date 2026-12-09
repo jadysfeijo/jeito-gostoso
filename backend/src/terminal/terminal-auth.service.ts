@@ -41,6 +41,22 @@ export class TerminalAuthService {
     return { terminalId, sessionId };
   }
 
+  async listEmployees(bearer: string | undefined) {
+    const { client } = await this.verifyDevice(bearer);
+    const { data, error, status } = await client.rpc('jg_employee_picker');
+    if (status === 401 || status === 403) throw new UnauthorizedException();
+    if (error || !Array.isArray(data)) throw new ServiceUnavailableException('Terminal employee list unavailable');
+
+    const items = data.map(item => {
+      if (typeof item?.id !== 'string' || !UUID.test(item.id) ||
+          typeof item.displayName !== 'string' || typeof item.hasPin !== 'boolean') {
+        throw new ServiceUnavailableException('Terminal employee list unavailable');
+      }
+      return { id: item.id, displayName: item.displayName, hasPin: item.hasPin };
+    });
+    return { items };
+  }
+
   async activate(bearer: string | undefined, code: unknown): Promise<{ terminalId: string; name: string }> {
     if (typeof code !== 'string' || code.length !== 64 || /[^0-9a-f]/i.test(code)) {
       throw new BadRequestException('Invalid activation code');
