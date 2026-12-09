@@ -70,11 +70,17 @@ A RPC `jg_employee_picker` valida a sessão vinculada ao terminal antes de consu
 
 ## API-TERM-OPERATIONS
 
-GET /terminal/operations → {items:[{type,name,description}]} e POST /terminal/operations/prepare {type,idempotencyKey} → {operationId}; somente jg_reference_check técnico, sem efeito de estoque, comando fixo servidor {kind:'reference_check',v:1}; restringir RPC direta também. Reuso idempotente apenas mesma sessão e comando; conflito 409; testar corrida, replay e sessão cruzada.
+O catálogo do Módulo 1 (OQ-21) contém apenas `jg_reference_check`, com nome **Verificação de referência** e descrição **Verificação técnica da autorização do terminal, sem alteração de estoque.**
+
+- `GET /terminal/operations` retorna `200` com `{items:[{type,name,description}]}`.
+- `POST /terminal/operations/prepare` recebe `{type,idempotencyKey}`, com chave UUID, e retorna `200` com `{operationId}`. A criação registra a operação em `prepared` para o terminal e a sessão autenticados e grava um evento `operation_prepared` na mesma transação. O servidor monta o comando fixo `{kind:'reference_check',v:1}`.
+- A chave é única por terminal. Repetições e chamadas concorrentes retornam o ID existente apenas se sessão, tipo e comando coincidirem. O replay preserva o estado atual e o evento de auditoria original. Divergências retornam `409`.
+- Ambos os endpoints exigem sessão ativa de terminal e enviam `Cache-Control: no-store`. Sessão inválida ou revogada recebe `401`. Tipo ou chave inválidos no preparo recebem `400`. Indisponibilidade do Auth ou do banco recebe `503`.
+- A RPC `jg_prepare_operation` valida o vínculo ativo do JWT com o terminal, a sessão e o comando exato. A proteção está em `backend/sql/terminal-operations.sql`, para aplicação após o baseline do Módulo 1.
 
 ## SEC-TERM-CONFIRM
 
 POST /terminal/operations/confirm {operationId,employeeId,pin} → {ok:true,operationId} ou {ok:false,reason:'denied'|'unavailable'}; preservar resposta neutra e RPC transacional, revalidar papel, credencial, sessão, hash, versão e estado prepared. Testar PIN 4 dígitos, revogação, concorrência, replay, falha de DB e ausência de logs sensíveis. Não repetir escrita de resultado incerto.
 
 ## Evidências e limites
-RPCs existentes: jg_activate_terminal, jg_admin_create_terminal_enrollment, jg_employee_picker, jg_prepare_operation, jg_admin_revoke_terminal_session, jg_admit_pin_attempt, jg_record_pin_failure, jg_execute_reference_check. A emissão de convites ocorre apenas no cadastro do terminal. O prepare aceita comandos genéricos e reuso sem checar sessão. Os testes de integração são condições de aceite, não resultados já obtidos. OQ-14 a OQ-17 de autenticação administrativa continuam sujeitos a verificação específica. Dispatch global permanece desabilitado até homologação do coordenador.
+RPCs existentes: jg_activate_terminal, jg_admin_create_terminal_enrollment, jg_employee_picker, jg_prepare_operation, jg_admin_revoke_terminal_session, jg_admit_pin_attempt, jg_record_pin_failure, jg_execute_reference_check. A emissão de convites ocorre apenas no cadastro do terminal. Os testes de integração são condições de aceite, não resultados já obtidos. OQ-14 a OQ-17 de autenticação administrativa continuam sujeitos a verificação específica. Dispatch global permanece desabilitado até homologação do coordenador.
