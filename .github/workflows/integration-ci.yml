@@ -13,8 +13,10 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: integration-ci-${{ inputs.target_sha || github.event.pull_request.head.sha || github.sha }}
-  cancel-in-progress: true
+  # Per event: a dispatched run and the PR's own run for the same SHA must not cancel each other
+  # (a cancelled required check leaves the PR "unstable" and blocks the merge).
+  group: integration-ci-${{ github.event_name }}-${{ inputs.target_sha || github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
 jobs:
   integration:
     name: Integration tests (local Supabase)
