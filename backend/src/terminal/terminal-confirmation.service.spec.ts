@@ -23,7 +23,7 @@ describe('TerminalConfirmationService', () => {
     auth.authenticate.mockResolvedValue({ terminalId, sessionId });
   });
   afterAll(() => { process.env = saved; });
-  function mockPreparedOperation(storedPin: string, admitted = true) {
+  function mockPreparedOperation(storedPin: string, admitted = true, operationTerminal = terminalId) {
     const salt = Buffer.alloc(16, 1);
     const hash = pbkdf2Sync(storedPin + 'pepper-test', salt, 600000, 32, 'sha256');
     const rpc = jest.fn(async (name: string, _params: unknown) => {
@@ -40,7 +40,7 @@ describe('TerminalConfirmationService', () => {
     });
     const operation = {
       id: operationId, operation_type: 'jg_reference_check', command: { kind: 'reference_check', v: 1 },
-      command_hash: 'a'.repeat(64), version: 1, terminal_id: terminalId, session_id: sessionId, state: 'prepared',
+      command_hash: 'a'.repeat(64), version: 1, terminal_id: operationTerminal, session_id: sessionId, state: 'prepared',
     };
     client.mockReturnValue({
       rpc,
@@ -91,6 +91,20 @@ describe('TerminalConfirmationService', () => {
     expect(second.p_terminal_hash).toBe(first.p_terminal_hash);
     expect(second.p_origin_hash).toBe(first.p_origin_hash);
     expect(third).toEqual(second);
+  });
+
+  it('keeps the origin bucket per terminal so one terminal cannot lock out the others', async () => {
+    const otherTerminal = '00000000-0000-4000-8000-000000000009';
+    const rpc = mockPreparedOperation('0123', false);
+    await service.confirm('Bearer token', operationId, employeeId, '0123');
+    auth.authenticate.mockResolvedValue({ terminalId: otherTerminal, sessionId });
+    const other = mockPreparedOperation('0123', false, otherTerminal);
+    await service.confirm('Bearer token', operationId, employeeId, '0123');
+    const first = rpc.mock.calls[0][1] as Record<string, string>;
+    const second = other.mock.calls[0][1] as Record<string, string>;
+    expect(second.p_employee_hash).toBe(first.p_employee_hash);
+    expect(second.p_terminal_hash).not.toBe(first.p_terminal_hash);
+    expect(second.p_origin_hash).not.toBe(first.p_origin_hash);
   });
 
   it('rejects malformed IDs before touching auth or the database', async () => {
