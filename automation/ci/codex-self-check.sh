@@ -25,8 +25,12 @@ if [ "$ui_task" = 1 ] || grep -q '^frontend/' <<<"$changed"; then
     step frontend "frontend UI tests (Playwright, headless Chromium)" npm run test:ui -- --reporter=line
   fi
 fi
-if grep -q '^backend/' <<<"$changed"; then
+backend_task=0
+[[ "$task" =~ ^(API|SEC|DB|LIB)- ]] && backend_task=1
+if [ "$backend_task" = 1 ] || grep -q '^backend/' <<<"$changed"; then
   step backend "backend typecheck" npm run typecheck
   step backend "backend unit tests" npm test
+  # Real database/HTTP behaviour (RLS, SQL functions, PIN flow): the script sanitizes its own environment.
+  if ! bash automation/ci/codex-integration-check.sh; then fail=1; fi
 fi
 exit "$fail"
