@@ -43,3 +43,39 @@ desativação são feitas por `PATCH /:id` com `{ "active": true|false }`.
 Uma tentativa de reutilizar `Idempotency-Key` com outra operação ou payload
 retorna `409`. Registros desativados permanecem na base e podem ser
 reativados, desde que não exista outro registro ativo com o mesmo nome.
+
+## Produtos
+
+As rotas de produto têm o mesmo requisito de administrador, respostas de erro e
+`Cache-Control: no-store` descritos acima. Os nomes têm no máximo 160
+caracteres; `baseUnit` é `g|ml|un`, `controlMode` é `bulk|package`,
+`storageType` é `dry|refrigerated|frozen`, `categoryId` é um UUID ou `null` e
+`minStock` é um inteiro não negativo ou `null`. A API usa camelCase no JSON.
+
+| Método | Rota | Resposta |
+|---|---|---|
+| GET | `/admin/catalog/products` | `200 {"items":[ProductSummary]}` |
+| GET | `/admin/catalog/products/:id` | `200 ProductDetail` |
+| POST | `/admin/catalog/products` | `201 {"id","entity":"product"}` |
+| PATCH | `/admin/catalog/products/:id` | `200 {"id","entity":"product"[,"active"]}` |
+
+`GET /products` aceita `search`, `categoryId`, `controlMode`, `storageType` e
+`active=true|false`. Sem `active`, ativos e inativos são retornados. O filtro
+`belowMinimum` é reservado para o Módulo 3 e, nesta versão, retorna `400` em
+vez de inventar um saldo: o estoque ainda não faz parte do modelo do Módulo 2.
+
+`ProductSummary` contém `id`, `name`, `categoryId`, `categoryName`, `baseUnit`,
+`controlMode`, `storageType`, `minStock` e `active`. O detalhe contém os mesmos
+campos e `presentations`; cada apresentação inclui seus campos de conversão,
+`conversionLockedAt`, `brandName`, `active` e `codes` com `id`, `code`,
+`symbology` e `active`.
+
+`POST` recebe `name`, `categoryId`, `baseUnit`, `controlMode`, `storageType` e
+`minStock` (categoria e estoque mínimo podem ser nulos). `PATCH` aceita um ou
+mais desses campos; `{ "active": true|false }` é a operação exclusiva de
+reativação/desativação. `Idempotency-Key` e `X-Correlation-Id` seguem as regras
+comuns. Produto não é apagado.
+
+Depois que qualquer apresentação do produto tiver `conversionLockedAt`, uma
+alteração de `baseUnit` ou `controlMode` retorna `409`; os demais campos do
+produto continuam editáveis.
