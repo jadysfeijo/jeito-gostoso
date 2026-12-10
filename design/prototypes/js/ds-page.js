@@ -111,6 +111,17 @@ C.innerHTML=`
  <div class="note"><b>Demonstração.</b> Escolha um funcionário e digite <span class="mono">1234</span> para ver o sucesso; qualquer outro PIN mostra o erro. Depois de um erro o PIN é apagado e o sistema não tenta de novo sozinho, como pede o T03. Funcionários sem PIN aparecem bloqueados. O PIN tem exatamente 4 dígitos (decisão de produto de 06/12).</div>
 </section>`;
 document.getElementById('dsMain').append(...C.children);
+/* Leitor de código (Módulo 2) */
+{const sec=document.createElement('section');sec.className='sec';sec.id='s-code';
+ const ex=[['Vazio','dsCr1','',null],['EAN-13 conferido','dsCr2',FIXTURES.demo.catalog.newValidCode,{kind:'ok',text:'EAN-13 · dígito verificador conferido.'}],['Dígito verificador inválido','dsCr3',FIXTURES.demo.catalog.invalidCheckDigitCode,{kind:'digit',text:'Dígito verificador inválido. Leia de novo ou confira a digitação.'}],['Tipo Outro','dsCr4',FIXTURES.demo.catalog.otherCode,{kind:'other',text:'Tipo Outro: o código é aceito como foi lido, sem conferência.'}]];
+ sec.innerHTML=`<h2>Leitor de código</h2><p class="lead">Um campo só para as três formas de entrada: leitor USB (que digita rápido e termina com Enter), câmera e digitação. O sistema não registra qual foi usada. O tipo é detectado pelo formato e pode ser trocado; o dígito verificador só é conferido em EAN-8, EAN-13, UPC-A e GTIN-14. Reutilizado em A10, T04, T05 e nos Módulos 3 a 7.</p>
+ <div class="panel"><div class="crcap">Experimente: leia ou digite um código e tecle Enter</div><div style="max-width:560px" id="crLive">${codeReaderHTML({id:'dsCrL'})}</div></div>
+ <div class="crgrid">${ex.map(([t,id,v,m])=>`<div class="panel"><div class="crcap">${t}</div>${codeReaderHTML({id,value:v,sym:id==='dsCr4'?'other':undefined,msg:m})}</div>`).join('')}</div>
+ <div class="note"><b>Regras.</b> Tipos: EAN-8 (8 números), UPC-A (12), EAN-13 (13), GTIN-14 (14) e Outro (qualquer sequência). Enter envia. A câmera abre um visor e preenche o campo ao ler. Erros ficam abaixo do campo, com ícone e texto. No terminal, o mesmo componente usa alvos de 64 px.</div>`;
+ document.getElementById('s-sel').before(sec);
+ const live=document.getElementById('crLive');
+ const run=()=>{const v=live.querySelector('#dsCrL').value,s=live.querySelector('#dsCrLT').value,r=evalCode(v,s);live.innerHTML=codeReaderHTML({id:'dsCrL',value:v,sym:s,msg:{kind:r.kind,text:r.msg}});bind();live.querySelector('#dsCrL').focus()};
+ const bind=()=>bindCodeReader(live,'dsCrL',{onSubmit:run});bind();}
 hydrate(document);
 
 /* demos: botões/form */

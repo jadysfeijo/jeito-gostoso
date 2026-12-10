@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-version="0.15.0">
+<html lang="pt-BR" data-version="0.21.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,11 +15,12 @@
 <link rel="stylesheet" href="styles/terminal.css">
 <link rel="stylesheet" href="styles/auth.css">
 <link rel="stylesheet" href="styles/terminal-app.css">
+<link rel="stylesheet" href="styles/catalog.css">
 </head>
 <body>
 <!-- ============ BARRA DO PROTÓTIPO (fora do produto) ============ -->
 <header class="pbar" aria-label="Controles do protótipo">
-  <span class="tag"><b>Jeito Gostoso</b> · Protótipo de design · v0.15.0</span>
+  <span class="tag"><b>Jeito Gostoso</b> · Protótipo de design · v0.21.0</span>
   <div class="seg" role="group" aria-label="Seção">
     <button type="button" data-view="ds" aria-pressed="true"><i data-i="palette" data-s="16"></i>Design System</button>
     <button type="button" data-view="app" aria-pressed="false"><i data-i="layout" data-s="16"></i>App administrativo</button>
@@ -79,6 +80,7 @@
     <b style="margin-top:12px">Components</b>
     <button type="button" data-go="s-btn">Botões</button>
     <button type="button" data-go="s-form">Campos</button>
+    <button type="button" data-go="s-code">Leitor de código</button>
     <button type="button" data-go="s-sel">Seleção</button>
     <button type="button" data-go="s-badge">Badges</button>
     <button type="button" data-go="s-card">Cards</button>
@@ -206,6 +208,7 @@
 <script src="js/icons.js"></script>
 <script src="js/brand.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/code-reader.js"></script>
 <script src="js/ds-page.js"></script>
 <script src="js/app-core.js"></script>
 <script src="js/screen-dashboard.js"></script>
@@ -213,6 +216,8 @@
 <script src="vendor/qrcode-generator.js"></script>
 <script src="js/screen-terminals.js"></script>
 <script src="js/screen-auth.js"></script>
+<script src="js/screen-products.js"></script>
+<script src="js/screen-catalog-refs.js"></script>
 <script src="js/app-render.js"></script>
 <script src="js/terminal-core.js"></script>
 <script src="js/screen-t02.js"></script>

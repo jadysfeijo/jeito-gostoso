@@ -76,3 +76,12 @@ Os filtros vindos do painel (A02-AC04) devem chegar por query params, para o lin
 - **Terminal (T03):** PIN só em memória (sinal ou campo do componente), nunca em `FormControl` persistido, storage, log ou URL; apagado no envio, no cancelamento e ao sair. Um toque em Confirmar = uma requisição; sem retry automático (nem por interceptor HTTP). A tela trata só `ok`, `denied`, `unavailable` e erro de rede.
 - **Terminal (T02):** lista vinda da sessão do terminal (OQ-20), com só `id`, nome e “tem PIN”; a seleção vive em memória e é descartada ao concluir ou cancelar a operação.
 - **Textos:** copie os textos das specs literalmente. Eles fazem parte dos critérios de aceite.
+
+## Módulo 2 · Catálogo (A09–A11, em revisão)
+
+- **Regras:** `docs/modules/module2-catalog-decisions.md` (M2-R01…R13). Não inventar regra fora dali; dúvidas viram `OQ-M2-xx`.
+- **Inteiros sempre:** quantidades na unidade-base, sem arredondar (`LIB-UNITS`). Os campos aceitam só dígitos e recusam vírgula e ponto.
+- **Leitor de código:** componente único (`jg-code-reader`) para leitor USB, câmera e digitação; Enter envia; detecção de tipo e dígito verificador GS1 no cliente só para orientar; a unicidade (M2-R07) é do servidor, que deve devolver o produto e a apresentação donos do código para a mensagem de duplicado.
+- **Conversão travada:** usar `conversion_locked_at` vindo da API para desabilitar campos; nunca inferir no cliente.
+- **Rotas sugeridas:** `/admin/produtos`, `/admin/produtos/novo`, `/admin/produtos/:id`, `/admin/produtos/:id/editar`, `/admin/produtos/categorias-e-marcas`.
+- **Nada é apagado:** só existem ações de desativar (e reativar em A11).

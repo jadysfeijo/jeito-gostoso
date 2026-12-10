@@ -1,9 +1,9 @@
 ---
 id: DS-COMPONENTS
 name: Componentes reutilizáveis
-version: 1.1.1
+version: 1.2.0
 status: approved
-approved_at: 2026-12-04
+approved_at: 2026-12-09
 ---
 
 # Componentes
@@ -98,6 +98,25 @@ O estado nunca depende só da cor: há sempre texto e ícone ou ponto.
 ## Navegação (shell) → `jg-shell`, `jg-sidebar`, `jg-topbar`
 
 Detalhes em `specifications/A02-painel.md` e `design-system/responsive.md`.
+
+## Leitor de código (`.creader`) → `jg-code-reader` · aprovado (1.2.0, 09/12/2026)
+
+Componente novo do Módulo 2 (M2-R08), reutilizado em A10, T04, T05 e nos Módulos 3 a 7. Código de referência: `prototypes/js/code-reader.js`; demonstração na página do Design System, seção “Leitor de código”.
+
+| Parte | Detalhe | testid |
+|---|---|---|
+| Campo | Ícone de código de barras, texto em mono 15px, placeholder “Leia ou digite o código”. `autocomplete`, `autocapitalize` e corretor desligados | `code-reader.input` |
+| Câmera | Botão dentro do campo (`aria-label` “Ler com a câmera”). Abre um visor; ao ler, preenche o campo e envia | `code-reader.camera`, `code-reader.camera-dialog` |
+| Tipo | Select ao lado (abaixo no mobile): EAN-8, EAN-13, UPC-A, GTIN-14, Outro. Vazio = EAN-13 | `code-reader.type` |
+| Mensagem | Abaixo do campo, com ícone e texto (`data-kind`) | `code-reader.message` |
+
+Comportamento:
+- **Três entradas, um campo:** o leitor USB funciona como teclado e termina com Enter; Enter envia. Câmera e digitação usam o mesmo campo. A forma de entrada não é registrada.
+- **Detecção de tipo:** só números com 8, 12, 13 ou 14 dígitos → EAN-8, UPC-A, EAN-13, GTIN-14; qualquer outra sequência → Outro. Se a pessoa escolher um tipo à mão, a detecção para até o campo ser recriado.
+- **Validação ao enviar:** dígito verificador (GS1, módulo 10) só para EAN-8, EAN-13, UPC-A e GTIN-14. Tamanho errado: “EAN-13 tem 13 números. Confira o código ou marque o tipo como Outro.” Dígito errado: “Dígito verificador inválido. Leia de novo ou confira a digitação.” Outro: aceito como lido.
+- `data-kind` da mensagem: `empty`, `length`, `digit`, `dup` (código já vinculado; a tela informa o dono), `fail` (falha de rede), `ok`, `other`.
+- Erro: borda vermelha (`aria-invalid`) e mensagem ligada por `aria-describedby`.
+- No terminal: mesmo comportamento, com alvos de 64px e tema escuro (a desenhar em T04).
 
 ---
 

@@ -2,6 +2,54 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.21.0] · 2026-12-10 · A10 1.1.0 e A11 1.0.1 aprovadas
+
+### Status
+- **A10 Produto 1.1.0** e **A11 Categorias e marcas 1.0.1** → **aprovadas** (10/12/2026). Sem `blockedBy`: OQ-M2-01 a OQ-M2-05 decididas.
+- F07 continua em revisão (fluxo).
+
+## [0.20.0] · 2026-12-10 · OQ-M2-05: troca de unidade com fator de conversão (em revisão)
+
+### Alterado
+- **A10 1.1.0** (em revisão): trocar a unidade-base sem estoque é direto; com estoque, pede fator inteiro, mostra a prévia (saldo, mínimo, conteúdos) e recusa frações. Estados `unit-conversion`, `unit-conversion-fraction`, `unit-change-free`; critério A10-AC21. Sem `blockedBy`.
+- Fixtures 1.8.0: `stockOnHand` fictício nos produtos (demonstração; o estoque é do Módulo 3).
+
+## [0.19.0] · 2026-12-10 · OQ-M2-03 e OQ-M2-04 revistas (em revisão)
+
+### Alterado
+- **A10 1.1.0** (em revisão): a descrição da apresentação volta (OQ-M2-04 revista); desativar apresentação não altera coletivas nem códigos já registrados (coletivas de unitária inativa aparecem em `pres.orphans`); reativação recusada se um código antigo já pertencer a outra apresentação ativa. `blockedBy`: só OQ-M2-05. Fixtures 1.7.0 com `description`.
+- **A11 1.0.1** (em revisão): confirmação de desativação diz que os cadastros existentes continuam como estão; sem `blockedBy`.
+- `open-questions.md`: OQ-M2-03 decidida; OQ-M2-04 revista.
+
+## [0.18.0] · 2026-12-09 · A10 1.1.0: decisões OQ-M2-01, 02, 03 (produto) e 04 (em revisão)
+
+### Alterado
+- **A10 1.1.0:** unidade-base editável (identificação travada), reativação de produto e apresentação, apresentação sem descrição com nome gerado (“Vale Bom · 200 g”, “Embalagem com 27”) e recusa de apresentação repetida. Nova pendência **OQ-M2-05** (efeitos da troca de unidade). `blockedBy` do A10: OQ-M2-03 e OQ-M2-05. Fixtures 1.6.0 sem `description`.
+- **A10 1.1.0** (em revisão): desativar o produto desativa em cascata as apresentações (unitárias e coletivas) e os códigos delas. A confirmação mostra as quantidades (`prod-detail.cascade`). Novo critério A10-AC17.
+- `open-questions.md`: decisão de produto registrada; OQ-M2-03 fica parcialmente decidida.
+
+## [0.17.0] · 2026-12-09 · Módulo 2 admin aprovado
+
+### Status
+- **A09 Produtos 1.0.0**, **A10 Produto 1.0.0**, **A11 Categorias e marcas 1.0.0**, **DS-COMPONENTS 1.2.0** (Leitor de código) e **A02 1.2.0** (menu Produtos) → **aprovados**.
+- `blockedBy`: A10 por OQ-M2-01 a OQ-M2-04; A11 por OQ-M2-03.
+- F07 continua em revisão (fluxo).
+
+## [0.16.0] · 2026-12-09 · Módulo 2: catálogo no admin (em revisão)
+
+### Adicionado
+- **A09 Produtos: listagem 1.0.0**, **A10 Produto: cadastro, detalhe, apresentações e códigos 1.0.0** e **A11 Categorias e marcas 1.0.0** (em revisão), seguindo `docs/modules/module2-catalog-decisions.md`.
+- Componente **Leitor de código** (DS-COMPONENTS 1.2.0, em revisão): leitor USB, câmera e digitação, tipo detectado e dígito verificador. Seção nova na página do Design System.
+- Catálogo fictício em `fixtures.json → catalog` (fixtures 1.5.0; códigos GS1 2xx de circulação restrita), ações `JG` do Módulo 2, testids `prod-list.*`, `prod-form.*`, `prod-detail.*`, `pres.*`, `code.*`, `code-reader.*`, `cat-refs.*`, fluxo F07 e pendências OQ-M2-01 a OQ-M2-04.
+- `planned`: T04 e T05 (segunda revisão do Módulo 2).
+
+### Alterado
+- **A02 1.2.0** (em revisão): “Produtos” sai de “Em breve” e entra no menu. As referências de A02–A08 e da página do Design System foram regeradas só por causa do menu lateral e da nova seção; essas telas não mudaram.
+- `manifest.schema.json`: `blockedBy` aceita ids `OQ-M2-xx`.
+
+### Inalterado
+- A01, A03–A08 e T01–T03 (aprovados).
+
 ## [0.15.0] · 2026-12-07 · T03 aprovada
 
 ### Status
