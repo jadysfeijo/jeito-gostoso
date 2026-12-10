@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Header, Headers, HttpCode, Post } from '@nestjs/common';
+import { Body, Controller, Get, Header, Headers, HttpCode, Post, Query } from '@nestjs/common';
 import { TerminalAuthService } from './terminal-auth.service';
 
 @Controller('terminal')
@@ -19,4 +19,16 @@ export class TerminalController {
   @Get('employees')
   @Header('Cache-Control', 'no-store')
   employees(@Headers('authorization') bearer?: string) { return this.auth.listEmployees(bearer); }
+
+  @Get('catalog/lookup')
+  @Header('Cache-Control', 'no-store')
+  catalogLookup(@Headers('authorization') bearer: string | undefined, @Query('code') code: unknown) {
+    return this.auth.catalogLookup(bearer, code);
+  }
+
+  @Get('catalog/search')
+  @Header('Cache-Control', 'no-store')
+  catalogSearch(@Headers('authorization') bearer: string | undefined, @Query('q') query: unknown) {
+    return this.auth.catalogSearch(bearer, query);
+  }
 }
