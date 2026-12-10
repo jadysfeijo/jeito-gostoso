@@ -20,7 +20,12 @@ BEGIN
   OR (p_operation_type = reference_type AND p_command IS DISTINCT FROM reference_command)
   OR (p_operation_type = catalog_type AND (
     p_command IS NULL OR jsonb_typeof(p_command) <> 'object' OR coalesce(p_command->>'kind', '') <> 'catalog_link_barcode'
-    OR coalesce(p_command->>'v', '') <> '1' OR jsonb_object_length(p_command) <> 5
+    OR coalesce(p_command->>'v', '') <> '1'
+    -- PostgreSQL has no jsonb_object_length(). Check both the required key
+    -- set and the absence of any other key instead, so the command remains a
+    -- closed, five-field contract.
+    OR NOT (p_command ?& ARRAY['kind', 'v', 'code', 'symbology', 'presentationId']::text[])
+    OR p_command ?| ARRAY['kind', 'v', 'code', 'symbology', 'presentationId']::text[]
     OR nullif(btrim(p_command->>'code'), '') IS NULL OR length(btrim(p_command->>'code')) > 200
     OR coalesce(p_command->>'symbology', '') NOT IN ('ean8','ean13','upca','gtin14','other')
     OR coalesce(p_command->>'presentationId', '') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'))
@@ -77,7 +82,8 @@ BEGIN
   OR o.version IS DISTINCT FROM p_operation_version OR o.command_hash IS DISTINCT FROM p_command_hash
   OR o.terminal_id IS DISTINCT FROM p_terminal_id OR o.session_id IS DISTINCT FROM p_session_id
   OR o.command->>'kind' <> 'catalog_link_barcode' OR o.command->>'v' <> '1'
-  OR jsonb_object_length(o.command) <> 5 THEN
+  OR NOT (o.command ?& ARRAY['kind', 'v', 'code', 'symbology', 'presentationId']::text[])
+  OR o.command ?| ARRAY['kind', 'v', 'code', 'symbology', 'presentationId']::text[] THEN
   RAISE SQLSTATE 'PT403' USING MESSAGE = 'Operation denied';
  END IF;
  c := o.command; code := btrim(c->>'code'); symbology := c->>'symbology';
