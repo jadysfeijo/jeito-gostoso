@@ -25,7 +25,7 @@ BEGIN
     -- set and the absence of any other key instead, so the command remains a
     -- closed, five-field contract.
     OR NOT (p_command ?& ARRAY['kind', 'v', 'code', 'symbology', 'presentationId']::text[])
-    OR p_command ?| ARRAY['kind', 'v', 'code', 'symbology', 'presentationId']::text[]
+    OR (p_command - ARRAY['kind', 'v', 'code', 'symbology', 'presentationId']::text[]) <> '{}'::jsonb
     OR nullif(btrim(p_command->>'code'), '') IS NULL OR length(btrim(p_command->>'code')) > 200
     OR coalesce(p_command->>'symbology', '') NOT IN ('ean8','ean13','upca','gtin14','other')
     OR coalesce(p_command->>'presentationId', '') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'))
@@ -83,7 +83,7 @@ BEGIN
   OR o.terminal_id IS DISTINCT FROM p_terminal_id OR o.session_id IS DISTINCT FROM p_session_id
   OR o.command->>'kind' <> 'catalog_link_barcode' OR o.command->>'v' <> '1'
   OR NOT (o.command ?& ARRAY['kind', 'v', 'code', 'symbology', 'presentationId']::text[])
-  OR o.command ?| ARRAY['kind', 'v', 'code', 'symbology', 'presentationId']::text[] THEN
+  OR (o.command - ARRAY['kind', 'v', 'code', 'symbology', 'presentationId']::text[]) <> '{}'::jsonb THEN
   RAISE SQLSTATE 'PT403' USING MESSAGE = 'Operation denied';
  END IF;
  c := o.command; code := btrim(c->>'code'); symbology := c->>'symbology';
