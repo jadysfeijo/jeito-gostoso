@@ -98,7 +98,8 @@
           <button jg-button type="button" variant="sec" (click)="retryConnection()">Tentar de novo</button>
         </div>
       }
-      <main><div class="content"><router-outlet /></div></main>
+      @if (navigating()) { <div class="nav-progress" role="progressbar" aria-label="Carregando" data-testid="shell.loading"></div> }
+      <main [attr.aria-busy]="navigating() ? 'true' : null"><div class="content"><router-outlet /></div></main>
     </div>
     @if (exitError()) { <p class="errmsg" role="alert">Não foi possível encerrar a sessão. Tente novamente.</p> }
     @if (auth.welcome(); as welcome) {

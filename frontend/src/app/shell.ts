@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, ElementRef, effect, inject, input, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { AdminAuth } from './admin-auth';
 import { Button } from './ui';
@@ -22,6 +22,9 @@ export class Shell {
   readonly offline = signal(!navigator.onLine);
   readonly menuOpen = signal(false);
   readonly router = inject(Router);
+  /** True while a navigation takes longer than a blink (guard check, lazy chunk); drives the top progress bar. */
+  readonly navigating = signal(false);
+  private navTimer?: ReturnType<typeof setTimeout>;
   readonly identity = computed(() => this.fixture()
     ? { name: 'Ana Ribeiro', email: 'ana@example.test' }
     : this.auth.identity());
@@ -52,6 +55,19 @@ export class Shell {
   private readonly signOutButton = viewChild<Button, ElementRef<HTMLButtonElement>>('signOut', { read: ElementRef });
 
   constructor() {
+    this.router.events.subscribe(event => {
+      if (event instanceof NavigationStart) {
+        clearTimeout(this.navTimer);
+        this.navTimer = setTimeout(() => this.navigating.set(true), 120);
+      } else if (event instanceof NavigationEnd || event instanceof NavigationCancel || event instanceof NavigationError) {
+        clearTimeout(this.navTimer);
+        this.navigating.set(false);
+      }
+      // A tab opened before a deploy asks for lazy chunks that no longer exist: load the page fresh instead of failing silently.
+      if (event instanceof NavigationError && /dynamically imported module|Loading chunk|Importing a module script failed|Failed to fetch/i.test(String(event.error?.message ?? event.error))) {
+        window.location.assign(event.url);
+      }
+    });
     effect(() => this.collapsed.set(this.fixture() && this.collapsedParam() === '1'));
     effect(() => this.expiredDialog()?.nativeElement.showModal());
     effect(onCleanup => {
