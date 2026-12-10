@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { AdminAuthorizationService } from '../auth/admin-authorization.service';
@@ -23,6 +23,7 @@ export interface TerminalSummary {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CATALOG_NAME_MAX = 120;
 @Injectable()
 export class AdminOperationsService {
   constructor(private readonly authorization: AdminAuthorizationService) {}
@@ -38,6 +39,101 @@ export class AdminOperationsService {
     const { data, error } = await client.rpc(fn, args);
     if (error) throw new ServiceUnavailableException('Database operation failed');
     return data;
+  }
+  private async callCatalogRpc(authorization: string | undefined, fn: string, args: Record<string, unknown>): Promise<any> {
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_ANON_KEY;
+    if (!url || !key) throw new ServiceUnavailableException('Supabase not configured');
+    const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: authorization! } } });
+    const { data, error } = await client.rpc(fn, args);
+    if (error) {
+      if (error.code === '23505') throw new ConflictException('Catalog name already exists');
+      if (error.code === '22023' || error.code === '23514' || error.code === '23503') throw new BadRequestException('Invalid catalog request');
+      if (error.code === 'P0002') throw new NotFoundException('Catalog item not found');
+      if (error.code === '42501') throw new ForbiddenException();
+      throw new ServiceUnavailableException('Database operation failed');
+    }
+    return data;
+  }
+
+  private catalogName(name: unknown): string {
+    if (typeof name !== 'string' || !name.trim() || name.trim().length > CATALOG_NAME_MAX) {
+      throw new BadRequestException('Invalid catalog name');
+    }
+    return name.trim();
+  }
+
+  private catalogUuid(id: string): string {
+    if (!UUID.test(id)) throw new BadRequestException('Invalid catalog id');
+    return id;
+  }
+
+  private mutationIds(idempotencyKey: unknown, correlationId: unknown): { p_idempotency_key: string; p_correlation_id: string } {
+    const key = idempotencyKey === undefined ? randomUUID() : idempotencyKey;
+    const correlation = correlationId === undefined ? randomUUID() : correlationId;
+    if (typeof key !== 'string' || !UUID.test(key) || typeof correlation !== 'string' || !UUID.test(correlation)) {
+      throw new BadRequestException('Invalid mutation identifiers');
+    }
+    return { p_idempotency_key: key, p_correlation_id: correlation };
+  }
+
+  private catalogBody(body: unknown, expected: 'name' | 'active'): { name?: string; active?: boolean } {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      throw new BadRequestException('Invalid catalog request');
+    }
+    const keys = Object.keys(body as object);
+    if (keys.length !== 1 || keys[0] !== expected) {
+      throw new BadRequestException('Invalid catalog request');
+    }
+    const value = (body as Record<string, unknown>)[expected];
+    if (expected === 'name') return { name: this.catalogName(value) };
+    if (typeof value !== 'boolean') throw new BadRequestException('Invalid active flag');
+    return { active: value };
+  }
+
+  async listCatalogReferences(token: string | undefined, kind: 'categories' | 'brands'): Promise<{ items: Array<{ id: string; name: string; active: boolean }> }> {
+    await this.authorization.requireAdmin(token);
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_ANON_KEY;
+    if (!url || !key) throw new ServiceUnavailableException('Supabase not configured');
+    const table = kind === 'categories' ? 'product_categories' : 'brands';
+    const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: token! } } });
+    const { data, error } = await client.from(table).select('id,name,active').order('name').order('id');
+    if (error || !Array.isArray(data)) throw new ServiceUnavailableException('Database operation failed');
+    return { items: data.map((row: any) => ({ id: row.id, name: row.name, active: row.active })) };
+  }
+
+  async createCatalogReference(token: string | undefined, kind: 'category' | 'brand', body: unknown, idempotencyKey?: unknown, correlationId?: unknown): Promise<{ id: string; entity: string }> {
+    await this.authorization.requireAdmin(token);
+    const { name } = this.catalogBody(body, 'name');
+    const ids = this.mutationIds(idempotencyKey, correlationId);
+    const fn = kind === 'category' ? 'jg_admin_create_category' : 'jg_admin_create_brand';
+    const data = await this.callCatalogRpc(token, fn, { p_name: name, ...ids });
+    if (!data || typeof data.id !== 'string' || data.entity !== kind) throw new ServiceUnavailableException('Unexpected database result');
+    return { id: data.id, entity: data.entity };
+  }
+
+  async updateCatalogReference(token: string | undefined, kind: 'category' | 'brand', id: string, body: { name?: unknown; active?: unknown }, idempotencyKey?: unknown, correlationId?: unknown): Promise<{ id: string; entity: string; active?: boolean }> {
+    await this.authorization.requireAdmin(token);
+    const catalogId = this.catalogUuid(id);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw new BadRequestException('Invalid catalog request');
+    const keys = Object.keys(body);
+    if (keys.length !== 1 || (keys[0] !== 'name' && keys[0] !== 'active')) {
+      throw new BadRequestException('Exactly one catalog field is required');
+    }
+    const ids = this.mutationIds(idempotencyKey, correlationId);
+    const prefix = kind === 'category' ? 'category' : 'brand';
+    const entityId = kind === 'category' ? { p_category_id: catalogId } : { p_brand_id: catalogId };
+    if (body.name !== undefined) {
+      const { name } = this.catalogBody(body, 'name');
+      const data = await this.callCatalogRpc(token, `jg_admin_edit_${prefix}`, { ...entityId, p_name: name, ...ids });
+      if (!data || data.id !== catalogId || data.entity !== kind) throw new ServiceUnavailableException('Unexpected database result');
+      return { id: data.id, entity: data.entity };
+    }
+    if (typeof body.active !== 'boolean') throw new BadRequestException('Invalid active flag');
+    const data = await this.callCatalogRpc(token, `jg_admin_set_${prefix}_active`, { ...entityId, p_active: body.active, ...ids });
+    if (!data || data.id !== catalogId || data.entity !== kind || typeof data.active !== 'boolean') throw new ServiceUnavailableException('Unexpected database result');
+    return { id: data.id, entity: data.entity, active: data.active };
   }
   async listEmployees(token: string | undefined): Promise<{ items: EmployeeSummary[] }> {
     const data = await this.call(token, 'jg_admin_list_employees', {});

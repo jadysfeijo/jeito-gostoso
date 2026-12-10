@@ -5,5 +5,6 @@ import { TerminalsController } from './terminals.controller';
 import { AdminPinController } from './admin-pin.controller';
 import { AdminPinService } from './admin-pin.service';
 import { AdminOperationsService } from './admin-operations.service';
-@Module({ imports: [AuthModule], controllers: [EmployeesController, TerminalsController, AdminPinController], providers: [AdminOperationsService, AdminPinService] })
+import { CatalogController } from './catalog.controller';
+@Module({ imports: [AuthModule], controllers: [EmployeesController, TerminalsController, AdminPinController, CatalogController], providers: [AdminOperationsService, AdminPinService] })
 export class AdminModule {}
