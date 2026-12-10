@@ -88,6 +88,24 @@ test('[QA-M1-E2E-AC01] real Supabase journey creates an operator and PIN, activa
   const prepare = async () => api('POST', `${terminalOperations}/prepare`, client.token, {
     type: 'jg_reference_check', idempotencyKey: randomUUID(),
   });
+
+  // Requests from another authenticated terminal must not consume this terminal's
+  // budget. The address is intentionally not trusted, so the server derives both
+  // fallback scopes from authenticated terminal identity.
+  const noisyTerminal = await enroll(owner.token, `E2E noisy terminal ${randomUUID()}`);
+  const noisyClient = await device();
+  expect((await api('POST', activateTerminal, noisyClient.token, { code: noisyTerminal.code })).status).toBe(200);
+  const noisyPrepared = await api('POST', `${terminalOperations}/prepare`, noisyClient.token, {
+    type: 'jg_reference_check', idempotencyKey: randomUUID(),
+  });
+  expect(noisyPrepared.status).toBe(200);
+  const unrelatedEmployeeId = randomUUID();
+  for (let attempt = 0; attempt < 9; attempt++) {
+    expect((await api('POST', `${terminalOperations}/confirm`, noisyClient.token, {
+      operationId: noisyPrepared.body.operationId, employeeId: unrelatedEmployeeId, pin: '9999',
+    })).body).toEqual({ ok: false, reason: 'denied' });
+  }
+
   const rejected = await prepare();
   expect(rejected.status).toBe(200);
   expect((await api('POST', `${terminalOperations}/confirm`, client.token, {
