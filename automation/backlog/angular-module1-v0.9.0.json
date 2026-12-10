@@ -1421,6 +1421,483 @@
         "Falhas, tentativas inválidas e concorrência não autorizam nem vazam PIN",
         "QA independente aprova evidências de segurança, funcionalidade e responsividade"
       ]
+    },
+    {
+      "id": "LIB-UNITS",
+      "type": "backend",
+      "title": "Biblioteca de unidades e conversão inteira",
+      "dependsOn": [
+        "QA-M1-E2E"
+      ],
+      "source": [
+        "docs/modules/module2-catalog-decisions.md",
+        "M2-R01",
+        "M2-R03",
+        "M2-R04"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "Funções puras: quantidade de coletiva → unidades → unidade-base, sempre inteiras (bigint/BigInt)",
+        "Recusa explícita (erro de domínio) para fração, zero, negativo e overflow; nunca arredonda",
+        "Testes com coletivas de 12, 27, 20 e 25 unidades (ex.: 27 × 200 g = 5400 g; 3 caixas × 27 = 81 un)",
+        "Unidade-base 'un' implica conteúdo unitário 1"
+      ]
+    },
+    {
+      "id": "DB-CAT-SCHEMA",
+      "type": "backend",
+      "title": "Tabelas do catálogo, restrições, RLS e auditoria",
+      "dependsOn": [
+        "QA-M1-E2E"
+      ],
+      "source": [
+        "docs/modules/module2-catalog-decisions.md",
+        "M2-R02",
+        "M2-R03",
+        "M2-R06",
+        "M2-R07",
+        "M2-R09",
+        "M2-R13"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "SQL versionado em backend/sql/catalog-001-schema.sql (aplicado pela integration-ci após as baselines); funções em arquivos catalog-0NN posteriores",
+        "Migração cria product_categories, brands, products, product_presentations e presentation_barcodes conforme o modelo do documento de decisões",
+        "Checks: kind unit sem campos de coletiva; kind pack com contained_presentation_id (unitária do mesmo produto) e contained_quantity ≥ 2",
+        "Unicidade parcial de code entre códigos ativos; unicidade de nomes ativos sem caixa/acentos",
+        "RLS habilitado; sem escrita direta por authenticated/anon; sem EXECUTE para anon",
+        "Testes de integração das restrições na CI"
+      ]
+    },
+    {
+      "id": "DB-CAT-RPC-ADMIN",
+      "type": "backend",
+      "title": "RPCs administrativas do catálogo",
+      "dependsOn": [
+        "DB-CAT-SCHEMA"
+      ],
+      "source": [
+        "docs/modules/module2-catalog-decisions.md",
+        "M2-R05",
+        "M2-R06",
+        "M2-R08",
+        "M2-R09",
+        "M2-R13",
+        "docs/contracts/module1-api-security.md"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "RPCs jg_admin_* para criar, editar e desativar/reativar categoria, marca, produto, apresentação e código; exigem jg_is_admin",
+        "Produtos e apresentações podem ser criados sem nenhum código de barras, em qualquer modo de controle",
+        "Edição de campos de conversão recusada quando conversion_locked_at não é nulo",
+        "Dígito verificador conferido para ean8/ean13/upca/gtin14; 'other' aceita qualquer sequência não vazia",
+        "Toda escrita registra audit_events com antes/depois e correlação; idempotência por chave",
+        "Testes: código duplicado, coletiva apontando outro produto, conversão bloqueada, concorrência na mesma chave"
+      ]
+    },
+    {
+      "id": "API-CAT-ADMIN-REFS",
+      "type": "backend",
+      "title": "API administrativa de categorias e marcas",
+      "dependsOn": [
+        "DB-CAT-RPC-ADMIN"
+      ],
+      "source": [
+        "docs/modules/module2-catalog-decisions.md"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "GET/POST/PATCH /admin/catalog/categories e /admin/catalog/brands, com ativação/desativação",
+        "JWT admin; 401/403/400/409 conforme regras comuns do Módulo 1; Cache-Control: no-store",
+        "Contrato documentado em docs/contracts/module2-catalog-api.md"
+      ]
+    },
+    {
+      "id": "API-CAT-ADMIN-PRODUCTS",
+      "type": "backend",
+      "title": "API administrativa de produtos",
+      "dependsOn": [
+        "DB-CAT-RPC-ADMIN",
+        "LIB-UNITS"
+      ],
+      "source": [
+        "docs/modules/module2-catalog-decisions.md",
+        "M2-R10",
+        "M2-R11"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "GET /admin/catalog/products (busca, filtros por categoria, modo, armazenamento, ativo e abaixo-do-mínimo reservado para M3) e GET /admin/catalog/products/:id com apresentações e códigos",
+        "POST e PATCH com nome, categoria, unidade-base, modo, armazenamento, estoque mínimo; desativação/reativação",
+        "Unidade-base e modo de controle não editáveis após existir apresentação com conversion_locked_at",
+        "Contrato documentado em docs/contracts/module2-catalog-api.md"
+      ]
+    },
+    {
+      "id": "API-CAT-ADMIN-PRESENTATIONS",
+      "type": "backend",
+      "title": "API administrativa de apresentações e códigos de barras",
+      "dependsOn": [
+        "DB-CAT-RPC-ADMIN",
+        "LIB-UNITS"
+      ],
+      "source": [
+        "docs/modules/module2-catalog-decisions.md",
+        "M2-R03",
+        "M2-R04",
+        "M2-R06",
+        "M2-R07",
+        "M2-R08",
+        "M2-R09"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "Criar/editar/desativar apresentação unitária e coletiva, sem exigir código; resposta inclui hasBarcode e quantidade equivalente na unidade-base quando calculável",
+        "Vincular e desativar códigos; código já ativo em outra apresentação retorna 409 informando o produto/apresentação atual",
+        "GET /admin/catalog/barcodes/:code para conferência antes do vínculo",
+        "Contrato documentado em docs/contracts/module2-catalog-api.md"
+      ]
+    },
+    {
+      "id": "API-CAT-LOOKUP",
+      "type": "backend",
+      "title": "Consulta de catálogo pelo terminal (contrato base do Módulo 3)",
+      "dependsOn": [
+        "DB-CAT-SCHEMA",
+        "LIB-UNITS",
+        "API-TERM-SESSION"
+      ],
+      "source": [
+        "docs/modules/module2-catalog-decisions.md",
+        "M2-R04",
+        "M2-R05"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "GET /terminal/catalog/lookup?code= com sessão de terminal ativa → {status:'found', product:{id,name,baseUnit,controlMode,storageType}, presentation:{id,kind,description,brand,defaultContent,containedQuantity,baseQuantity}} ou {status:'not_found'}",
+        "Somente itens ativos; código desativado retorna not_found",
+        "GET /terminal/catalog/search?q= por nome de produto para seleção manual",
+        "Sem dados de auditoria ou de quem cadastrou; 401 sem sessão, 403 terminal revogado",
+        "Contrato estável e versionado em docs/contracts/module2-catalog-api.md, pois o Módulo 3 depende dele"
+      ]
+    },
+    {
+      "id": "SEC-OP-CATALOG-LINK",
+      "type": "backend",
+      "title": "Operação de terminal: vincular código novo a apresentação existente com PIN",
+      "dependsOn": [
+        "API-CAT-LOOKUP",
+        "DB-CAT-RPC-ADMIN",
+        "SEC-TERM-CONFIRM"
+      ],
+      "source": [
+        "docs/modules/module2-catalog-decisions.md",
+        "Permissões",
+        "OQ-21"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "Novo tipo em operation_requests (ex.: jg_catalog_link_barcode) preparado com {code, symbology, presentationId} e confirmado pelo fluxo de PIN do Módulo 1",
+        "Confirmação aceita somente funcionário ativo com papel stock_manager ou administrator; demais recebem a mesma recusa genérica (OQ-22)",
+        "Vínculo, auditoria (funcionário, terminal) e consumo da operação na mesma transação; replay e corrida não duplicam",
+        "Código vinculado a outra apresentação entre o preparo e a confirmação é recusado"
+      ]
+    },
+    {
+      "id": "ANG-SCANNER",
+      "type": "frontend",
+      "title": "Componente reutilizável de leitura de código (câmera e leitor USB)",
+      "dependsOn": [
+        "ANG-BASE"
+      ],
+      "source": [
+        "docs/modules/module2-design-brief.md",
+        "design/screens/T01/"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Lê EAN-8, EAN-13, UPC-A, GTIN-14 (ITF/Code128) e QR pela câmera, reaproveitando a abordagem da T01",
+        "Aceita leitor USB (entrada de teclado terminada em Enter) e digitação manual no mesmo campo",
+        "Emite o código lido; não decide regra de negócio",
+        "Estados de câmera conforme o design aprovado"
+      ],
+      "blockedBy": [
+        "DESIGN-T04"
+      ]
+    },
+    {
+      "id": "ANG-A09",
+      "type": "frontend",
+      "title": "Produtos — listagem",
+      "dependsOn": [
+        "ANG-A02",
+        "API-CAT-ADMIN-PRODUCTS"
+      ],
+      "source": [
+        "docs/modules/module2-design-brief.md",
+        "design/specifications/A09-*.md (a criar)",
+        "design/screens/A09/",
+        "design/design-system/"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite <id>-ACnn definidos na spec aprovada da tela"
+      ],
+      "screenId": "A09",
+      "designVersion": null,
+      "blockedBy": [
+        "DESIGN-A09"
+      ],
+      "qaTaskId": "QA-A09"
+    },
+    {
+      "id": "QA-A09",
+      "type": "qa",
+      "title": "QA funcional, visual e responsivo — A09",
+      "dependsOn": [
+        "ANG-A09"
+      ],
+      "source": [
+        "design/specifications/A09-*.md (a criar)",
+        "design/specifications/testids.md",
+        "design/specifications/fixtures.json"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Todos os <id>-ACnn da spec aprovada"
+      ],
+      "viewports": [
+        "desktop",
+        "mobile"
+      ],
+      "blockedBy": [
+        "DESIGN-A09"
+      ]
+    },
+    {
+      "id": "ANG-A10",
+      "type": "frontend",
+      "title": "Produto — cadastro e detalhe, apresentações e códigos",
+      "dependsOn": [
+        "ANG-A09",
+        "API-CAT-ADMIN-PRESENTATIONS",
+        "API-CAT-ADMIN-REFS"
+      ],
+      "source": [
+        "docs/modules/module2-design-brief.md",
+        "design/specifications/A10-*.md (a criar)",
+        "design/screens/A10/",
+        "design/design-system/"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite <id>-ACnn definidos na spec aprovada da tela"
+      ],
+      "screenId": "A10",
+      "designVersion": null,
+      "blockedBy": [
+        "DESIGN-A10"
+      ],
+      "qaTaskId": "QA-A10"
+    },
+    {
+      "id": "QA-A10",
+      "type": "qa",
+      "title": "QA funcional, visual e responsivo — A10",
+      "dependsOn": [
+        "ANG-A10"
+      ],
+      "source": [
+        "design/specifications/A10-*.md (a criar)",
+        "design/specifications/testids.md",
+        "design/specifications/fixtures.json"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Todos os <id>-ACnn da spec aprovada"
+      ],
+      "viewports": [
+        "desktop",
+        "mobile"
+      ],
+      "blockedBy": [
+        "DESIGN-A10"
+      ]
+    },
+    {
+      "id": "ANG-A11",
+      "type": "frontend",
+      "title": "Categorias e marcas",
+      "dependsOn": [
+        "ANG-A02",
+        "API-CAT-ADMIN-REFS"
+      ],
+      "source": [
+        "docs/modules/module2-design-brief.md",
+        "design/specifications/A11-*.md (a criar)",
+        "design/screens/A11/",
+        "design/design-system/"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite <id>-ACnn definidos na spec aprovada da tela"
+      ],
+      "screenId": "A11",
+      "designVersion": null,
+      "blockedBy": [
+        "DESIGN-A11"
+      ],
+      "qaTaskId": "QA-A11"
+    },
+    {
+      "id": "QA-A11",
+      "type": "qa",
+      "title": "QA funcional, visual e responsivo — A11",
+      "dependsOn": [
+        "ANG-A11"
+      ],
+      "source": [
+        "design/specifications/A11-*.md (a criar)",
+        "design/specifications/testids.md",
+        "design/specifications/fixtures.json"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Todos os <id>-ACnn da spec aprovada"
+      ],
+      "viewports": [
+        "desktop",
+        "mobile"
+      ],
+      "blockedBy": [
+        "DESIGN-A11"
+      ]
+    },
+    {
+      "id": "ANG-T04",
+      "type": "frontend",
+      "title": "Terminal — escanear e consultar produto",
+      "dependsOn": [
+        "ANG-T01",
+        "ANG-SCANNER",
+        "API-CAT-LOOKUP"
+      ],
+      "source": [
+        "docs/modules/module2-design-brief.md",
+        "design/specifications/T04-*.md (a criar)",
+        "design/screens/T04/",
+        "design/design-system/"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite <id>-ACnn definidos na spec aprovada da tela"
+      ],
+      "screenId": "T04",
+      "designVersion": null,
+      "blockedBy": [
+        "DESIGN-T04"
+      ],
+      "qaTaskId": "QA-T04"
+    },
+    {
+      "id": "QA-T04",
+      "type": "qa",
+      "title": "QA funcional, visual e responsivo — T04",
+      "dependsOn": [
+        "ANG-T04"
+      ],
+      "source": [
+        "design/specifications/T04-*.md (a criar)",
+        "design/specifications/testids.md",
+        "design/specifications/fixtures.json"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Todos os <id>-ACnn da spec aprovada"
+      ],
+      "viewports": [
+        "desktop",
+        "mobile",
+        "tablet"
+      ],
+      "blockedBy": [
+        "DESIGN-T04"
+      ]
+    },
+    {
+      "id": "ANG-T05",
+      "type": "frontend",
+      "title": "Terminal — vincular código novo (gestor, com PIN)",
+      "dependsOn": [
+        "ANG-T04",
+        "ANG-T03",
+        "SEC-OP-CATALOG-LINK"
+      ],
+      "source": [
+        "docs/modules/module2-design-brief.md",
+        "design/specifications/T05-*.md (a criar)",
+        "design/screens/T05/",
+        "design/design-system/"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite <id>-ACnn definidos na spec aprovada da tela"
+      ],
+      "screenId": "T05",
+      "designVersion": null,
+      "blockedBy": [
+        "DESIGN-T05"
+      ],
+      "qaTaskId": "QA-T05"
+    },
+    {
+      "id": "QA-T05",
+      "type": "qa",
+      "title": "QA funcional, visual e responsivo — T05",
+      "dependsOn": [
+        "ANG-T05"
+      ],
+      "source": [
+        "design/specifications/T05-*.md (a criar)",
+        "design/specifications/testids.md",
+        "design/specifications/fixtures.json"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Todos os <id>-ACnn da spec aprovada"
+      ],
+      "viewports": [
+        "desktop",
+        "mobile",
+        "tablet"
+      ],
+      "blockedBy": [
+        "DESIGN-T05"
+      ]
+    },
+    {
+      "id": "QA-M2-E2E",
+      "type": "qa",
+      "title": "Homologação integrada do Módulo 2",
+      "dependsOn": [
+        "QA-A09",
+        "QA-A10",
+        "QA-A11",
+        "QA-T04",
+        "QA-T05",
+        "SEC-OP-CATALOG-LINK"
+      ],
+      "source": [
+        "docs/modules/module2-catalog-decisions.md"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "Admin cria categoria, marca e produto BULK com unitária de 200 g e coletiva de 27; lookup no terminal pelo EAN da unidade e pelo GTIN da caixa retorna 200 g e 5400 g",
+        "Produtos BULK e PACKAGE criados sem código de barras; código vinculado depois pelo admin e pelo gestor no terminal",
+        "Operador lê código desconhecido e vê 'chame o gestor'; gestor vincula com PIN; operador não consegue vincular",
+        "Código duplicado recusado; conversão bloqueada após conversion_locked_at simulado em homologação",
+        "Auditoria registra administrador, funcionário e terminal em cada escrita"
+      ]
     }
   ]
 }
