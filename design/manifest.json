@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.24.0",
+  "designVersion": "0.25.0",
   "updatedAt": "2026-12-10",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
@@ -83,11 +83,22 @@
       "id": "T-COMPONENTS",
       "name": "Componentes-base do terminal (tema escuro, seleção de funcionário, teclado de PIN)",
       "version": "0.1.1",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-10",
       "stage": "Etapa 1",
       "spec": "design-system/components.md#terminal",
       "notes": "O briefing (§9) pede aprovação do terminal separada; consolida junto com T01–T03. T01 usa .tbtn, tokens e tema; teclado e cartões entram em T02/T03.",
+      "states": []
+    },
+    {
+      "id": "DS-ICONS",
+      "name": "Ícones (pacote para o frontend)",
+      "version": "1.0.0",
+      "status": "approved",
+      "approvedAt": "2026-12-10",
+      "spec": "design-system/icons.md",
+      "notes": "SVGs e icons.json gerados de prototypes/js/icons.js por npm run build.",
+      "stage": "Módulo 2",
       "states": []
     }
   ],
@@ -837,8 +848,8 @@
       "id": "A07",
       "name": "Terminais — listagem",
       "version": "1.1.0",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-10",
       "stage": "Etapa 2",
       "spec": "specifications/A07-terminais-lista.md",
       "briefingRef": "§6 A07; fluxo F04",
@@ -922,14 +933,14 @@
           ]
         }
       ],
-      "notes": "1.1.0 em revisão (10/12/2026): coluna Local padrão. 1.0.0 aprovada em 06/12/2026."
+      "notes": "Aprovada em 10/12/2026: coluna Local padrão. 1.0.0 aprovada em 06/12/2026."
     },
     {
       "id": "A08",
       "name": "Terminal — cadastro, detalhe e revogação",
       "version": "1.2.0",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-10",
       "stage": "Etapa 2",
       "spec": "specifications/A08-terminal-cadastro-detalhe.md",
       "briefingRef": "§6 A08; fluxo F04",
@@ -1025,21 +1036,21 @@
           ]
         }
       ],
-      "notes": "1.2.0 em revisão (10/12/2026): local padrão no cadastro e no detalhe. 1.1.0 aprovada em 06/12/2026."
+      "notes": "Aprovada em 10/12/2026: local padrão no cadastro e no detalhe. 1.1.0 aprovada em 06/12/2026."
     },
     {
       "id": "A09",
       "name": "Produtos — listagem",
       "version": "1.0.1",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-10",
       "stage": "Módulo 2",
       "spec": "specifications/A09-produtos-lista.md",
       "briefingRef": "docs/modules/module2-design-brief.md (A09)",
       "route": {
         "page": "produtos"
       },
-      "notes": "1.0.1 em revisão (10/12/2026): botão “Categorias, marcas e locais”. 1.0.0 aprovada em 09/12/2026.",
+      "notes": "Aprovada em 10/12/2026: botão “Categorias, marcas e locais”. 1.0.0 aprovada em 09/12/2026.",
       "states": [
         {
           "id": "default",
@@ -1491,15 +1502,15 @@
       "id": "A11",
       "name": "Categorias, marcas e locais",
       "version": "1.1.0",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-10",
       "stage": "Módulo 2",
       "spec": "specifications/A11-categorias-marcas.md",
       "briefingRef": "docs/modules/module2-design-brief.md (A11)",
       "route": {
         "page": "catalogo"
       },
-      "notes": "1.1.0 em revisão (10/12/2026): lista de locais de armazenamento. 1.0.1 aprovada em 10/12/2026.",
+      "notes": "Aprovada em 10/12/2026: lista de locais de armazenamento. 1.0.1 aprovada em 10/12/2026.",
       "states": [
         {
           "id": "default",
@@ -1638,8 +1649,8 @@
       "id": "T01",
       "name": "Terminal — ativação do dispositivo",
       "version": "1.0.1",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-10",
       "stage": "Etapa 3",
       "spec": "specifications/T01-ativacao.md",
       "briefingRef": "§6 T01; fluxo F04; PR-01; A08 v1.1.0",
@@ -1647,7 +1658,7 @@
         "view": "terminal",
         "screen": "start"
       },
-      "notes": "1.0.1 em revisão (10/12/2026): “Começar a usar” leva à T04 (tela inicial). Visual igual à 1.0.0 aprovada em 07/12/2026. Implementação bloqueada até OQ-18.",
+      "notes": "Aprovada em 10/12/2026: “Começar a usar” leva à T04 (tela inicial). Visual igual à 1.0.0 aprovada em 07/12/2026. Implementação bloqueada até OQ-18.",
       "states": [
         {
           "id": "start",
@@ -1854,8 +1865,8 @@
       "id": "T02",
       "name": "Terminal — identificação do funcionário",
       "version": "1.1.0",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-10",
       "stage": "Etapa 3",
       "spec": "specifications/T02-identificacao.md",
       "briefingRef": "§6 T02; fluxo F05",
@@ -1863,7 +1874,7 @@
         "view": "terminal",
         "screen": "t02"
       },
-      "notes": "1.1.0 em revisão (10/12/2026): botão Voltar e modo vínculo (T05). 1.0.0 aprovada em 07/12/2026. Implementação bloqueada até OQ-18 e OQ-20.",
+      "notes": "Aprovada em 10/12/2026: botão Voltar e modo vínculo (T05). 1.0.0 aprovada em 07/12/2026. Implementação bloqueada até OQ-18 e OQ-20.",
       "states": [
         {
           "id": "default",
@@ -2119,8 +2130,8 @@
       "id": "T04",
       "name": "Terminal — início e buscar produto (nome ou código)",
       "version": "1.0.0",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-10",
       "stage": "Módulo 2",
       "spec": "specifications/T04-consultar-produto.md",
       "briefingRef": "docs/modules/module2-design-brief.md (T04)",
@@ -2128,7 +2139,7 @@
         "view": "terminal",
         "screen": "t04"
       },
-      "notes": "Em revisão. Tela inicial do terminal: menu (Buscar produto; Consultar por local e Retirar: Módulo 3). Busca por nome (search) ou código (lookup), contratos existentes. Depende de OQ-18.",
+      "notes": "Aprovada em 10/12/2026. Tela inicial do terminal: menu (Buscar produto; Consultar por local e Retirar: Módulo 3). Busca por nome (search) ou código (lookup), contratos existentes. Depende de OQ-18.",
       "states": [
         {
           "id": "home",
@@ -2351,14 +2362,17 @@
             "mobile"
           ]
         }
+      ],
+      "blockedBy": [
+        "OQ-18"
       ]
     },
     {
       "id": "T05",
       "name": "Terminal — vincular código novo (gestor, com PIN)",
       "version": "1.0.0",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-10",
       "stage": "Módulo 2",
       "spec": "specifications/T05-vincular-codigo.md",
       "briefingRef": "docs/modules/module2-design-brief.md (T05)",
@@ -2366,7 +2380,7 @@
         "view": "terminal",
         "screen": "t05"
       },
-      "notes": "Em revisão. Reusa T02 e T03 em modo vínculo. Bloqueios previstos: OQ-M2-06 (endpoints de apresentações, preparo e confirmação do vínculo), OQ-20, OQ-18.",
+      "notes": "Aprovada em 10/12/2026. Reusa T02 e T03 em modo vínculo. Bloqueios previstos: OQ-M2-06 (endpoints de apresentações, preparo e confirmação do vínculo), OQ-20, OQ-18.",
       "states": [
         {
           "id": "search",
@@ -2550,6 +2564,11 @@
             "mobile"
           ]
         }
+      ],
+      "blockedBy": [
+        "OQ-M2-06",
+        "OQ-18",
+        "OQ-20"
       ]
     }
   ],
@@ -2587,23 +2606,25 @@
     {
       "id": "F04",
       "name": "Cadastrar terminal → código → ativação → revogação",
-      "status": "in_review",
+      "status": "approved",
       "screens": [
         "A07",
         "A08",
         "T01"
       ],
-      "notes": "Admin aprovado (A07 1.0.0, A08 1.1.0) e T01 aprovado (07/12). Implementação da ativação bloqueada por OQ-18."
+      "notes": "Aprovado em 10/12/2026. Admin aprovado (A07 1.0.0, A08 1.1.0) e T01 aprovado (07/12). Implementação da ativação bloqueada por OQ-18.",
+      "approvedAt": "2026-12-10"
     },
     {
       "id": "F05",
       "name": "Operador seleciona identidade e confirma com PIN",
-      "status": "in_review",
+      "status": "approved",
       "screens": [
         "T02",
         "T03"
       ],
-      "notes": "T02 e T03 1.0.0 aprovadas (telas). Depende de OQ-19, OQ-20 e OQ-21. A partir de 10/12/2026, a T02 é aberta pela “Conferência de acesso (teste)” na T04."
+      "notes": "Aprovado em 10/12/2026. T02 e T03 1.0.0 aprovadas (telas). Depende de OQ-19, OQ-20 e OQ-21. A partir de 10/12/2026, a T02 é aberta pela “Conferência de acesso (teste)” na T04.",
+      "approvedAt": "2026-12-10"
     },
     {
       "id": "F06",
@@ -2633,14 +2654,15 @@
     {
       "id": "F08",
       "name": "Consultar produto e vincular código novo (terminal)",
-      "status": "in_review",
+      "status": "approved",
       "screens": [
         "T04",
         "T05",
         "T02",
         "T03"
       ],
-      "notes": "Módulo 2. Consulta sem PIN; vínculo só por gestor ou administrador, com PIN."
+      "notes": "Aprovado em 10/12/2026. Módulo 2. Consulta sem PIN; vínculo só por gestor ou administrador, com PIN.",
+      "approvedAt": "2026-12-10"
     }
   ],
   "planned": [],

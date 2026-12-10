@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generatedFrom": {
     "manifest": "design/manifest.json",
-    "designVersion": "0.15.0",
+    "designVersion": "0.25.0",
     "sourceBranch": "main",
     "policy": "approved-only",
     "sourceCommit": "941bd57ce8d22019b258753db61ef34863e63727"
@@ -754,10 +754,11 @@
       "type": "frontend",
       "title": "Terminais — listagem",
       "screenId": "A07",
-      "designVersion": "1.0.0",
+      "designVersion": "1.1.0",
       "dependsOn": [
         "ANG-A02",
-        "API-TERM-LIST"
+        "API-TERM-LIST",
+        "API-LOCATIONS"
       ],
       "source": [
         "design/specifications/A07-terminais-lista.md",
@@ -827,12 +828,13 @@
       "type": "frontend",
       "title": "Terminal — cadastro, detalhe e revogação",
       "screenId": "A08",
-      "designVersion": "1.1.0",
+      "designVersion": "1.2.0",
       "dependsOn": [
         "ANG-A07",
         "API-TERM-DETAIL",
         "API-TERM-ACTIVATION",
-        "API-TERM-SESSION"
+        "API-TERM-SESSION",
+        "API-LOCATIONS"
       ],
       "source": [
         "design/specifications/A08-terminal-cadastro-detalhe.md",
@@ -1012,7 +1014,7 @@
       "type": "frontend",
       "title": "Ativação de terminal por QR Code ou código manual",
       "screenId": "T01",
-      "designVersion": "1.0.0",
+      "designVersion": "1.0.1",
       "dependsOn": [
         "ANG-BASE",
         "API-TERM-SESSION",
@@ -1145,7 +1147,7 @@
       "type": "frontend",
       "title": "Identificação e seleção de funcionário no terminal",
       "screenId": "T02",
-      "designVersion": "1.0.0",
+      "designVersion": "1.1.0",
       "dependsOn": [
         "ANG-T01",
         "API-TERM-EMPLOYEES"
@@ -1614,16 +1616,14 @@
         "docs/modules/module2-design-brief.md",
         "design/screens/T01/"
       ],
-      "status": "awaiting_design",
+      "status": "ready_after_dependencies",
       "acceptanceCriteria": [
         "Lê EAN-8, EAN-13, UPC-A, GTIN-14 (ITF/Code128) e QR pela câmera, reaproveitando a abordagem da T01",
         "Aceita leitor USB (entrada de teclado terminada em Enter) e digitação manual no mesmo campo",
         "Emite o código lido; não decide regra de negócio",
         "Estados de câmera conforme o design aprovado"
       ],
-      "blockedBy": [
-        "DESIGN-T04"
-      ]
+      "blockedBy": null
     },
     {
       "id": "ANG-A09",
@@ -1635,19 +1635,17 @@
       ],
       "source": [
         "docs/modules/module2-design-brief.md",
-        "design/specifications/A09-*.md (a criar)",
+        "design/specifications/A09-produtos-lista.md",
         "design/screens/A09/",
         "design/design-system/"
       ],
-      "status": "awaiting_design",
+      "status": "ready_after_dependencies",
       "acceptanceCriteria": [
         "Critérios de aceite <id>-ACnn definidos na spec aprovada da tela"
       ],
       "screenId": "A09",
-      "designVersion": null,
-      "blockedBy": [
-        "DESIGN-A09"
-      ],
+      "designVersion": "1.0.1",
+      "blockedBy": null,
       "qaTaskId": "QA-A09"
     },
     {
@@ -1658,11 +1656,11 @@
         "ANG-A09"
       ],
       "source": [
-        "design/specifications/A09-*.md (a criar)",
+        "design/specifications/A09-produtos-lista.md",
         "design/specifications/testids.md",
         "design/specifications/fixtures.json"
       ],
-      "status": "awaiting_design",
+      "status": "ready_after_dependencies",
       "acceptanceCriteria": [
         "Todos os <id>-ACnn da spec aprovada"
       ],
@@ -1670,9 +1668,7 @@
         "desktop",
         "mobile"
       ],
-      "blockedBy": [
-        "DESIGN-A09"
-      ]
+      "blockedBy": null
     },
     {
       "id": "ANG-A10",
@@ -1685,19 +1681,17 @@
       ],
       "source": [
         "docs/modules/module2-design-brief.md",
-        "design/specifications/A10-*.md (a criar)",
+        "design/specifications/A10-produto.md",
         "design/screens/A10/",
         "design/design-system/"
       ],
-      "status": "awaiting_design",
+      "status": "ready_after_dependencies",
       "acceptanceCriteria": [
         "Critérios de aceite <id>-ACnn definidos na spec aprovada da tela"
       ],
       "screenId": "A10",
-      "designVersion": null,
-      "blockedBy": [
-        "DESIGN-A10"
-      ],
+      "designVersion": "1.1.0",
+      "blockedBy": null,
       "qaTaskId": "QA-A10"
     },
     {
@@ -1708,11 +1702,11 @@
         "ANG-A10"
       ],
       "source": [
-        "design/specifications/A10-*.md (a criar)",
+        "design/specifications/A10-produto.md",
         "design/specifications/testids.md",
         "design/specifications/fixtures.json"
       ],
-      "status": "awaiting_design",
+      "status": "ready_after_dependencies",
       "acceptanceCriteria": [
         "Todos os <id>-ACnn da spec aprovada"
       ],
@@ -1720,33 +1714,30 @@
         "desktop",
         "mobile"
       ],
-      "blockedBy": [
-        "DESIGN-A10"
-      ]
+      "blockedBy": null
     },
     {
       "id": "ANG-A11",
       "type": "frontend",
-      "title": "Categorias e marcas",
+      "title": "Categorias, marcas e locais",
       "dependsOn": [
         "ANG-A02",
-        "API-CAT-ADMIN-REFS"
+        "API-CAT-ADMIN-REFS",
+        "API-LOCATIONS"
       ],
       "source": [
         "docs/modules/module2-design-brief.md",
-        "design/specifications/A11-*.md (a criar)",
+        "design/specifications/A11-categorias-marcas.md",
         "design/screens/A11/",
         "design/design-system/"
       ],
-      "status": "awaiting_design",
+      "status": "ready_after_dependencies",
       "acceptanceCriteria": [
         "Critérios de aceite <id>-ACnn definidos na spec aprovada da tela"
       ],
       "screenId": "A11",
-      "designVersion": null,
-      "blockedBy": [
-        "DESIGN-A11"
-      ],
+      "designVersion": "1.1.0",
+      "blockedBy": null,
       "qaTaskId": "QA-A11"
     },
     {
@@ -1757,11 +1748,11 @@
         "ANG-A11"
       ],
       "source": [
-        "design/specifications/A11-*.md (a criar)",
+        "design/specifications/A11-categorias-marcas.md",
         "design/specifications/testids.md",
         "design/specifications/fixtures.json"
       ],
-      "status": "awaiting_design",
+      "status": "ready_after_dependencies",
       "acceptanceCriteria": [
         "Todos os <id>-ACnn da spec aprovada"
       ],
@@ -1769,9 +1760,7 @@
         "desktop",
         "mobile"
       ],
-      "blockedBy": [
-        "DESIGN-A11"
-      ]
+      "blockedBy": null
     },
     {
       "id": "ANG-T04",
@@ -1780,23 +1769,22 @@
       "dependsOn": [
         "ANG-T01",
         "ANG-SCANNER",
-        "API-CAT-LOOKUP"
+        "API-CAT-LOOKUP",
+        "API-CAT-TERM-PRESENTATIONS"
       ],
       "source": [
         "docs/modules/module2-design-brief.md",
-        "design/specifications/T04-*.md (a criar)",
+        "design/specifications/T04-consultar-produto.md",
         "design/screens/T04/",
         "design/design-system/"
       ],
-      "status": "awaiting_design",
+      "status": "ready_after_dependencies",
       "acceptanceCriteria": [
         "Critérios de aceite <id>-ACnn definidos na spec aprovada da tela"
       ],
       "screenId": "T04",
-      "designVersion": null,
-      "blockedBy": [
-        "DESIGN-T04"
-      ],
+      "designVersion": "1.0.0",
+      "blockedBy": null,
       "qaTaskId": "QA-T04"
     },
     {
@@ -1807,11 +1795,11 @@
         "ANG-T04"
       ],
       "source": [
-        "design/specifications/T04-*.md (a criar)",
+        "design/specifications/T04-consultar-produto.md",
         "design/specifications/testids.md",
         "design/specifications/fixtures.json"
       ],
-      "status": "awaiting_design",
+      "status": "ready_after_dependencies",
       "acceptanceCriteria": [
         "Todos os <id>-ACnn da spec aprovada"
       ],
@@ -1820,9 +1808,7 @@
         "mobile",
         "tablet"
       ],
-      "blockedBy": [
-        "DESIGN-T04"
-      ]
+      "blockedBy": null
     },
     {
       "id": "ANG-T05",
@@ -1831,22 +1817,23 @@
       "dependsOn": [
         "ANG-T04",
         "ANG-T03",
-        "SEC-OP-CATALOG-LINK"
+        "SEC-OP-CATALOG-LINK",
+        "API-CAT-TERM-PRESENTATIONS"
       ],
       "source": [
         "docs/modules/module2-design-brief.md",
-        "design/specifications/T05-*.md (a criar)",
+        "design/specifications/T05-vincular-codigo.md",
         "design/screens/T05/",
         "design/design-system/"
       ],
-      "status": "awaiting_design",
+      "status": "ready_after_dependencies",
       "acceptanceCriteria": [
         "Critérios de aceite <id>-ACnn definidos na spec aprovada da tela"
       ],
       "screenId": "T05",
-      "designVersion": null,
+      "designVersion": "1.0.0",
       "blockedBy": [
-        "DESIGN-T05"
+        "OQ-M2-06"
       ],
       "qaTaskId": "QA-T05"
     },
@@ -1858,11 +1845,11 @@
         "ANG-T05"
       ],
       "source": [
-        "design/specifications/T05-*.md (a criar)",
+        "design/specifications/T05-vincular-codigo.md",
         "design/specifications/testids.md",
         "design/specifications/fixtures.json"
       ],
-      "status": "awaiting_design",
+      "status": "ready_after_dependencies",
       "acceptanceCriteria": [
         "Todos os <id>-ACnn da spec aprovada"
       ],
@@ -1872,7 +1859,7 @@
         "tablet"
       ],
       "blockedBy": [
-        "DESIGN-T05"
+        "OQ-M2-06"
       ]
     },
     {
@@ -1897,6 +1884,47 @@
         "Operador lê código desconhecido e vê 'chame o gestor'; gestor vincula com PIN; operador não consegue vincular",
         "Código duplicado recusado; conversão bloqueada após conversion_locked_at simulado em homologação",
         "Auditoria registra administrador, funcionário e terminal em cada escrita"
+      ]
+    },
+    {
+      "id": "API-LOCATIONS",
+      "type": "backend",
+      "title": "Locais de armazenamento e local padrão do terminal (admin)",
+      "dependsOn": [
+        "DB-CAT-RPC-ADMIN",
+        "API-TERM-DETAIL"
+      ],
+      "source": [
+        "design/specifications/A11-categorias-marcas.md",
+        "design/specifications/A08-terminal-cadastro-detalhe.md",
+        "design/specifications/angular-handoff.md",
+        "design/specifications/open-questions.md"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "storage_locations(id, name, storage_type dry|refrigerated|frozen, active): nome único entre ativos sem diferenciar caixa e acentos; nada é apagado",
+        "CRUD admin (listar, criar, editar nome e tipo, ativar/desativar) conforme A11-AC09 e A11-AC10",
+        "terminals.default_location_id opcional, editável pelo admin (A08-AC12, A08-AC13); desativar um local não altera os terminais",
+        "RLS e escrita via RPCs jg_ transacionais"
+      ]
+    },
+    {
+      "id": "API-CAT-TERM-PRESENTATIONS",
+      "type": "backend",
+      "title": "Terminal: listar apresentações ativas de um produto (OQ-M2-06)",
+      "dependsOn": [
+        "API-CAT-LOOKUP"
+      ],
+      "source": [
+        "design/specifications/T05-vincular-codigo.md",
+        "design/specifications/T04-consultar-produto.md",
+        "design/specifications/open-questions.md"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "GET com sessão de terminal: apresentações ativas do produto (unitárias e coletivas), marca, descrição, conteúdo/equivalência e contagem de códigos ativos, sem metadados administrativos",
+        "Opcional: LookupResult de coletiva inclui conteúdo e nome da unitária",
+        "Resolve OQ-M2-06; depois, remover blockedBy de ANG-T05/QA-T05"
       ]
     }
   ]

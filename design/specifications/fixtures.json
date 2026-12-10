@@ -1,6 +1,6 @@
 {
   "$description": "Dados fictícios fixos. Fonte única para o protótipo (gera prototypes/js/fixtures.js), para as capturas de referência e para mocks dos testes da implementação. Não contém dados reais.",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "seed": 20261204,
   "session": {
     "employeeId": 1,
@@ -222,9 +222,9 @@
     },
     "linkOperation": {
       "operationId": "3c9a7e12-5b84-4d0f-a6e1-8f2d4c7b9e05",
-      "type": "jg_barcode_link",
+      "type": "jg_catalog_link_barcode",
       "label": "Vincular código de barras",
-      "$comment": "Tipo de operação provisório: não existe no backend (OQ-M2-06)."
+      "$comment": "Contrato: docs/contracts/module2-catalog-terminal-operations.md (POST /terminal/operations/prepare + confirm)."
     }
   },
   "expected": {

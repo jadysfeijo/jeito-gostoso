@@ -1,10 +1,12 @@
 /* ---------- T05 · Vincular código novo (somente gestor) ----------
    Fluxo: código lido na T04 → buscar produto por nome → escolher a apresentação → revisar
           → identificar quem autoriza (T02) → PIN (T03) → vinculado | recusado | já vinculado nesse meio tempo.
-   Contratos existentes: GET /terminal/catalog/search?q= (ProductSelection: id, name, baseUnit, controlMode, storageType).
-   Faltam no backend (OQ-M2-06): listar apresentações de um produto para o terminal, preparar a operação de vínculo
-   e confirmá-la por PIN (POST terminal/operations/confirm só aceita jg_reference_check hoje), com resposta de conflito.
-   Quem pode: stock_manager ou administrator. Os demais recebem a mesma recusa genérica da T03. */
+   Contratos existentes: GET /terminal/catalog/search?q=; POST /terminal/operations/prepare com
+   {kind:'catalog_link_barcode',v:1,code,symbology,presentationId} (tipo jg_catalog_link_barcode) e POST .../confirm.
+   Quem pode: stock_manager ou administrator. Recusa sempre neutra: { ok:false, reason:'denied' } — inclusive quando
+   outro vínculo do mesmo código aconteceu depois do preparo. Por isso, após 'denied', a T05 consulta o código
+   (GET /terminal/catalog/lookup): se ele já estiver vinculado, mostra a tela de conflito; senão, a recusa da T03.
+   Falta no backend (OQ-M2-06): listar as apresentações ativas de um produto para o terminal. */
 const LOP=FIXTURES.demo.linkOperation;
 const T5={code:null,step:'search',q:'',prodId:null,presId:null,err:null};
 const LINK_ROLES=['stock_manager','administrator'];
@@ -63,6 +65,7 @@ function t5ReviewHTML(){
     <p class="thelp">Só gestor de estoque ou administrador pode confirmar.</p>
   </section>`;
 }
+const t5Owner=()=>{const r=t4Lookup(T5.code.value);return r.status==='found'?`${r.product.name} · ${[r.presentation.brand,r.presentation.description].filter(Boolean).join(' · ')}`:TL.conflictOwner};
 function t5End(){
   const ok=T5.step==='success',x=t5Pres(),p=t5Prod();
   if(ok)return `<section class="tscreen center" data-testid="t05.success" role="status">
@@ -72,15 +75,18 @@ function t5End(){
       <button type="button" class="tbtn s" data-t="t5home" data-testid="t05.done">${ic('barcode',22)}Ler outro código</button></div></section>`;
   return `<section class="tscreen center" data-testid="t05.conflict" role="alert">
     <span class="tico warn big">${ic('alert',44)}</span><h1>Este código acabou de ser vinculado</h1>${t4CodeOf(T5.code)}
-    <p class="tlead">Enquanto você fazia o vínculo, ele foi ligado a <b data-testid="t05.conflict-owner">${esc(TL.conflictOwner)}</b>. Nada foi alterado agora.</p>
+    <p class="tlead">Enquanto você fazia o vínculo, ele foi ligado a <b data-testid="t05.conflict-owner">${esc(t5Owner())}</b>. Nada foi alterado agora.</p>
     <div class="tacts"><button type="button" class="tbtn p" data-t="t5check" data-testid="t05.check">${ic('search',22)}Consultar este código</button>
       <button type="button" class="tbtn s" data-t="t5home" data-testid="t05.done">${ic('barcode',22)}Ler outro código</button></div></section>`;
 }
 /* Chamado pela T03 quando a operação é de vínculo. Resultado simulado do backend. */
 function t5Outcome(e,pinOk){
-  if(T.sim==='linkConflict'){const own=PRES.find(k=>k.id===7);own.barcodes.push({id:Date.now(),code:T5.code.value,symbology:T5.code.sym,active:true});return 'conflict'}
-  if(!e||!pinOk||!e.roles.some(r=>LINK_ROLES.includes(r)))return 'denied';
-  t5Pres().barcodes.push({id:Date.now(),code:T5.code.value,symbology:T5.code.sym,active:true});return 'ok';
+  /* simula o backend: 'ok' | 'denied' (neutro). Em linkConflict, outro terminal vinculou o código antes da confirmação. */
+  if(T.sim==='linkConflict'){const own=PRES.find(k=>k.id===7);own.barcodes.push({id:Date.now(),code:T5.code.value,symbology:T5.code.sym,active:true})}
+  const r=T.sim==='linkConflict'||!e||!pinOk||!e.roles.some(x=>LINK_ROLES.includes(x))?'denied':'ok';
+  if(r==='ok'){t5Pres().barcodes.push({id:Date.now(),code:T5.code.value,symbology:T5.code.sym,active:true});return 'ok'}
+  /* após 'denied', a tela consulta o código: já vinculado → conflito; senão → recusa genérica */
+  return t4Lookup(T5.code.value).status==='found'?'conflict':'denied';
 }
 function t5Click(k,v){
   if(k==='t5prod'){T5.prodId=+v;T5.step='pres';renderTerminal();tFocus('.t2-head h1');return true}
@@ -116,7 +122,7 @@ function t05State(st){
     'confirming':()=>{toPin(8);T3.pin='1234';renderTerminal();t3Confirm(true)},
     'denied':()=>{toPin(6);T3.msg='denied'},
     'offline':()=>{toPin(8);sim('offline');T3.msg='network'},
-    'conflict':()=>{T5.prodId=1;T5.presId=3;T5.step='conflict';T.op={type:'link'};T2.sel=8},
+    'conflict':()=>{T5.prodId=1;T5.presId=3;T5.step='conflict';T.op={type:'link'};T2.sel=8;const own=PRES.find(k=>k.id===7);if(!own.barcodes.some(b=>b.code===T5.code.value))own.barcodes.push({id:Date.now(),code:T5.code.value,symbology:'ean13',active:true})},
     'success':()=>{T5.prodId=1;T5.presId=3;T5.step='success';T.op={type:'link'};T2.sel=8},
   };
   if(!M[st])throw new Error('JG: estado de T05 desconhecido '+st);

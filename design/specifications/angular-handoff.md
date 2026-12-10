@@ -97,3 +97,6 @@ Os filtros vindos do painel (A02-AC04) devem chegar por query params, para o lin
 
 - Modelo sugerido (não existe no backend): `storage_locations(id, name, storage_type ['dry','refrigerated','frozen'], active, …)`, nome único entre ativos sem diferenciar caixa e acentos; `terminals.default_location_id null`. Nada é apagado.
 - A consulta por local no terminal é do Módulo 3; no Módulo 2 só existem o cadastro e o local padrão do terminal.
+
+## Ícones
+- Use `design/design-system/icons/` (SVG por ícone) ou `icons.json` (índice com o conteúdo de cada SVG). Não copie SVGs do protótipo nem troque por outra biblioteca: os desenhos e nomes são os do design. Regras em `design/design-system/icons.md`.

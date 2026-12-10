@@ -2,8 +2,8 @@
 id: T02
 name: Terminal — identificação do funcionário
 version: 1.1.0
-status: in_review
-approved_at: null
+status: approved
+approved_at: 2026-12-10
 route: { view: terminal, screen: t02 }
 references: screens/T02/
 briefing: "§6 T02, F05; T01 aprovado"
@@ -11,7 +11,7 @@ briefing: "§6 T02, F05; T01 aprovado"
 
 # T02 · Terminal: identificação do funcionário
 
-> **1.1.0 (em revisão, 10/12/2026):**
+> **1.1.0 (aprovada em 10/12/2026):**
 > - “Voltar” (`t02.back`) acima do título: retorna à T04 (ou, no modo vínculo, à revisão da T05). A T02 deixa de ser a tela inicial; entra-se por “Conferência de acesso (teste)” na T04.
 > - **Modo vínculo** (T05): título “Quem vai autorizar?”, texto “Só gestor de estoque ou administrador pode vincular código. O PIN será pedido na próxima etapa.”, barra “Vai autorizar” e lista com os funcionários ativos com papel Operador, Gestor de estoque ou Administrador. A autorização continua no backend.
 > - O resto é igual à 1.0.0 aprovada.

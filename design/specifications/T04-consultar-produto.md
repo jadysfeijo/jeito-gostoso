@@ -2,16 +2,16 @@
 id: T04
 name: Terminal — consultar produto pelo código
 version: 1.0.0
-status: in_review
-approved_at: null
+status: approved
+approved_at: 2026-12-10
 route: { view: terminal, screen: t04 }
 references: screens/T04/
 briefing: "docs/modules/module2-design-brief.md (T04); permissões e M2-R08 em docs/modules/module2-catalog-decisions.md"
 ---
 
-# T04 · Terminal: consultar produto · EM REVISÃO
+# T04 · Terminal: consultar produto · APROVADO (10/12/2026)
 
-> Não implementar até o status mudar para `approved`.
+> Design aprovado. Implementação bloqueada até OQ-18 (`blockedBy` no manifesto).
 
 ## Objetivo
 Tela inicial do terminal ativado (decisão de 10/12/2026): um **menu** de tarefas. A primeira, **Buscar produto**, encontra um item pelo **nome ou pelo código de barras** para conferir o produto (e, a partir do Módulo 3, o saldo) ou, depois, dar saída. **Sem PIN e sem identificação:** qualquer terminal ativo consulta. “Começar a usar” (T01) leva para cá.

@@ -43,7 +43,7 @@ function t03HTML(){
           :`<button type="button" class="tbtn p" data-t="t3confirm" data-testid="t03.confirm" ${n===4?'':'disabled'}>${ic('check',22)}Confirmar</button>`}
       </div>
     </div>
-    ${S.deps?`<div class="t3-deps">${T.op?.type==='link'?dep('Operação de vínculo e resposta de conflito a definir no backend (OQ-M2-06)'):`${dep('Nome e descrição da operação a definir (OQ-21)')}${dep('Backend exige 6 dígitos hoje (OQ-19)')}`}</div>`:''}
+    ${S.deps?`<div class="t3-deps">${T.op?.type==='link'?dep('jg_catalog_link_barcode: recusa neutra; conflito identificado pela consulta do código'):`${dep('Nome e descrição da operação a definir (OQ-21)')}${dep('Backend exige 6 dígitos hoje (OQ-19)')}`}</div>`:''}
   </section>`;
 }
 /* comportamento */

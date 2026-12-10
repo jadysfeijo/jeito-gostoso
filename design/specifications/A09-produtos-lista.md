@@ -2,8 +2,8 @@
 id: A09
 name: Produtos — listagem
 version: 1.0.1
-status: in_review
-approved_at: null
+status: approved
+approved_at: 2026-12-10
 route: { page: produtos }
 references: screens/A09/
 briefing: "docs/modules/module2-design-brief.md (A09); regras M2-R01…R13 em docs/modules/module2-catalog-decisions.md"
@@ -11,7 +11,7 @@ briefing: "docs/modules/module2-design-brief.md (A09); regras M2-R01…R13 em do
 
 # A09 · Produtos: listagem · APROVADO (09/12/2026)
 
-> **1.0.1 (em revisão, 10/12/2026):** só o texto do botão muda para **“Categorias, marcas e locais”** (A11 1.1.0). O resto é igual à 1.0.0 aprovada.
+> **1.0.1 (aprovada em 10/12/2026):** só o texto do botão muda para **“Categorias, marcas e locais”** (A11 1.1.0). O resto é igual à 1.0.0 aprovada.
 
 > Design aprovado.
 

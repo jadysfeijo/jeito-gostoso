@@ -2,8 +2,8 @@
 id: A11
 name: Categorias, marcas e locais
 version: 1.1.0
-status: in_review
-approved_at: null
+status: approved
+approved_at: 2026-12-10
 route: { page: catalogo }
 references: screens/A11/
 briefing: "docs/modules/module2-design-brief.md (A11); padrões adotados em docs/modules/module2-catalog-decisions.md"
@@ -11,7 +11,7 @@ briefing: "docs/modules/module2-design-brief.md (A11); padrões adotados em docs
 
 # A11 · Categorias, marcas e locais · 1.0.1 APROVADO (10/12/2026)
 
-> **1.1.0 (em revisão, 10/12/2026):** terceira lista, **Locais de armazenamento** (decisão de 10/12/2026), e a tela passa a se chamar **“Categorias, marcas e locais”**. Categorias e marcas iguais à 1.0.1 aprovada.
+> **1.1.0 (aprovada em 10/12/2026):** terceira lista, **Locais de armazenamento** (decisão de 10/12/2026), e a tela passa a se chamar **“Categorias, marcas e locais”**. Categorias e marcas iguais à 1.0.1 aprovada.
 
 > **1.0.1 (10/12/2026):** só o texto da confirmação de desativação muda, com a decisão da OQ-M2-03 (não altera o que já está registrado). A 1.0.0 foi aprovada em 09/12/2026.
 

@@ -35,7 +35,7 @@ Falhas: em `saveFail`, a criação e o PIN mostram `modal.error` sem fechar o mo
 2. `modal` “Desativar <nome>?” → `modal.confirm` (“Desativar funcionário”) → toast “Funcionário desativado”; o status passa a Inativo e aparece `emp-detail.inactive-alert`.
 3. `emp-detail.reactivate` (ou `row-menu.reactivate`) → sem confirmação → botão carregando → status Ativo e toast “Funcionário reativado”.
 
-## F04 · Cadastrar terminal → código → ativação → revogação · em revisão
+## F04 · Cadastrar terminal → código → ativação → revogação · aprovado (10/12/2026)
 
 1. A07 → `trm-list.new` → `modal` → `trm-new.name` (obrigatório: “Informe o nome do terminal.”) → “Criar terminal”.
 2. O detalhe A08 abre com `trm-detail.code-card`: **QR Code** (`trm-detail.qr`) e código de 64 caracteres em 8 blocos (mesmo conteúdo), “Copiar código” e “Já anotei, ocultar código”. Status: Aguardando ativação.
@@ -44,7 +44,7 @@ Falhas: em `saveFail`, a criação e o PIN mostram `modal.error` sem fechar o mo
 5. **No dispositivo (T01, aprovada):** `t01.start` → `t01.scan` (câmera, leitura do QR) ou `t01.type-code` (`t01.code` → `t01.activate`) → `t01.activating` → `t01.done` (nome do terminal) → `t01.continue` → T02. Erros: `t01.alert` (na digitação, código mantido) ou `t01.error` (na leitura), com `data-kind` `invalid`, `expired`, `network` ou `unavailable`; sem nova tentativa automática. Na A08, o status passa a Ativo. *Mecanismo de ativação no backend: OQ-18.*
 6. Revogar: `trm-detail.revoke` ou `row-menu.revoke` → `modal` com `revoke.ack` obrigatório → “Revogar terminal” → status Revogado e `trm-detail.revoked-alert`. Não há reativação. O dispositivo revogado volta para `t01.start`.
 
-## F05 · Operador se identifica e confirma por PIN · em revisão
+## F05 · Operador se identifica e confirma por PIN · aprovado (10/12/2026)
 
 1. Terminal ativado abre na **T02** (`t02.screen`), sem login administrativo.
 2. Toque no nome (`t02.employee`) → selecionado (`aria-pressed="true"`, `t02.selected-name`). Sem PIN → `t02.notice`, sem seleção. A seleção **não autoriza** nada.
@@ -52,14 +52,14 @@ Falhas: em `saveFail`, a criação e o PIN mostram `modal.error` sem fechar o mo
 4. Regras já definidas: identificação sem e-mail ou senha; PIN de **4 dígitos** (backend exige 6, OQ-19); sem PIN não autoriza; PIN incorreto limpa o campo; **nenhuma nova tentativa automática**; a confirmação vale só para aquela operação.
 5. Cancelada ou concluída → volta à T02 sem seleção.
 
-## F08 · Consultar produto e vincular código novo (terminal) · em revisão
+## F08 · Consultar produto e vincular código novo (terminal) · aprovado (10/12/2026)
 
 1. Terminal ativado abre no **menu da T04** (`t04.home`) → Buscar produto (`t04.opt-search`). Nome (lista enquanto digita, `t04.product` → `t04.product-view`) ou código: câmera (`t04.camera`), leitor USB ou digitação + Enter.
 2. Encontrado → `t04.found` com produto, apresentação, conteúdo ou equivalência e armazenamento. “Ler outro código” (`t04.again`).
 3. Não cadastrado → `t04.not-found` (“Código não cadastrado — chame o gestor”) → `t04.link` → **T05**.
 4. T05: produto (`t05.search` → `t05.product`) → apresentação (`t05.presentation`) → revisão (`t05.continue`).
 5. **T02** em modo vínculo (“Quem vai autorizar?”) → **T03** com a operação “Vincular código de barras”.
-6. Gestor ou administrador com PIN certo → `t05.success` → `t05.check` mostra o produto na T04. Outro funcionário → recusa genérica da T03. Código vinculado nesse meio tempo → `t05.conflict`.
+6. Gestor ou administrador com PIN certo → `t05.success` → `t05.check` mostra o produto na T04. Outro funcionário → recusa genérica da T03. Recusa neutra com o código já vinculado (consulta após `denied`) → `t05.conflict`.
 
 ## F06 · Responsividade · aprovado
 

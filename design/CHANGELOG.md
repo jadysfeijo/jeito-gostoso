@@ -2,6 +2,18 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.25.0] · 2026-12-10 · Módulo 2 completo aprovado + ícones para o frontend
+
+### Status
+- **Aprovados (10/12/2026):** T01 1.0.1, T02 1.1.0, T04 1.0.0, T05 1.0.0, A07 1.1.0, A08 1.2.0, A09 1.0.1, A11 1.1.0 e o fluxo F08. `blockedBy`: T04 por OQ-18; T05 por OQ-M2-06, OQ-18 e OQ-20.
+
+### Adicionado
+- **DS-ICONS:** `design-system/icons/*.svg` (um por ícone), `icons.json` e `LICENSE`, gerados por `npm run build` a partir de `prototypes/js/icons.js` e verificados por `npm run check`. Regras em `design-system/icons.md`.
+
+### Alterado
+- **T05** alinhada ao contrato `jg_catalog_link_barcode` (PR #115): preparo + confirmação; recusa neutra; conflito identificado consultando o código depois de `denied`. OQ-M2-06 reduzida à listagem de apresentações no terminal.
+- Backlog `automation/backlog/angular-module1-v0.9.0.json`: tarefas do Módulo 2 saem de `awaiting_design`; tarefas de A07, A08, T01, T02 e A09 recebem a nova versão de design; novas tarefas `API-LOCATIONS` e `API-CAT-TERM-PRESENTATIONS`.
+
 ## [0.24.0] · 2026-12-10 · Locais de armazenamento e local padrão do terminal (em revisão)
 
 ### Adicionado
