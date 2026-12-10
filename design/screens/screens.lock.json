@@ -1,6 +1,6 @@
 {
   "$generatedBy": "prototypes/tools/capture.mjs",
-  "designVersion": "0.19.0",
+  "designVersion": "0.20.0",
   "browser": "chromium 153.0.8010.12",
   "viewports": {
     "desktop": {
@@ -2284,7 +2284,7 @@
         "page": "produtos"
       },
       "action": "prod-edit:1",
-      "sha256": "f8323ff8c9fac474b16f56ec60296dfc722491751a6fcbcf6e94fc16d35bd0c3"
+      "sha256": "4f228d470baed216a1e14c6eac1aab416be3fe679fca96310c663379b340bea7"
     },
     {
       "file": "screens/A10/edit--mobile.png",
@@ -2445,6 +2445,90 @@
       },
       "action": "prod-reactivate-conflict",
       "sha256": "ab415aebb50ba9d289c9ff28cf98ec9174a2b0fd88b7eced15479259d5b4a721"
+    },
+    {
+      "file": "screens/A10/unit-conversion--desktop.png",
+      "screen": "A10",
+      "version": "1.1.0",
+      "status": "in_review",
+      "state": "unit-conversion",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "produtos"
+      },
+      "action": "prod-unit-conversion",
+      "sha256": "5e11784bb52a0b4de81df212b57efd8e59390084325deedae57a241b7a71a84a"
+    },
+    {
+      "file": "screens/A10/unit-conversion--mobile.png",
+      "screen": "A10",
+      "version": "1.1.0",
+      "status": "in_review",
+      "state": "unit-conversion",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "produtos"
+      },
+      "action": "prod-unit-conversion",
+      "sha256": "ab7c511deeb7d74cf06d216b828f9ae2bea7e96a8f1b5117471070a4a06d680d"
+    },
+    {
+      "file": "screens/A10/unit-conversion-fraction--desktop.png",
+      "screen": "A10",
+      "version": "1.1.0",
+      "status": "in_review",
+      "state": "unit-conversion-fraction",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "produtos"
+      },
+      "action": "prod-unit-conversion-fraction",
+      "sha256": "d06b7e18f11c77e0a7f0c8458ecb4dfc710fe8e6065c273ce83f3eaf7a6a8eed"
+    },
+    {
+      "file": "screens/A10/unit-conversion-fraction--mobile.png",
+      "screen": "A10",
+      "version": "1.1.0",
+      "status": "in_review",
+      "state": "unit-conversion-fraction",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "produtos"
+      },
+      "action": "prod-unit-conversion-fraction",
+      "sha256": "ebee3b8288016fc32d442593882a81ddf9c535ee7376c232cab0d6a20019e720"
+    },
+    {
+      "file": "screens/A10/unit-change-free--desktop.png",
+      "screen": "A10",
+      "version": "1.1.0",
+      "status": "in_review",
+      "state": "unit-change-free",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "produtos"
+      },
+      "action": "prod-unit-change-free",
+      "sha256": "1582f78e99f20d2339384d26d3c774a62c36e896b0564d952a539d63670dd0d6"
+    },
+    {
+      "file": "screens/A10/unit-change-free--mobile.png",
+      "screen": "A10",
+      "version": "1.1.0",
+      "status": "in_review",
+      "state": "unit-change-free",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "produtos"
+      },
+      "action": "prod-unit-change-free",
+      "sha256": "e80bdf32da6889c4d2898ab092a2357ec1287ab297e4ec14c29d7d5b2aecee55"
     },
     {
       "file": "screens/A10/orphan-pack--desktop.png",
