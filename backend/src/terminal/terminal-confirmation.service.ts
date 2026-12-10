@@ -61,10 +61,13 @@ export class TerminalConfirmationService {
           !operation.command || typeof operation.command !== 'object' || Array.isArray(operation.command) ||
           Object.keys(operation.command).length !== 2 || operation.command.kind !== 'reference_check' || operation.command.v !== 1)
         return { ok: false, reason: 'denied' };
-      // Conservative shared origin bucket until a trusted edge adapter is configured.
+      // Until a trusted edge adapter supplies a verified client address, the origin bucket is per
+      // terminal. A single shared bucket turned the limiter into a restaurant-wide lockout: 5 wrong
+      // PINs (or 10 attempts) anywhere in 15 minutes blocked every terminal. Brute force stays
+      // bounded by the employee bucket (across terminals) and the terminal bucket.
       const scopes = { p_employee_hash: scope(attemptKey, 'employee', employeeId.toLowerCase()),
         p_terminal_hash: scope(attemptKey, 'terminal', terminal.terminalId.toLowerCase()),
-        p_origin_hash: scope(attemptKey, 'origin', 'origin:unverified') };
+        p_origin_hash: scope(attemptKey, 'origin', 'origin:unverified:terminal:' + terminal.terminalId.toLowerCase()) };
       const admitted = await privileged.rpc('jg_admit_pin_attempt', scopes);
       if (admitted.error || !Array.isArray(admitted.data)) return { ok: false, reason: 'unavailable' };
       if (admitted.data[0]?.admitted !== true) return { ok: false, reason: 'denied' };
