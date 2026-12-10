@@ -16,7 +16,7 @@ briefing: "§6 T02, F05; T01 aprovado"
 > - **Modo vínculo** (T05): título “Quem vai autorizar?”, texto “Só gestor de estoque ou administrador pode vincular código. O PIN será pedido na próxima etapa.”, barra “Vai autorizar” e lista com os funcionários ativos com papel Operador, Gestor de estoque ou Administrador. A autorização continua no backend.
 > - O resto é igual à 1.0.0 aprovada.
 
-> **Design aprovado em 07/12/2026.** A implementação depende da **OQ-20** (lista de funcionários para o terminal) e da sessão do terminal (**OQ-18**). Abra primeiro as tarefas de alinhamento.
+> **Design aprovado em 07/12/2026.** A OQ-20 foi resolvida em 10/12/2026 (`GET /terminal/employees`). A implementação dependia da **OQ-20** (lista de funcionários para o terminal) e da sessão do terminal (**OQ-18**). Abra primeiro as tarefas de alinhamento.
 
 ## Objetivo
 Tela principal do terminal já ativado: o funcionário escolhe **quem vai operar** com um toque, sem e-mail nem senha, e segue para a operação. **Escolher um nome não autoriza nada.** A autorização só acontece na T03, com o PIN validado pelo backend.
@@ -26,7 +26,7 @@ Tela principal do terminal já ativado: o funcionário escolhe **quem vai operar
 | Tema | O que existe | Consequência |
 |---|---|---|
 | Sessão do terminal | Sessão anônima do Supabase + `GET terminal/me` → `{terminalId, sessionId}` | A T02 roda com a sessão do terminal, sem login administrativo |
-| Lista de funcionários para o terminal | **Não existe** endpoint/RPC acessível ao terminal | **OQ-20.** O design assume uma lista com, por funcionário, só `id`, nome de exibição e “tem PIN” (sim/não) |
+| Lista de funcionários para o terminal | `GET /terminal/employees` → `{items:[{id,displayName,hasPin}]}`, ativos com papel `operator` (resolvida em 10/12/2026) | **OQ-20.** O design assume uma lista com, por funcionário, só `id`, nome de exibição e “tem PIN” (sim/não) |
 | Quem pode autorizar | `terminal-confirmation.service`: exige perfil `operator` e PIN válido | A lista mostra **só funcionários ativos com perfil Operador** |
 | Operação a autorizar | `POST terminal/operations/confirm` exige `operationId` de uma operação **já preparada** (`operation_requests.state = 'prepared'`, hoje só `jg_reference_check`), do mesmo terminal e sessão | Não há endpoint que prepare a operação nem catálogo de operações (**OQ-21**). A T02 segue para a T03 com a operação recebida do fluxo que a iniciou |
 
@@ -94,7 +94,7 @@ Mouse e teclado: os cartões são botões na ordem da grade (Tab percorre; Enter
 - Nada da seleção vai para `localStorage`, `sessionStorage`, IndexedDB ou URL.
 
 ## Pendências técnicas
-- **OQ-20:** endpoint/RPC para o terminal listar os funcionários elegíveis (ativos + Operador + flag de PIN), autenticado pela sessão do terminal.
+- **OQ-20 (resolvida em 10/12/2026, `GET /terminal/employees`):** endpoint/RPC para o terminal listar os funcionários elegíveis (ativos + Operador + flag de PIN), autenticado pela sessão do terminal.
 - **OQ-21:** como a operação a autorizar é escolhida e preparada (`operation_requests` em `prepared`) e qual o catálogo de operações do Módulo 1. Hoje só existe `jg_reference_check`.
 - **OQ-18:** sessão do terminal (herdada da T01).
 

@@ -74,7 +74,7 @@ Os filtros vindos do painel (A02-AC04) devem chegar por query params, para o lin
 - **PIN:** exatamente 4 dígitos (A06 v2.0.0). Atenção: o backend atual exige 6 (OQ-19).
 - **Terminal (T01):** câmera via `getUserMedia` só depois do toque em “Ler QR Code”; leitura com `BarcodeDetector` e fallback local (nunca serviço externo). Sessão do terminal = sessão anônima do Supabase vinculada ao terminal (`GET terminal/me`); mecanismo de ativação pendente (OQ-18). Nada de PIN ou dado de funcionário em armazenamento local.
 - **Terminal (T03):** PIN só em memória (sinal ou campo do componente), nunca em `FormControl` persistido, storage, log ou URL; apagado no envio, no cancelamento e ao sair. Um toque em Confirmar = uma requisição; sem retry automático (nem por interceptor HTTP). A tela trata só `ok`, `denied`, `unavailable` e erro de rede.
-- **Terminal (T02):** lista vinda da sessão do terminal (OQ-20), com só `id`, nome e “tem PIN”; a seleção vive em memória e é descartada ao concluir ou cancelar a operação.
+- **Terminal (T02):** lista de `GET /terminal/employees` (OQ-20 resolvida), com só `id`, nome e “tem PIN”; a seleção vive em memória e é descartada ao concluir ou cancelar a operação.
 - **Textos:** copie os textos das specs literalmente. Eles fazem parte dos critérios de aceite.
 
 ## Módulo 2 · Catálogo (A09–A11, em revisão)

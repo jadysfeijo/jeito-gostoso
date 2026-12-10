@@ -19,7 +19,7 @@ Pasta de **design** do sistema de estoque do restaurante Jeito Gostoso: protóti
 
 `design-system/icons/` tem um SVG por ícone e o índice `icons.json` (gerados de `prototypes/js/icons.js`). Regras e uso no Angular: `design-system/icons.md`.
 
-## Estado atual (v0.25.0 · 10/12/2026)
+## Estado atual (v0.25.1 · 10/12/2026)
 
 | ID | Tela | Versão | Status |
 |---|---|---|---|

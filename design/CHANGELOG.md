@@ -2,6 +2,12 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.25.1] · 2026-12-10 · OQ-20 resolvida
+
+### Alterado
+- **OQ-20 resolvida** (`GET /terminal/employees`): bloqueio removido de T02, T03 e T05.
+- **OQ-M2-06** passa a incluir: listar na identificação da T05 também quem tem só `stock_manager` ou `administrator` (o endpoint atual traz só `operator`).
+
 ## [0.25.0] · 2026-12-10 · Módulo 2 completo aprovado + ícones para o frontend
 
 ### Status

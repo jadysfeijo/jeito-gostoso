@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.25.0",
+  "designVersion": "0.25.1",
   "updatedAt": "2026-12-10",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
@@ -1874,7 +1874,7 @@
         "view": "terminal",
         "screen": "t02"
       },
-      "notes": "Aprovada em 10/12/2026: botão Voltar e modo vínculo (T05). 1.0.0 aprovada em 07/12/2026. Implementação bloqueada até OQ-18 e OQ-20.",
+      "notes": "Aprovada em 10/12/2026: botão Voltar e modo vínculo (T05). 1.0.0 aprovada em 07/12/2026. Implementação bloqueada até OQ-18. OQ-20 resolvida em 10/12/2026 (GET /terminal/employees).",
       "states": [
         {
           "id": "default",
@@ -1995,8 +1995,7 @@
         }
       ],
       "blockedBy": [
-        "OQ-18",
-        "OQ-20"
+        "OQ-18"
       ]
     },
     {
@@ -2012,7 +2011,7 @@
         "view": "terminal",
         "screen": "t03"
       },
-      "notes": "Design aprovado em 07/12/2026. Contrato POST terminal/operations/confirm sem alteração. Implementação bloqueada até OQ-18, OQ-19 (PIN 6 × 4 dígitos), OQ-20 e OQ-21 (preparo/catálogo de operações); OQ-22 (granularidade do denied) não bloqueia.",
+      "notes": "Design aprovado em 07/12/2026. Contrato POST terminal/operations/confirm sem alteração. Implementação bloqueada até OQ-18, OQ-19 (PIN 6 × 4 dígitos) e OQ-21 (preparo/catálogo de operações); OQ-22 (granularidade do denied) não bloqueia. OQ-20 resolvida em 10/12/2026 (GET /terminal/employees).",
       "states": [
         {
           "id": "default",
@@ -2122,7 +2121,6 @@
       "blockedBy": [
         "OQ-18",
         "OQ-19",
-        "OQ-20",
         "OQ-21"
       ]
     },
@@ -2380,7 +2378,7 @@
         "view": "terminal",
         "screen": "t05"
       },
-      "notes": "Aprovada em 10/12/2026. Reusa T02 e T03 em modo vínculo. Bloqueios previstos: OQ-M2-06 (endpoints de apresentações, preparo e confirmação do vínculo), OQ-20, OQ-18.",
+      "notes": "Aprovada em 10/12/2026. Reusa T02 e T03 em modo vínculo. Bloqueios previstos: OQ-M2-06 (endpoints de apresentações, preparo e confirmação do vínculo), OQ-18. OQ-20 resolvida em 10/12/2026 (GET /terminal/employees).",
       "states": [
         {
           "id": "search",
@@ -2567,8 +2565,7 @@
       ],
       "blockedBy": [
         "OQ-M2-06",
-        "OQ-18",
-        "OQ-20"
+        "OQ-18"
       ]
     }
   ],
