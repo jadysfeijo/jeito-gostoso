@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Header, Headers, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, Headers, Param, Patch, Post, Query } from '@nestjs/common';
 import { AdminOperationsService } from './admin-operations.service';
 @Controller('admin/terminals')
 export class TerminalsController {
@@ -13,8 +13,12 @@ export class TerminalsController {
   }
   @Post()
   @Header('Cache-Control', 'no-store')
-  create(@Headers('authorization') token: string | undefined, @Body() body: { name?: unknown }): Promise<{ terminalId: string; activationCode: string; expiresAt: string }> {
-    return this.operations.createTerminal(token, body?.name);
+  create(@Headers('authorization') token: string | undefined, @Body() body: { name?: unknown; defaultLocationId?: unknown }): Promise<{ terminalId: string; activationCode: string; expiresAt: string }> {
+    return this.operations.createTerminal(token, body?.name, body?.defaultLocationId);
+  }
+  @Patch(':id')
+  update(@Headers('authorization') token: string | undefined, @Param('id') id: string, @Body() body: { defaultLocationId?: unknown }) {
+    return this.operations.setTerminalDefaultLocation(token, id, body?.defaultLocationId);
   }
   @Delete(':id') revoke(@Headers('authorization') token: string | undefined, @Param('id') id: string): Promise<{ ok: true }> {
     return this.operations.revokeTerminal(token, id);
