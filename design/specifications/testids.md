@@ -140,6 +140,39 @@ Convenção: `<área>.<elemento>`, em minúsculas e com hífen. Atributos auxili
 | `t03.cancel` / `t03.confirm` | Cancelar (volta à T02) / Confirmar (envio único) |
 | `t03.success` / `t03.done` | Operação confirmada / Concluir (volta à T02) |
 
+
+## Terminal · T02 (1.1.0) e T03 em modo vínculo
+
+| testid | Elemento |
+|---|---|
+| `t02.back` | Voltar (T04 ou revisão da T05) |
+| `t03.operation` com `data-operation-type="jg_barcode_link"` | Operação de vínculo na T03 |
+
+## Terminal · T04 Consultar produto
+
+| testid | Elemento |
+|---|---|
+| `t04.screen` | Tela de leitura (`data-state`: `ready`, `looking`, `invalid`, `length`, `empty`, `unavailable`, `network`) |
+| `t04.camera` / `t04.camera-view` / `t04.viewfinder` / `t04.camera-cancel` | Câmera |
+| `t04.camera-denied` / `t04.camera-unavailable` / `t04.type-code` / `t04.camera-retry` | Câmera bloqueada ou indisponível |
+| `code-reader` `code-reader.input` `code-reader.type` | Leitor de código (tema do terminal) |
+| `t04.submit` / `t04.message` (`data-kind`) | Consultar / mensagem |
+| `t04.found` / `t04.result` / `t04.code` | Resultado |
+| `t04.product-name` `t04.presentation` `t04.kind` `t04.brand` `t04.quantity` `t04.storage` | Campos do resultado |
+| `t04.not-found` / `t04.link` / `t04.again` | Não cadastrado / vincular (gestor) / ler outro |
+| `t04.reference-check` | Conferência de acesso (teste) → T02 |
+| `proto.lookup-unit` `proto.lookup-pack` `proto.lookup-new` `proto.lookup-invalid` `proto.read-unit` `proto.read-pack` `proto.read-new` | **Só no protótipo** |
+
+## Terminal · T05 Vincular código
+
+| testid | Elemento |
+|---|---|
+| `t05.screen` (`data-state`: `search`, `presentation`, `review`) / `t05.back` / `t05.step` / `t05.code` | Etapas |
+| `t05.search` `t05.clear-search` `t05.search-hint` `t05.results` `t05.product` `t05.no-results` `t05.error` | Busca de produto |
+| `t05.presentations` `t05.presentation` (`data-kind`) `t05.no-presentations` | Apresentação |
+| `t05.summary` `t05.summary-product` `t05.summary-presentation` `t05.has-codes` `t05.continue` `t05.change` | Revisão |
+| `t05.success` / `t05.conflict` / `t05.conflict-owner` / `t05.check` / `t05.done` | Fim |
+
 ## Leitor de código (DS)
 
 | testid | Elemento |

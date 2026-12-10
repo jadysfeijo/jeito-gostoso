@@ -15,7 +15,7 @@ Pasta de **design** do sistema de estoque do restaurante Jeito Gostoso: protóti
 | Agente de QA | Critérios de aceite em cada spec + [`specifications/testids.md`](specifications/testids.md) + [`specifications/flows.md`](specifications/flows.md) + [`screens/`](screens) + [`specifications/fixtures.json`](specifications/fixtures.json) |
 | Pessoa revisora | Abra o protótipo (abaixo) |
 
-## Estado atual (v0.21.0 · 10/12/2026)
+## Estado atual (v0.22.0 · 10/12/2026)
 
 | ID | Tela | Versão | Status |
 |---|---|---|---|
@@ -33,11 +33,11 @@ Pasta de **design** do sistema de estoque do restaurante Jeito Gostoso: protóti
 | A10 | Produto: cadastro, detalhe, apresentações e códigos | 1.1.0 | ✅ aprovado |
 | A11 | Categorias e marcas | 1.0.1 | ✅ aprovado |
 | T-COMPONENTS | Componentes-base do terminal | 0.1.1 | 🔍 em revisão |
-| T01 | Terminal: ativação do dispositivo | 1.0.0 | ✅ aprovado (implementação bloqueada por OQ-18) |
-| T02 | Terminal: identificação do funcionário | 1.0.0 | ✅ aprovado (implementação bloqueada por OQ-18, OQ-20) |
+| T01 | Terminal: ativação do dispositivo | 1.0.1 | 🔍 em revisão (1.0.0 aprovada; navegação) |
+| T02 | Terminal: identificação do funcionário | 1.1.0 | 🔍 em revisão (1.0.0 aprovada; Voltar e modo vínculo) |
 | T03 | Terminal: confirmação por PIN | 1.0.0 | ✅ aprovado |
-| T04 | Terminal: escanear e consultar produto | — | ✏️ rascunho (segunda revisão do Módulo 2) |
-| T05 | Terminal: vincular código novo (gestor) | — | ✏️ rascunho (segunda revisão do Módulo 2) |
+| T04 | Terminal: consultar produto (tela inicial) | 1.0.0 | 🔍 em revisão |
+| T05 | Terminal: vincular código novo (gestor) | 1.0.0 | 🔍 em revisão |
 
 A fonte de verdade dos status é o `manifest.json`. Esta tabela é só um resumo.
 

@@ -1,6 +1,6 @@
 {
   "$description": "Dados fictícios fixos. Fonte única para o protótipo (gera prototypes/js/fixtures.js), para as capturas de referência e para mocks dos testes da implementação. Não contém dados reais.",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "seed": 20261204,
   "session": {
     "employeeId": 1,
@@ -204,6 +204,21 @@
       "newValidCode": "2000001100011",
       "otherCode": "LOTE-A7-2026",
       "duplicateCategory": "laticinios"
+    },
+    "terminalLookup": {
+      "$comment": "Códigos para T04/T05 (protótipo). foundUnit/foundPack existem no catálogo; notFound é válido e não cadastrado; invalid tem dígito verificador errado.",
+      "foundUnit": "2000001000014",
+      "foundPack": "12000001000011",
+      "notFound": "2000001100011",
+      "invalid": "2000001100012",
+      "linkSearch": "creme",
+      "conflictOwner": "Leite condensado · Vale Bom · Lata 395 g"
+    },
+    "linkOperation": {
+      "operationId": "3c9a7e12-5b84-4d0f-a6e1-8f2d4c7b9e05",
+      "type": "jg_barcode_link",
+      "label": "Vincular código de barras",
+      "$comment": "Tipo de operação provisório: não existe no backend (OQ-M2-06)."
     }
   },
   "expected": {

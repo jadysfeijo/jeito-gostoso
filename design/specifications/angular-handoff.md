@@ -85,3 +85,10 @@ Os filtros vindos do painel (A02-AC04) devem chegar por query params, para o lin
 - **Conversão travada:** usar `conversion_locked_at` vindo da API para desabilitar campos; nunca inferir no cliente.
 - **Rotas sugeridas:** `/admin/produtos`, `/admin/produtos/novo`, `/admin/produtos/:id`, `/admin/produtos/:id/editar`, `/admin/produtos/categorias-e-marcas`.
 - **Nada é apagado:** só existem ações de desativar (e reativar em A11).
+
+## Módulo 2 · Terminal (T04, T05, em revisão)
+
+- **Tela inicial do terminal ativado: T04.** Consulta sem PIN (`GET /terminal/catalog/lookup`). Conferir o dígito verificador no aparelho antes de chamar; nunca enviar código vazio.
+- **Leitor USB:** o campo fica focado na T04; o leitor digita e manda Enter. Câmera: usar uma lib de leitura de código de barras (EAN/UPC/GTIN e Code 128 para “Outro”) com o mesmo fluxo de permissão da T01.
+- **T05 reusa T02 e T03** com um contexto de operação (`jg_barcode_link`): mesma regra de PIN só em memória, uma chamada por toque, sem retry automático. Recusa por papel é a mesma `denied` genérica.
+- **Conflito:** tratar a resposta de conflito do vínculo (OQ-M2-06) como estado próprio, sem tentar de novo.

@@ -104,7 +104,7 @@ const JG={
     'auth':st=>authState(st),
     't01':st=>t01State(st),
     't02':st=>t02State(st),
-    't03':st=>t03State(st),
+    't03':st=>t03State(st),'t04':st=>t04State(st),'t05':st=>t05State(st),
     'new-terminal':()=>newTrm(),
     /* Módulo 2 · catálogo (A09–A11) */
     'prod-new':()=>openProdForm(false),

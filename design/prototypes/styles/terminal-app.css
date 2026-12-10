@@ -150,3 +150,67 @@
 .device[data-bp=m] .t3-pin{padding:14px;grid-column:1;grid-row:auto}
 .device[data-bp=m] .t3-deps{grid-column:1}
 .device[data-bp=m] .tapp .tmain.t3main{padding-top:20px}
+
+/* ---------- T04 · Consultar produto ---------- */
+.talert.info{background:#13232E;border-color:#2C5370;color:#D6ECFA}.talert.info>svg{color:#7CC2F0}
+.vf-frame.bar{width:min(82%,380px);aspect-ratio:2/1}
+.t4-cam{height:76px;font-size:20px}
+.t4-or{display:flex;align-items:center;gap:12px;color:var(--t-text-2);font-size:15px}
+.t4-or::before,.t4-or::after{content:"";flex:1;height:1px;background:var(--t-border)}
+.t4-form{display:flex;flex-direction:column;gap:12px}
+.t4-row{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px}
+.t4-inp{position:relative;display:flex;align-items:center}
+.t4-inp>.i.lead{position:absolute;left:16px;color:var(--t-text-2);pointer-events:none}
+.t4-inp .tinput{height:64px;padding:0 16px 0 52px;font-size:20px;letter-spacing:.04em}
+.t4-inp .tinput::placeholder{font-family:var(--font);letter-spacing:0;font-size:17px;color:#8B938D}
+.t4-type{height:64px;padding:0 12px;font-size:16px;appearance:auto}
+.term-cr>label{display:block;margin-bottom:8px;font-size:16px;font-weight:600}
+.t4-hint{margin-top:10px;font-size:15px}
+.t4-retryhint{font-size:14px}
+.t4-more{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--t-border);padding-top:14px;font-size:14px}
+.t4-more .tlink{margin-left:-6px}
+.t4-code{display:inline-flex;align-items:center;gap:8px;background:var(--t-surface-2);border:1px solid var(--t-border);border-radius:99px;padding:6px 8px 6px 14px;font-size:16px;align-self:flex-start}
+.tscreen.center .t4-code{align-self:center}
+.t4-code small{font-size:12px;font-weight:700;color:var(--t-pri);background:#16302A;border-radius:99px;padding:2px 8px}
+.t4-res-h{display:flex;gap:14px;align-items:center}
+.t4-res-h .tico{width:56px;height:56px;border-radius:16px}
+.t4-res-h>div{display:flex;flex-direction:column;gap:6px}
+.t4-res-h small{font-size:15px;color:var(--t-pri);font-weight:700}
+.t4-card{background:var(--t-surface);border:1px solid var(--t-border);border-radius:20px;padding:22px}
+.t4-card h1{font-size:30px}
+.t4-pres{font-size:19px;color:var(--t-text-2);margin-top:4px}
+.t4-facts{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin-top:18px;padding-top:18px;border-top:1px solid var(--t-border)}
+.t4-facts .wide{grid-column:1/-1}
+.t4-facts dt{font-size:14px;color:var(--t-text-2);margin-bottom:4px}
+.t4-facts dd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:19px;font-weight:600;margin:0}
+.t4-facts dd b{font-size:22px}
+.t4-facts dd small{flex-basis:100%;font-size:14px;font-weight:400;color:var(--t-text-2)}
+.t4-facts dd .i{color:var(--t-text-2)}
+
+/* ---------- T05 · Vincular código ---------- */
+.t5-head{display:flex;flex-direction:column;gap:10px}
+.t5-head .tlink{margin-left:-6px}
+.t5-meta{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.t5-step{font-size:15px;font-weight:700;color:var(--t-pri)}
+.t5-list{display:flex;flex-direction:column;gap:10px}
+.t5-item{display:flex;align-items:center;gap:14px;min-height:76px;padding:12px 16px;border:2px solid var(--t-border);border-radius:16px;background:var(--t-surface);color:var(--t-text);text-align:left;cursor:pointer;font:inherit}
+.t5-item:hover{border-color:#4A5650}
+.t5-item:focus-visible{outline:3px solid var(--t-pri);outline-offset:2px}
+.t5-item.pack{margin-left:28px}
+.t5-item>.i:last-child{color:var(--t-text-2);flex:none}
+.t5-item .tico.sm{flex:none}
+.t5-it{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.t5-it b{font-size:18px}
+.t5-it small{font-size:15px;color:var(--t-text-2)}
+.t5-it small.warnc{color:var(--t-warn)}
+.t5-sum{display:flex;flex-direction:column;background:var(--t-surface);border:1px solid var(--t-border);border-radius:18px;overflow:hidden}
+.t5-sum>div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:14px 18px;border-bottom:1px solid var(--t-border)}
+.t5-sum>div:last-child{border-bottom:0}
+.t5-sum dt{font-size:15px;color:var(--t-text-2)}
+.t5-sum dd{margin:0;font-size:18px;font-weight:600;display:flex;flex-direction:column;gap:2px}
+.t5-sum dd small{font-size:14px;font-weight:400;color:var(--t-text-2)}
+.device[data-bp=m] .t4-row{grid-template-columns:minmax(0,1fr)}
+.device[data-bp=m] .t4-card h1{font-size:26px}
+.device[data-bp=m] .t5-sum>div{grid-template-columns:minmax(0,1fr);gap:2px}
+.device[data-bp=m] .t5-item.pack{margin-left:16px}
+.t5-item .tico.sm,.t4 .tico.sm{width:48px;height:48px;border-radius:14px}

@@ -2,6 +2,17 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.22.0] · 2026-12-10 · Módulo 2: terminal (T04, T05) em revisão
+
+### Adicionado
+- **T04 Consultar produto 1.0.0** (em revisão): tela inicial do terminal ativado; câmera, leitor USB e digitação; resultado com produto, apresentação, conteúdo ou equivalência e armazenamento; “Código não cadastrado — chame o gestor”. Contrato `GET /terminal/catalog/lookup` existente.
+- **T05 Vincular código novo 1.0.0** (em revisão): produto → apresentação → revisão → T02/T03 em modo vínculo → vinculado, recusado ou conflito. Pendência **OQ-M2-06**.
+- Fluxo **F08**, fixtures 1.9.0 (`demo.terminalLookup`, `demo.linkOperation`), simulações `lookupDown` e `linkConflict`, ícone `link`.
+
+### Alterado
+- **F07** aprovado (10/12/2026).
+- **T01 1.0.1** (em revisão): “Começar a usar” leva à T04. **T02 1.1.0** (em revisão): Voltar e modo vínculo. T03 inalterada na conferência (o modo vínculo é parte da T05).
+
 ## [0.21.0] · 2026-12-10 · A10 1.1.0 e A11 1.0.1 aprovadas
 
 ### Status

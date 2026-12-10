@@ -52,11 +52,20 @@ Falhas: em `saveFail`, a criação e o PIN mostram `modal.error` sem fechar o mo
 4. Regras já definidas: identificação sem e-mail ou senha; PIN de **4 dígitos** (backend exige 6, OQ-19); sem PIN não autoriza; PIN incorreto limpa o campo; **nenhuma nova tentativa automática**; a confirmação vale só para aquela operação.
 5. Cancelada ou concluída → volta à T02 sem seleção.
 
+## F08 · Consultar produto e vincular código novo (terminal) · em revisão
+
+1. Terminal ativado abre na **T04** (`t04.screen`). Câmera (`t04.camera`), leitor USB ou digitação (`code-reader.input` + Enter).
+2. Encontrado → `t04.found` com produto, apresentação, conteúdo ou equivalência e armazenamento. “Ler outro código” (`t04.again`).
+3. Não cadastrado → `t04.not-found` (“Código não cadastrado — chame o gestor”) → `t04.link` → **T05**.
+4. T05: produto (`t05.search` → `t05.product`) → apresentação (`t05.presentation`) → revisão (`t05.continue`).
+5. **T02** em modo vínculo (“Quem vai autorizar?”) → **T03** com a operação “Vincular código de barras”.
+6. Gestor ou administrador com PIN certo → `t05.success` → `t05.check` mostra o produto na T04. Outro funcionário → recusa genérica da T03. Código vinculado nesse meio tempo → `t05.conflict`.
+
 ## F06 · Responsividade · aprovado
 
 Ver `design-system/responsive.md`. Para verificar no mobile (390px): `shell.menu-toggle` abre a gaveta; `emp-list.cards` no lugar de `emp-list.table`; modais em bottom sheet; nenhuma ação do desktop pode faltar.
 
-## F07 · Cadastrar produto, apresentações e códigos (admin) · em revisão
+## F07 · Cadastrar produto, apresentações e códigos (admin) · aprovado (10/12/2026)
 
 1. `nav.produtos` → **A09** (`prod-list.table`). Se não houver categorias, “Categorias e marcas” (`prod-list.refs`) → **A11** para cadastrá-las (`cat-refs.category-input` → Enter).
 2. `prod-list.new` → **A10** cadastro: nome, categoria, unidade-base, identificação (`prod-form.mode-bulk` ou `prod-form.mode-package`), armazenamento e estoque mínimo opcional. **Sem código.** `prod-form.save` → detalhe com `prod-detail.created`.

@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.21.0",
+  "designVersion": "0.22.0",
   "updatedAt": "2026-12-10",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
@@ -1587,9 +1587,9 @@
     {
       "id": "T01",
       "name": "Terminal — ativação do dispositivo",
-      "version": "1.0.0",
-      "status": "approved",
-      "approvedAt": "2026-12-07",
+      "version": "1.0.1",
+      "status": "in_review",
+      "approvedAt": null,
       "stage": "Etapa 3",
       "spec": "specifications/T01-ativacao.md",
       "briefingRef": "§6 T01; fluxo F04; PR-01; A08 v1.1.0",
@@ -1597,7 +1597,7 @@
         "view": "terminal",
         "screen": "start"
       },
-      "notes": "Design aprovado em 07/12/2026. Implementação bloqueada até OQ-18 (mecanismo de ativação inexistente no backend). Câmera simulada no protótipo.",
+      "notes": "1.0.1 em revisão (10/12/2026): “Começar a usar” leva à T04 (tela inicial). Visual igual à 1.0.0 aprovada em 07/12/2026. Implementação bloqueada até OQ-18.",
       "states": [
         {
           "id": "start",
@@ -1803,9 +1803,9 @@
     {
       "id": "T02",
       "name": "Terminal — identificação do funcionário",
-      "version": "1.0.0",
-      "status": "approved",
-      "approvedAt": "2026-12-07",
+      "version": "1.1.0",
+      "status": "in_review",
+      "approvedAt": null,
       "stage": "Etapa 3",
       "spec": "specifications/T02-identificacao.md",
       "briefingRef": "§6 T02; fluxo F05",
@@ -1813,7 +1813,7 @@
         "view": "terminal",
         "screen": "t02"
       },
-      "notes": "Design aprovado em 07/12/2026. Implementação bloqueada até OQ-18 (sessão do terminal) e OQ-20 (lista de funcionários). Preparo da operação: OQ-21 (afeta a continuação para T03).",
+      "notes": "1.1.0 em revisão (10/12/2026): botão Voltar e modo vínculo (T05). 1.0.0 aprovada em 07/12/2026. Implementação bloqueada até OQ-18 e OQ-20.",
       "states": [
         {
           "id": "default",
@@ -2064,6 +2064,391 @@
         "OQ-20",
         "OQ-21"
       ]
+    },
+    {
+      "id": "T04",
+      "name": "Terminal — consultar produto pelo código",
+      "version": "1.0.0",
+      "status": "in_review",
+      "approvedAt": null,
+      "stage": "Módulo 2",
+      "spec": "specifications/T04-consultar-produto.md",
+      "briefingRef": "docs/modules/module2-design-brief.md (T04)",
+      "route": {
+        "view": "terminal",
+        "screen": "t04"
+      },
+      "notes": "Em revisão. Tela inicial do terminal ativado. Contrato GET /terminal/catalog/lookup existente (v0.15.0). Depende de OQ-18 (sessão do terminal).",
+      "states": [
+        {
+          "id": "ready",
+          "description": "Pronto para ler",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t04:ready",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "typing",
+          "description": "Código digitado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t04:typing",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "invalid-code",
+          "description": "Dígito verificador inválido",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t04:invalid-code",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "looking-up",
+          "description": "Consultando",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t04:looking-up",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "camera-requesting",
+          "description": "Câmera pedindo acesso",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t04:camera-requesting",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "camera-scanning",
+          "description": "Câmera lendo",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t04:camera-scanning",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "camera-denied",
+          "description": "Câmera bloqueada",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t04:camera-denied",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "camera-unavailable",
+          "description": "Câmera indisponível",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t04:camera-unavailable",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "found-unit",
+          "description": "Encontrado: unitária",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t04:found-unit",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "found-pack",
+          "description": "Encontrado: coletiva",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t04:found-pack",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "not-found",
+          "description": "Código não cadastrado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t04:not-found",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "lookup-error",
+          "description": "Consulta indisponível (503)",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t04:lookup-error",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "offline",
+          "description": "Sem conexão",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t04:offline",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T05",
+      "name": "Terminal — vincular código novo (gestor, com PIN)",
+      "version": "1.0.0",
+      "status": "in_review",
+      "approvedAt": null,
+      "stage": "Módulo 2",
+      "spec": "specifications/T05-vincular-codigo.md",
+      "briefingRef": "docs/modules/module2-design-brief.md (T05)",
+      "route": {
+        "view": "terminal",
+        "screen": "t05"
+      },
+      "notes": "Em revisão. Reusa T02 e T03 em modo vínculo. Bloqueios previstos: OQ-M2-06 (endpoints de apresentações, preparo e confirmação do vínculo), OQ-20, OQ-18.",
+      "states": [
+        {
+          "id": "search",
+          "description": "Busca vazia",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t05:search",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "search-results",
+          "description": "Resultados",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t05:search-results",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "search-empty",
+          "description": "Sem resultados",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t05:search-empty",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "search-offline",
+          "description": "Busca sem conexão",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t05:search-offline",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "presentation",
+          "description": "Escolher apresentação",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t05:presentation",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "review",
+          "description": "Revisão",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t05:review",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "review-has-codes",
+          "description": "Revisão: apresentação já tem código",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t05:review-has-codes",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "identify",
+          "description": "Quem vai autorizar",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t05:identify",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "pin",
+          "description": "PIN",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t05:pin",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "confirming",
+          "description": "Confirmando",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t05:confirming",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "denied",
+          "description": "Recusado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t05:denied",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "offline",
+          "description": "Sem conexão no PIN",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t05:offline",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "conflict",
+          "description": "Código vinculado nesse meio tempo",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t05:conflict",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "success",
+          "description": "Código vinculado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t05:success",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        }
+      ]
     }
   ],
   "flows": [
@@ -2116,7 +2501,7 @@
         "T02",
         "T03"
       ],
-      "notes": "T02 e T03 1.0.0 aprovadas (telas). Depende de OQ-19, OQ-20 e OQ-21."
+      "notes": "T02 e T03 1.0.0 aprovadas (telas). Depende de OQ-19, OQ-20 e OQ-21. A partir de 10/12/2026, a T02 é aberta pela “Conferência de acesso (teste)” na T04."
     },
     {
       "id": "F06",
@@ -2133,30 +2518,30 @@
     {
       "id": "F07",
       "name": "Cadastrar produto, apresentações e códigos (admin)",
-      "status": "in_review",
+      "status": "approved",
       "screens": [
         "A02",
         "A09",
         "A10",
         "A11"
       ],
-      "notes": "Módulo 2. Produto sem código → apresentações (unitária e coletiva) → códigos opcionais. Regras em docs/modules/module2-catalog-decisions.md."
-    }
-  ],
-  "planned": [
-    {
-      "id": "T04",
-      "name": "Terminal — escanear e consultar produto",
-      "status": "draft",
-      "notes": "Módulo 2, segunda revisão (terminal). Usa o Leitor de código."
+      "notes": "Aprovado em 10/12/2026. Módulo 2. Produto sem código → apresentações (unitária e coletiva) → códigos opcionais. Regras em docs/modules/module2-catalog-decisions.md.",
+      "approvedAt": "2026-12-10"
     },
     {
-      "id": "T05",
-      "name": "Terminal — vincular código novo (gestor, com PIN)",
-      "status": "draft",
-      "notes": "Módulo 2, segunda revisão. Reusa T02/T03; papel stock_manager ou administrator."
+      "id": "F08",
+      "name": "Consultar produto e vincular código novo (terminal)",
+      "status": "in_review",
+      "screens": [
+        "T04",
+        "T05",
+        "T02",
+        "T03"
+      ],
+      "notes": "Módulo 2. Consulta sem PIN; vínculo só por gestor ou administrador, com PIN."
     }
   ],
+  "planned": [],
   "layout": {
     "design-system/": "Cores, tipografia e componentes: tokens.json (fonte única), foundations.md, components.md, responsive.md",
     "prototypes/": "Código navegável exportado do Claude (index.html, styles/, js/, assets/) e ferramentas em prototypes/tools/",
