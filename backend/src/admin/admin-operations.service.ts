@@ -319,7 +319,11 @@ export class AdminOperationsService {
     if (result.error) throw new ServiceUnavailableException('Database operation failed');
     if (!result.data) throw new NotFoundException('Barcode not found');
     const row = result.data;
-    return { code: row.code, symbology: row.symbology, active: row.active, product: { id: row.product_presentations.products.id, name: row.product_presentations.products.name }, presentation: { id: row.product_presentations.id, description: row.product_presentations.description, kind: row.product_presentations.kind } };
+    // The generated Supabase relationship type is an array here, although the
+    // barcode foreign key resolves to one presentation at runtime.
+    const presentation = row.product_presentations as unknown as { id: string; description: string; kind: string; products: { id: string; name: string } } | null;
+    if (!presentation || !presentation.products) throw new ServiceUnavailableException('Unexpected database result');
+    return { code: row.code, symbology: row.symbology, active: row.active, product: { id: presentation.products.id, name: presentation.products.name }, presentation: { id: presentation.id, description: presentation.description, kind: presentation.kind } };
   }
 
   async listProducts(token: string | undefined, query: Record<string, unknown>): Promise<{ items: Product[] }> {
