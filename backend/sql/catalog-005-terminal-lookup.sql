@@ -118,10 +118,10 @@ BEGIN
     SELECT jsonb_agg(jsonb_build_object(
       'id', p.id, 'name', p.name, 'baseUnit', p.base_unit,
       'controlMode', p.control_mode, 'storageType', p.storage_type
-    -- Search normalization is solely for matching.  The public contract
-    -- orders the displayed product names themselves, then UUID, so selection
-    -- order stays consistent with the other catalog read endpoints.
-    ) ORDER BY p.name, p.id)
+    -- Use the same case- and accent-insensitive representation used for
+    -- matching. This keeps manual selection ordering stable across database
+    -- collations; UUID provides a deterministic tie-breaker.
+    ) ORDER BY public.jg_catalog_normalize_name(p.name), p.id)
     FROM public.products p
     WHERE p.active
       AND public.jg_catalog_normalize_name(p.name) LIKE '%' || normalized_query || '%' ESCAPE chr(92)
