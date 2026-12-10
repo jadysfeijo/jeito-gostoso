@@ -104,4 +104,7 @@ test('[SEC-OP-CATALOG-LINK-AC04] rejects a code linked after preparation and a c
   expect(results.filter(result => result.body?.reason === 'denied')).toHaveLength(1);
   expect(await sql('select count(*)::int as count from public.presentation_barcodes where code=$1 and active', [code]))
     .toEqual([{ count: 1 }]);
+  expect(await sql(`select count(*)::int as count from public.audit_events
+    where event_type='catalog_barcode_linked' and details->>'code'=$1`, [code]))
+    .toEqual([{ count: 1 }]);
 });

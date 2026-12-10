@@ -101,22 +101,32 @@ BEGIN
   WHERE t.id=p_terminal_id AND t.active AND t.revoked_at IS NULL AND s.session_id=p_session_id AND s.revoked_at IS NULL FOR UPDATE OF t,s;
  IF NOT FOUND THEN RAISE SQLSTATE 'PT403' USING MESSAGE = 'Operation denied'; END IF;
  PERFORM 1 FROM public.product_presentations WHERE id = presentation AND active FOR UPDATE;
- IF NOT FOUND OR EXISTS (SELECT 1 FROM public.presentation_barcodes pb WHERE btrim(pb.code) = btrim(c->>'code') AND pb.active) THEN
+ IF NOT FOUND THEN
+  RAISE SQLSTATE 'PT403' USING MESSAGE = 'Operation denied';
+ END IF;
+ -- A partial unique index is the final correctness guard, but serializing on
+ -- the normalized code means a losing confirmation observes the committed
+ -- link before it can issue or consume an authorization.
+ PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext(code));
+ IF EXISTS (SELECT 1 FROM public.presentation_barcodes pb WHERE btrim(pb.code) = code AND pb.active) THEN
   RAISE SQLSTATE 'PT403' USING MESSAGE = 'Operation denied';
  END IF;
  a := public.jg_issue_operation_authorization(p_operation_id, p_employee_id, p_credential_version, p_required_role);
  e := jg_private.consume_and_audit_command(a, p_operation_id, p_terminal_id, p_session_id, p_command_hash,
    p_employee_id, p_operation_version, p_credential_version, p_required_role, p_correlation_id);
+ IF e IS DISTINCT FROM p_employee_id THEN
+  RAISE SQLSTATE 'PT403' USING MESSAGE = 'Operation denied';
+ END IF;
  BEGIN
   INSERT INTO public.presentation_barcodes(presentation_id, code, symbology, created_by_employee, terminal_id)
-    VALUES (presentation, code, symbology, e, p_terminal_id);
+    VALUES (presentation, code, symbology, p_employee_id, p_terminal_id);
  EXCEPTION WHEN unique_violation THEN RAISE SQLSTATE 'PT403' USING MESSAGE = 'Operation denied';
  END;
  INSERT INTO public.audit_events(employee_id, terminal_id, session_id, operation_id, event_type, correlation_id, details)
-   VALUES (e, p_terminal_id, p_session_id, p_operation_id, 'catalog_barcode_linked', p_correlation_id,
+   VALUES (p_employee_id, p_terminal_id, p_session_id, p_operation_id, 'catalog_barcode_linked', p_correlation_id,
      jsonb_build_object('presentation_id', presentation, 'code', code, 'symbology', symbology));
  UPDATE public.operation_requests SET state='confirmed', confirmed_at=clock_timestamp(),
-   result=jsonb_build_object('kind','catalog_link_barcode','presentationId',presentation,'code',code,'symbology',symbology,'confirmed_by',e,'authorization_id',a)
+   result=jsonb_build_object('kind','catalog_link_barcode','presentationId',presentation,'code',code,'symbology',symbology,'confirmed_by',p_employee_id,'authorization_id',a)
    WHERE id=p_operation_id AND state='prepared';
  IF NOT FOUND THEN RAISE SQLSTATE 'PT403' USING MESSAGE = 'Operation denied'; END IF;
  RETURN p_operation_id;
