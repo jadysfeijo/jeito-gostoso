@@ -2,16 +2,16 @@
 id: A11
 name: Categorias e marcas
 version: 1.0.0
-status: in_review
-approved_at: null
+status: approved
+approved_at: 2026-12-09
 route: { page: catalogo }
 references: screens/A11/
 briefing: "docs/modules/module2-design-brief.md (A11); padrões adotados em docs/modules/module2-catalog-decisions.md"
 ---
 
-# A11 · Categorias e marcas · EM REVISÃO
+# A11 · Categorias e marcas · APROVADO (09/12/2026)
 
-> Não implementar até o status mudar para `approved`.
+> Design aprovado. Implementação bloqueada até OQ-M2-03 (`blockedBy` no manifesto).
 
 ## Objetivo
 Manter as duas listas de apoio do cadastro de produtos. Marca é opcional nos produtos (ex.: hortifrúti). Só o Administrador acessa.

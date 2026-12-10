@@ -2,16 +2,16 @@
 id: A09
 name: Produtos — listagem
 version: 1.0.0
-status: in_review
-approved_at: null
+status: approved
+approved_at: 2026-12-09
 route: { page: produtos }
 references: screens/A09/
 briefing: "docs/modules/module2-design-brief.md (A09); regras M2-R01…R13 em docs/modules/module2-catalog-decisions.md"
 ---
 
-# A09 · Produtos: listagem · EM REVISÃO
+# A09 · Produtos: listagem · APROVADO (09/12/2026)
 
-> Não implementar até o status mudar para `approved`.
+> Design aprovado.
 
 ## Objetivo
 Encontrar produtos do catálogo, ver como cada um é identificado no estoque e chegar ao cadastro (A10) e a Categorias e marcas (A11). Só o Administrador acessa (permissões do Módulo 2).

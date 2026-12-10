@@ -2,6 +2,13 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.17.0] · 2026-12-09 · Módulo 2 admin aprovado
+
+### Status
+- **A09 Produtos 1.0.0**, **A10 Produto 1.0.0**, **A11 Categorias e marcas 1.0.0**, **DS-COMPONENTS 1.2.0** (Leitor de código) e **A02 1.2.0** (menu Produtos) → **aprovados**.
+- `blockedBy`: A10 por OQ-M2-01 a OQ-M2-04; A11 por OQ-M2-03.
+- F07 continua em revisão (fluxo).
+
 ## [0.16.0] · 2026-12-09 · Módulo 2: catálogo no admin (em revisão)
 
 ### Adicionado

@@ -2,8 +2,8 @@
 id: DS-COMPONENTS
 name: Componentes reutilizáveis
 version: 1.2.0
-status: in_review
-approved_at: null
+status: approved
+approved_at: 2026-12-09
 ---
 
 # Componentes
@@ -99,7 +99,7 @@ O estado nunca depende só da cor: há sempre texto e ícone ou ponto.
 
 Detalhes em `specifications/A02-painel.md` e `design-system/responsive.md`.
 
-## Leitor de código (`.creader`) → `jg-code-reader` · status: em revisão (1.2.0)
+## Leitor de código (`.creader`) → `jg-code-reader` · aprovado (1.2.0, 09/12/2026)
 
 Componente novo do Módulo 2 (M2-R08), reutilizado em A10, T04, T05 e nos Módulos 3 a 7. Código de referência: `prototypes/js/code-reader.js`; demonstração na página do Design System, seção “Leitor de código”.
 

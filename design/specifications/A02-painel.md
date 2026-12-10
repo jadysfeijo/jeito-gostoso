@@ -2,8 +2,8 @@
 id: A02
 name: Shell administrativo e Painel
 version: 1.2.0
-status: in_review
-approved_at: null
+status: approved
+approved_at: 2026-12-09
 route: { page: painel }
 references: screens/A02/
 briefing: "§6 A02, F01, F06"
@@ -11,7 +11,7 @@ briefing: "§6 A02, F01, F06"
 
 # A02 · Shell administrativo e Painel
 
-> **1.2.0 (em revisão, 09/12/2026):** só o menu lateral muda: “Produtos” sai de “Em breve” e vira item ativo (Módulo 2). O Painel e o resto do shell continuam como na 1.1.0 aprovada.
+> **1.2.0 (aprovada em 09/12/2026):** só o menu lateral muda: “Produtos” sai de “Em breve” e vira item ativo (Módulo 2). O Painel e o resto do shell continuam como na 1.1.0 aprovada.
 
 ## Objetivo
 Dar navegação ao admin e mostrar o que precisa de atenção em acesso: funcionários e terminais. **Sem métricas inventadas**: todo número vem de contagem direta dos cadastros.

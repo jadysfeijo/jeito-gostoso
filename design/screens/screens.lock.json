@@ -1,6 +1,6 @@
 {
   "$generatedBy": "prototypes/tools/capture.mjs",
-  "designVersion": "0.16.0",
+  "designVersion": "0.17.0",
   "browser": "chromium 153.0.8010.12",
   "viewports": {
     "desktop": {

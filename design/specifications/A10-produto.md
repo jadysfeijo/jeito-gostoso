@@ -2,16 +2,16 @@
 id: A10
 name: Produto — cadastro, detalhe, apresentações e códigos
 version: 1.0.0
-status: in_review
-approved_at: null
+status: approved
+approved_at: 2026-12-09
 route: { page: prodDet, prod: <id> }
 references: screens/A10/
 briefing: "docs/modules/module2-design-brief.md (A10); regras M2-R01…R13 em docs/modules/module2-catalog-decisions.md"
 ---
 
-# A10 · Produto: cadastro, detalhe, apresentações e códigos · EM REVISÃO
+# A10 · Produto: cadastro, detalhe, apresentações e códigos · APROVADO (09/12/2026)
 
-> Não implementar até o status mudar para `approved`.
+> Design aprovado. Implementação bloqueada até OQ-M2-01 a OQ-M2-04 (`blockedBy` no manifesto).
 
 ## Objetivo
 Cadastrar o produto (o item consolidado no estoque), suas apresentações (marcas e tamanhos, unitárias e coletivas) e os códigos de barras de cada apresentação. **Nenhum código é exigido no cadastro** (M2-R05, M2-R06).

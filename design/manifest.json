@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.16.0",
+  "designVersion": "0.17.0",
   "updatedAt": "2026-12-09",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
@@ -72,12 +72,12 @@
       "id": "DS-COMPONENTS",
       "name": "Componentes reutilizáveis do admin",
       "version": "1.2.0",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-09",
       "stage": "Etapa 1",
       "spec": "design-system/components.md",
       "states": [],
-      "notes": "1.2.0 em revisão: novo componente Leitor de código (Módulo 2). Demais componentes inalterados."
+      "notes": "1.2.0 aprovada em 09/12/2026: Leitor de código (Módulo 2)."
     },
     {
       "id": "T-COMPONENTS",
@@ -351,8 +351,8 @@
       "id": "A02",
       "name": "Shell administrativo e Painel",
       "version": "1.2.0",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-09",
       "stage": "Etapa 1",
       "spec": "specifications/A02-painel.md",
       "briefingRef": "§6 A02; fluxos F01, F06",
@@ -489,7 +489,7 @@
           ]
         }
       ],
-      "notes": "1.2.0 em revisão (09/12/2026): item “Produtos” sai de “Em breve” e entra no menu (Módulo 2). Painel inalterado; 1.1.0 aprovada em 04/12/2026."
+      "notes": "1.2.0 aprovada em 09/12/2026: item “Produtos” no menu (Módulo 2). Painel inalterado."
     },
     {
       "id": "A03",
@@ -1017,15 +1017,15 @@
       "id": "A09",
       "name": "Produtos — listagem",
       "version": "1.0.0",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-09",
       "stage": "Módulo 2",
       "spec": "specifications/A09-produtos-lista.md",
       "briefingRef": "docs/modules/module2-design-brief.md (A09)",
       "route": {
         "page": "produtos"
       },
-      "notes": "Em revisão. Regras: docs/modules/module2-catalog-decisions.md. Depende de API-CAT-ADMIN-PRODUCTS (backlog).",
+      "notes": "Design aprovado em 09/12/2026. Depende de API-CAT-ADMIN-PRODUCTS (backlog).",
       "states": [
         {
           "id": "default",
@@ -1134,15 +1134,15 @@
       "id": "A10",
       "name": "Produto — cadastro, detalhe, apresentações e códigos",
       "version": "1.0.0",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-09",
       "stage": "Módulo 2",
       "spec": "specifications/A10-produto.md",
       "briefingRef": "docs/modules/module2-design-brief.md (A10)",
       "route": {
         "page": "prodDet"
       },
-      "notes": "Em revisão. Pendências OQ-M2-01 a OQ-M2-04. Depende de API-CAT-ADMIN-PRODUCTS, API-CAT-ADMIN-PRESENTATIONS e API-CAT-ADMIN-REFS (backlog).",
+      "notes": "Design aprovado em 09/12/2026. Implementação bloqueada até OQ-M2-01 a OQ-M2-04. Depende de API-CAT-ADMIN-PRODUCTS, API-CAT-ADMIN-PRESENTATIONS e API-CAT-ADMIN-REFS (backlog).",
       "states": [
         {
           "id": "new",
@@ -1411,21 +1411,27 @@
             "mobile"
           ]
         }
+      ],
+      "blockedBy": [
+        "OQ-M2-01",
+        "OQ-M2-02",
+        "OQ-M2-03",
+        "OQ-M2-04"
       ]
     },
     {
       "id": "A11",
       "name": "Categorias e marcas",
       "version": "1.0.0",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-09",
       "stage": "Módulo 2",
       "spec": "specifications/A11-categorias-marcas.md",
       "briefingRef": "docs/modules/module2-design-brief.md (A11)",
       "route": {
         "page": "catalogo"
       },
-      "notes": "Em revisão. Pendência OQ-M2-03. Depende de API-CAT-ADMIN-REFS (backlog).",
+      "notes": "Design aprovado em 09/12/2026. Implementação bloqueada até OQ-M2-03. Depende de API-CAT-ADMIN-REFS (backlog).",
       "states": [
         {
           "id": "default",
@@ -1522,6 +1528,9 @@
             "mobile"
           ]
         }
+      ],
+      "blockedBy": [
+        "OQ-M2-03"
       ]
     },
     {
