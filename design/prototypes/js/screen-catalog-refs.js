@@ -48,7 +48,7 @@ function refToggle(k,id){
  if(!x.active){if(refDup(k,x.name,x.id)){toast('warn','Não foi possível reativar',`${R.dup} Renomeie antes de reativar.`);return}
   save(()=>{x.active=true;renderApp();toast('ok',`${R.one==='marca'?'Marca':'Categoria'} reativada`,x.name)},()=>toast('err','Não foi possível reativar','Verifique a conexão e tente de novo.'));return}
  modal({icon:'alert',tone:'warn',title:`Desativar a ${R.one} “${esc(x.name)}”?`,text:`Ela deixa de aparecer no cadastro de produtos. Você pode reativá-la quando quiser.`,ok:`Desativar ${R.one}`,okCls:'dan',
-  body:n?`<div class="alert al-info">${ic('info',20)}<div><b>${R.useL(n)} ${n===1?'usa':'usam'} esta ${R.one}.</b>${dep('Efeito nos cadastros existentes: OQ-M2-03')}</div></div>`:'',
+  body:n?`<div class="alert al-info">${ic('info',20)}<div><b>${R.useL(n)} ${n===1?'usa':'usam'} esta ${R.one}.</b>${n===1?'Ele continua':'Eles continuam'} como ${n===1?'está':'estão'}.</div></div>`:'',
   onSubmit:m=>{m.error('');m.busy(true);save(()=>{x.active=false;m.close();renderApp();toast('ok',`${R.one==='marca'?'Marca':'Categoria'} desativada`,x.name)},()=>{m.busy(false);m.error('Não foi possível desativar. Tente de novo.')})}});
 }
 function refClick(t){

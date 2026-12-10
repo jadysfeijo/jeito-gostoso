@@ -174,11 +174,12 @@ Convenção: `<área>.<elemento>`, em minúsculas e com hífen. Atributos auxili
 | `prod-detail.created` / `prod-detail.inactive-alert` / `prod-detail.edit` / `prod-detail.deactivate` | Alertas e ações |
 | `prod-detail.reactivate` / `pres.reactivate` / `pres.inactive-item` | Reativar produto / reativar apresentação / item inativo |
 | `prod-form.unit-change-note` / `prod-form.mode-locked` | Edição: aviso de troca de unidade / identificação travada |
+| `pres.orphans` | Bloco “Coletivas de unitárias inativas” |
 | `prod-detail.cascade` | Aviso na confirmação: apresentações e códigos que serão desativados junto |
 | `pres.section` / `pres.new` / `pres.empty` / `pres.inactive` | Seção de apresentações |
 | `pres.item` (`data-id`, `data-kind`: `unit`, `pack`) / `pres.name` / `pres.equivalence` / `pres.locked` | Apresentação |
 | `pres.edit` / `pres.deactivate` / `pres.deactivate-dialog` | Ações |
-| `pres.form` `pres.form-kind-unit` `pres.form-kind-pack` `pres.form-brand` `pres.form-content` `pres.form-name` `pres.form-contains` `pres.form-quantity` `pres.form-equivalence` | Modal de apresentação |
+| `pres.form` `pres.form-kind-unit` `pres.form-kind-pack` `pres.form-brand` `pres.form-description` `pres.form-content` `pres.form-contains` `pres.form-quantity` `pres.form-pack-description` `pres.form-equivalence` | Modal de apresentação |
 | `pres.locked-alert` / `pres.replace` | Conversão travada / Desativar e criar nova |
 | `pres.codes` / `pres.no-code-warning` | Códigos da apresentação / aviso “Sem código de barras” |
 | `code.item` (`data-code`) / `code.add` / `code.form` / `code.save` / `code.cancel` / `code.deactivate` / `code.duplicate-owner` | Códigos |

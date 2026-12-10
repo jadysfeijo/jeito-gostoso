@@ -1,6 +1,6 @@
 {
   "name": "jeito-gostoso-design",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "private": true,
   "description": "Design do Jeito Gostoso (Estoque · Módulo 1): protótipo interativo, tokens, especificações e referências visuais. Não é a aplicação de produção.",
   "type": "module",

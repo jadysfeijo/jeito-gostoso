@@ -15,9 +15,10 @@ briefing: "docs/modules/module2-design-brief.md (A10); regras M2-R01…R13 em do
 > - Desativar o produto desativa em cascata as apresentações e os códigos (OQ-M2-03, parte do produto).
 > - A unidade-base pode mudar na edição; a forma de identificação não (OQ-M2-01).
 > - Produto e apresentação podem ser reativados (OQ-M2-02).
-> - A apresentação não tem descrição: o nome é gerado (OQ-M2-04).
+> - A apresentação **mantém a descrição** livre e obrigatória (OQ-M2-04, 10/12/2026).
+> - Desativar apresentação, categoria ou marca **não altera o que já está registrado** (OQ-M2-03, 10/12/2026).
 >
-> A 1.0.0 foi aprovada em 09/12/2026. Implementação bloqueada até OQ-M2-03 e OQ-M2-05 (`blockedBy` no manifesto).
+> A 1.0.0 foi aprovada em 09/12/2026. Implementação bloqueada até OQ-M2-05 (`blockedBy` no manifesto).
 
 ## Objetivo
 Cadastrar o produto (o item consolidado no estoque), suas apresentações (marcas e tamanhos, unitárias e coletivas) e os códigos de barras de cada apresentação. **Nenhum código é exigido no cadastro** (M2-R05, M2-R06).
@@ -62,23 +63,23 @@ Enviar valida tudo; com erro, aparece o resumo `prod-form.errors` (“Revise os 
 - Coluna principal: **Apresentações** (`pres.section`). Coluna lateral: Dados do produto (`prod-detail.data`) e “Como é identificado” (`prod-detail.mode-help`, com o código técnico `BULK`/`PACKAGE`).
 
 ### Apresentações
-- **Nome gerado, sem descrição** (OQ-M2-04): unitária = marca (ou “Sem marca”) · conteúdo padrão, ex. “Vale Bom · 200 g”, “Sem marca” (hortifrúti a granel), “Serrana” (produto em `un`); coletiva = “Embalagem com N”.
-- Cada unitária (`pres.item`, `data-kind="unit"`, nome em `pres.name`): linha “Unitária · o conteúdo pré-preenche a entrada”, “Unitária · sem conteúdo padrão: a quantidade é informada na entrada” ou “Unitária · 1 unidade”; badge “Conversão travada” (`pres.locked`) quando usada; ações Editar (`pres.edit`) e Desativar (`pres.deactivate`).
-- Coletivas aninhadas abaixo da unitária que contêm (`data-kind="pack"`), com a equivalência calculada (`pres.equivalence`): “27 × 200 g = 5.400 g”. Sem conteúdo padrão na unitária: “27 × Dona Clara (sem conteúdo padrão)”.
+- Cada unitária (`pres.item`, `data-kind="unit"`): nome = marca · descrição (`pres.name`); linha “Unitária · Conteúdo padrão 200 g” ou “Sem conteúdo padrão: a quantidade é informada na entrada”; badge “Conversão travada” (`pres.locked`) quando usada; ações Editar (`pres.edit`) e Desativar (`pres.deactivate`).
+- Coletivas aninhadas abaixo da unitária que contêm (`data-kind="pack"`), com a equivalência calculada (`pres.equivalence`): “27 × 200 g = 5.400 g”. Sem conteúdo padrão na unitária: “27 × Dona Clara · Peça (sem conteúdo padrão)”.
+- Coletiva ativa cuja unitária foi desativada continua ativa e aparece no bloco “Coletivas de unitárias inativas” (`pres.orphans`), com a equivalência e “formada por … (inativa)”.
 - Inativas ficam recolhidas em “N apresentações inativas” (`pres.inactive`, itens `pres.inactive-item`), cada uma com **Reativar** (`pres.reactivate`) enquanto o produto estiver ativo.
 - Sem apresentações: `pres.empty` com “Nova apresentação”.
 
 ### Modal Nova/Editar apresentação (`pres.form`)
 | Tipo | Campos | Regras |
 |---|---|---|
-| Unitária (`pres.form-kind-unit`) | Marca (opcional, “Sem marca”) `pres.form-brand` · Conteúdo padrão `pres.form-content` com a unidade · prévia do nome “Vai aparecer como Vale Bom · 200 g” (`pres.form-name`) | Conteúdo: inteiro > 0 ou vazio. Em `un`: 1 fixo. Recusa outra unitária ativa com a mesma marca e o mesmo conteúdo: “Já existe uma apresentação ativa com essa marca e esse conteúdo.” |
-| Coletiva (`pres.form-kind-pack`) | Contém* (unitárias ativas) `pres.form-contains` · Quantidade de unidades* `pres.form-quantity` | Quantidade inteira ≥ 2. Recusa coletiva ativa igual (mesma unitária e quantidade). A opção fica desabilitada sem unitária ativa (“Cadastre uma unitária antes”) |
+| Unitária (`pres.form-kind-unit`) | Marca (opcional, “Sem marca”) `pres.form-brand` · Descrição* `pres.form-description` (“Caixinha 200 g”) · Conteúdo padrão `pres.form-content` com a unidade | Descrição: “Informe a descrição, como “Caixinha 200 g”.” Conteúdo: inteiro > 0 ou vazio. Em `un`: 1 fixo |
+| Coletiva (`pres.form-kind-pack`) | Contém* (unitárias ativas) `pres.form-contains` · Quantidade de unidades* `pres.form-quantity` · Descrição* `pres.form-pack-description` (“Caixa com 27”) | Quantidade inteira ≥ 2. A opção fica desabilitada sem unitária ativa (“Cadastre uma unitária antes”) |
 
-A equivalência aparece ao vivo (`pres.form-equivalence`). Na edição de apresentação com conversão travada (`pres.locked-alert`): “Conversão travada desde 03/12/2026…”; conteúdo, unitária contida e quantidade ficam desabilitados com cadeado; na unitária, a marca continua editável; numa coletiva travada não sobra campo editável, e o botão vira “Fechar”. “Desativar e criar nova” (`pres.replace`) abre a confirmação de desativação e, em seguida, o modal de nova apresentação já preenchido com tipo e marca (ou unitária contida).
+A equivalência aparece ao vivo (`pres.form-equivalence`). Na edição de apresentação com conversão travada (`pres.locked-alert`): “Conversão travada desde 03/12/2026…”; conteúdo, unitária contida e quantidade ficam desabilitados com cadeado; descrição e marca continuam editáveis; o botão “Desativar e criar nova” (`pres.replace`) abre a confirmação de desativação e, em seguida, o modal de nova apresentação já preenchido com tipo, marca e descrição.
 
 ### Reativação (OQ-M2-02, decidida)
 - **Produto inativo:** “Reativar produto” (`prod-detail.reactivate`) no alerta de inativo, sem confirmação. As apresentações **continuam inativas** e voltam uma a uma pelo botão Reativar (proposta de design, a confirmar). Se já existir produto ativo com o mesmo nome: aviso “Não foi possível reativar — Já existe um produto ativo chamado “…”.”
-- **Apresentação inativa:** “Reativar” (`pres.reactivate`). Coletiva só volta com a unitária dela ativa (“Reative primeiro a unitária”). Recusa se já houver ativa igual. Os códigos antigos continuam desativados; vincula-se de novo se precisar.
+- **Apresentação inativa:** “Reativar” (`pres.reactivate`). Os códigos que ela tinha continuam registrados nela; se algum deles já tiver sido vinculado a outra apresentação ativa, a reativação é recusada (“O código … agora pertence a …. Desative-o lá antes.”). Depois da cascata do produto, os códigos voltam desativados e são vinculados de novo se precisar.
 
 ### Códigos
 - Por apresentação (`pres.codes`): chips `code.item` (código em mono + tipo) com “Desativar” (`code.deactivate`, com confirmação).
@@ -89,8 +90,8 @@ A equivalência aparece ao vivo (`pres.form-equivalence`). Na edição de aprese
 ### Desativações (confirmação, nada é apagado)
 | O quê | Texto | testid |
 |---|---|---|
-| Produto | “Desativar “Creme de leite”? O produto deixa de aparecer para novas operações. Nada é apagado e o histórico continua.” **Desativa junto, em cascata, todas as apresentações ativas (unitárias e coletivas) e os códigos delas**; a confirmação informa quantas: “Também serão desativados: 3 apresentações e 2 códigos de barras. Os códigos ficam livres para ser vinculados a outra apresentação.” (`prod-detail.cascade`). Estoque e reativação: **OQ-M2-02/03** | `modal` |
-| Apresentação | “Ela deixa de aparecer para novas operações…”; se houver coletiva formada por ela, aviso + **OQ-M2-03** | `pres.deactivate-dialog` |
+| Produto | “Desativar “Creme de leite”? O produto deixa de aparecer para novas operações. Nada é apagado e o histórico continua.” **Desativa junto, em cascata, todas as apresentações ativas (unitárias e coletivas) e os códigos delas**; a confirmação informa quantas: “Também serão desativados: 3 apresentações e 2 códigos de barras. Os códigos ficam livres para ser vinculados a outra apresentação.” (`prod-detail.cascade`). O estoque e as movimentações já registrados não mudam (OQ-M2-03). | `modal` |
+| Apresentação | “Ela deixa de aparecer para novas operações. Nada é apagado e o histórico continua.” Sem cascata (OQ-M2-03): se houver coletiva formada por ela, o aviso diz “A coletiva “Caixa com 27” é formada por ela. Ela continua como está: só a unitária é desativada, e os códigos dela continuam registrados nela.” | `pres.deactivate-dialog` |
 | Código | “Ele deixa de identificar <apresentação>. Nada é apagado, e o código pode ser vinculado de novo depois.” | `modal` |
 
 ## Estados (referências `screens/A10/<estado>--{desktop,mobile}.png`)
@@ -106,6 +107,7 @@ A equivalência aparece ao vivo (`pres.form-equivalence`). Na edição de aprese
 | `detail-package` | `prod=4` (Queijo muçarela, etiqueta individual) |
 | `detail-inactive` | `prod=15` (com “Reativar produto”) |
 | `reactivate-conflict` | `prod-reactivate-conflict` |
+| `orphan-pack` | `pres-orphan:1` (unitária desativada, coletiva continua) |
 | `new-presentation` | `pres-new:1` |
 | `new-pack` | `pres-new-pack:1` |
 | `conversion-locked` | `pres-edit:1` |
@@ -127,7 +129,6 @@ Blocos do formulário em `fieldset`/`legend`; cartões de opção são `input ty
 
 ## Pendências técnicas
 - **OQ-M2-05 (nova):** ao trocar a unidade-base, o que acontece com conteúdos padrão, quantidades das coletivas, estoque mínimo e estoque já registrado (converter, bloquear se houver uso, ou manter os números).
-- **OQ-M2-03:** efeitos da desativação em cascata ainda em aberto: coletivas e códigos de uma **apresentação** desativada, produto com estoque, categoria e marca em uso. (Produto → apresentações e códigos: decidido, cascata.)
 - **OQ-M3-01** (do refinamento): uso de produtos `PACKAGE` antes dos Módulos 4 e 6.
 - APIs `API-CAT-ADMIN-PRODUCTS`, `API-CAT-ADMIN-PRESENTATIONS` e `API-CAT-ADMIN-REFS` (backlog).
 
@@ -138,7 +139,7 @@ Blocos do formulário em `fieldset`/`legend`; cartões de opção são `input ty
 - **A10-AC04** O bloco 3 não tem opção pré-marcada e explica as duas opções com exemplos.
 - **A10-AC05** Estoque mínimo, conteúdo e quantidade recusam vírgula, ponto e negativos; a unidade ao lado acompanha a unidade-base.
 - **A10-AC06** Na edição, a identificação fica travada; a unidade-base e os demais campos podem ser alterados e salvos.
-- **A10-AC07** A apresentação não tem campo de descrição: a unitária se chama marca (ou “Sem marca”) · conteúdo padrão e a coletiva “Embalagem com N”; produto em `un` grava conteúdo 1 e não permite editar. Unitária ou coletiva ativa repetida é recusada.
+- **A10-AC07** A unitária mostra marca · descrição e o conteúdo padrão; a descrição é obrigatória nas duas apresentações; produto em `un` grava conteúdo 1 e não permite editar.
 - **A10-AC08** A coletiva exige uma unitária ativa do mesmo produto e quantidade inteira ≥ 2, e mostra a equivalência “N × conteúdo = total” com a unidade-base.
 - **A10-AC09** Apresentação com `conversion_locked_at` abre com `pres.locked-alert` e campos de conversão desabilitados; “Desativar e criar nova” desativa após confirmação e abre a nova já preenchida.
 - **A10-AC10** Produto `bulk` mostra `pres.no-code-warning` em cada apresentação ativa sem código ativo; o aviso some ao vincular um código. Produto `package` nunca mostra o aviso.
@@ -147,7 +148,8 @@ Blocos do formulário em `fieldset`/`legend`; cartões de opção são `input ty
 - **A10-AC13** Código já ativo em outra apresentação é recusado (`data-kind="dup"`) com o nome do produto e da apresentação e o link `code.duplicate-owner`.
 - **A10-AC14** Desativar produto, apresentação ou código sempre pede confirmação e não apaga nada; o código desativado pode ser vinculado de novo.
 - **A10-AC18** Produto inativo pode ser reativado (`prod-detail.reactivate`), exceto com conflito de nome; reativar o produto não reativa as apresentações.
-- **A10-AC19** Apresentação inativa pode ser reativada (`pres.reactivate`) com o produto ativo; coletiva exige a unitária ativa; os códigos antigos não voltam sozinhos.
+- **A10-AC19** Apresentação inativa pode ser reativada (`pres.reactivate`) com o produto ativo; códigos que hoje pertençam a outra apresentação ativa impedem a reativação.
+- **A10-AC20** Desativar uma unitária não altera as coletivas nem os códigos já registrados; coletivas ativas de unitária inativa aparecem em `pres.orphans`.
 - **A10-AC17** Desativar um produto desativa na mesma operação todas as apresentações ativas dele (unitárias e coletivas) e os códigos delas; a confirmação (`prod-detail.cascade`) mostra as quantidades antes de confirmar.
 - **A10-AC15** Sem permissão, nenhuma ação de escrita aparece e `state.read-only` é exibido.
 - **A10-AC16** Em 390 px, formulário, apresentações e leitor cabem sem rolagem horizontal.

@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.18.0",
+  "designVersion": "0.19.0",
   "updatedAt": "2026-12-09",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
@@ -1142,7 +1142,7 @@
       "route": {
         "page": "prodDet"
       },
-      "notes": "1.1.0 em revisão (09/12/2026): cascata ao desativar produto, unidade-base editável (identificação não), reativação de produto e apresentação, apresentação sem descrição (nome gerado). 1.0.0 aprovada em 09/12/2026. Implementação bloqueada até OQ-M2-03 e OQ-M2-05.",
+      "notes": "1.1.0 em revisão: cascata ao desativar produto; demais desativações não alteram o que já está registrado; unidade-base editável (identificação não); reativação de produto e apresentação; descrição mantida. 1.0.0 aprovada em 09/12/2026. Implementação bloqueada até OQ-M2-05.",
       "states": [
         {
           "id": "new",
@@ -1259,6 +1259,18 @@
             "page": "produtos"
           },
           "action": "prod-reactivate-conflict",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "orphan-pack",
+          "description": "Unitária desativada; coletiva continua ativa",
+          "params": {
+            "page": "produtos"
+          },
+          "action": "pres-orphan:1",
           "viewports": [
             "desktop",
             "mobile"
@@ -1425,23 +1437,22 @@
         }
       ],
       "blockedBy": [
-        "OQ-M2-03",
         "OQ-M2-05"
       ]
     },
     {
       "id": "A11",
       "name": "Categorias e marcas",
-      "version": "1.0.0",
-      "status": "approved",
-      "approvedAt": "2026-12-09",
+      "version": "1.0.1",
+      "status": "in_review",
+      "approvedAt": null,
       "stage": "Módulo 2",
       "spec": "specifications/A11-categorias-marcas.md",
       "briefingRef": "docs/modules/module2-design-brief.md (A11)",
       "route": {
         "page": "catalogo"
       },
-      "notes": "Design aprovado em 09/12/2026. Implementação bloqueada até OQ-M2-03. Depende de API-CAT-ADMIN-REFS (backlog).",
+      "notes": "1.0.1 em revisão (10/12/2026): texto da confirmação de desativação com a decisão OQ-M2-03. 1.0.0 aprovada em 09/12/2026.",
       "states": [
         {
           "id": "default",
@@ -1538,9 +1549,6 @@
             "mobile"
           ]
         }
-      ],
-      "blockedBy": [
-        "OQ-M2-03"
       ]
     },
     {

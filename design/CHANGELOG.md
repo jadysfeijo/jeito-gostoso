@@ -2,6 +2,13 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.19.0] · 2026-12-10 · OQ-M2-03 e OQ-M2-04 revistas (em revisão)
+
+### Alterado
+- **A10 1.1.0** (em revisão): a descrição da apresentação volta (OQ-M2-04 revista); desativar apresentação não altera coletivas nem códigos já registrados (coletivas de unitária inativa aparecem em `pres.orphans`); reativação recusada se um código antigo já pertencer a outra apresentação ativa. `blockedBy`: só OQ-M2-05. Fixtures 1.7.0 com `description`.
+- **A11 1.0.1** (em revisão): confirmação de desativação diz que os cadastros existentes continuam como estão; sem `blockedBy`.
+- `open-questions.md`: OQ-M2-03 decidida; OQ-M2-04 revista.
+
 ## [0.18.0] · 2026-12-09 · A10 1.1.0: decisões OQ-M2-01, 02, 03 (produto) e 04 (em revisão)
 
 ### Alterado

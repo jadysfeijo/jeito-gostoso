@@ -161,3 +161,7 @@
 .pdh>div:nth-child(2){flex:1;min-width:0}
 .pres-offa{display:inline-flex;gap:8px;align-items:center}
 .pres-offi{align-items:center}
+.pres-orph{display:flex;flex-direction:column;gap:10px;border-top:1px dashed var(--border);padding-top:12px}
+.pres-orph .codes-l{margin:0}
+.pres.pack.solo{margin-left:0}
+.pres.pack.solo::before{display:none}

@@ -1,17 +1,17 @@
 ---
 id: A11
 name: Categorias e marcas
-version: 1.0.0
-status: approved
-approved_at: 2026-12-09
+version: 1.0.1
+status: in_review
+approved_at: null
 route: { page: catalogo }
 references: screens/A11/
 briefing: "docs/modules/module2-design-brief.md (A11); padrões adotados em docs/modules/module2-catalog-decisions.md"
 ---
 
-# A11 · Categorias e marcas · APROVADO (09/12/2026)
+# A11 · Categorias e marcas · 1.0.1 EM REVISÃO
 
-> Design aprovado. Implementação bloqueada até OQ-M2-03 (`blockedBy` no manifesto).
+> **1.0.1 (10/12/2026):** só o texto da confirmação de desativação muda, com a decisão da OQ-M2-03 (não altera o que já está registrado). A 1.0.0 foi aprovada em 09/12/2026.
 
 ## Objetivo
 Manter as duas listas de apoio do cadastro de produtos. Marca é opcional nos produtos (ex.: hortifrúti). Só o Administrador acessa.
@@ -36,7 +36,7 @@ Ordem: ativas primeiro, depois inativas (badge “Inativa”, texto acinzentado)
 
 ## Regras
 - Nome obrigatório e **único entre os ativos do mesmo tipo**, sem diferenciar maiúsculas e acentos; espaços extras são removidos. Mensagens: “Já existe uma categoria ativa com esse nome.” / “Já existe uma marca ativa com esse nome.”
-- Desativar pede confirmação: “Desativar a categoria “Bebidas”? Ela deixa de aparecer no cadastro de produtos. Você pode reativá-la quando quiser.” Se estiver em uso: “2 produtos usam esta categoria.” + **OQ-M2-03** (efeito nos cadastros existentes).
+- Desativar pede confirmação: “Desativar a categoria “Bebidas”? Ela deixa de aparecer no cadastro de produtos. Você pode reativá-la quando quiser.” Se estiver em uso: “2 produtos usam esta categoria. Eles continuam como estão.” (OQ-M2-03: desativar não altera o que já está registrado).
 - Reativar é direto; se já existir outra ativa com o mesmo nome, é recusado com aviso para renomear antes.
 - Nada é apagado (M2-R13).
 
@@ -56,7 +56,6 @@ Ordem: ativas primeiro, depois inativas (badge “Inativa”, texto acinzentado)
 Rótulo visível no campo de adicionar; botão de renomear com `aria-label` “Renomear <nome>”; erros com ícone e `aria-describedby`; foco volta ao campo depois de adicionar.
 
 ## Pendências técnicas
-- **OQ-M2-03:** o que acontece com produtos e apresentações de uma categoria ou marca desativada.
 - API `API-CAT-ADMIN-REFS` (backlog).
 
 ## Critérios de aceite

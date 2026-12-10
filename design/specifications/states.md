@@ -91,7 +91,7 @@ await JG.ready();   // espera fontes e dois frames
 | `t03:<estado>` | Estado da T03 (com a funcionária Marta Lima selecionada): `default`, `typing`, `ready`, `confirming`, `denied`, `unavailable`, `offline`, `success` |
 | `prod-new` / `prod-new-invalid` / `prod-new-filled` / `prod-saving` / `prod-save-error` | A10: cadastro novo vazio, enviado vazio, preenchido (`demo.catalog.newProductName`), salvando, falha |
 | `prod-edit:<id>` / `prod-created` / `prod-deactivate:<id>` / `prod-reactivate-conflict` | A10: editar dados, produto recém-criado, confirmação de desativação |
-| `pres-new:<produto>` / `pres-new-pack:<produto>` / `pres-edit:<apresentação>` / `pres-deactivate:<apresentação>` | A10: modais de apresentação (coletiva com 24 unidades; edição com conversão travada quando houver) |
+| `pres-new:<produto>` / `pres-new-pack:<produto>` / `pres-edit:<apresentação>` / `pres-deactivate:<apresentação>` / `pres-orphan:<unitária>` | A10: modais de apresentação (coletiva com 24 unidades; edição com conversão travada quando houver) |
 | `code-add:<apresentação>` / `code-duplicate:<apresentação>` / `code-invalid:<apresentação>` / `code-saving:<apresentação>` / `code-deactivate:<código>` | A10: leitor aberto, código duplicado, dígito verificador inválido, vinculando, confirmação |
 | `ref-add-duplicate` / `ref-rename:<marca>` / `cat-deactivate:<categoria>` | A11 |
 | `auth:<estado>` | Estado de A01 (requer `auth:false`): `invalid-fields`, `password-visible`, `authenticating`, `success`, `wrong-credentials`, `network-error`, `unavailable`, `session-expired`, `logged-out`, `forgot`, `forgot-sending`, `forgot-network-error`, `forgot-sent`, `reset`, `reset-mismatch`, `reset-saving`, `reset-invalid-link`, `reset-done`, `login-after-reset` |

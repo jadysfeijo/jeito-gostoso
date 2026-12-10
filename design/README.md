@@ -15,7 +15,7 @@ Pasta de **design** do sistema de estoque do restaurante Jeito Gostoso: protóti
 | Agente de QA | Critérios de aceite em cada spec + [`specifications/testids.md`](specifications/testids.md) + [`specifications/flows.md`](specifications/flows.md) + [`screens/`](screens) + [`specifications/fixtures.json`](specifications/fixtures.json) |
 | Pessoa revisora | Abra o protótipo (abaixo) |
 
-## Estado atual (v0.18.0 · 09/12/2026)
+## Estado atual (v0.19.0 · 10/12/2026)
 
 | ID | Tela | Versão | Status |
 |---|---|---|---|
@@ -31,7 +31,7 @@ Pasta de **design** do sistema de estoque do restaurante Jeito Gostoso: protóti
 | A08 | Terminal: cadastro, detalhe e revogação (com QR Code) | 1.1.0 | ✅ aprovado |
 | A09 | Produtos: listagem | 1.0.0 | ✅ aprovado |
 | A10 | Produto: cadastro, detalhe, apresentações e códigos | 1.1.0 | 🔍 em revisão (1.0.0 aprovada; decisões OQ-M2-01 a 04) |
-| A11 | Categorias e marcas | 1.0.0 | ✅ aprovado (implementação bloqueada por OQ-M2-03) |
+| A11 | Categorias e marcas | 1.0.1 | 🔍 em revisão (1.0.0 aprovada; texto da desativação) |
 | T-COMPONENTS | Componentes-base do terminal | 0.1.1 | 🔍 em revisão |
 | T01 | Terminal: ativação do dispositivo | 1.0.0 | ✅ aprovado (implementação bloqueada por OQ-18) |
 | T02 | Terminal: identificação do funcionário | 1.0.0 | ✅ aprovado (implementação bloqueada por OQ-18, OQ-20) |
