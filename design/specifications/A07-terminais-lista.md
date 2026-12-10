@@ -1,15 +1,17 @@
 ---
 id: A07
 name: Terminais — listagem
-version: 1.0.0
-status: approved
-approved_at: 2026-12-06
+version: 1.1.0
+status: in_review
+approved_at: null
 route: { page: terminais }
 references: screens/A07/
 briefing: "§6 A07, F04"
 ---
 
 # A07 · Terminais: listagem
+
+> **1.1.0 (em revisão, 10/12/2026):** nova coluna **Local padrão** (`trm-list.location`; “Não definido” quando vazio) e, nos cards do celular, um selo com o local. O resto é igual à 1.0.0 aprovada.
 
 ## Layout
 1. Cabeçalho: “Terminais” / “Dispositivos compartilhados usados na cozinha e no estoque.” + “Novo terminal” (`trm-list.new`).
@@ -49,3 +51,4 @@ OQ-07 (listagem e detalhe não expostos na API), OQ-08 (status Aguardando ativa�
 - **A07-AC02** O filtro “Aguardando ativação” mostra só terminais pendentes.
 - **A07-AC03** Terminal revogado não tem “Revogar” no menu ⋯.
 - **A07-AC04** Em 390px não há tabela visível e todos os terminais aparecem como cards.
+- **A07-AC10** A tabela mostra o local padrão de cada terminal, ou “Não definido”; no celular, o card mostra o local como selo.

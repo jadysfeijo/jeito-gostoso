@@ -16,7 +16,7 @@ let root=null; // definido em main.js
 /* testids dos itens: nav.painel, nav.funcionarios, nav.terminais, nav.produtos (gerados de NAV) */
 const NAV=[['painel','Painel','layout'],['funcionarios','Funcionários','users'],['terminais','Terminais','tablet'],['produtos','Produtos','package']];
 const SOON=[['Estoque','archive'],['Validades','calendar'],['Relatórios','chart']];
-const TITLES={painel:'Painel',funcionarios:'Funcionários',funcDet:'Funcionário',terminais:'Terminais',trmDet:'Terminal',produtos:'Produtos',prodDet:'Produto',prodForm:'Produto',catalogo:'Categorias e marcas'};
+const TITLES={painel:'Painel',funcionarios:'Funcionários',funcDet:'Funcionário',terminais:'Terminais',trmDet:'Terminal',produtos:'Produtos',prodDet:'Produto',prodForm:'Produto',catalogo:'Categorias, marcas e locais'};
 const isCur=k=>S.page===k||(k==='funcionarios'&&S.page==='funcDet')||(k==='terminais'&&S.page==='trmDet')||(k==='produtos'&&['prodDet','prodForm','catalogo'].includes(S.page));
 
 function sbHTML(rail){
@@ -33,7 +33,7 @@ function sbHTML(rail){
 function hdrHTML(){
  const bp=dev.dataset.bp,e=cur();
  const tt=S.page==='trmDet'?curT():null;
- const pp=['prodDet','prodForm','catalogo'].includes(S.page)?curP():null,pcr=S.page==='catalogo'?'<b>Categorias e marcas</b>':S.page==='prodForm'&&PS.form?.mode!=='edit'?'<b>Novo produto</b>':pp?(S.page==='prodForm'?`<button type="button" class="crumb-l" data-prod="${pp.id}">${esc(pp.name)}</button>${ic('cr',14)}<b>Editar</b>`:`<b>${esc(pp.name)}</b>`):'';
+ const pp=['prodDet','prodForm','catalogo'].includes(S.page)?curP():null,pcr=S.page==='catalogo'?'<b>Categorias, marcas e locais</b>':S.page==='prodForm'&&PS.form?.mode!=='edit'?'<b>Novo produto</b>':pp?(S.page==='prodForm'?`<button type="button" class="crumb-l" data-prod="${pp.id}">${esc(pp.name)}</button>${ic('cr',14)}<b>Editar</b>`:`<b>${esc(pp.name)}</b>`):'';
  const crumbs=pcr?`<button type="button" class="crumb-l" data-nav="produtos">Produtos</button>${ic('cr',14)}${pcr}`:tt?`<button type="button" class="crumb-l" data-nav="terminais">Terminais</button>${ic('cr',14)}<b>${esc(tt.n)}</b>`:S.page==='funcDet'&&e?`<button type="button" class="crumb-l" data-nav="funcionarios">Funcionários</button>${ic('cr',14)}<b>${esc(e.n)}</b>`:`<b>${TITLES[S.page]}</b>`;
  return `<header class="hdr" data-testid="shell.header">
   ${bp!=='d'?`<button type="button" class="btn ghost icon" data-act="drawer" data-testid="shell.menu-toggle" aria-label="Abrir menu">${ic('menu',22)}</button>`:''}

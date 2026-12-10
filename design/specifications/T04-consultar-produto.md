@@ -22,7 +22,7 @@ Tela inicial do terminal ativado (decisão de 10/12/2026): um **menu** de tarefa
 | Opção | testid | Situação |
 |---|---|---|
 | **Buscar produto** — “Pelo nome ou pelo código de barras” | `t04.opt-search` | Ativa |
-| **Ver o que tem em um local** — “Escolha o freezer, a câmara ou a prateleira” | `t04.opt-location` | **Em breve** (locais e saldo não existem ainda: **OQ-M2-07**) |
+| **Consultar por local de armazenamento** — “Veja o que tem no freezer, na câmara ou na prateleira, começando pelo local deste terminal” | `t04.opt-location` | **Em breve** (Módulo 3, decisão de 10/12/2026). Os locais e o local padrão do terminal já são cadastrados no admin (A11, A07/A08) |
 | **Retirar do estoque** — “Dar saída de um item” | `t04.opt-withdraw` | **Em breve** (Módulo 3) |
 
 “Em breve” fica visível, com selo, e não responde ao toque (`aria-disabled`). Abaixo: “Outras operações · Conferência de acesso (teste)” (`t04.reference-check`), que leva à T02/T03 do Módulo 1.
@@ -107,13 +107,13 @@ Campo com rótulo visível; mensagens com `role="alert"` e ícone + texto; resul
 
 ## Pendências técnicas
 - **OQ-18:** sessão do terminal (ativação) é pré-requisito da consulta.
-- **OQ-M2-07 (nova):** locais de armazenamento (freezer, câmara, prateleira): onde são cadastrados e em que módulo; necessários para “Ver o que tem em um local”. Saldo em estoque e saída: Módulo 3.
+- Consulta por local, saldo em estoque e saída: Módulo 3 (OQ-M2-07 decidida: locais em A11 e local padrão do terminal em A07/A08).
 - O cartão usa o `LookupResult` existente. Para a coletiva, a conta “27 × 200 g” precisa do conteúdo da unitária, e a variante sem conteúdo usa o nome da unitária: nenhum dos dois está no contrato (só `baseQuantity`). Pedido de ajuste registrado na **OQ-M2-06**; sem ele, a tela mostra “27 unidades = 5.400 g”.
 
 ## Critérios de aceite
 - **T04-AC01** Depois de ativado, o terminal abre na T04; “Começar a usar” da T01 leva para cá.
 - **T04-AC02** Ler pelo leitor USB (texto + Enter) consulta sem tocar em nada.
-- **T04-AC10** O menu inicial mostra Buscar produto (ativo), Ver o que tem em um local e Retirar do estoque (“Em breve”, sem ação).
+- **T04-AC10** O menu inicial mostra Buscar produto (ativo), Consultar por local de armazenamento e Retirar do estoque (“Em breve”, sem ação).
 - **T04-AC11** Digitar 2 letras ou mais lista os produtos ativos pelo nome; tocar num resultado abre o produto com as embalagens ativas e o saldo indicado como “Disponível com o Módulo 3”.
 - **T04-AC12** Texto sem espaços e com números é tratado como código: Enter ou “Consultar código” fazem a consulta por código.
 - **T04-AC03** A câmera tem os estados pedindo, lendo, bloqueada e indisponível; bloqueada e indisponível oferecem digitação.

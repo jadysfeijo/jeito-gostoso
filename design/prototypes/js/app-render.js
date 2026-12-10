@@ -55,6 +55,7 @@ dev.addEventListener('click',e=>{
  else if(k==='deact'&&emp)askDeact(emp);
  else if(k==='react'&&emp)react(emp);
  else if(k==='newTrm')newTrm();
+ else if(k==='trmLoc'){const tr=curT();if(tr)askTrmLoc(tr)}
  else if(k==='tclear'){TF.q='';TF.st='todos';renderApp();focusSel('#tq')}
  else if(k==='revoke'){const tr=TDB().find(x=>x.k===+a.dataset.k);if(tr)askRevoke(tr)}
  else if(k==='simActivate'){const tr=curT();if(tr){tr.st='ativo';if(S.newCode&&S.newCode.k===tr.k)S.newCode=null;renderApp();toast('ok','Terminal ativado',`${tr.n} está pronto para uso.`)}}

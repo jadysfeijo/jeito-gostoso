@@ -2,6 +2,17 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.24.0] · 2026-12-10 · Locais de armazenamento e local padrão do terminal (em revisão)
+
+### Adicionado
+- **A11 1.1.0** “Categorias, marcas e locais”: lista de **locais de armazenamento** com tipo (seco, refrigerado, congelado), nome único entre ativos, editar, desativar e reativar.
+- **A07 1.1.0** e **A08 1.2.0**: **local padrão** do terminal (coluna na lista; campo no cadastro; item editável no detalhe).
+- Fixtures 1.10.0: `catalog.locations` e `terminals[].defaultLocationId`.
+
+### Alterado
+- **A09 1.0.1**: botão “Categorias, marcas e locais”.
+- **T04**: opção do menu renomeada para “Consultar por local de armazenamento” (Módulo 3). OQ-M2-07 decidida.
+
 ## [0.23.0] · 2026-12-10 · T04: menu inicial e busca por nome (em revisão)
 
 ### Alterado

@@ -1,6 +1,6 @@
 {
   "$description": "Dados fictícios fixos. Fonte única para o protótipo (gera prototypes/js/fixtures.js), para as capturas de referência e para mocks dos testes da implementação. Não contém dados reais.",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "seed": 20261204,
   "session": {
     "employeeId": 1,
@@ -140,32 +140,37 @@
       "key": 1,
       "name": "Balcão de produção",
       "shortId": "trm_8f2a…c41",
-      "status": "active"
+      "status": "active",
+      "defaultLocationId": 5
     },
     {
       "key": 2,
       "name": "Cozinha quente",
       "shortId": "trm_19be…0a7",
-      "status": "active"
+      "status": "active",
+      "defaultLocationId": null
     },
     {
       "key": 3,
       "name": "Estoque seco",
       "shortId": "trm_c370…5d2",
-      "status": "active"
+      "status": "active",
+      "defaultLocationId": 4
     },
     {
       "key": 4,
       "name": "Câmara fria",
       "shortId": "trm_4d11…e98",
       "status": "pending",
-      "activationCodeTail": "9f0e98"
+      "activationCodeTail": "9f0e98",
+      "defaultLocationId": 1
     },
     {
       "key": 5,
       "name": "Tablet antigo",
       "shortId": "trm_77a0…b13",
-      "status": "revoked"
+      "status": "revoked",
+      "defaultLocationId": null
     }
   ],
   "demo": {
@@ -203,7 +208,8 @@
       "invalidCheckDigitCode": "2000001100012",
       "newValidCode": "2000001100011",
       "otherCode": "LOTE-A7-2026",
-      "duplicateCategory": "laticinios"
+      "duplicateCategory": "laticinios",
+      "duplicateLocation": "freezer 1"
     },
     "terminalLookup": {
       "$comment": "Códigos para T04/T05 (protótipo). foundUnit/foundPack existem no catálogo; notFound é válido e não cadastrado; invalid tem dígito verificador errado.",
@@ -868,6 +874,44 @@
             "active": false
           }
         ]
+      }
+    ],
+    "locations": [
+      {
+        "id": 1,
+        "name": "Câmara fria",
+        "storageType": "refrigerated",
+        "active": true
+      },
+      {
+        "id": 2,
+        "name": "Freezer 1",
+        "storageType": "frozen",
+        "active": true
+      },
+      {
+        "id": 3,
+        "name": "Freezer 2",
+        "storageType": "frozen",
+        "active": true
+      },
+      {
+        "id": 4,
+        "name": "Estoque seco",
+        "storageType": "dry",
+        "active": true
+      },
+      {
+        "id": 5,
+        "name": "Prateleira da cozinha",
+        "storageType": "dry",
+        "active": true
+      },
+      {
+        "id": 6,
+        "name": "Freezer antigo",
+        "storageType": "frozen",
+        "active": false
       }
     ]
   }

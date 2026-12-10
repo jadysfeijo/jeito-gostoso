@@ -61,10 +61,10 @@ function t04Home(){
     <div><h1>O que você quer fazer?</h1><p class="tlead">Consultas não pedem PIN.</p></div>
     <div class="t4-opts">
       ${tile('t4search','search','Buscar produto','Pelo nome ou pelo código de barras','t04.opt-search',false)}
-      ${tile('','archive','Ver o que tem em um local','Escolha o freezer, a câmara ou a prateleira','t04.opt-location',true)}
+      ${tile('','archive','Consultar por local de armazenamento','Veja o que tem no freezer, na câmara ou na prateleira, começando pelo local deste terminal','t04.opt-location',true)}
       ${tile('','logout','Retirar do estoque','Dar saída de um item','t04.opt-withdraw',true)}
     </div>
-    ${S.deps?`<div>${dep('Locais e saldo de estoque: Módulo 3 (OQ-M2-07)')}</div>`:''}
+    ${S.deps?`<div>${dep('Consulta por local e saldo: Módulo 3 (locais já cadastrados no admin)')}</div>`:''}
     <div class="t4-more"><span class="tmuted">Outras operações</span><button type="button" class="tlink" data-t="t4ops" data-testid="t04.reference-check">${ic('shield',20)}Conferência de acesso (teste)</button></div>
   </section>`;
 }

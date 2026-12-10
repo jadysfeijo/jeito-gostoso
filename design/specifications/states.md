@@ -97,7 +97,8 @@ await JG.ready();   // espera fontes e dois frames
 | `prod-edit:<id>` / `prod-created` / `prod-deactivate:<id>` / `prod-reactivate-conflict` / `prod-unit-conversion` / `prod-unit-conversion-fraction` / `prod-unit-change-free` | A10: editar dados, produto recém-criado, confirmação de desativação |
 | `pres-new:<produto>` / `pres-new-pack:<produto>` / `pres-edit:<apresentação>` / `pres-deactivate:<apresentação>` / `pres-orphan:<unitária>` | A10: modais de apresentação (coletiva com 24 unidades; edição com conversão travada quando houver) |
 | `code-add:<apresentação>` / `code-duplicate:<apresentação>` / `code-invalid:<apresentação>` / `code-saving:<apresentação>` / `code-deactivate:<código>` | A10: leitor aberto, código duplicado, dígito verificador inválido, vinculando, confirmação |
-| `ref-add-duplicate` / `ref-rename:<marca>` / `cat-deactivate:<categoria>` | A11 |
+| `ref-add-duplicate` / `ref-rename:<marca>` / `cat-deactivate:<categoria>` / `loc-edit:<local>` / `loc-add-duplicate` / `loc-deactivate:<local>` | A11 |
+| `trm-location:<terminal>` | A08: modal do local padrão |
 | `auth:<estado>` | Estado de A01 (requer `auth:false`): `invalid-fields`, `password-visible`, `authenticating`, `success`, `wrong-credentials`, `network-error`, `unavailable`, `session-expired`, `logged-out`, `forgot`, `forgot-sending`, `forgot-network-error`, `forgot-sent`, `reset`, `reset-mismatch`, `reset-saving`, `reset-invalid-link`, `reset-done`, `login-after-reset` |
 
 ## Determinismo

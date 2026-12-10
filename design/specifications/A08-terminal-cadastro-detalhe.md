@@ -1,15 +1,17 @@
 ---
 id: A08
 name: Terminal — cadastro, detalhe e revogação
-version: 1.1.0
-status: approved
-approved_at: 2026-12-06
+version: 1.2.0
+status: in_review
+approved_at: null
 route: { page: trmDet, trm: "<key>" }
 references: screens/A08/
 briefing: "§6 A08, F04"
 ---
 
 # A08 · Terminal: cadastro, detalhe e revogação
+
+> **1.2.0 (em revisão, 10/12/2026):** **Local padrão** do terminal (decisão de 10/12/2026): campo opcional no cadastro e item nos Dados do detalhe, com “Definir”/“Alterar”. O resto é igual à 1.1.0 aprovada.
 
 > **v1.1.0 (aprovada em 06/12/2026):** acrescenta a **ativação por QR Code** (PR-01) ao card do código e aos passos de ativação. A v1.0.0, sem QR, foi substituída.
 
@@ -40,6 +42,11 @@ briefing: "§6 A08, F04"
      - Revogado: “O acesso deste dispositivo foi encerrado. Ele não pode ser reativado.”
    - **Dados**: Nome, Status, Identificação. **Sem renomear** depois do cadastro (decisão OQ-11, 06/12).
 5. A caixa “Só no protótipo / Simular ativação no dispositivo” (`proto.simulate-activation`) **não existe no produto**: a mudança para Ativo vem do dispositivo (T01).
+
+## Local padrão (1.2.0)
+- **Cadastro:** abaixo do nome, select opcional **“Local padrão”** (`trm-new.location`), com “Nenhum” e os locais ativos no formato “Freezer 1 · Congelado”. Dica: “Onde o terminal fica. A consulta por local começa por ele (Módulo 3).”
+- **Detalhe:** em Dados, “Local padrão” (`trm-detail.location`) com o nome ou “Não definido” e o link **Definir/Alterar** (`trm-detail.change-location`), que abre o modal “Local padrão do terminal” (`trm-detail.location-dialog`, select `trm-detail.location-select`). Revogado ou sem permissão: só leitura.
+- O local é escolhido entre os cadastrados em **Produtos › Categorias, marcas e locais** (A11). Desativar um local não altera os terminais que o usam (OQ-M2-03).
 
 ## Revogação
 Modal (tom erro): “Revogar o terminal “<nome>”?” / “O dispositivo para de funcionar na hora e qualquer operação em andamento nele é interrompida. Esta ação não pode ser desfeita.” Checkbox obrigatório (`revoke.ack`): “Entendo que será preciso cadastrar um novo terminal para voltar a usar este dispositivo.” “Revogar terminal” (`dan`) fica desabilitado até marcar. Sucesso: toast “Terminal revogado” / “<nome> não tem mais acesso.” Falha: `modal.error` “Não foi possível revogar. O terminal continua ativo; tente de novo.” (`DELETE /admin/terminals/:id`)
@@ -72,3 +79,5 @@ OQ-07, OQ-08, OQ-09 (formato, validade, reemissão), OQ-10 (endereço do app), O
 - **A08-AC07** O conteúdo decodificado de `trm-detail.qr` é igual ao texto de `trm-detail.code` sem espaços.
 - **A08-AC08** Depois de `trm-detail.ack-code`, nem `trm-detail.qr` nem `trm-detail.code` existem na página.
 - **A08-AC09** Nenhuma requisição de rede leva o código a outro domínio para gerar o QR.
+- **A08-AC12** O cadastro aceita um local padrão opcional, entre os locais ativos (A11), com “Nenhum” como padrão.
+- **A08-AC13** O detalhe mostra o local padrão (ou “Não definido”) e permite alterá-lo, exceto em terminal revogado ou sem permissão.

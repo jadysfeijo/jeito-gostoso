@@ -9,6 +9,9 @@ const genCode=()=>Array.from({length:64},()=>'0123456789abcdef'[rng()*16|0]).joi
 /* QR Code (biblioteca qrcode-generator, MIT, em vendor/). Transporta exatamente o mesmo código da digitação manual. */
 const qrSvg=code=>{try{const q=qrcode(0,'M');q.addData(code);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(_){return ''}};
 const shortId=c=>`trm_${c.slice(0,4)}…${c.slice(-3)}`;
+/* Local padrão do terminal (10/12/2026, OQ-M2-07): opcional, escolhido entre os locais ativos (A11). Usado pela consulta por local no Módulo 3. */
+const locN=id=>{const l=(typeof LOCS!=='undefined'?LOCS:[]).find(x=>x.id===id);return l?l.name:null};
+const locSel=(id,v,tid)=>`<select class="inp" id="${id}" data-testid="${tid}" aria-describedby="${id}M"><option value="">Nenhum</option>${(typeof LDB==='function'?LDB():[]).filter(l=>l.active||l.id===v).map(l=>`<option value="${l.id}" ${l.id===v?'selected':''}>${esc(l.name)} · ${STOR[l.storageType][0]}</option>`).join('')}</select>`;
 function tFiltered(){const q=norm(TF.q.trim());return TDB().filter(t=>(!q||norm(t.n).includes(q))&&(TF.st==='todos'||t.st===TF.st)).sort((a,b)=>({pendente:0,ativo:1,revogado:2}[a.st]-{pendente:0,ativo:1,revogado:2}[b.st])||a.n.localeCompare(b.n,'pt-BR'))}
 function trmListHTML(){
  const T=TDB();
@@ -26,9 +29,9 @@ function trmResHTML(){
  if(!L.length)return bar+`<div class="card"><div class="empty"><span class="ico-tile">${ic('search',26)}</span><h3>Nenhum terminal encontrado</h3><p>Nenhum terminal corresponde à busca e aos filtros atuais.</p><button type="button" class="btn sec" data-act="tclear">Limpar filtros</button></div></div>`;
  const rt=t=>`<button type="button" class="btn ghost sm icon" data-rt="${t.k}" data-testid="trm-list.row-actions" aria-haspopup="menu" aria-expanded="false" aria-label="Ações para ${esc(t.n)}">${ic('more',16)}</button>`;
  const tile=t=>`<span class="ico-tile sm ${t.st==='revogado'?'off':''}">${ic('tablet',18)}</span>`;
- return bar+`<div class="tblwrap only-wide" data-testid="trm-list.table"><table class="tbl"><thead><tr><th>Nome</th><th>Status</th><th>Identificação</th><th><span class="sr">Ações</span></th></tr></thead><tbody>
-  ${L.map(t=>`<tr class="${t.st==='revogado'?'off':''}" data-testid="trm-list.row" data-key="${t.k}" data-status="${t.st}"><td><span class="person">${tile(t)}<button type="button" class="nmbtn" data-trm="${t.k}">${esc(t.n)}</button></span></td><td>${tB(t.st)}</td><td><span class="mono" style="color:var(--text-2)">${t.id}</span></td><td style="text-align:right">${rt(t)}</td></tr>`).join('')}</tbody></table></div>
-  <div class="mcards only-narrow" data-testid="trm-list.cards">${L.map(t=>`<div class="mcard" data-testid="trm-list.card" data-key="${t.k}"><div class="top"><span class="person">${tile(t)}<button type="button" class="nmbtn" data-trm="${t.k}">${esc(t.n)}</button></span>${rt(t)}</div><div class="meta">${tB(t.st)}<span class="mono" style="color:var(--text-2);align-self:center">${t.id}</span></div></div>`).join('')}</div>`;
+ return bar+`<div class="tblwrap only-wide" data-testid="trm-list.table"><table class="tbl"><thead><tr><th>Nome</th><th>Status</th><th>Local padrão</th><th>Identificação</th><th><span class="sr">Ações</span></th></tr></thead><tbody>
+  ${L.map(t=>`<tr class="${t.st==='revogado'?'off':''}" data-testid="trm-list.row" data-key="${t.k}" data-status="${t.st}"><td><span class="person">${tile(t)}<button type="button" class="nmbtn" data-trm="${t.k}">${esc(t.n)}</button></span></td><td>${tB(t.st)}</td><td data-testid="trm-list.location">${locN(t.loc)?esc(locN(t.loc)):'<span class="tx3">Não definido</span>'}</td><td><span class="mono" style="color:var(--text-2)">${t.id}</span></td><td style="text-align:right">${rt(t)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="mcards only-narrow" data-testid="trm-list.cards">${L.map(t=>`<div class="mcard" data-testid="trm-list.card" data-key="${t.k}"><div class="top"><span class="person">${tile(t)}<button type="button" class="nmbtn" data-trm="${t.k}">${esc(t.n)}</button></span>${rt(t)}</div><div class="meta">${tB(t.st)}${locN(t.loc)?`<span class="badge b-role">${ic('archive',13)}${esc(locN(t.loc))}</span>`:''}<span class="mono" style="color:var(--text-2);align-self:center">${t.id}</span></div></div>`).join('')}</div>`;
 }
 function refreshTRes(){const r=document.getElementById('trmRes');if(r)r.innerHTML=trmResHTML()}
 function openRT(btn,k){
@@ -67,18 +70,24 @@ function trmDetHTML(){
   <div class="acts">${t.st!=='revogado'?`<button type="button" class="btn dan-o" data-testid="trm-detail.revoke" data-act="revoke" data-k="${t.k}" ${np?'disabled':''}>${ic('xc',18)}Revogar terminal</button>`:''}</div></div>
  ${alerts}${codeCard}
  <div class="g-det">${ativ}
-  <div class="card"><div class="card-h"><h3>Dados</h3></div><div class="card-b"><dl class="kv"><dt>Nome</dt><dd>${esc(t.n)}</dd><dt>Status</dt><dd>${TST[t.st]}</dd><dt>Identificação</dt><dd class="mono">${t.id}</dd></dl>${S.deps?`<div style="margin-top:14px">${dep('Exibição de datas de uso a definir')}</div>`:''}</div></div>
+  <div class="card"><div class="card-h"><h3>Dados</h3></div><div class="card-b"><dl class="kv"><dt>Nome</dt><dd>${esc(t.n)}</dd><dt>Status</dt><dd>${TST[t.st]}</dd><dt>Local padrão</dt><dd data-testid="trm-detail.location">${locN(t.loc)?esc(locN(t.loc)):'<span class="tx3">Não definido</span>'}${t.st!=='revogado'&&!np?` <button type="button" class="btn link sm" data-act="trmLoc" data-testid="trm-detail.change-location">${locN(t.loc)?'Alterar':'Definir'}</button>`:''}</dd><dt>Identificação</dt><dd class="mono">${t.id}</dd></dl>${S.deps?`<div style="margin-top:14px">${dep('Exibição de datas de uso a definir')}</div>`:''}</div></div>
  </div>`;
 }
 function goTrm(k,sec){S.page='trmDet';S.trmId=k;if(!(S.newCode&&S.newCode.k===k))S.newCode=null;renderApp();const c=dev.querySelector('#content');if(c)c.scrollTop=0;if(sec)requestAnimationFrame(()=>dev.querySelector('#'+sec)?.scrollIntoView({block:'start'}));focusSel(sec?'#'+sec+' h3':'.dh h1')}
 function newTrm(){
  const def='Use um nome que identifique o local, como “Balcão de produção”.';
  modal({icon:'tablet',tone:'info',title:'Novo terminal',text:'Cadastre o dispositivo compartilhado. Depois de criar, você recebe o código para ativá-lo.',ok:'Criar terminal',
-  body:`<div class="field"><label for="tName">Nome do terminal <span class="req" aria-hidden="true">*</span></label><input class="inp" id="tName" data-testid="trm-new.name" autocomplete="off" aria-required="true" aria-describedby="tNameM"><div id="tNameM" class="hint">${def}</div></div>`,
+  body:`<div class="field"><label for="tName">Nome do terminal <span class="req" aria-hidden="true">*</span></label><input class="inp" id="tName" data-testid="trm-new.name" autocomplete="off" aria-required="true" aria-describedby="tNameM"><div id="tNameM" class="hint">${def}</div></div><div class="field" style="margin-top:14px"><label for="tLoc">Local padrão <span class="tx3">(opcional)</span></label>${locSel('tLoc',null,'trm-new.location')}<div id="tLocM" class="hint">Onde o terminal fica. A consulta por local começa por ele (Módulo 3).</div></div>`,
   onSubmit:c=>{const i=document.getElementById('tName'),v=i.value.trim().replace(/\s+/g,' ');fieldMsg(i,'tNameM',v?'':'Informe o nome do terminal.',def);if(!v){i.focus();return}
    c.error('');c.busy(true);
-   save(()=>{const code=genCode(),k=Math.max(0,...TRM.map(x=>x.k),...EMPTYT.map(x=>x.k))+1;TDB().push({k,n:v,id:shortId(code),st:'pendente',code});c.close();S.newCode={k,code};goTrm(k);focusSel('#codecard h3');toast('ok','Terminal criado','Agora ative o dispositivo com o código.')},
+   save(()=>{const code=genCode(),k=Math.max(0,...TRM.map(x=>x.k),...EMPTYT.map(x=>x.k))+1;TDB().push({k,n:v,id:shortId(code),st:'pendente',code,loc:+document.getElementById('tLoc').value||null});c.close();S.newCode={k,code};goTrm(k);focusSel('#codecard h3');toast('ok','Terminal criado','Agora ative o dispositivo com o código.')},
         ()=>{c.busy(false);c.error('Não foi possível criar o terminal. Verifique a conexão e tente de novo.');i.focus()})}});
+}
+function askTrmLoc(t){
+ modal({icon:'archive',tone:'info',title:'Local padrão do terminal',text:`${esc(t.n)}: onde o dispositivo fica. A consulta por local começa por ele (Módulo 3).`,ok:'Salvar',
+  body:`<div class="field"><label for="tLoc2">Local padrão</label>${locSel('tLoc2',t.loc,'trm-detail.location-select')}<div id="tLoc2M" class="hint">Cadastre locais em Produtos › Categorias, marcas e locais.</div></div>`,
+  onSubmit:c=>{const v=+document.getElementById('tLoc2').value||null;c.error('');c.busy(true);save(()=>{t.loc=v;c.close();renderApp();toast('ok','Local padrão salvo',v?locN(v):'Nenhum')},()=>{c.busy(false);c.error('Não foi possível salvar. Tente de novo.')})}});
+ document.querySelector('#layer .modal').dataset.testid='trm-detail.location-dialog';
 }
 function askRevoke(t){
  modal({icon:'alert',tone:'err',title:`Revogar o terminal “${esc(t.n)}”?`,text:'O dispositivo para de funcionar na hora e qualquer operação em andamento nele é interrompida. Esta ação não pode ser desfeita.',

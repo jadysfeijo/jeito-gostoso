@@ -92,3 +92,8 @@ Os filtros vindos do painel (A02-AC04) devem chegar por query params, para o lin
 - **Leitor USB:** o campo fica focado na T04; o leitor digita e manda Enter. Câmera: usar uma lib de leitura de código de barras (EAN/UPC/GTIN e Code 128 para “Outro”) com o mesmo fluxo de permissão da T01.
 - **T05 reusa T02 e T03** com um contexto de operação (`jg_barcode_link`): mesma regra de PIN só em memória, uma chamada por toque, sem retry automático. Recusa por papel é a mesma `denied` genérica.
 - **Conflito:** tratar a resposta de conflito do vínculo (OQ-M2-06) como estado próprio, sem tentar de novo.
+
+## Locais de armazenamento (A11 1.1.0, A07 1.1.0, A08 1.2.0, em revisão)
+
+- Modelo sugerido (não existe no backend): `storage_locations(id, name, storage_type ['dry','refrigerated','frozen'], active, …)`, nome único entre ativos sem diferenciar caixa e acentos; `terminals.default_location_id null`. Nada é apagado.
+- A consulta por local no terminal é do Módulo 3; no Módulo 2 só existem o cadastro e o local padrão do terminal.

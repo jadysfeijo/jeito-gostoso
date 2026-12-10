@@ -1,15 +1,17 @@
 ---
 id: A09
 name: Produtos — listagem
-version: 1.0.0
-status: approved
-approved_at: 2026-12-09
+version: 1.0.1
+status: in_review
+approved_at: null
 route: { page: produtos }
 references: screens/A09/
 briefing: "docs/modules/module2-design-brief.md (A09); regras M2-R01…R13 em docs/modules/module2-catalog-decisions.md"
 ---
 
 # A09 · Produtos: listagem · APROVADO (09/12/2026)
+
+> **1.0.1 (em revisão, 10/12/2026):** só o texto do botão muda para **“Categorias, marcas e locais”** (A11 1.1.0). O resto é igual à 1.0.0 aprovada.
 
 > Design aprovado.
 
@@ -20,7 +22,7 @@ Encontrar produtos do catálogo, ver como cada um é identificado no estoque e c
 Item **Produtos** no menu lateral (`nav.produtos`, A02 1.2.0). O item continua marcado em A10 e A11.
 
 ## Layout e componentes
-1. Cabeçalho: h1 “Produtos”, texto “Itens do estoque e as marcas e tamanhos em que chegam.”, botão secundário “Categorias e marcas” (`prod-list.refs`, abre A11) e primário “Novo produto” (`prod-list.new`, abre A10 em modo novo).
+1. Cabeçalho: h1 “Produtos”, texto “Itens do estoque e as marcas e tamanhos em que chegam.”, botão secundário “Categorias, marcas e locais” (`prod-list.refs`, abre A11) e primário “Novo produto” (`prod-list.new`, abre A10 em modo novo).
 2. Alerta “Somente consulta” (`state.read-only`) sem permissão de escrita; “Novo produto” fica desabilitado.
 3. Filtros (`role="search"`):
 

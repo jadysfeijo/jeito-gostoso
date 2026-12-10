@@ -222,7 +222,7 @@ Convenção: `<área>.<elemento>`, em minúsculas e com hífen. Atributos auxili
 | `pres.codes` / `pres.no-code-warning` | Códigos da apresentação / aviso “Sem código de barras” |
 | `code.item` (`data-code`) / `code.add` / `code.form` / `code.save` / `code.cancel` / `code.deactivate` / `code.duplicate-owner` | Códigos |
 
-## Categorias e marcas (A11)
+## Categorias, marcas e locais (A11)
 
 | testid | Elemento |
 |---|---|
@@ -232,6 +232,8 @@ Convenção: `<área>.<elemento>`, em minúsculas e com hífen. Atributos auxili
 | `cat-refs.category-rename` `cat-refs.category-rename-input` `cat-refs.category-rename-save` · `cat-refs.brand-rename` `cat-refs.brand-rename-input` `cat-refs.brand-rename-save` | Renomear |
 | `cat-refs.category-toggle` / `cat-refs.brand-toggle` | Desativar / Reativar |
 | `cat-refs.category-error` / `cat-refs.brand-error` / `cat-refs.empty` | Erros / lista vazia |
+| `cat-refs.locations` `cat-refs.location-input` `cat-refs.location-type` `cat-refs.location-add` `cat-refs.location` `cat-refs.location-rename` `cat-refs.location-rename-input` `cat-refs.location-rename-type` `cat-refs.location-rename-save` `cat-refs.location-toggle` `cat-refs.location-error` | Locais de armazenamento (1.1.0) |
+| `trm-list.location` / `trm-new.location` / `trm-detail.location` / `trm-detail.change-location` / `trm-detail.location-dialog` / `trm-detail.location-select` | Local padrão do terminal (A07 1.1.0, A08 1.2.0) |
 
 ## Genéricos
 

@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.23.0",
+  "designVersion": "0.24.0",
   "updatedAt": "2026-12-10",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
@@ -836,9 +836,9 @@
     {
       "id": "A07",
       "name": "Terminais — listagem",
-      "version": "1.0.0",
-      "status": "approved",
-      "approvedAt": "2026-12-06",
+      "version": "1.1.0",
+      "status": "in_review",
+      "approvedAt": null,
       "stage": "Etapa 2",
       "spec": "specifications/A07-terminais-lista.md",
       "briefingRef": "§6 A07; fluxo F04",
@@ -921,14 +921,15 @@
             "mobile"
           ]
         }
-      ]
+      ],
+      "notes": "1.1.0 em revisão (10/12/2026): coluna Local padrão. 1.0.0 aprovada em 06/12/2026."
     },
     {
       "id": "A08",
       "name": "Terminal — cadastro, detalhe e revogação",
-      "version": "1.1.0",
-      "status": "approved",
-      "approvedAt": "2026-12-06",
+      "version": "1.2.0",
+      "status": "in_review",
+      "approvedAt": null,
       "stage": "Etapa 2",
       "spec": "specifications/A08-terminal-cadastro-detalhe.md",
       "briefingRef": "§6 A08; fluxo F04",
@@ -1009,23 +1010,36 @@
             "desktop",
             "mobile"
           ]
+        },
+        {
+          "id": "location-dialog",
+          "description": "Alterar local padrão",
+          "params": {
+            "page": "trmDet",
+            "trm": 1
+          },
+          "action": "trm-location:1",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
         }
       ],
-      "notes": "v1.1.0 aprovada em 06/12/2026: ativação por QR Code (PR-01) além da digitação. Substitui a v1.0.0 (commit 5450f4f)."
+      "notes": "1.2.0 em revisão (10/12/2026): local padrão no cadastro e no detalhe. 1.1.0 aprovada em 06/12/2026."
     },
     {
       "id": "A09",
       "name": "Produtos — listagem",
-      "version": "1.0.0",
-      "status": "approved",
-      "approvedAt": "2026-12-09",
+      "version": "1.0.1",
+      "status": "in_review",
+      "approvedAt": null,
       "stage": "Módulo 2",
       "spec": "specifications/A09-produtos-lista.md",
       "briefingRef": "docs/modules/module2-design-brief.md (A09)",
       "route": {
         "page": "produtos"
       },
-      "notes": "Design aprovado em 09/12/2026. Depende de API-CAT-ADMIN-PRODUCTS (backlog).",
+      "notes": "1.0.1 em revisão (10/12/2026): botão “Categorias, marcas e locais”. 1.0.0 aprovada em 09/12/2026.",
       "states": [
         {
           "id": "default",
@@ -1475,17 +1489,17 @@
     },
     {
       "id": "A11",
-      "name": "Categorias e marcas",
-      "version": "1.0.1",
-      "status": "approved",
-      "approvedAt": "2026-12-10",
+      "name": "Categorias, marcas e locais",
+      "version": "1.1.0",
+      "status": "in_review",
+      "approvedAt": null,
       "stage": "Módulo 2",
       "spec": "specifications/A11-categorias-marcas.md",
       "briefingRef": "docs/modules/module2-design-brief.md (A11)",
       "route": {
         "page": "catalogo"
       },
-      "notes": "1.0.1 aprovada em 10/12/2026 (texto da desativação, OQ-M2-03). Depende de API-CAT-ADMIN-REFS (backlog).",
+      "notes": "1.1.0 em revisão (10/12/2026): lista de locais de armazenamento. 1.0.1 aprovada em 10/12/2026.",
       "states": [
         {
           "id": "default",
@@ -1533,6 +1547,42 @@
             "mobile"
           ],
           "action": "cat-deactivate:5"
+        },
+        {
+          "id": "location-edit",
+          "description": "Editar local (nome e tipo)",
+          "params": {
+            "page": "catalogo"
+          },
+          "action": "loc-edit:1",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "location-add-duplicate",
+          "description": "Local duplicado recusado",
+          "params": {
+            "page": "catalogo"
+          },
+          "action": "loc-add-duplicate",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "location-deactivate-confirm",
+          "description": "Desativar local em uso",
+          "params": {
+            "page": "catalogo"
+          },
+          "action": "loc-deactivate:4",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
         },
         {
           "id": "empty",
@@ -2078,7 +2128,7 @@
         "view": "terminal",
         "screen": "t04"
       },
-      "notes": "Em revisão. Tela inicial do terminal: menu (Buscar produto; Ver local e Retirar em breve). Busca por nome (search) ou código (lookup), contratos existentes. Depende de OQ-18; locais e saldo: OQ-M2-07 / Módulo 3.",
+      "notes": "Em revisão. Tela inicial do terminal: menu (Buscar produto; Consultar por local e Retirar: Módulo 3). Busca por nome (search) ou código (lookup), contratos existentes. Depende de OQ-18.",
       "states": [
         {
           "id": "home",
