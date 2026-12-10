@@ -1,7 +1,22 @@
 # API-CAT-ADMIN-REFS — referências administrativas do catálogo
 
-Contrato HTTP da API administrativa de categorias e marcas. As rotas não têm
+Contrato HTTP da API administrativa de categorias, marcas e locais. As rotas não têm
 prefixo global.
+
+## Locais de armazenamento e local padrão do terminal
+
+`GET /admin/catalog/locations` retorna `{items}` com `id`, `name`,
+`storageType`, `active` e `terminalCount`. `POST` recebe `{name,
+storageType}`; `PATCH /admin/catalog/locations/:id` aceita `{name,
+storageType}` ou `{active}`. Os tipos são `dry`, `refrigerated` e `frozen`.
+O nome é único entre os registros ativos após trim, caixa e acentos;
+desativar é lógico e nunca remove o registro.
+
+`POST /admin/terminals` aceita opcionalmente `defaultLocationId` e
+`PATCH /admin/terminals/:id` aceita `defaultLocationId`, inclusive `null`.
+Um vínculo novo só aceita local ativo. Desativar um local não altera os
+terminais que já o usam. As escritas são feitas pelas RPCs transacionais
+`jg_admin_*`; clientes não recebem DML direto nas tabelas.
 
 ## Autorização e respostas comuns
 

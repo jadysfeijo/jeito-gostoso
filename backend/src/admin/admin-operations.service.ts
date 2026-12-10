@@ -20,7 +20,11 @@ export interface TerminalSummary {
   id: string;
   name: string;
   status: TerminalStatus;
+  defaultLocationId?: string | null;
+  defaultLocationName?: string | null;
+  defaultLocationType?: typeof STORAGE_TYPES[number] | null;
 }
+export interface StorageLocationSummary { id: string; name: string; storageType: typeof STORAGE_TYPES[number]; active: boolean; terminalCount: number; }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CATALOG_NAME_MAX = 120;
@@ -477,6 +481,40 @@ export class AdminOperationsService {
     if (!data || data.id !== catalogId || data.entity !== kind || typeof data.active !== 'boolean') throw new ServiceUnavailableException('Unexpected database result');
     return { id: data.id, entity: data.entity, active: data.active };
   }
+
+  private storageLocationInput(body: unknown, partial = false): { name?: string; storageType?: typeof STORAGE_TYPES[number]; active?: boolean } {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw new BadRequestException('Invalid location request');
+    const input = body as Record<string, unknown>;
+    const allowed = new Set(['name', 'storageType', 'active']);
+    if (Object.keys(input).some(key => !allowed.has(key)) || (partial && Object.keys(input).length === 0) || (!partial && Object.keys(input).includes('active'))) throw new BadRequestException('Invalid location request');
+    const out: { name?: string; storageType?: typeof STORAGE_TYPES[number]; active?: boolean } = {};
+    if ('name' in input) out.name = this.catalogName(input.name);
+    if ('storageType' in input) out.storageType = this.enumValue(input.storageType, STORAGE_TYPES, 'Invalid storage type');
+    if ('active' in input) { if (typeof input.active !== 'boolean') throw new BadRequestException('Invalid active flag'); out.active = input.active; }
+    return out;
+  }
+  async listStorageLocations(token: string | undefined): Promise<{ items: StorageLocationSummary[] }> {
+    const client = await this.catalogClient(token);
+    const { data, error } = await client.from('storage_locations').select('id,name,storage_type,active,terminals:terminals!default_location_id(count)').order('name').order('id');
+    if (error || !Array.isArray(data)) throw new ServiceUnavailableException('Database operation failed');
+    return { items: data.map((row: any) => ({ id: row.id, name: row.name, storageType: row.storage_type, active: row.active, terminalCount: Number(row.terminals?.[0]?.count ?? 0) })) };
+  }
+  async createStorageLocation(token: string | undefined, body: unknown, idempotencyKey?: unknown, correlationId?: unknown) {
+    await this.authorization.requireAdmin(token); const input = this.storageLocationInput(body);
+    if (!input.name || !input.storageType) throw new BadRequestException('Name and storage type are required');
+    const data = await this.callCatalogRpc(token, 'jg_admin_create_location', { p_name: input.name, p_storage_type: input.storageType, ...this.mutationIds(idempotencyKey, correlationId) });
+    if (!data || data.entity !== 'location') throw new ServiceUnavailableException('Unexpected database result');
+    return data;
+  }
+  async updateStorageLocation(token: string | undefined, id: string, body: unknown, idempotencyKey?: unknown, correlationId?: unknown) {
+    await this.authorization.requireAdmin(token); const locationId = this.catalogUuid(id); const input = this.storageLocationInput(body, true);
+    if (input.active !== undefined && Object.keys(input).length !== 1) throw new BadRequestException('Active flag must be updated alone');
+    if (input.active !== undefined) return this.callCatalogRpc(token, 'jg_admin_set_location_active', { p_location_id: locationId, p_active: input.active, ...this.mutationIds(idempotencyKey, correlationId) });
+    const current = (await this.listStorageLocations(token)).items.find(item => item.id === locationId);
+    if (!current) throw new NotFoundException('Location not found');
+    const data = await this.callCatalogRpc(token, 'jg_admin_edit_location', { p_location_id: locationId, p_name: input.name ?? current.name, p_storage_type: input.storageType ?? current.storageType, ...this.mutationIds(idempotencyKey, correlationId) });
+    return data;
+  }
   async listEmployees(token: string | undefined): Promise<{ items: EmployeeSummary[] }> {
     const data = await this.call(token, 'jg_admin_list_employees', {});
     if (!Array.isArray(data)) throw new ServiceUnavailableException('Unexpected database result');
@@ -532,16 +570,26 @@ export class AdminOperationsService {
   private terminalSummary(data: unknown): TerminalSummary {
     const row = data as Partial<TerminalSummary> | null;
     if (!row || typeof row.id !== 'string' || !UUID.test(row.id) ||
-        typeof row.name !== 'string' || !row.status || !TERMINAL_STATUSES.includes(row.status)) {
+        typeof row.name !== 'string' || !row.status || !TERMINAL_STATUSES.includes(row.status) ||
+        (row.defaultLocationId !== null && row.defaultLocationId !== undefined && typeof row.defaultLocationId !== 'string') ||
+        (row.defaultLocationName !== null && row.defaultLocationName !== undefined && typeof row.defaultLocationName !== 'string') ||
+        (row.defaultLocationType !== null && row.defaultLocationType !== undefined && !STORAGE_TYPES.includes(row.defaultLocationType))) {
       throw new ServiceUnavailableException('Unexpected database result');
     }
-    return { id: row.id, name: row.name, status: row.status };
+    const result: TerminalSummary = { id: row.id, name: row.name, status: row.status };
+    if (row.defaultLocationId != null || row.defaultLocationName != null || row.defaultLocationType != null) {
+      result.defaultLocationId = row.defaultLocationId ?? null;
+      result.defaultLocationName = row.defaultLocationName ?? null;
+      result.defaultLocationType = row.defaultLocationType ?? null;
+    }
+    return result;
   }
-  async createTerminal(token: string | undefined, name: unknown): Promise<{ terminalId: string; activationCode: string; expiresAt: string }> {
+  async createTerminal(token: string | undefined, name: unknown, defaultLocationId?: unknown): Promise<{ terminalId: string; activationCode: string; expiresAt: string }> {
     await this.authorization.requireAdmin(token);
     if (typeof name !== 'string' || !name.trim() || name.trim().length > 120) throw new BadRequestException('Invalid terminal name');
+    if (defaultLocationId !== undefined && defaultLocationId !== null && (typeof defaultLocationId !== 'string' || !UUID.test(defaultLocationId))) throw new BadRequestException('Invalid location id');
     const data = await this.callAsCaller(token, 'jg_admin_create_terminal_with_code', {
-      p_name: name.trim(), p_correlation_id: randomUUID(),
+      p_name: name.trim(), p_correlation_id: randomUUID(), ...(defaultLocationId !== undefined ? { p_default_location_id: defaultLocationId } : {}),
     }) as { terminalId?: unknown; activationCode?: unknown; expiresAt?: unknown } | null;
     if (typeof data?.terminalId !== 'string' || !UUID.test(data.terminalId) ||
         typeof data.activationCode !== 'string' || !/^[0-9a-f]{64}$/.test(data.activationCode) ||
@@ -549,6 +597,15 @@ export class AdminOperationsService {
       throw new ServiceUnavailableException('Unexpected database result');
     }
     return { terminalId: data.terminalId, activationCode: data.activationCode, expiresAt: data.expiresAt };
+  }
+  async setTerminalDefaultLocation(token: string | undefined, id: string, defaultLocationId: unknown) {
+    await this.authorization.requireAdmin(token);
+    // The terminal detail is read-only. This PATCH route only exposes the
+    // default-location mutation; a request for another detail field must not
+    // turn into a misleading UUID validation error.
+    if (defaultLocationId === undefined) throw new NotFoundException('Terminal not found');
+    if (!UUID.test(id) || (defaultLocationId !== null && typeof defaultLocationId !== 'string') || (typeof defaultLocationId === 'string' && !UUID.test(defaultLocationId))) throw new BadRequestException('Invalid terminal or location id');
+    return this.callAsCaller(token, 'jg_admin_set_terminal_default_location', { p_terminal_id: id, p_location_id: defaultLocationId, p_correlation_id: randomUUID() });
   }
   async setEmployeeActive(token: string | undefined, id: string, active: unknown): Promise<{ ok: true }> {
     if (!UUID.test(id) || typeof active !== 'boolean') throw new BadRequestException();
