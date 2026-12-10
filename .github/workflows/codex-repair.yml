@@ -25,7 +25,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   repair:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # pinned: Playwright --with-deps font packages do not exist on ubuntu-26.04 (ubuntu-latest since 2026-12)
     timeout-minutes: 60
     permissions:
       contents: write
