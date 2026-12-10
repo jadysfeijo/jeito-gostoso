@@ -25,7 +25,7 @@ function refCard(k){
    ${np?'':`<div class="ref-a"><button type="button" class="btn ghost sm icon" data-ref-ren="${k}" data-id="${x.id}" data-testid="${T.rename}" aria-label="Renomear ${esc(x.name)}">${ic('edit',16)}</button><button type="button" class="btn ghost sm" data-ref-toggle="${k}" data-id="${x.id}" data-testid="${T.toggle}">${x.active?'Desativar':'Reativar'}</button></div>`}</li>`};
  return `<section class="card refcard" data-testid="${T.box}" aria-labelledby="rh-${k}"><div class="card-h"><div><h3 id="rh-${k}">${R.title}</h3><p class="sub2">${L.length?pl(act,'ativa','ativas'):R.ex}</p></div></div>
   ${np?'':`<form class="card-b refadd" data-refadd="${k}" novalidate><label for="add-${k}">${R.newL}</label><div class="refrow"><input class="inp" id="add-${k}" data-testid="${T.input}" value="${esc(RS.add[k])}" placeholder="${R.ph}" autocomplete="off" ${err?'aria-invalid="true"':''} aria-describedby="addm-${k}" ${busy?'disabled':''}><button type="submit" class="btn pri ${busy?'loading':''}" data-testid="${T.add}" ${busy?'disabled':''}>${ic('plus',16)}Adicionar</button></div>${err?`<div class="errmsg" id="addm-${k}" data-testid="${T.err}">${ic('alert',15)}${err}</div>`:`<div class="hint" id="addm-${k}">O nome precisa ser único entre ${R.one==='marca'?'as marcas':'as categorias'} ativas.</div>`}</form>`}
-  ${L.length?`<ul class="reflist">${L.map(row).join('')}</ul>`:`<div class="card-b"><p class="t3" data-testid="cat-refs.empty">Nenhuma ${R.one} ainda. ${R.ex}</p></div>`}
+  ${L.length?`<ul class="reflist">${L.map(row).join('')}</ul>`:`<div class="card-b"><p class="tx3" data-testid="cat-refs.empty">Nenhuma ${R.one} ainda. ${R.ex}</p></div>`}
  </section>`;
 }
 function refAdd(k,hold){

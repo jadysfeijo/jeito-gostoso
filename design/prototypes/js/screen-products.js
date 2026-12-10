@@ -76,7 +76,7 @@ function prodDetHTML(){
  alerts+=roAlert('Seu perfil não permite alterar este produto.');
  const all=presOf(p.id),units=all.filter(x=>x.kind==='unit'&&x.active),off=all.filter(x=>!x.active);
  const packsOf=x=>all.filter(k=>k.kind==='pack'&&k.active&&k.containedPresentationId===x.id);
- const presBody=units.length?units.map(x=>presBlock(x,p,ed,packsOf(x))).join(''):!p.active?`<p class="t3" data-testid="pres.empty">Nenhuma apresentação ativa.</p>`:`<div class="empty" data-testid="pres.empty" style="padding:28px 16px"><span class="ico-tile">${ic('box',24)}</span><h3>Nenhuma apresentação ainda</h3><p>Cadastre a marca e o tamanho da embalagem que você compra, como “Vale Bom · Caixinha 200 g”.</p>${ed?`<button type="button" class="btn pri" data-act="newPres">${ic('plus',18)}Nova apresentação</button>`:''}</div>`;
+ const presBody=units.length?units.map(x=>presBlock(x,p,ed,packsOf(x))).join(''):!p.active?`<p class="tx3" data-testid="pres.empty">Nenhuma apresentação ativa.</p>`:`<div class="empty" data-testid="pres.empty" style="padding:28px 16px"><span class="ico-tile">${ic('box',24)}</span><h3>Nenhuma apresentação ainda</h3><p>Cadastre a marca e o tamanho da embalagem que você compra, como “Vale Bom · Caixinha 200 g”.</p>${ed?`<button type="button" class="btn pri" data-act="newPres">${ic('plus',18)}Nova apresentação</button>`:''}</div>`;
  const offB=off.length?`<details class="pres-off" data-testid="pres.inactive"><summary>${pl(off.length,'apresentação inativa','apresentações inativas')}</summary>${off.map(x=>`<div class="pres-offi"><span>${esc(x.kind==='pack'?x.description:presName(x))}</span><span class="badge b-off"><span class="dot"></span>Inativa</span></div>`).join('')}</details>`:'';
  const kv=`<dl class="kv"><dt>Categoria</dt><dd>${esc(catN(p.categoryId))}</dd><dt>Unidade-base</dt><dd>${UNIT[p.baseUnit][1]} <span class="mono">(${u})</span></dd><dt>Identificação</dt><dd>${MODE[p.controlMode][0]}</dd><dt>Armazenamento</dt><dd>${STOR[p.storageType][0]}</dd><dt>Estoque mínimo</dt><dd>${p.minStock!=null?fq(p.minStock,u):'Não definido'}</dd></dl>`;
  const how=p.controlMode==='bulk'?`Cada apresentação é reconhecida pelo <b>código de barras de fábrica</b>. Para dar entrada, a embalagem precisa ter um código vinculado.`:`Cada embalagem recebe uma <b>etiqueta com QR Code</b> na entrada do estoque. Códigos de barras são opcionais. ${dep('Etiquetas: Módulos 4 e 6')}`;
@@ -103,7 +103,7 @@ function presBlock(x,p,ed,packs){
 function codesHTML(x,p,ed){
  const A=actCodes(x),open=PS.code&&PS.code.presId===x.id;
  const warn=!A.length&&p.controlMode==='bulk'?`<span class="nocode" data-testid="pres.no-code-warning">${ic('alert',14)}Sem código de barras — será preciso vincular antes de dar entrada</span>`:'';
- const none=!A.length&&p.controlMode==='package'?`<span class="t3">Nenhum código (opcional com etiqueta individual)</span>`:'';
+ const none=!A.length&&p.controlMode==='package'?`<span class="tx3">Nenhum código (opcional com etiqueta individual)</span>`:'';
  return `<div class="codes" data-testid="pres.codes"><span class="codes-l">Códigos</span>
   ${A.map(c=>`<span class="codechip" data-testid="code.item" data-code="${c.code}"><span class="mono">${c.code}</span><small>${SYM[c.symbology]}</small>${ed?`<button type="button" data-act="deactCode" data-id="${c.id}" data-testid="code.deactivate" aria-label="Desativar o código ${c.code}">${ic('x',14)}</button>`:''}</span>`).join('')}
   ${warn}${none}

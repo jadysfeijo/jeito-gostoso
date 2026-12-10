@@ -22,7 +22,7 @@
 .stor .i{color:var(--text-3)}
 .npres{display:inline-flex;gap:8px;align-items:center}
 .npres>b{font-variant-numeric:tabular-nums;min-width:14px}
-.t3{color:var(--text-3)}
+.tx3{color:var(--text-3)}
 .mcard .meta+.meta{font-size:13px;color:var(--text-2);align-items:center}
 
 /* A10 detalhe */
@@ -153,8 +153,8 @@
  .g-prod .card-h>.btn{width:100%}
 }
 @container main (max-width:520px){.toolbar.t4 .field:last-child{grid-column:auto}}
-.modal-b>.alert{margin-bottom:14px}
-.modal-b>.alert .acts{margin-top:8px}
+.modal-b:not(#mErr)>.alert{margin-bottom:14px}
+.modal-b:not(#mErr)>.alert .acts{margin-top:8px}
 .cr-msg.cr-info{color:var(--text-2)}
 .cr-msg.cr-info .i{color:var(--info)}
 .creader .inp.mono::placeholder{font-family:var(--font);letter-spacing:0}
