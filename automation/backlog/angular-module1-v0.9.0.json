@@ -11,7 +11,8 @@
     "enabled": true,
     "requiresCoordinatorValidation": true,
     "duplicateKey": "task.id + designVersion",
-    "notes": "Execution authorized for approved backlog tasks only, subject to coordinator exclusive claim, completed dependencies, independent QA, exact SHA CI and verified merge. No production changes or automatic product approval. Coordinator must remain inactive until draft PR/CI and recovery paths are validated."
+    "notes": "Execution authorized for approved backlog tasks only, subject to coordinator exclusive claim, completed dependencies, independent QA, exact SHA CI and verified merge. No production changes or automatic product approval. Coordinator must remain inactive until draft PR/CI and recovery paths are validated.",
+    "taskKeyVersion": "0.15.0"
   },
   "tasks": [
     {
@@ -1641,7 +1642,42 @@
       ],
       "status": "ready_after_dependencies",
       "acceptanceCriteria": [
-        "Critérios de aceite <id>-ACnn definidos na spec aprovada da tela"
+        {
+          "id": "A09-AC01",
+          "text": "`nav.produtos` abre a lista com `aria-current=\"page\"`, e o item segue marcado em A10 e A11."
+        },
+        {
+          "id": "A09-AC02",
+          "text": "Sem filtros, só aparecem produtos ativos e `prod-list.count` mostra “14 produtos ativos” com as fixtures."
+        },
+        {
+          "id": "A09-AC03",
+          "text": "A busca ignora acentos e maiúsculas (“LEITE” encontra 3 produtos) e volta à página 1."
+        },
+        {
+          "id": "A09-AC04",
+          "text": "Cada filtro restringe a lista; combinados, se somam. “Limpar filtros” restaura Situação = Ativos."
+        },
+        {
+          "id": "A09-AC05",
+          "text": "A coluna Apresentações mostra a contagem de apresentações ativas e, em produto `bulk`, o badge “N sem código” quando houver apresentação ativa sem código ativo. Produto `package` nunca mostra o badge."
+        },
+        {
+          "id": "A09-AC06",
+          "text": "Clicar no nome abre A10 do produto."
+        },
+        {
+          "id": "A09-AC07",
+          "text": "Com 14 ativos, a paginação mostra 2 páginas de até 8."
+        },
+        {
+          "id": "A09-AC08",
+          "text": "Lista vazia, sem resultado, carregando, erro e somente consulta usam os testids da tabela de estados."
+        },
+        {
+          "id": "A09-AC09",
+          "text": "Em 390 px, a lista vira cards sem perder nenhuma coluna."
+        }
       ],
       "screenId": "A09",
       "designVersion": "1.0.1",
@@ -1662,7 +1698,15 @@
       ],
       "status": "ready_after_dependencies",
       "acceptanceCriteria": [
-        "Todos os <id>-ACnn da spec aprovada"
+        "A09-AC01",
+        "A09-AC02",
+        "A09-AC03",
+        "A09-AC04",
+        "A09-AC05",
+        "A09-AC06",
+        "A09-AC07",
+        "A09-AC08",
+        "A09-AC09"
       ],
       "viewports": [
         "desktop",
@@ -1687,7 +1731,90 @@
       ],
       "status": "ready_after_dependencies",
       "acceptanceCriteria": [
-        "Critérios de aceite <id>-ACnn definidos na spec aprovada da tela"
+        {
+          "id": "A10-AC01",
+          "text": "“Novo produto” abre o cadastro sem nenhum campo de código; o produto é salvo sem código."
+        },
+        {
+          "id": "A10-AC02",
+          "text": "Enviar vazio mostra `prod-form.errors` com 5 campos e foca o nome; nada é salvo."
+        },
+        {
+          "id": "A10-AC03",
+          "text": "Nome igual a outro produto ativo (sem diferenciar maiúsculas e acentos) é recusado."
+        },
+        {
+          "id": "A10-AC04",
+          "text": "O bloco 3 não tem opção pré-marcada e explica as duas opções com exemplos."
+        },
+        {
+          "id": "A10-AC05",
+          "text": "Estoque mínimo, conteúdo e quantidade recusam vírgula, ponto e negativos; a unidade ao lado acompanha a unidade-base."
+        },
+        {
+          "id": "A10-AC06",
+          "text": "Na edição, a identificação fica travada; a unidade-base e os demais campos podem ser alterados e salvos."
+        },
+        {
+          "id": "A10-AC07",
+          "text": "A unitária mostra marca · descrição e o conteúdo padrão; a descrição é obrigatória nas duas apresentações; produto em `un` grava conteúdo 1 e não permite editar."
+        },
+        {
+          "id": "A10-AC08",
+          "text": "A coletiva exige uma unitária ativa do mesmo produto e quantidade inteira ≥ 2, e mostra a equivalência “N × conteúdo = total” com a unidade-base."
+        },
+        {
+          "id": "A10-AC09",
+          "text": "Apresentação com `conversion_locked_at` abre com `pres.locked-alert` e campos de conversão desabilitados; “Desativar e criar nova” desativa após confirmação e abre a nova já preenchida."
+        },
+        {
+          "id": "A10-AC10",
+          "text": "Produto `bulk` mostra `pres.no-code-warning` em cada apresentação ativa sem código ativo; o aviso some ao vincular um código. Produto `package` nunca mostra o aviso."
+        },
+        {
+          "id": "A10-AC11",
+          "text": "O leitor aceita Enter, câmera e digitação; o tipo é detectado pelo formato e pode ser trocado."
+        },
+        {
+          "id": "A10-AC12",
+          "text": "EAN-8, EAN-13, UPC-A e GTIN-14 com dígito verificador errado são recusados (`data-kind=\"digit\"`); tipo Outro aceita qualquer sequência."
+        },
+        {
+          "id": "A10-AC13",
+          "text": "Código já ativo em outra apresentação é recusado (`data-kind=\"dup\"`) com o nome do produto e da apresentação e o link `code.duplicate-owner`."
+        },
+        {
+          "id": "A10-AC14",
+          "text": "Desativar produto, apresentação ou código sempre pede confirmação e não apaga nada; o código desativado pode ser vinculado de novo."
+        },
+        {
+          "id": "A10-AC18",
+          "text": "Produto inativo pode ser reativado (`prod-detail.reactivate`), exceto com conflito de nome; reativar o produto não reativa as apresentações."
+        },
+        {
+          "id": "A10-AC19",
+          "text": "Apresentação inativa pode ser reativada (`pres.reactivate`) com o produto ativo; códigos que hoje pertençam a outra apresentação ativa impedem a reativação."
+        },
+        {
+          "id": "A10-AC20",
+          "text": "Desativar uma unitária não altera as coletivas nem os códigos já registrados; coletivas ativas de unitária inativa aparecem em `pres.orphans`."
+        },
+        {
+          "id": "A10-AC21",
+          "text": "Trocar a unidade-base de produto sem estoque salva direto. Com estoque, exige fator inteiro A = B, mostra a prévia e converte saldo, mínimo e conteúdos; qualquer valor que gere fração impede o salvamento."
+        },
+        {
+          "id": "A10-AC17",
+          "text": "Desativar um produto desativa na mesma operação todas as apresentações ativas dele (unitárias e coletivas) e os códigos delas; a confirmação (`prod-detail.cascade`) mostra as quantidades antes de confirmar."
+        },
+        {
+          "id": "A10-AC15",
+          "text": "Sem permissão, nenhuma ação de escrita aparece e `state.read-only` é exibido."
+        },
+        {
+          "id": "A10-AC16",
+          "text": "Em 390 px, formulário, apresentações e leitor cabem sem rolagem horizontal."
+        }
       ],
       "screenId": "A10",
       "designVersion": "1.1.0",
@@ -1708,7 +1835,27 @@
       ],
       "status": "ready_after_dependencies",
       "acceptanceCriteria": [
-        "Todos os <id>-ACnn da spec aprovada"
+        "A10-AC01",
+        "A10-AC02",
+        "A10-AC03",
+        "A10-AC04",
+        "A10-AC05",
+        "A10-AC06",
+        "A10-AC07",
+        "A10-AC08",
+        "A10-AC09",
+        "A10-AC10",
+        "A10-AC11",
+        "A10-AC12",
+        "A10-AC13",
+        "A10-AC14",
+        "A10-AC18",
+        "A10-AC19",
+        "A10-AC20",
+        "A10-AC21",
+        "A10-AC17",
+        "A10-AC15",
+        "A10-AC16"
       ],
       "viewports": [
         "desktop",
@@ -1733,7 +1880,46 @@
       ],
       "status": "ready_after_dependencies",
       "acceptanceCriteria": [
-        "Critérios de aceite <id>-ACnn definidos na spec aprovada da tela"
+        {
+          "id": "A11-AC01",
+          "text": "Adicionar categoria ou marca com nome válido a inclui na lista como ativa."
+        },
+        {
+          "id": "A11-AC02",
+          "text": "Nome vazio é recusado; nome igual a outro ativo do mesmo tipo, ignorando maiúsculas, acentos e espaços extras, é recusado com a mensagem da regra."
+        },
+        {
+          "id": "A11-AC03",
+          "text": "Renomear aplica a mesma validação de nome único, ignorando o próprio item."
+        },
+        {
+          "id": "A11-AC04",
+          "text": "Desativar pede confirmação e informa quantos produtos (categoria) ou apresentações (marca) usam o item."
+        },
+        {
+          "id": "A11-AC05",
+          "text": "Reativar um item inativo o devolve à lista de ativos, exceto se houver conflito de nome."
+        },
+        {
+          "id": "A11-AC06",
+          "text": "Categorias e marcas inativas não aparecem para escolha no cadastro de produto (A10), mas continuam visíveis aqui."
+        },
+        {
+          "id": "A11-AC07",
+          "text": "Sem permissão, as listas ficam só para consulta."
+        },
+        {
+          "id": "A11-AC08",
+          "text": "Em 390 px, as duas listas ficam empilhadas e todas as ações continuam acessíveis."
+        },
+        {
+          "id": "A11-AC09",
+          "text": "Locais exigem nome único entre os ativos e um tipo (Seco, Refrigerado ou Congelado); editar permite mudar nome e tipo."
+        },
+        {
+          "id": "A11-AC10",
+          "text": "Cada local mostra o tipo e quantos terminais o usam como padrão; desativar avisa e não altera os terminais."
+        }
       ],
       "screenId": "A11",
       "designVersion": "1.1.0",
@@ -1754,7 +1940,16 @@
       ],
       "status": "ready_after_dependencies",
       "acceptanceCriteria": [
-        "Todos os <id>-ACnn da spec aprovada"
+        "A11-AC01",
+        "A11-AC02",
+        "A11-AC03",
+        "A11-AC04",
+        "A11-AC05",
+        "A11-AC06",
+        "A11-AC07",
+        "A11-AC08",
+        "A11-AC09",
+        "A11-AC10"
       ],
       "viewports": [
         "desktop",
@@ -1780,7 +1975,54 @@
       ],
       "status": "ready_after_dependencies",
       "acceptanceCriteria": [
-        "Critérios de aceite <id>-ACnn definidos na spec aprovada da tela"
+        {
+          "id": "T04-AC01",
+          "text": "Depois de ativado, o terminal abre na T04; “Começar a usar” da T01 leva para cá."
+        },
+        {
+          "id": "T04-AC02",
+          "text": "Ler pelo leitor USB (texto + Enter) consulta sem tocar em nada."
+        },
+        {
+          "id": "T04-AC10",
+          "text": "O menu inicial mostra Buscar produto (ativo), Consultar por local de armazenamento e Retirar do estoque (“Em breve”, sem ação)."
+        },
+        {
+          "id": "T04-AC11",
+          "text": "Digitar 2 letras ou mais lista os produtos ativos pelo nome; tocar num resultado abre o produto com as embalagens ativas e o saldo indicado como “Disponível com o Módulo 3”."
+        },
+        {
+          "id": "T04-AC12",
+          "text": "Texto sem espaços e com números é tratado como código: Enter ou “Consultar código” fazem a consulta por código."
+        },
+        {
+          "id": "T04-AC03",
+          "text": "A câmera tem os estados pedindo, lendo, bloqueada e indisponível; bloqueada e indisponível oferecem digitação."
+        },
+        {
+          "id": "T04-AC04",
+          "text": "EAN-8, EAN-13, UPC-A e GTIN-14 com dígito verificador errado não são enviados e mostram `data-kind=\"invalid\"`; tipo Outro consulta como lido."
+        },
+        {
+          "id": "T04-AC05",
+          "text": "Encontrado mostra produto, apresentação, marca, embalagem, conteúdo ou equivalência e armazenamento, com os testids da tabela."
+        },
+        {
+          "id": "T04-AC06",
+          "text": "`not_found` mostra “Código não cadastrado — chame o gestor” e a ação `t04.link`, que abre a T05 com o mesmo código."
+        },
+        {
+          "id": "T04-AC07",
+          "text": "503 e falta de conexão mantêm o código no campo e não tentam de novo sozinhos."
+        },
+        {
+          "id": "T04-AC08",
+          "text": "A consulta não pede PIN nem identificação e não grava nada no navegador."
+        },
+        {
+          "id": "T04-AC09",
+          "text": "Em 390×844, o menu inteiro e, na busca, o campo com a câmera ficam visíveis sem rolar."
+        }
       ],
       "screenId": "T04",
       "designVersion": "1.0.0",
@@ -1801,7 +2043,18 @@
       ],
       "status": "ready_after_dependencies",
       "acceptanceCriteria": [
-        "Todos os <id>-ACnn da spec aprovada"
+        "T04-AC01",
+        "T04-AC02",
+        "T04-AC10",
+        "T04-AC11",
+        "T04-AC12",
+        "T04-AC03",
+        "T04-AC04",
+        "T04-AC05",
+        "T04-AC06",
+        "T04-AC07",
+        "T04-AC08",
+        "T04-AC09"
       ],
       "viewports": [
         "desktop",
@@ -1828,7 +2081,46 @@
       ],
       "status": "ready_after_dependencies",
       "acceptanceCriteria": [
-        "Critérios de aceite <id>-ACnn definidos na spec aprovada da tela"
+        {
+          "id": "T05-AC01",
+          "text": "“Vincular código (gestor)” na T04 abre a T05 com o código e o tipo lidos."
+        },
+        {
+          "id": "T05-AC02",
+          "text": "A busca considera só produtos ativos, exige todas as palavras em qualquer ordem e ignora acentos."
+        },
+        {
+          "id": "T05-AC03",
+          "text": "A etapa 2 lista só apresentações ativas, com coletivas abaixo da unitária e a contagem de códigos de cada uma."
+        },
+        {
+          "id": "T05-AC04",
+          "text": "A revisão mostra código, produto e apresentação, e avisa quando a apresentação já tem códigos."
+        },
+        {
+          "id": "T05-AC05",
+          "text": "A identificação lista quem pode usar o terminal; a seleção não autoriza nada."
+        },
+        {
+          "id": "T05-AC06",
+          "text": "O PIN segue todas as regras da T03 (uma chamada por toque, PIN limpo, nada no navegador)."
+        },
+        {
+          "id": "T05-AC07",
+          "text": "Funcionário sem papel de gestor ou administrador recebe a mesma recusa genérica da T03."
+        },
+        {
+          "id": "T05-AC08",
+          "text": "Sucesso mostra a apresentação vinculada e quem autorizou; “Consultar este código” encontra o produto na T04."
+        },
+        {
+          "id": "T05-AC09",
+          "text": "Depois de um `denied`, a tela consulta o código; se ele já estiver vinculado, mostra o conflito com o dono atual e não altera nada; senão, mostra a recusa da T03."
+        },
+        {
+          "id": "T05-AC10",
+          "text": "“Voltar” recua uma etapa; da etapa 1 volta ao “não cadastrado” da T04."
+        }
       ],
       "screenId": "T05",
       "designVersion": "1.0.0",
@@ -1851,7 +2143,16 @@
       ],
       "status": "ready_after_dependencies",
       "acceptanceCriteria": [
-        "Todos os <id>-ACnn da spec aprovada"
+        "T05-AC01",
+        "T05-AC02",
+        "T05-AC03",
+        "T05-AC04",
+        "T05-AC05",
+        "T05-AC06",
+        "T05-AC07",
+        "T05-AC08",
+        "T05-AC09",
+        "T05-AC10"
       ],
       "viewports": [
         "desktop",
