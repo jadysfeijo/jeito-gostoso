@@ -1,4 +1,4 @@
-import { Component, OnChanges, OnInit, SimpleChanges, computed, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminAuth } from './admin-auth';
 import { categories, filterProducts, fixtureProducts, productPageSize, type ProductSummary } from './product-list-model';
@@ -7,10 +7,7 @@ import { Badge, Button } from './ui';
 @Component({
   selector: 'jg-product-list', imports: [RouterLink, Badge, Button], templateUrl: './product-list.html', styleUrl: './product-list.css',
 })
-export class ProductList implements OnInit, OnChanges {
-  // The route supplies this value in both builds.  It must be required so the
-  // first load cannot run before route input binding and accidentally choose
-  // the live/API branch in the fixture build.
+export class ProductList implements OnInit {
   readonly fixture = input.required<boolean>(); readonly sim = input('');
   readonly q = input(''); readonly cat = input(''); readonly stor = input(''); readonly st = input('');
   readonly query = signal(''); readonly category = signal(''); readonly mode = signal(''); readonly storage = signal(''); readonly status = signal('ativos');
@@ -23,23 +20,11 @@ export class ProductList implements OnInit, OnChanges {
   readonly visible = computed(() => this.results().slice((this.page() - 1) * productPageSize, this.page() * productPageSize));
   readonly hasFilters = computed(() => Boolean(this.query().trim() || this.category() || this.mode() || this.storage() || this.status() !== 'ativos'));
   private readonly auth = inject(AdminAuth);
-  private initialized = false;
 
   ngOnInit(): void {
     this.query.set(this.q()); this.category.set(this.cat()); this.storage.set(this.stor());
     if (['ativos', 'inativos', ''].includes(this.st())) this.status.set(this.st() || 'ativos');
-    this.initialized = true;
     void this.load();
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    // Lazy route input binding can finish after ngOnInit. Reload when that
-    // happens so the fixture route cannot accidentally use the live branch.
-    if (this.initialized && Object.keys(changes).some(key => ['fixture', 'sim', 'q', 'cat', 'stor', 'st'].includes(key))) {
-      this.query.set(this.q()); this.category.set(this.cat()); this.storage.set(this.stor());
-      this.status.set(['ativos', 'inativos', ''].includes(this.st()) ? this.st() || 'ativos' : 'ativos');
-      void this.load();
-    }
   }
   async load(retry = false): Promise<void> {
     this.state.set('loading'); this.items.set([]);
@@ -51,7 +36,7 @@ export class ProductList implements OnInit, OnChanges {
         this.items.set(this.sim() === 'empty' ? [] : fixtureProducts);
       } else {
         const token = await this.auth.accessToken(); if (!token) { this.state.set('denied'); return; }
-        const response = await fetch(`${this.auth.apiBase}/admin/products`, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store', redirect: 'error' });
+        const response = await fetch(`${this.auth.apiBase}/admin/catalog/products`, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store', redirect: 'error' });
         if (response.status === 401) { this.auth.expire(); this.state.set('denied'); return; }
         if (response.status === 403) { this.state.set('denied'); return; }
         if (!response.ok) throw new Error('products unavailable');

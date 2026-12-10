@@ -6,6 +6,7 @@ const names = page => page.getByTestId('prod-list.row').locator('td:first-child 
 
 test('[A09-AC01] marca Produtos no menu e mantém aria-current no detalhe e referências', async ({ page }) => {
   await page.goto(FIXTURE + path);
+  await expect(page.getByTestId('nav.produtos')).toHaveCount(1);
   await expect(page.getByTestId('nav.produtos')).toHaveAttribute('aria-current', 'page');
   await names(page).first().click();
   await expect(page).toHaveURL(/\/admin\/produtos\/\d+$/);
@@ -102,16 +103,16 @@ async function mockSession(page) {
 const apiItems = [{ id: '1', name: 'Leite integral', categoryId: 1, categoryName: 'Laticínios', baseUnit: 'ml', controlMode: 'bulk', storageType: 'refrigerated', active: true, activePresentations: 1, presentationsWithoutCode: 0 }];
 
 test('[A09-AC08] usa os estados HTTP isolados do backend', async ({ page }) => {
-  await mockSession(page); await mockApi(page, '/admin/products', 503, {}); await page.goto(APP + path);
+  await mockSession(page); await mockApi(page, '/admin/catalog/products', 503, {}); await page.goto(APP + path);
   await expect(page.getByTestId('state.load-error')).toBeVisible();
-  await mockApi(page, '/admin/products', 200, { items: apiItems, canManage: false }); await page.getByRole('button', { name: 'Tentar de novo' }).click();
+  await mockApi(page, '/admin/catalog/products', 200, { items: apiItems, canManage: false }); await page.getByRole('button', { name: 'Tentar de novo' }).click();
   await expect(page.getByTestId('state.read-only')).toBeVisible(); await expect(page.getByTestId('prod-list.count')).toHaveText('1 produtos ativos');
 });
 
 test('[A09-AC08] diferencia acesso negado 403 de sessão expirada 401', async ({ page }) => {
-  await mockSession(page); await mockApi(page, '/admin/products', 403, {}); await page.goto(APP + path);
+  await mockSession(page); await mockApi(page, '/admin/catalog/products', 403, {}); await page.goto(APP + path);
   await expect(page.getByTestId('state.access-denied')).toBeVisible();
 
-  await mockSession(page); await mockApi(page, '/admin/products', 401, {}); await page.goto(APP + path);
+  await mockSession(page); await mockApi(page, '/admin/catalog/products', 401, {}); await page.goto(APP + path);
   await expect(page.getByTestId('state.session-expired')).toBeVisible();
 });
