@@ -73,7 +73,10 @@ BEGIN
     ),
     'presentation', jsonb_build_object(
       'id', pp.id, 'kind', pp.kind, 'description', pp.description,
-      'brand', b.name, 'defaultContent', unit.default_content,
+      -- Unit presentations own their default content.  `unit` is only the
+      -- contained presentation of a pack, so reading from it made every
+      -- unit lookup report null despite a configured content quantity.
+      'brand', b.name, 'defaultContent', pp.default_content,
       'containedQuantity', pp.contained_quantity,
       'baseQuantity', CASE
         WHEN pp.kind = 'unit' THEN pp.default_content
@@ -115,7 +118,10 @@ BEGIN
     SELECT jsonb_agg(jsonb_build_object(
       'id', p.id, 'name', p.name, 'baseUnit', p.base_unit,
       'controlMode', p.control_mode, 'storageType', p.storage_type
-    ) ORDER BY p.name, p.id)
+    -- Sort on the same normalized representation used for matching.  This
+    -- keeps manual selection stable across database collations (including
+    -- upper/lower-case ordering differences), with UUID as the tie-breaker.
+    ) ORDER BY public.jg_catalog_normalize_name(p.name), p.id)
     FROM public.products p
     WHERE p.active
       AND public.jg_catalog_normalize_name(p.name) LIKE '%' || normalized_query || '%' ESCAPE chr(92)
