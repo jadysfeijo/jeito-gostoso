@@ -30,6 +30,10 @@ RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 DECLARE
   old jg_private.catalog_mutation_keys%ROWTYPE;
 BEGIN
+  -- Serialize retries sharing a key. Without a transaction-scoped lock, two
+  -- concurrent first attempts can both observe a null result and execute the
+  -- mutation independently instead of converging on one idempotent result.
+  PERFORM pg_advisory_xact_lock(hashtextextended(p_key::text, 0));
   INSERT INTO jg_private.catalog_mutation_keys(idempotency_key, operation, request)
     VALUES (p_key, p_operation, p_request) ON CONFLICT (idempotency_key) DO NOTHING;
   SELECT * INTO old FROM jg_private.catalog_mutation_keys WHERE idempotency_key = p_key;
