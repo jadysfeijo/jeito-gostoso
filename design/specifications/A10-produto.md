@@ -18,7 +18,9 @@ briefing: "docs/modules/module2-design-brief.md (A10); regras M2-R01…R13 em do
 > - A apresentação **mantém a descrição** livre e obrigatória (OQ-M2-04, 10/12/2026).
 > - Desativar apresentação, categoria ou marca **não altera o que já está registrado** (OQ-M2-03, 10/12/2026).
 >
-> A 1.0.0 foi aprovada em 09/12/2026. Implementação bloqueada até OQ-M2-05 (`blockedBy` no manifesto).
+> - Trocar a unidade com itens em estoque pede um fator de conversão; sem estoque, troca direto (OQ-M2-05, 10/12/2026).
+>
+> A 1.0.0 foi aprovada em 09/12/2026.
 
 ## Objetivo
 Cadastrar o produto (o item consolidado no estoque), suas apresentações (marcas e tamanhos, unitárias e coletivas) e os códigos de barras de cada apresentação. **Nenhum código é exigido no cadastro** (M2-R05, M2-R06).
@@ -55,7 +57,10 @@ Textos do bloco 3 (a escolha mais importante, em linguagem simples):
 
 Enviar valida tudo; com erro, aparece o resumo `prod-form.errors` (“Revise os N campos destacados”), os campos ficam com `aria-invalid` e o foco vai ao primeiro. Salvando: botão “Salvar produto” com spinner e blocos desabilitados (`aria-busy`). Falha: `prod-form.error` (“Não foi possível salvar o produto… Nada foi alterado.”), mantendo o que foi digitado. Sucesso: abre o detalhe com `prod-detail.created` (“Produto criado. Agora cadastre as apresentações…”).
 
-**Edição** (“Editar dados”, `prod-detail.edit`): mesma página. A **unidade-base pode ser trocada**, com o aviso “Trocar a unidade muda como o estoque deste produto é contado.” (`prod-form.unit-change-note`; o que acontece com conteúdos, mínimo e estoque: **OQ-M2-05**). A **forma de identificação fica travada** (“A forma de identificação não muda depois do cadastro.”, `prod-form.mode-locked`).
+**Edição** (“Editar dados”, `prod-detail.edit`): mesma página. A **unidade-base pode ser trocada**, com o aviso “Trocar a unidade muda como o estoque deste produto é contado.” (`prod-form.unit-change-note`). Regras da troca (**OQ-M2-05**, decidida em 10/12/2026):
+  - **Sem itens em estoque:** a unidade muda direto. Aviso: “Sem itens em estoque: a unidade muda direto… O estoque mínimo e o conteúdo padrão das apresentações não são convertidos; revise-os depois de salvar.”
+  - **Com itens em estoque:** aparece o bloco de conversão (`prod-form.conversion`): “Há 5.400 g em estoque. Informe a conversão.” com dois inteiros “[1] g = [ ] ml” (`prod-form.conversion-from`, `prod-form.conversion-to`) e a tabela Hoje → Depois (`prod-form.conversion-preview`) com saldo, mínimo e conteúdo de cada unitária (inclusive inativas). Salvar converte saldo, mínimo e conteúdos. Fator vazio: “Informe a conversão com números inteiros maiores que zero.” Valor que geraria fração (M2-R01) aparece em vermelho com “gera fração”, e o salvamento é recusado: “Com esse fator, algum valor ficaria com fração. Ajuste o fator ou os valores.” (`prod-form.conversion-error`).
+  - As movimentações já registradas continuam na unidade em que foram feitas; as descrições das apresentações não mudam. Para `un`, o conteúdo das unitárias passa a 1. A **forma de identificação fica travada** (“A forma de identificação não muda depois do cadastro.”, `prod-form.mode-locked`).
 
 ## Detalhe (`page=prodDet`)
 - Voltar a Produtos; alertas (`prod-detail.created`, `prod-detail.inactive-alert`, `state.read-only`).
@@ -107,6 +112,9 @@ A equivalência aparece ao vivo (`pres.form-equivalence`). Na edição de aprese
 | `detail-package` | `prod=4` (Queijo muçarela, etiqueta individual) |
 | `detail-inactive` | `prod=15` (com “Reativar produto”) |
 | `reactivate-conflict` | `prod-reactivate-conflict` |
+| `unit-conversion` | `prod-unit-conversion` (Creme de leite, g → ml, 1 = 1) |
+| `unit-conversion-fraction` | `prod-unit-conversion-fraction` (3 g = 2 ml) |
+| `unit-change-free` | `prod-unit-change-free` (Cebola, sem estoque) |
 | `orphan-pack` | `pres-orphan:1` (unitária desativada, coletiva continua) |
 | `new-presentation` | `pres-new:1` |
 | `new-pack` | `pres-new-pack:1` |
@@ -128,7 +136,7 @@ Desktop: detalhe em duas colunas (apresentações 2/3, dados 1/3); formulário c
 Blocos do formulário em `fieldset`/`legend`; cartões de opção são `input type=radio` com rótulo completo; erros ligados por `aria-describedby`; foco no primeiro erro; campos travados com `disabled` e o motivo em texto; ícones sempre com texto.
 
 ## Pendências técnicas
-- **OQ-M2-05 (nova):** ao trocar a unidade-base, o que acontece com conteúdos padrão, quantidades das coletivas, estoque mínimo e estoque já registrado (converter, bloquear se houver uso, ou manter os números).
+- O saldo em estoque vem do Módulo 3 (`stockOnHand` nas fixtures é só demonstração).
 - **OQ-M3-01** (do refinamento): uso de produtos `PACKAGE` antes dos Módulos 4 e 6.
 - APIs `API-CAT-ADMIN-PRODUCTS`, `API-CAT-ADMIN-PRESENTATIONS` e `API-CAT-ADMIN-REFS` (backlog).
 
@@ -150,6 +158,7 @@ Blocos do formulário em `fieldset`/`legend`; cartões de opção são `input ty
 - **A10-AC18** Produto inativo pode ser reativado (`prod-detail.reactivate`), exceto com conflito de nome; reativar o produto não reativa as apresentações.
 - **A10-AC19** Apresentação inativa pode ser reativada (`pres.reactivate`) com o produto ativo; códigos que hoje pertençam a outra apresentação ativa impedem a reativação.
 - **A10-AC20** Desativar uma unitária não altera as coletivas nem os códigos já registrados; coletivas ativas de unitária inativa aparecem em `pres.orphans`.
+- **A10-AC21** Trocar a unidade-base de produto sem estoque salva direto. Com estoque, exige fator inteiro A = B, mostra a prévia e converte saldo, mínimo e conteúdos; qualquer valor que gere fração impede o salvamento.
 - **A10-AC17** Desativar um produto desativa na mesma operação todas as apresentações ativas dele (unitárias e coletivas) e os códigos delas; a confirmação (`prod-detail.cascade`) mostra as quantidades antes de confirmar.
 - **A10-AC15** Sem permissão, nenhuma ação de escrita aparece e `state.read-only` é exibido.
 - **A10-AC16** Em 390 px, formulário, apresentações e leitor cabem sem rolagem horizontal.

@@ -1,6 +1,6 @@
 {
   "$description": "Dados fictícios fixos. Fonte única para o protótipo (gera prototypes/js/fixtures.js), para as capturas de referência e para mocks dos testes da implementação. Não contém dados reais.",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "seed": 20261204,
   "session": {
     "employeeId": 1,
@@ -231,7 +231,7 @@
     }
   },
   "catalog": {
-    "$comment": "Catálogo fictício do Módulo 2. Códigos com prefixo GS1 2xx (circulação restrita), dígito verificador válido. Quantidades inteiras na unidade-base.",
+    "$comment": "Catálogo fictício do Módulo 2. Códigos com prefixo GS1 2xx (circulação restrita), dígito verificador válido. Quantidades inteiras na unidade-base. stockOnHand: saldo fictício na unidade-base, só para demonstrar a troca de unidade (o estoque é do Módulo 3).",
     "categories": [
       {
         "id": 1,
@@ -305,7 +305,8 @@
         "controlMode": "bulk",
         "storageType": "dry",
         "minStock": 2000,
-        "active": true
+        "active": true,
+        "stockOnHand": 5400
       },
       {
         "id": 2,
@@ -315,7 +316,8 @@
         "controlMode": "bulk",
         "storageType": "refrigerated",
         "minStock": 12000,
-        "active": true
+        "active": true,
+        "stockOnHand": 24000
       },
       {
         "id": 3,
@@ -325,7 +327,8 @@
         "controlMode": "bulk",
         "storageType": "dry",
         "minStock": 1185,
-        "active": true
+        "active": true,
+        "stockOnHand": 1975
       },
       {
         "id": 4,
@@ -335,7 +338,8 @@
         "controlMode": "package",
         "storageType": "refrigerated",
         "minStock": 3000,
-        "active": true
+        "active": true,
+        "stockOnHand": 0
       },
       {
         "id": 5,
@@ -345,7 +349,8 @@
         "controlMode": "package",
         "storageType": "frozen",
         "minStock": 5000,
-        "active": true
+        "active": true,
+        "stockOnHand": 0
       },
       {
         "id": 6,
@@ -355,7 +360,8 @@
         "controlMode": "package",
         "storageType": "frozen",
         "minStock": null,
-        "active": true
+        "active": true,
+        "stockOnHand": 0
       },
       {
         "id": 7,
@@ -365,7 +371,8 @@
         "controlMode": "package",
         "storageType": "refrigerated",
         "minStock": 2000,
-        "active": true
+        "active": true,
+        "stockOnHand": 0
       },
       {
         "id": 8,
@@ -375,7 +382,8 @@
         "controlMode": "package",
         "storageType": "dry",
         "minStock": null,
-        "active": true
+        "active": true,
+        "stockOnHand": 0
       },
       {
         "id": 9,
@@ -385,7 +393,8 @@
         "controlMode": "bulk",
         "storageType": "dry",
         "minStock": 10000,
-        "active": true
+        "active": true,
+        "stockOnHand": 30000
       },
       {
         "id": 10,
@@ -395,7 +404,8 @@
         "controlMode": "bulk",
         "storageType": "dry",
         "minStock": 5000,
-        "active": true
+        "active": true,
+        "stockOnHand": 0
       },
       {
         "id": 11,
@@ -405,7 +415,8 @@
         "controlMode": "bulk",
         "storageType": "dry",
         "minStock": null,
-        "active": true
+        "active": true,
+        "stockOnHand": 0
       },
       {
         "id": 12,
@@ -415,7 +426,8 @@
         "controlMode": "bulk",
         "storageType": "dry",
         "minStock": null,
-        "active": true
+        "active": true,
+        "stockOnHand": 0
       },
       {
         "id": 13,
@@ -425,7 +437,8 @@
         "controlMode": "bulk",
         "storageType": "refrigerated",
         "minStock": 24,
-        "active": true
+        "active": true,
+        "stockOnHand": 48
       },
       {
         "id": 14,
@@ -435,7 +448,8 @@
         "controlMode": "bulk",
         "storageType": "dry",
         "minStock": 24,
-        "active": true
+        "active": true,
+        "stockOnHand": 0
       },
       {
         "id": 15,
@@ -445,7 +459,8 @@
         "controlMode": "bulk",
         "storageType": "dry",
         "minStock": null,
-        "active": false
+        "active": false,
+        "stockOnHand": 0
       }
     ],
     "presentations": [

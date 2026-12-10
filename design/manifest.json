@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.19.0",
+  "designVersion": "0.20.0",
   "updatedAt": "2026-12-09",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
@@ -1142,7 +1142,7 @@
       "route": {
         "page": "prodDet"
       },
-      "notes": "1.1.0 em revisão: cascata ao desativar produto; demais desativações não alteram o que já está registrado; unidade-base editável (identificação não); reativação de produto e apresentação; descrição mantida. 1.0.0 aprovada em 09/12/2026. Implementação bloqueada até OQ-M2-05.",
+      "notes": "1.1.0 em revisão: cascata ao desativar produto; demais desativações não alteram o registrado; unidade-base editável com fator de conversão quando há estoque (identificação travada); reativação; descrição mantida. 1.0.0 aprovada em 09/12/2026. Sem pendências bloqueantes.",
       "states": [
         {
           "id": "new",
@@ -1259,6 +1259,42 @@
             "page": "produtos"
           },
           "action": "prod-reactivate-conflict",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "unit-conversion",
+          "description": "Troca de unidade com estoque: fator e prévia",
+          "params": {
+            "page": "produtos"
+          },
+          "action": "prod-unit-conversion",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "unit-conversion-fraction",
+          "description": "Fator que gera fração",
+          "params": {
+            "page": "produtos"
+          },
+          "action": "prod-unit-conversion-fraction",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "unit-change-free",
+          "description": "Troca de unidade sem estoque",
+          "params": {
+            "page": "produtos"
+          },
+          "action": "prod-unit-change-free",
           "viewports": [
             "desktop",
             "mobile"
@@ -1435,9 +1471,6 @@
             "mobile"
           ]
         }
-      ],
-      "blockedBy": [
-        "OQ-M2-05"
       ]
     },
     {

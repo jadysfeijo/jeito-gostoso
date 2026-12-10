@@ -2,6 +2,12 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.20.0] · 2026-12-10 · OQ-M2-05: troca de unidade com fator de conversão (em revisão)
+
+### Alterado
+- **A10 1.1.0** (em revisão): trocar a unidade-base sem estoque é direto; com estoque, pede fator inteiro, mostra a prévia (saldo, mínimo, conteúdos) e recusa frações. Estados `unit-conversion`, `unit-conversion-fraction`, `unit-change-free`; critério A10-AC21. Sem `blockedBy`.
+- Fixtures 1.8.0: `stockOnHand` fictício nos produtos (demonstração; o estoque é do Módulo 3).
+
 ## [0.19.0] · 2026-12-10 · OQ-M2-03 e OQ-M2-04 revistas (em revisão)
 
 ### Alterado

@@ -174,6 +174,7 @@ Convenção: `<área>.<elemento>`, em minúsculas e com hífen. Atributos auxili
 | `prod-detail.created` / `prod-detail.inactive-alert` / `prod-detail.edit` / `prod-detail.deactivate` | Alertas e ações |
 | `prod-detail.reactivate` / `pres.reactivate` / `pres.inactive-item` | Reativar produto / reativar apresentação / item inativo |
 | `prod-form.unit-change-note` / `prod-form.mode-locked` | Edição: aviso de troca de unidade / identificação travada |
+| `prod-form.conversion` `prod-form.conversion-from` `prod-form.conversion-to` `prod-form.conversion-preview` `prod-form.conversion-error` | Conversão ao trocar a unidade com estoque |
 | `pres.orphans` | Bloco “Coletivas de unitárias inativas” |
 | `prod-detail.cascade` | Aviso na confirmação: apresentações e códigos que serão desativados junto |
 | `pres.section` / `pres.new` / `pres.empty` / `pres.inactive` | Seção de apresentações |

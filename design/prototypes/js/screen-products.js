@@ -215,7 +215,7 @@ function reactPres(x){
 /* ---------- A10 · Produto: cadastro e edição ---------- */
 function openProdForm(edit){
  const p=edit?curP():null;
- PS.form=p?{mode:'edit',id:p.id,name:p.name,cat:p.categoryId,unit:p.baseUnit,ctl:p.controlMode,stor:p.storageType,min:p.minStock??'',errs:{},alert:null,busy:false}
+ PS.form=p?{mode:'edit',id:p.id,name:p.name,cat:p.categoryId,unit:p.baseUnit,orig:p.baseUnit,cA:'1',cB:'',ctl:p.controlMode,stor:p.storageType,min:p.minStock??'',errs:{},alert:null,busy:false}
   :{mode:'new',name:'',cat:'',unit:'',ctl:'',stor:'',min:'',errs:{},alert:null,busy:false};
  S.page='prodForm';S.drawer=false;S.menu=false;renderApp();const c=dev.querySelector('#content');if(c)c.scrollTop=0;focusSel('#pfName');
 }
@@ -237,7 +237,7 @@ function prodFormHTML(){
    <div class="field"><label for="pfCat">Categoria <span class="req" aria-hidden="true">*</span></label><select class="inp" id="pfCat" data-testid="prod-form.category" aria-required="true" ${inv('cat')} aria-describedby="e-cat"><option value="">Escolha…</option>${cats.map(c=>`<option value="${c.id}" ${c.id===+f.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select>${em('cat',cats.length?'':'Nenhuma categoria ativa. Cadastre em Categorias e marcas.')}</div></div>
   </fieldset>
   <fieldset class="fsec" aria-describedby="e-unit" ${f.busy?'disabled':''}><legend class="fs-t"><span class="n">2</span><span>Unidade-base <span class="req" aria-hidden="true">*</span></span></legend><p class="fs-d">Todo o estoque deste produto é contado nesta unidade, sempre em números inteiros.</p>
-   <div class="rcards three ${E.unit?'bad':''}">${Object.entries(UNIT).map(([k,[s,l,d]])=>rcard('unit',k,f.unit,k==='un'?'layers':k==='ml'?'thermo':'package',`${l} <span class="mono">(${s})</span>`,d,UNIT_TID[k],false)).join('')}</div>${ed?`<p class="lockn" data-testid="prod-form.unit-change-note">${ic('info',15)}Trocar a unidade muda como o estoque deste produto é contado. ${dep('Conteúdos, mínimo e estoque ao trocar: OQ-M2-05')}</p>`:''}${em('unit')}
+   <div class="rcards three ${E.unit?'bad':''}">${Object.entries(UNIT).map(([k,[s,l,d]])=>rcard('unit',k,f.unit,k==='un'?'layers':k==='ml'?'thermo':'package',`${l} <span class="mono">(${s})</span>`,d,UNIT_TID[k],false)).join('')}</div>${ed?unitChangeHTML(f):''}${em('unit')}
   </fieldset>
   <fieldset class="fsec" aria-describedby="e-ctl" ${f.busy?'disabled':''}><legend class="fs-t"><span class="n">3</span><span>Como o produto é identificado no estoque? <span class="req" aria-hidden="true">*</span></span></legend><p class="fs-d">É a escolha mais importante do cadastro: define como cada item é reconhecido quando entra e quando sai.</p>
    <div class="rcards two ${E.ctl?'bad':''}">
@@ -255,9 +255,29 @@ function prodFormHTML(){
   <div class="card-f"><button type="button" class="btn sec" ${ed?`data-prod="${f.id}"`:'data-nav="produtos"'} ${f.busy?'disabled':''}>Cancelar</button><button type="submit" class="btn pri ${f.busy?'loading':''}" data-testid="prod-form.save" ${f.busy?'disabled':''}>${ed?'Salvar alterações':'Salvar produto'}</button></div>
  </form>`;
 }
+/* OQ-M2-05 (10/12/2026): a unidade-base pode mudar. Com estoque, exige um fator de conversão
+   (A unidades antigas = B novas). Saldo, mínimo e conteúdos padrão são convertidos; o que gerar fração é recusado (M2-R01).
+   Movimentações já registradas continuam na unidade em que foram feitas (OQ-M2-03). */
+function convPlan(f){const p=PRODS.find(x=>x.id===f.id),o=UNIT[f.orig][0],n=UNIT[f.unit][0];
+ const A=/^\d+$/.test(f.cA)&&+f.cA>0?+f.cA:null,B=/^\d+$/.test(f.cB)&&+f.cB>0?+f.cB:null;
+ const mv=String(f.min).trim(),rows=[['Saldo em estoque',p.stockOnHand]];if(/^\d+$/.test(mv))rows.push(['Estoque mínimo',+mv]);
+ presOf(p.id).filter(x=>x.kind==='unit'&&x.defaultContent&&f.orig!=='un').forEach(x=>rows.push([`Conteúdo de ${presName(x)}${x.active?'':' (inativa)'}`,x.defaultContent]));
+ return {p,o,n,A,B,rows:rows.map(([l,v])=>({l,v,c:A&&B?v*B/A:null}))}}
+function unitChangeHTML(f){
+ if(f.unit===f.orig)return `<p class="lockn" data-testid="prod-form.unit-change-note">${ic('info',15)}Trocar a unidade muda como o estoque deste produto é contado.</p>`;
+ const P=convPlan(f),E=f.errs;
+ if(!P.p.stockOnHand)return `<div class="alert al-info" data-testid="prod-form.unit-change-note">${ic('info',20)}<div><b>Sem itens em estoque: a unidade muda direto</b>De ${P.o} para ${P.n}. O estoque mínimo e o conteúdo padrão das apresentações não são convertidos; revise-os depois de salvar.</div></div>`;
+ const bad=P.rows.filter(r=>r.c!=null&&!Number.isInteger(r.c));
+ return `<div class="convbox" data-testid="prod-form.conversion"><div class="cv-h">${ic('refresh',18)}<div><b>Há ${fq(P.p.stockOnHand,P.o)} em estoque. Informe a conversão.</b><span>O saldo, o mínimo e o conteúdo das apresentações passam para ${P.n}. As movimentações já registradas continuam em ${P.o}. As descrições das apresentações não mudam.</span></div></div>
+  <div class="cv-row"><div class="ctrl sfx"><label class="sr" for="cvA">Quantidade em ${P.o}</label><input class="inp" id="cvA" data-testid="prod-form.conversion-from" inputmode="numeric" value="${esc(f.cA)}" ${E.conv?'aria-invalid="true"':''} aria-describedby="e-conv"><span class="sfx-u">${P.o}</span></div><span class="cv-eq">=</span><div class="ctrl sfx"><label class="sr" for="cvB">Quantidade em ${P.n}</label><input class="inp" id="cvB" data-testid="prod-form.conversion-to" inputmode="numeric" value="${esc(f.cB)}" placeholder="?" ${E.conv?'aria-invalid="true"':''} aria-describedby="e-conv"><span class="sfx-u">${P.n}</span></div></div>
+  ${E.conv?`<div class="errmsg" id="e-conv" data-testid="prod-form.conversion-error">${ic('alert',15)}${E.conv}</div>`:`<div class="hint" id="e-conv">Números inteiros. Ex.: 1 ${P.o} = 1 ${P.n}${P.o==='un'?' ou 1 un = 395 g':''}.</div>`}
+  <table class="cvtab" data-testid="prod-form.conversion-preview"><thead><tr><th>Item</th><th>Hoje</th><th>Depois</th></tr></thead><tbody>${P.rows.map(r=>`<tr class="${r.c!=null&&!Number.isInteger(r.c)?'bad':''}"><td>${esc(r.l)}</td><td>${fq(r.v,P.o)}</td><td>${r.c==null?'—':Number.isInteger(r.c)?fq(r.c,P.n):`${nf(Math.round(r.c*100)/100)} ${P.n}<small class="cv-frac">gera fração</small>`}</td></tr>`).join('')}</tbody></table>
+  ${bad.length?'':''}</div>`;
+}
 function readProdForm(){const f=PS.form,F_=dev.querySelector('#prodForm');if(!F_)return;
  f.name=F_.querySelector('#pfName').value;f.cat=F_.querySelector('#pfCat').value;f.min=F_.querySelector('#pfMin').value;
- ['unit','ctl','stor'].forEach(k=>{const r=F_.querySelector(`[name=${k}]:checked`);if(r)f[k]=r.value})}
+ ['unit','ctl','stor'].forEach(k=>{const r=F_.querySelector(`[name=${k}]:checked`);if(r)f[k]=r.value});
+ const a=F_.querySelector('#cvA'),b=F_.querySelector('#cvB');if(a){f.cA=a.value.trim();f.cB=b.value.trim()}}
 function submitProd(hold){
  readProdForm();const f=PS.form,E={},nm=f.name.trim().replace(/\s+/g,' ');
  if(!nm)E.name='Informe o nome do produto.';
@@ -267,11 +287,14 @@ function submitProd(hold){
  if(!f.ctl)E.ctl='Escolha como o produto é identificado.';
  if(!f.stor)E.stor='Escolha o armazenamento padrão.';
  const mv=String(f.min).trim();if(mv&&!/^\d+$/.test(mv))E.min='Use um número inteiro, sem vírgula nem ponto.';
+ if(f.mode==='edit'&&f.unit!==f.orig){const P=convPlan(f);if(P.p.stockOnHand){if(!P.A||!P.B)E.conv='Informe a conversão com números inteiros maiores que zero.';else if(P.rows.some(r=>!Number.isInteger(r.c)))E.conv='Com esse fator, algum valor ficaria com fração. Ajuste o fator ou os valores.'}}
  f.errs=E;f.alert=null;
- if(Object.keys(E).length){renderApp();const k=['name','cat','unit','ctl','stor','min'].find(x=>E[x]);focusSel({name:'#pfName',cat:'#pfCat',unit:'[name=unit]',ctl:'[name=ctl]',stor:'[name=stor]',min:'#pfMin'}[k]);return}
+ if(Object.keys(E).length){renderApp();const k=['name','cat','unit','ctl','stor','min','conv'].find(x=>E[x]);focusSel({name:'#pfName',cat:'#pfCat',unit:'[name=unit]',ctl:'[name=ctl]',stor:'[name=stor]',min:'#pfMin',conv:'#cvB'}[k]);return}
  f.busy=true;renderApp();if(hold)return;
  save(()=>{const data={name:nm,categoryId:+f.cat,storageType:f.stor,minStock:mv?+mv:null,baseUnit:f.unit};
-  if(f.mode==='edit'){Object.assign(PRODS.find(p=>p.id===f.id),data);PS.form=null;goProd(f.id);toast('ok','Produto atualizado',nm)}
+  if(f.mode==='edit'){const pr=PRODS.find(p=>p.id===f.id);if(f.unit!==f.orig&&pr.stockOnHand){const P=convPlan(f),k=P.B/P.A;pr.stockOnHand*=k;if(data.minStock!=null)data.minStock*=k;presOf(pr.id).forEach(x=>{if(x.kind==='unit'&&x.defaultContent&&f.orig!=='un')x.defaultContent*=k})}
+   if(f.unit==='un')presOf(pr.id).forEach(x=>{if(x.kind==='unit')x.defaultContent=1});
+   Object.assign(pr,data);PS.form=null;goProd(f.id);toast('ok','Produto atualizado',nm)}
   else{const id=Math.max(...PRODS.map(p=>p.id))+1;PRODS.push({id,...data,baseUnit:f.unit,controlMode:f.ctl,active:true});PS.form=null;PS.created=id;goProd(id);toast('ok','Produto criado',nm)}},
   ()=>{f.busy=false;f.alert='fail';renderApp();focusSel('[data-testid="prod-form.save"]')});
 }
@@ -294,10 +317,11 @@ function catClick(t){
 }
 function catChange(t){
  const key={pcat:'cat',pmode:'mode',pstor:'stor',pst:'st'}[t.id];if(key){PF[key]=t.value;PF.pg=1;refreshProd();return true}
- if(t.closest('#prodForm')&&t.name==='unit'){const s=dev.querySelector('[data-testid="prod-form.min-unit"]');if(s)s.textContent=UNIT[t.value][0];return true}
+ if(t.closest('#prodForm')&&t.name==='unit'){if(PS.form.mode==='edit'){readProdForm();renderApp();focusSel(`[name=unit][value=${t.value}]`);return true}const s=dev.querySelector('[data-testid="prod-form.min-unit"]');if(s)s.textContent=UNIT[t.value][0];return true}
  return false;
 }
-function catInput(t){if(t.id==='pq'){PF.q=t.value;PF.pg=1;refreshProd();return true}return refInput(t)}
+function catInput(t){if(t.id==='pq'){PF.q=t.value;PF.pg=1;refreshProd();return true}
+ if(t.id==='cvA'||t.id==='cvB'){readProdForm();const box=dev.querySelector('[data-testid="prod-form.conversion-preview"]');if(box){const tmp=document.createElement('div');tmp.innerHTML=unitChangeHTML(PS.form);box.replaceWith(tmp.querySelector('[data-testid="prod-form.conversion-preview"]'))}return true}return refInput(t)}
 function catAfter(){
  if(S.page==='prodDet'&&PS.code)bindCodeReader(dev,'acode',{onSubmit:()=>codeSave(),onChange:()=>{const i=dev.querySelector('#acode');PS.code.value=i.value;PS.code.sym=dev.querySelector('#acodeT').value}});
  const f=dev.querySelector('#prodForm');if(f)f.onsubmit=e=>{e.preventDefault();submitProd()};
