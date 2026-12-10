@@ -30,7 +30,7 @@ Pasta de **design** do sistema de estoque do restaurante Jeito Gostoso: protóti
 | A07 | Terminais: listagem | 1.0.0 | ✅ aprovado |
 | A08 | Terminal: cadastro, detalhe e revogação (com QR Code) | 1.1.0 | ✅ aprovado |
 | A09 | Produtos: listagem | 1.0.0 | ✅ aprovado |
-| A10 | Produto: cadastro, detalhe, apresentações e códigos | 1.1.0 | 🔍 em revisão (1.0.0 aprovada; desativação em cascata) |
+| A10 | Produto: cadastro, detalhe, apresentações e códigos | 1.1.0 | 🔍 em revisão (1.0.0 aprovada; decisões OQ-M2-01 a 04) |
 | A11 | Categorias e marcas | 1.0.0 | ✅ aprovado (implementação bloqueada por OQ-M2-03) |
 | T-COMPONENTS | Componentes-base do terminal | 0.1.1 | 🔍 em revisão |
 | T01 | Terminal: ativação do dispositivo | 1.0.0 | ✅ aprovado (implementação bloqueada por OQ-18) |

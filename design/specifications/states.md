@@ -90,7 +90,7 @@ await JG.ready();   // espera fontes e dois frames
 | `t02:<estado>` | Estado da T02 (terminal já ativado): `default`, `selected`, `no-pin-notice`, `search`, `search-empty`, `loading`, `load-error`, `offline`, `empty` |
 | `t03:<estado>` | Estado da T03 (com a funcionária Marta Lima selecionada): `default`, `typing`, `ready`, `confirming`, `denied`, `unavailable`, `offline`, `success` |
 | `prod-new` / `prod-new-invalid` / `prod-new-filled` / `prod-saving` / `prod-save-error` | A10: cadastro novo vazio, enviado vazio, preenchido (`demo.catalog.newProductName`), salvando, falha |
-| `prod-edit:<id>` / `prod-created` / `prod-deactivate:<id>` | A10: editar dados, produto recém-criado, confirmação de desativação |
+| `prod-edit:<id>` / `prod-created` / `prod-deactivate:<id>` / `prod-reactivate-conflict` | A10: editar dados, produto recém-criado, confirmação de desativação |
 | `pres-new:<produto>` / `pres-new-pack:<produto>` / `pres-edit:<apresentação>` / `pres-deactivate:<apresentação>` | A10: modais de apresentação (coletiva com 24 unidades; edição com conversão travada quando houver) |
 | `code-add:<apresentação>` / `code-duplicate:<apresentação>` / `code-invalid:<apresentação>` / `code-saving:<apresentação>` / `code-deactivate:<código>` | A10: leitor aberto, código duplicado, dígito verificador inválido, vinculando, confirmação |
 | `ref-add-duplicate` / `ref-rename:<marca>` / `cat-deactivate:<categoria>` | A11 |

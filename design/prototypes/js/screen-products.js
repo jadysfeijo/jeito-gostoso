@@ -18,7 +18,10 @@ const nf=n=>Number(n).toLocaleString('pt-BR');
 const fq=(n,u)=>`${nf(n)} ${u}`;
 const catN=id=>CATS.find(c=>c.id===id)?.name||'—';
 const brandN=id=>id?BRANDS.find(b=>b.id===id)?.name:null;
-const presName=x=>[brandN(x.brandId),x.description].filter(Boolean).join(' · ');
+/* OQ-M2-04 (09/12/2026): a apresentação não tem descrição. O nome é gerado:
+   unitária = marca (ou “Sem marca”) · conteúdo padrão; coletiva = “Embalagem com N”. */
+const presName=x=>{if(x.kind==='pack')return `Embalagem com ${x.containedQuantity}`;const p=PRODS.find(k=>k.id===x.productId);return [brandN(x.brandId)||'Sem marca',x.defaultContent&&p.baseUnit!=='un'?fq(x.defaultContent,p.baseUnit):null].filter(Boolean).join(' · ')};
+const presFull=x=>x.kind==='pack'?`${presName(x)} (${presName(PRES.find(k=>k.id===x.containedPresentationId))})`:presName(x);
 const actCodes=x=>x.barcodes.filter(c=>c.active);
 const modeB=m=>`<span class="badge b-mode">${ic(MODE[m][1],13)}${MODE[m][0]}</span>`;
 const storT=s=>`<span class="stor">${ic(STOR[s][1],15)}${STOR[s][0]}</span>`;
@@ -72,12 +75,12 @@ function prodDetHTML(){
  const np=noPerm(),ed=!np&&p.active,u=UNIT[p.baseUnit][0];
  let alerts='';
  if(PS.created===p.id)alerts+=`<div class="alert al-ok" role="status" data-testid="prod-detail.created">${ic('ok',20)}<div><b>Produto criado</b>Agora cadastre as apresentações: as marcas e os tamanhos em que ele chega.</div></div>`;
- if(!p.active)alerts+=`<div class="alert al-warn" data-testid="prod-detail.inactive-alert">${ic('alert',20)}<div><b>Produto inativo</b>Não aparece para novas operações. Nada foi apagado. ${dep('Reativação: OQ-M2-02')}</div></div>`;
+ if(!p.active)alerts+=`<div class="alert al-warn" data-testid="prod-detail.inactive-alert">${ic('alert',20)}<div><b>Produto inativo</b>Não aparece para novas operações. Nada foi apagado.${np?'':`<div class="acts"><button type="button" class="btn sec sm" data-act="reactProd" data-testid="prod-detail.reactivate">${ic('refresh',15)}Reativar produto</button></div>`}</div></div>`;
  alerts+=roAlert('Seu perfil não permite alterar este produto.');
  const all=presOf(p.id),units=all.filter(x=>x.kind==='unit'&&x.active),off=all.filter(x=>!x.active);
  const packsOf=x=>all.filter(k=>k.kind==='pack'&&k.active&&k.containedPresentationId===x.id);
  const presBody=units.length?units.map(x=>presBlock(x,p,ed,packsOf(x))).join(''):!p.active?`<p class="tx3" data-testid="pres.empty">Nenhuma apresentação ativa.</p>`:`<div class="empty" data-testid="pres.empty" style="padding:28px 16px"><span class="ico-tile">${ic('box',24)}</span><h3>Nenhuma apresentação ainda</h3><p>Cadastre a marca e o tamanho da embalagem que você compra, como “Vale Bom · Caixinha 200 g”.</p>${ed?`<button type="button" class="btn pri" data-act="newPres">${ic('plus',18)}Nova apresentação</button>`:''}</div>`;
- const offB=off.length?`<details class="pres-off" data-testid="pres.inactive"><summary>${pl(off.length,'apresentação inativa','apresentações inativas')}</summary>${off.map(x=>`<div class="pres-offi"><span>${esc(x.kind==='pack'?x.description:presName(x))}</span><span class="badge b-off"><span class="dot"></span>Inativa</span></div>`).join('')}</details>`:'';
+ const offB=off.length?`<details class="pres-off" data-testid="pres.inactive"><summary>${pl(off.length,'apresentação inativa','apresentações inativas')}</summary>${off.map(x=>`<div class="pres-offi" data-testid="pres.inactive-item" data-id="${x.id}"><span>${esc(presFull(x))}</span><span class="pres-offa"><span class="badge b-off"><span class="dot"></span>Inativa</span>${ed?`<button type="button" class="btn ghost sm" data-act="reactPres" data-id="${x.id}" data-testid="pres.reactivate">Reativar</button>`:''}</span></div>`).join('')}</details>`:'';
  const kv=`<dl class="kv"><dt>Categoria</dt><dd>${esc(catN(p.categoryId))}</dd><dt>Unidade-base</dt><dd>${UNIT[p.baseUnit][1]} <span class="mono">(${u})</span></dd><dt>Identificação</dt><dd>${MODE[p.controlMode][0]}</dd><dt>Armazenamento</dt><dd>${STOR[p.storageType][0]}</dd><dt>Estoque mínimo</dt><dd>${p.minStock!=null?fq(p.minStock,u):'Não definido'}</dd></dl>`;
  const how=p.controlMode==='bulk'?`Cada apresentação é reconhecida pelo <b>código de barras de fábrica</b>. Para dar entrada, a embalagem precisa ter um código vinculado.`:`Cada embalagem recebe uma <b>etiqueta com QR Code</b> na entrada do estoque. Códigos de barras são opcionais. ${dep('Etiquetas: Módulos 4 e 6')}`;
  return `<button type="button" class="btn link back" data-nav="produtos">${ic('cl',16)}Produtos</button>${alerts}
@@ -92,12 +95,12 @@ function prodDetHTML(){
 }
 function presBlock(x,p,ed,packs){
  const lock=x.conversionLockedAt?`<span class="badge b-off" data-testid="pres.locked" title="Em uso desde ${fmtD(x.conversionLockedAt)}">${ic('lock',13)}Conversão travada</span>`:'';
- const acts=k=>ed?`<div class="pres-a"><button type="button" class="btn ghost sm" data-act="editPres" data-id="${k.id}" data-testid="pres.edit" aria-label="Editar ${esc(k.kind==='pack'?k.description:presName(k))}">${ic('edit',15)}Editar</button><button type="button" class="btn ghost sm" data-act="deactPres" data-id="${k.id}" data-testid="pres.deactivate" aria-label="Desativar ${esc(k.kind==='pack'?k.description:presName(k))}">Desativar</button></div>`:'';
- const sub=x.defaultContent?(p.baseUnit==='un'?'1 unidade':`Conteúdo padrão ${fq(x.defaultContent,p.baseUnit)}`):'Sem conteúdo padrão: a quantidade é informada na entrada';
+ const acts=k=>ed?`<div class="pres-a"><button type="button" class="btn ghost sm" data-act="editPres" data-id="${k.id}" data-testid="pres.edit" aria-label="Editar ${esc(presName(k))}">${ic('edit',15)}Editar</button><button type="button" class="btn ghost sm" data-act="deactPres" data-id="${k.id}" data-testid="pres.deactivate" aria-label="Desativar ${esc(presName(k))}">Desativar</button></div>`:'';
+ const sub=p.baseUnit==='un'?'1 unidade':x.defaultContent?'o conteúdo pré-preenche a entrada':'sem conteúdo padrão: a quantidade é informada na entrada';
  return `<div class="pres" data-testid="pres.item" data-id="${x.id}" data-kind="unit">
   <div class="pres-h"><span class="ico-tile sm">${ic('box',16)}</span><div class="pres-t"><b data-testid="pres.name">${esc(presName(x))}</b><span>Unitária · ${sub}${lock}</span></div>${acts(x)}</div>
   ${codesHTML(x,p,ed)}
-  ${packs.map(k=>`<div class="pres pack" data-testid="pres.item" data-id="${k.id}" data-kind="pack"><div class="pres-h"><span class="ico-tile sm">${ic('layers',16)}</span><div class="pres-t"><b data-testid="pres.name">${esc(k.description)}</b><span>Coletiva · <span data-testid="pres.equivalence">${equiv(k,p)}</span>${k.conversionLockedAt?`<span class="badge b-off" data-testid="pres.locked">${ic('lock',13)}Conversão travada</span>`:''}</span></div>${acts(k)}</div>${codesHTML(k,p,ed)}</div>`).join('')}
+  ${packs.map(k=>`<div class="pres pack" data-testid="pres.item" data-id="${k.id}" data-kind="pack"><div class="pres-h"><span class="ico-tile sm">${ic('layers',16)}</span><div class="pres-t"><b data-testid="pres.name">${esc(presName(k))}</b><span>Coletiva · <span data-testid="pres.equivalence">${equiv(k,p)}</span>${k.conversionLockedAt?`<span class="badge b-off" data-testid="pres.locked">${ic('lock',13)}Conversão travada</span>`:''}</span></div>${acts(k)}</div>${codesHTML(k,p,ed)}</div>`).join('')}
  </div>`;
 }
 function codesHTML(x,p,ed){
@@ -108,7 +111,7 @@ function codesHTML(x,p,ed){
   ${A.map(c=>`<span class="codechip" data-testid="code.item" data-code="${c.code}"><span class="mono">${c.code}</span><small>${SYM[c.symbology]}</small>${ed?`<button type="button" data-act="deactCode" data-id="${c.id}" data-testid="code.deactivate" aria-label="Desativar o código ${c.code}">${ic('x',14)}</button>`:''}</span>`).join('')}
   ${warn}${none}
   ${ed&&!open?`<button type="button" class="btn link sm addc" data-act="addCode" data-id="${x.id}" data-testid="code.add">${ic('plus',15)}Adicionar código</button>`:''}</div>
-  ${open?`<div class="addcode" data-testid="code.form">${codeReaderHTML({id:'acode',value:PS.code.value,sym:PS.code.sym,msg:PS.code.msg,label:`Novo código para ${esc(x.kind==='pack'?x.description:presName(x))}`})}<div class="addcode-a"><button type="button" class="btn sec sm" data-act="codeCancel" data-testid="code.cancel">Cancelar</button><button type="button" class="btn pri sm ${PS.code.busy?'loading':''}" data-act="codeSave" data-testid="code.save" ${PS.code.busy?'disabled':''}>Vincular código</button></div></div>`:''}`;
+  ${open?`<div class="addcode" data-testid="code.form">${codeReaderHTML({id:'acode',value:PS.code.value,sym:PS.code.sym,msg:PS.code.msg,label:`Novo código para ${esc(presName(x))}`})}<div class="addcode-a"><button type="button" class="btn sec sm" data-act="codeCancel" data-testid="code.cancel">Cancelar</button><button type="button" class="btn pri sm ${PS.code.busy?'loading':''}" data-act="codeSave" data-testid="code.save" ${PS.code.busy?'disabled':''}>Vincular código</button></div></div>`:''}`;
 }
 /* vincular código (M2-R07, M2-R08) */
 function codeSave(hold){
@@ -118,70 +121,73 @@ function codeSave(hold){
  if(!r.ok){c.msg={kind:r.kind,text:r.msg};renderApp();focusSel('#acode');return}
  const own=PRES.find(x=>x.active&&x.barcodes.some(b=>b.active&&b.code===c.value));
  if(own){const op=PRODS.find(p=>p.id===own.productId);
-  c.msg={kind:'dup',text:own.id===c.presId?'Este código já está vinculado a esta apresentação.':`Este código já pertence a <b>${esc(op.name)} · ${esc(own.kind==='pack'?own.description:presName(own))}</b>. <button type="button" class="btn link sm" data-prod="${op.id}" data-testid="code.duplicate-owner">Abrir produto</button>`};renderApp();focusSel('#acode');return}
+  c.msg={kind:'dup',text:own.id===c.presId?'Este código já está vinculado a esta apresentação.':`Este código já pertence a <b>${esc(op.name)} · ${esc(presFull(own))}</b>. <button type="button" class="btn link sm" data-prod="${op.id}" data-testid="code.duplicate-owner">Abrir produto</button>`};renderApp();focusSel('#acode');return}
  c.msg=null;c.busy=true;renderApp();if(hold)return;
- save(()=>{const x=PRES.find(k=>k.id===c.presId);x.barcodes.push({id:Date.now(),code:c.value,symbology:c.sym,active:true});PS.code=null;renderApp();toast('ok','Código vinculado',`${c.value} agora identifica ${x.kind==='pack'?x.description:presName(x)}.`)},
+ save(()=>{const x=PRES.find(k=>k.id===c.presId);x.barcodes.push({id:Date.now(),code:c.value,symbology:c.sym,active:true});PS.code=null;renderApp();toast('ok','Código vinculado',`${c.value} agora identifica ${presName(x)}.`)},
   ()=>{c.busy=false;c.msg={kind:'fail',text:'Não foi possível vincular. Verifique a conexão e tente de novo.'};renderApp()});
 }
 function askCodeDeact(id){
  const x=PRES.find(k=>k.barcodes.some(b=>b.id===id)),b=x.barcodes.find(k=>k.id===id);
- modal({icon:'barcode',tone:'warn',title:`Desativar o código ${b.code}?`,text:`Ele deixa de identificar ${esc(x.kind==='pack'?x.description:presName(x))}. Nada é apagado, e o código pode ser vinculado de novo depois.`,ok:'Desativar código',okCls:'dan',
+ modal({icon:'barcode',tone:'warn',title:`Desativar o código ${b.code}?`,text:`Ele deixa de identificar ${esc(presName(x))}. Nada é apagado, e o código pode ser vinculado de novo depois.`,ok:'Desativar código',okCls:'dan',
   onSubmit:m=>{m.error('');m.busy(true);save(()=>{b.active=false;m.close();renderApp();toast('ok','Código desativado',b.code)},()=>{m.busy(false);m.error('Não foi possível desativar. O código continua ativo; tente de novo.')})}});
 }
 
 /* apresentação: nova, editar (conversão travada), desativar (M2-R03, R04, R09) */
 function presModal(p,{edit=null,prefill=null}={}){
  const u=UNIT[p.baseUnit][0],isUn=p.baseUnit==='un',units=presOf(p.id).filter(x=>x.kind==='unit'&&x.active&&x.id!==edit?.id);
- const v=edit||prefill||{};const kind=v.kind||'unit',lock=!!edit?.conversionLockedAt;
+ const v=edit||prefill||{};const kind=v.kind||'unit',lock=!!edit?.conversionLockedAt,packLock=lock&&kind==='pack';
  const brands=BDB().filter(b=>b.active||b.id===v.brandId);
  const lockA=lock?`<div class="alert al-info" data-testid="pres.locked-alert">${ic('lock',20)}<div><b>Conversão travada desde ${fmtD(edit.conversionLockedAt)}</b>Esta apresentação já foi usada em movimentações, então ${kind==='pack'?'a quantidade e a unitária contida não mudam mais':'o conteúdo padrão não muda mais'}. Para mudar, desative-a e crie outra.<div class="acts"><button type="button" class="btn sec sm" data-pres-replace data-testid="pres.replace">Desativar e criar nova</button></div></div></div>`:'';
  const body=`${lockA}
   ${edit?'':`<fieldset class="kindsel"><legend>Tipo</legend><div class="segc" role="radiogroup"><label><input type="radio" name="pkind" value="unit" data-testid="pres.form-kind-unit" ${kind==='unit'?'checked':''}><span>${ic('box',16)}Unitária<small>Marca e tamanho</small></span></label><label><input type="radio" name="pkind" value="pack" data-testid="pres.form-kind-pack" ${kind==='pack'?'checked':''} ${units.length?'':'disabled'}><span>${ic('layers',16)}Coletiva<small>${units.length?'Caixa ou fardo com N unidades':'Cadastre uma unitária antes'}</small></span></label></div></fieldset>`}
   <div data-k="unit" ${kind==='unit'?'':'hidden'}><div class="fgrid2">
-   <div class="field"><label for="pBrand">Marca</label><select class="inp" id="pBrand" data-testid="pres.form-brand"><option value="">Sem marca</option>${brands.map(b=>`<option value="${b.id}" ${b.id===v.brandId?'selected':''}>${esc(b.name)}</option>`).join('')}</select><div class="hint">Opcional, como em hortifrúti.</div></div>
-   <div class="field"><label for="pDescU">Descrição <span class="req" aria-hidden="true">*</span></label><input class="inp" id="pDescU" data-testid="pres.form-description" value="${kind==='unit'?esc(v.description||''):''}" placeholder="Caixinha 200 g" autocomplete="off" aria-describedby="pDescUM"><div class="hint" id="pDescUM">Tamanho e tipo da embalagem.</div></div></div>
-   <div class="field"><label for="pCont">Conteúdo padrão</label><div class="ctrl sfx"><input class="inp" id="pCont" data-testid="pres.form-content" inputmode="numeric" value="${isUn?1:(v.defaultContent??'')}" ${isUn||lock?'disabled':''} aria-describedby="pContM" autocomplete="off"><span class="sfx-u">${u}</span>${lock?ic('lock',16,'lk'):''}</div><div class="hint" id="pContM">${isUn?'Produto contado em unidades: o conteúdo é sempre 1.':'Opcional. Só pré-preenche a quantidade na entrada do estoque; quem recebe sempre confirma.'}</div></div>
+   <div class="field"><label for="pBrand">Marca</label><select class="inp" id="pBrand" data-testid="pres.form-brand" aria-describedby="pBrandM"><option value="">Sem marca</option>${brands.map(b=>`<option value="${b.id}" ${b.id===v.brandId?'selected':''}>${esc(b.name)}</option>`).join('')}</select><div class="hint" id="pBrandM">Opcional, como em hortifrúti.</div></div>
+   <div class="field"><label for="pCont">Conteúdo padrão</label><div class="ctrl sfx"><input class="inp" id="pCont" data-testid="pres.form-content" inputmode="numeric" value="${isUn?1:(v.defaultContent??'')}" ${isUn||lock?'disabled':''} aria-describedby="pContM" autocomplete="off"><span class="sfx-u">${u}</span>${lock?ic('lock',16,'lk'):''}</div><div class="hint" id="pContM">${isUn?'Produto contado em unidades: o conteúdo é sempre 1.':'Opcional. Só pré-preenche a quantidade na entrada; quem recebe sempre confirma.'}</div></div></div>
+   <div class="eqbox" data-testid="pres.form-name" aria-live="polite"></div>
   </div>
   <div data-k="pack" ${kind==='pack'?'':'hidden'}><div class="fgrid2">
    <div class="field"><label for="pIn">Contém <span class="req" aria-hidden="true">*</span></label><div class="ctrl sfx"><select class="inp" id="pIn" data-testid="pres.form-contains" ${lock?'disabled':''} aria-describedby="pInM">${(lock?presOf(p.id).filter(x=>x.id===edit.containedPresentationId):units).map(x=>`<option value="${x.id}" ${x.id===v.containedPresentationId?'selected':''}>${esc(presName(x))}</option>`).join('')}</select></div><div class="hint" id="pInM">Uma apresentação unitária deste produto.</div></div>
    <div class="field"><label for="pQty">Quantidade de unidades <span class="req" aria-hidden="true">*</span></label><div class="ctrl sfx"><input class="inp" id="pQty" data-testid="pres.form-quantity" inputmode="numeric" value="${v.containedQuantity??''}" ${lock?'disabled':''} aria-describedby="pQtyM" autocomplete="off"><span class="sfx-u">un.</span>${lock?ic('lock',16,'lk'):''}</div><div class="hint" id="pQtyM">Número inteiro, pelo menos 2.</div></div></div>
-   <div class="field"><label for="pDescP">Descrição <span class="req" aria-hidden="true">*</span></label><input class="inp" id="pDescP" data-testid="pres.form-pack-description" value="${kind==='pack'?esc(v.description||''):''}" placeholder="Caixa com 27" autocomplete="off" aria-describedby="pDescPM"><div class="hint" id="pDescPM">Como a embalagem é chamada no recebimento.</div></div>
    <div class="eqbox" data-testid="pres.form-equivalence" aria-live="polite"></div>
   </div>`;
- modal({icon:edit?'edit':'plus',tone:'info',title:edit?'Editar apresentação':'Nova apresentação',text:`${esc(p.name)} · estoque em ${u}`,ok:edit?'Salvar':'Criar apresentação',body,
+ modal({icon:edit?'edit':'plus',tone:'info',title:edit?'Editar apresentação':'Nova apresentação',text:`${esc(p.name)} · estoque em ${u}`,ok:packLock?'Fechar':edit?'Salvar':'Criar apresentação',cancel:packLock?'':'Cancelar',body,
   onOpen:L=>{
    const k=()=>edit?kind:(L.querySelector('[name=pkind]:checked')?.value||'unit');
-   const eq=()=>{const box=L.querySelector('.eqbox'),uid=+L.querySelector('#pIn')?.value,q=L.querySelector('#pQty').value.trim(),un=PRES.find(x=>x.id===uid);
+   const nameP=()=>{const bx=L.querySelector('[data-testid="pres.form-name"]'),bid=+L.querySelector('#pBrand').value||null,cv=L.querySelector('#pCont').value.trim(),c=/^\d+$/.test(cv)?+cv:null;
+    bx.innerHTML=`${ic('box',16)}<span>Vai aparecer como <b>${esc(presName({kind:'unit',productId:p.id,brandId:bid,defaultContent:isUn?1:c}))}</b></span>`};
+   const eq=()=>{const box=L.querySelector('[data-testid="pres.form-equivalence"]'),uid=+L.querySelector('#pIn')?.value,q=L.querySelector('#pQty').value.trim(),un=PRES.find(x=>x.id===uid);
     if(!un){box.innerHTML='';return}
     const n=/^\d+$/.test(q)?+q:null;
-    box.innerHTML=n&&n>=2?(un.defaultContent?`${ic('layers',16)}<span><b>${n} × ${fq(un.defaultContent,u)} = ${fq(n*un.defaultContent,u)}</b> por embalagem</span>`:`${ic('info',16)}<span><b>${n} × ${esc(presName(un))}</b>. Sem conteúdo padrão na unitária: a quantidade em ${u} é informada na entrada.</span>`):`${ic('layers',16)}<span>A equivalência aparece aqui.</span>`};
-   L.querySelectorAll('[name=pkind]').forEach(r=>r.onchange=()=>{L.querySelectorAll('[data-k]').forEach(d=>d.hidden=d.dataset.k!==k());eq()});
-   L.querySelector('#pQty').addEventListener('input',eq);L.querySelector('#pIn')?.addEventListener('change',eq);eq();
-   L.querySelector('[data-pres-replace]')?.addEventListener('click',()=>{closeModal();askPresDeact(edit,()=>presModal(p,{prefill:{kind,brandId:edit.brandId,description:edit.description,containedPresentationId:edit.containedPresentationId}}))});
+    box.innerHTML=n&&n>=2?(un.defaultContent?`${ic('layers',16)}<span><b>Embalagem com ${n}</b>: ${n} × ${fq(un.defaultContent,u)} = <b>${fq(n*un.defaultContent,u)}</b></span>`:`${ic('info',16)}<span><b>Embalagem com ${n}</b> de ${esc(presName(un))}. Sem conteúdo padrão na unitária: a quantidade em ${u} é informada na entrada.</span>`):`${ic('layers',16)}<span>A equivalência aparece aqui.</span>`};
+   L.querySelectorAll('[name=pkind]').forEach(r=>r.onchange=()=>{L.querySelectorAll('[data-k]').forEach(d=>d.hidden=d.dataset.k!==k());eq();nameP()});
+   L.querySelector('#pQty').addEventListener('input',eq);L.querySelector('#pIn')?.addEventListener('change',eq);
+   L.querySelector('#pBrand').addEventListener('change',nameP);L.querySelector('#pCont').addEventListener('input',nameP);eq();nameP();
+   L.querySelector('[data-pres-replace]')?.addEventListener('click',()=>{closeModal();askPresDeact(edit,()=>presModal(p,{prefill:{kind,brandId:edit.brandId,containedPresentationId:edit.containedPresentationId}}))});
    L.querySelector('.modal').dataset.testid='pres.form';
-   requestAnimationFrame(()=>L.querySelector(k()==='pack'?'#pQty:not([disabled]),#pDescP':'#pDescU')?.focus());
+   requestAnimationFrame(()=>L.querySelector(k()==='pack'?'#pQty:not([disabled])':'#pBrand')?.focus());
   },
-  onSubmit:m=>{const L=m.L,kk=edit?kind:(L.querySelector('[name=pkind]:checked')?.value||'unit');let first=null;const bad=(i,id,msg,def)=>{fieldMsg(i,id,msg,def);if(msg&&!first)first=i};
-   const r={kind:kk};
-   if(kk==='unit'){const d=L.querySelector('#pDescU'),c=L.querySelector('#pCont');const dv=d.value.trim().replace(/\s+/g,' '),cv=c.value.trim();
-    bad(d,'pDescUM',dv?'':'Informe a descrição, como “Caixinha 200 g”.','Tamanho e tipo da embalagem.');
-    if(!isUn&&!lock)bad(c,'pContM',cv&&!(/^\d+$/.test(cv)&&+cv>0)?'Use um número inteiro maior que zero, sem vírgula.':'','Opcional. Só pré-preenche a quantidade na entrada do estoque; quem recebe sempre confirma.');
-    Object.assign(r,{description:dv,brandId:+L.querySelector('#pBrand').value||null,defaultContent:isUn?1:(cv?+cv:null)})}
-   else{const d=L.querySelector('#pDescP'),q=L.querySelector('#pQty');const dv=d.value.trim().replace(/\s+/g,' '),qv=q.value.trim();
+  onSubmit:m=>{if(packLock){m.close();return}
+   const L=m.L,kk=edit?kind:(L.querySelector('[name=pkind]:checked')?.value||'unit');let first=null;const bad=(i,id,msg,def)=>{fieldMsg(i,id,msg,def);if(msg&&!first)first=i};
+   const r={kind:kk},others=presOf(p.id).filter(x=>x.active&&x.id!==edit?.id&&x.kind===kk);
+   if(kk==='unit'){const c=L.querySelector('#pCont'),bs=L.querySelector('#pBrand');const cv=c.value.trim();
+    if(!isUn&&!lock)bad(c,'pContM',cv&&!(/^\d+$/.test(cv)&&+cv>0)?'Use um número inteiro maior que zero, sem vírgula.':'','Opcional. Só pré-preenche a quantidade na entrada; quem recebe sempre confirma.');
+    Object.assign(r,{brandId:+bs.value||null,defaultContent:isUn?1:lock?edit.defaultContent:(cv?+cv:null)});
+    if(!first&&others.some(x=>x.brandId===r.brandId&&x.defaultContent===r.defaultContent))bad(bs,'pBrandM','Já existe uma apresentação ativa com essa marca e esse conteúdo.','Opcional, como em hortifrúti.')}
+   else{const q=L.querySelector('#pQty');const qv=q.value.trim();
     if(!lock)bad(q,'pQtyM',/^\d+$/.test(qv)&&+qv>=2?'':'A coletiva precisa de um número inteiro de pelo menos 2 unidades.','Número inteiro, pelo menos 2.');
-    bad(d,'pDescPM',dv?'':'Informe a descrição, como “Caixa com 27”.','Como a embalagem é chamada no recebimento.');
-    Object.assign(r,{description:dv,containedPresentationId:+L.querySelector('#pIn').value,containedQuantity:+qv})}
+    Object.assign(r,{containedPresentationId:+L.querySelector('#pIn').value,containedQuantity:+qv});
+    if(!first&&others.some(x=>x.containedPresentationId===r.containedPresentationId&&x.containedQuantity===r.containedQuantity))bad(q,'pQtyM','Já existe uma coletiva ativa com essa unitária e essa quantidade.','Número inteiro, pelo menos 2.')}
    if(first){first.focus();return}
    m.error('');m.busy(true);
-   save(()=>{if(edit){edit.description=r.description;if(kk==='unit')edit.brandId=r.brandId;if(!lock){if(kk==='unit')edit.defaultContent=r.defaultContent;else{edit.containedPresentationId=r.containedPresentationId;edit.containedQuantity=r.containedQuantity}}}
-     else PRES.push({id:Math.max(...PRES.map(x=>x.id))+1,productId:p.id,kind:kk,brandId:kk==='unit'?r.brandId:null,description:r.description,defaultContent:kk==='unit'?r.defaultContent:null,containedPresentationId:kk==='pack'?r.containedPresentationId:null,containedQuantity:kk==='pack'?r.containedQuantity:null,conversionLockedAt:null,active:true,barcodes:[]});
+   save(()=>{if(edit){if(kk==='unit'){edit.brandId=r.brandId;if(!lock)edit.defaultContent=r.defaultContent}else if(!lock){edit.containedPresentationId=r.containedPresentationId;edit.containedQuantity=r.containedQuantity}}
+     else PRES.push({id:Math.max(...PRES.map(x=>x.id))+1,productId:p.id,kind:kk,brandId:kk==='unit'?r.brandId:null,defaultContent:kk==='unit'?r.defaultContent:null,containedPresentationId:kk==='pack'?r.containedPresentationId:null,containedQuantity:kk==='pack'?r.containedQuantity:null,conversionLockedAt:null,active:true,barcodes:[]});
      m.close();PS.created=null;renderApp();toast('ok',edit?'Apresentação atualizada':'Apresentação criada',!edit&&p.controlMode==='bulk'?'Vincule o código de barras quando tiver a embalagem em mãos.':'')},
     ()=>{m.busy(false);m.error('Não foi possível salvar a apresentação. Verifique a conexão e tente de novo.')})}});
 }
 function askPresDeact(x,then){
- const nm=x.kind==='pack'?x.description:presName(x),packs=x.kind==='unit'?PRES.filter(k=>k.active&&k.containedPresentationId===x.id):[];
+ const nm=presName(x),packs=x.kind==='unit'?PRES.filter(k=>k.active&&k.containedPresentationId===x.id):[];
  modal({icon:'alert',tone:'warn',title:`Desativar “${esc(nm)}”?`,text:'Ela deixa de aparecer para novas operações. Nada é apagado e o histórico continua.',ok:then?'Desativar e continuar':'Desativar apresentação',okCls:'dan',
-  body:packs.length?`<div class="alert al-warn">${ic('alert',20)}<div><b>${packs.length===1?`A coletiva “${esc(packs[0].description)}” é formada por ela`:`${packs.length} coletivas são formadas por ela`}</b>${dep('Efeito nas coletivas e nos códigos: OQ-M2-03')}</div></div>`:'',
+  body:packs.length?`<div class="alert al-warn">${ic('alert',20)}<div><b>${packs.length===1?`A coletiva “${esc(presName(packs[0]))}” é formada por ela`:`${packs.length} coletivas são formadas por ela`}</b>${dep('Efeito nas coletivas e nos códigos: OQ-M2-03')}</div></div>`:'',
   onSubmit:m=>{m.error('');m.busy(true);save(()=>{x.active=false;m.close();renderApp();toast('ok','Apresentação desativada',nm);then?.()},()=>{m.busy(false);m.error('Não foi possível desativar. A apresentação continua ativa; tente de novo.')})}});
  document.querySelector('#layer .modal').dataset.testid='pres.deactivate-dialog';
 }
@@ -190,8 +196,22 @@ function askProdDeact(p){
  const pr=presOf(p.id).filter(x=>x.active),nc=pr.reduce((n,x)=>n+actCodes(x).length,0);
  const cas=pr.length?`<div class="alert al-warn" data-testid="prod-detail.cascade">${ic('alert',20)}<div><b>Também serão desativados: ${pl(pr.length,'apresentação','apresentações')}${nc?` e ${pl(nc,'código','códigos')} de barras`:''}</b>Os códigos ficam livres para ser vinculados a outra apresentação.</div></div>`:'';
  modal({icon:'alert',tone:'warn',title:`Desativar “${esc(p.name)}”?`,text:'O produto deixa de aparecer para novas operações. Nada é apagado e o histórico continua.',ok:'Desativar produto',okCls:'dan',
-  body:`${cas}<div class="note-dep">${dep('Estoque e reativação: OQ-M2-02 e OQ-M2-03')}</div>`,
+  body:`${cas}<div class="note-dep">${dep('Produto com estoque: OQ-M2-03')}</div>`,
   onSubmit:m=>{m.error('');m.busy(true);save(()=>{p.active=false;pr.forEach(x=>{x.active=false;x.barcodes.forEach(b=>b.active=false)});PS.code=null;m.close();renderApp();toast('ok','Produto desativado',pr.length?`${p.name} e ${pl(pr.length,'apresentação','apresentações')}.`:p.name)},()=>{m.busy(false);m.error('Não foi possível desativar. O produto continua ativo; tente de novo.')})}});
+}
+
+/* reativação (OQ-M2-02, decidida em 09/12/2026): produto e apresentação podem voltar.
+   Reativar o produto não reativa as apresentações: cada uma volta pelo próprio botão. */
+function reactProd(p){
+ if(PRODS.some(x=>x.active&&x.id!==p.id&&norm(x.name)===norm(p.name))){toast('warn','Não foi possível reativar',`Já existe um produto ativo chamado “${p.name}”.`);return}
+ save(()=>{p.active=true;renderApp();toast('ok','Produto reativado','As apresentações continuam inativas: reative as que voltarem a ser usadas.')},()=>toast('err','Não foi possível reativar','Verifique a conexão e tente de novo.'));
+}
+function reactPres(x){
+ const sib=presOf(x.productId).filter(k=>k.active&&k.id!==x.id&&k.kind===x.kind);
+ if(x.kind==='pack'){const u=PRES.find(k=>k.id===x.containedPresentationId);if(!u.active){toast('warn','Reative primeiro a unitária',`${presName(x)} é formada por ${presName(u)}, que está inativa.`);return}
+  if(sib.some(k=>k.containedPresentationId===x.containedPresentationId&&k.containedQuantity===x.containedQuantity)){toast('warn','Não foi possível reativar','Já existe uma coletiva ativa igual.');return}}
+ else if(sib.some(k=>k.brandId===x.brandId&&k.defaultContent===x.defaultContent)){toast('warn','Não foi possível reativar','Já existe uma apresentação ativa com essa marca e esse conteúdo.');return}
+ save(()=>{x.active=true;renderApp();toast('ok','Apresentação reativada',`${presFull(x)}. Os códigos antigos continuam desativados; vincule de novo se precisar.`)},()=>toast('err','Não foi possível reativar','Verifique a conexão e tente de novo.'));
 }
 
 /* ---------- A10 · Produto: cadastro e edição ---------- */
@@ -208,9 +228,9 @@ function prodFormHTML(){
  const em=(k,def='')=>E[k]?`<div class="errmsg" id="e-${k}">${ic('alert',15)}${E[k]}</div>`:(def?`<div class="hint" id="e-${k}">${def}</div>`:'');
  const inv=k=>E[k]?'aria-invalid="true"':'';
  const n=Object.keys(E).length;
- const lockN=ed?`<p class="lockn">${ic('lock',15)}Não muda depois do cadastro. ${dep('Alteração: OQ-M2-01')}</p>`:'';
+ const lockN=ed?`<p class="lockn" data-testid="prod-form.mode-locked">${ic('lock',15)}A forma de identificação não muda depois do cadastro.</p>`:'';
  return `<button type="button" class="btn link back" ${ed?`data-prod="${f.id}"`:'data-nav="produtos"'}>${ic('cl',16)}${ed?esc(f.name):'Produtos'}</button>
- <div class="ph"><div><h1>${ed?'Editar produto':'Novo produto'}</h1><p>${ed?'Os campos de unidade e identificação ficam travados depois do cadastro.':'Código de barras não é exigido agora: ele é vinculado depois, aqui ou pelo gestor no terminal.'}</p></div></div>
+ <div class="ph"><div><h1>${ed?'Editar produto':'Novo produto'}</h1><p>${ed?'A forma de identificação fica travada depois do cadastro.':'Código de barras não é exigido agora: ele é vinculado depois, aqui ou pelo gestor no terminal.'}</p></div></div>
  ${n?`<div class="alert al-err" role="alert" data-testid="prod-form.errors">${ic('xc',20)}<div><b>${n===1?'Revise o campo destacado':`Revise os ${n} campos destacados`}</b>O produto ainda não foi salvo.</div></div>`:''}
  ${f.alert==='fail'?`<div class="alert al-err" role="alert" data-testid="prod-form.error">${ic('xc',20)}<div><b>Não foi possível salvar o produto</b>Verifique a conexão e tente de novo. Nada foi alterado.</div></div>`:''}
  <form class="card pform" id="prodForm" novalidate data-testid="prod-form" ${f.busy?'aria-busy="true"':''}>
@@ -219,7 +239,7 @@ function prodFormHTML(){
    <div class="field"><label for="pfCat">Categoria <span class="req" aria-hidden="true">*</span></label><select class="inp" id="pfCat" data-testid="prod-form.category" aria-required="true" ${inv('cat')} aria-describedby="e-cat"><option value="">Escolha…</option>${cats.map(c=>`<option value="${c.id}" ${c.id===+f.cat?'selected':''}>${esc(c.name)}</option>`).join('')}</select>${em('cat',cats.length?'':'Nenhuma categoria ativa. Cadastre em Categorias e marcas.')}</div></div>
   </fieldset>
   <fieldset class="fsec" aria-describedby="e-unit" ${f.busy?'disabled':''}><legend class="fs-t"><span class="n">2</span><span>Unidade-base <span class="req" aria-hidden="true">*</span></span></legend><p class="fs-d">Todo o estoque deste produto é contado nesta unidade, sempre em números inteiros.</p>
-   <div class="rcards three ${E.unit?'bad':''}">${Object.entries(UNIT).map(([k,[s,l,d]])=>rcard('unit',k,f.unit,k==='un'?'layers':k==='ml'?'thermo':'package',`${l} <span class="mono">(${s})</span>`,d,UNIT_TID[k],ed)).join('')}</div>${lockN}${em('unit')}
+   <div class="rcards three ${E.unit?'bad':''}">${Object.entries(UNIT).map(([k,[s,l,d]])=>rcard('unit',k,f.unit,k==='un'?'layers':k==='ml'?'thermo':'package',`${l} <span class="mono">(${s})</span>`,d,UNIT_TID[k],false)).join('')}</div>${ed?`<p class="lockn" data-testid="prod-form.unit-change-note">${ic('info',15)}Trocar a unidade muda como o estoque deste produto é contado. ${dep('Conteúdos, mínimo e estoque ao trocar: OQ-M2-05')}</p>`:''}${em('unit')}
   </fieldset>
   <fieldset class="fsec" aria-describedby="e-ctl" ${f.busy?'disabled':''}><legend class="fs-t"><span class="n">3</span><span>Como o produto é identificado no estoque? <span class="req" aria-hidden="true">*</span></span></legend><p class="fs-d">É a escolha mais importante do cadastro: define como cada item é reconhecido quando entra e quando sai.</p>
    <div class="rcards two ${E.ctl?'bad':''}">
@@ -252,7 +272,7 @@ function submitProd(hold){
  f.errs=E;f.alert=null;
  if(Object.keys(E).length){renderApp();const k=['name','cat','unit','ctl','stor','min'].find(x=>E[x]);focusSel({name:'#pfName',cat:'#pfCat',unit:'[name=unit]',ctl:'[name=ctl]',stor:'[name=stor]',min:'#pfMin'}[k]);return}
  f.busy=true;renderApp();if(hold)return;
- save(()=>{const data={name:nm,categoryId:+f.cat,storageType:f.stor,minStock:mv?+mv:null};
+ save(()=>{const data={name:nm,categoryId:+f.cat,storageType:f.stor,minStock:mv?+mv:null,baseUnit:f.unit};
   if(f.mode==='edit'){Object.assign(PRODS.find(p=>p.id===f.id),data);PS.form=null;goProd(f.id);toast('ok','Produto atualizado',nm)}
   else{const id=Math.max(...PRODS.map(p=>p.id))+1;PRODS.push({id,...data,baseUnit:f.unit,controlMode:f.ctl,active:true});PS.form=null;PS.created=id;goProd(id);toast('ok','Produto criado',nm)}},
   ()=>{f.busy=false;f.alert='fail';renderApp();focusSel('[data-testid="prod-form.save"]')});
@@ -267,7 +287,7 @@ function catClick(t){
  const M={
   newProd:()=>openProdForm(false),editProd:()=>openProdForm(true),deactProd:()=>p&&askProdDeact(p),
   pclear:()=>{Object.assign(PF,{q:'',cat:'todas',mode:'todos',stor:'todos',st:'ativos',pg:1});renderApp();focusSel('#pq')},
-  newPres:()=>p&&presModal(p),editPres:()=>presModal(p,{edit:PRES.find(x=>x.id===id)}),deactPres:()=>askPresDeact(PRES.find(x=>x.id===id)),
+  newPres:()=>p&&presModal(p),reactProd:()=>p&&reactProd(p),reactPres:()=>reactPres(PRES.find(x=>x.id===id)),editPres:()=>presModal(p,{edit:PRES.find(x=>x.id===id)}),deactPres:()=>askPresDeact(PRES.find(x=>x.id===id)),
   addCode:()=>{PS.code={presId:id,value:'',sym:'ean13',msg:null,busy:false};renderApp();focusSel('#acode')},
   codeCancel:()=>{PS.code=null;renderApp()},codeSave:()=>codeSave(),deactCode:()=>askCodeDeact(id),
  };

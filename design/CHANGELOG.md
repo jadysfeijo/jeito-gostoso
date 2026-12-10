@@ -2,9 +2,10 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
-## [0.18.0] · 2026-12-09 · A10 1.1.0: desativação do produto em cascata (em revisão)
+## [0.18.0] · 2026-12-09 · A10 1.1.0: decisões OQ-M2-01, 02, 03 (produto) e 04 (em revisão)
 
 ### Alterado
+- **A10 1.1.0:** unidade-base editável (identificação travada), reativação de produto e apresentação, apresentação sem descrição com nome gerado (“Vale Bom · 200 g”, “Embalagem com 27”) e recusa de apresentação repetida. Nova pendência **OQ-M2-05** (efeitos da troca de unidade). `blockedBy` do A10: OQ-M2-03 e OQ-M2-05. Fixtures 1.6.0 sem `description`.
 - **A10 1.1.0** (em revisão): desativar o produto desativa em cascata as apresentações (unitárias e coletivas) e os códigos delas. A confirmação mostra as quantidades (`prod-detail.cascade`). Novo critério A10-AC17.
 - `open-questions.md`: decisão de produto registrada; OQ-M2-03 fica parcialmente decidida.
 

@@ -159,3 +159,5 @@
 .cr-msg.cr-info .i{color:var(--info)}
 .creader .inp.mono::placeholder{font-family:var(--font);letter-spacing:0}
 .pdh>div:nth-child(2){flex:1;min-width:0}
+.pres-offa{display:inline-flex;gap:8px;align-items:center}
+.pres-offi{align-items:center}
