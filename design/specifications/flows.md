@@ -55,3 +55,13 @@ Falhas: em `saveFail`, a criação e o PIN mostram `modal.error` sem fechar o mo
 ## F06 · Responsividade · aprovado
 
 Ver `design-system/responsive.md`. Para verificar no mobile (390px): `shell.menu-toggle` abre a gaveta; `emp-list.cards` no lugar de `emp-list.table`; modais em bottom sheet; nenhuma ação do desktop pode faltar.
+
+## F07 · Cadastrar produto, apresentações e códigos (admin) · em revisão
+
+1. `nav.produtos` → **A09** (`prod-list.table`). Se não houver categorias, “Categorias e marcas” (`prod-list.refs`) → **A11** para cadastrá-las (`cat-refs.category-input` → Enter).
+2. `prod-list.new` → **A10** cadastro: nome, categoria, unidade-base, identificação (`prod-form.mode-bulk` ou `prod-form.mode-package`), armazenamento e estoque mínimo opcional. **Sem código.** `prod-form.save` → detalhe com `prod-detail.created`.
+3. `pres.new` (ou o botão do estado vazio) → unitária: marca opcional, descrição, conteúdo padrão opcional. Produto `bulk` sem código mostra `pres.no-code-warning`.
+4. `pres.new` → coletiva: contém uma unitária, quantidade ≥ 2; a equivalência aparece (`pres.equivalence`).
+5. `code.add` → Leitor de código (USB, câmera ou digitação) → `code.save` ou Enter. Inválido ou duplicado: `code-reader.message`. Válido: `code.item` e o aviso some.
+6. Apresentação já usada (`pres.locked`): editar mostra `pres.locked-alert`; “Desativar e criar nova” (`pres.replace`).
+7. Tudo é desativado, nunca apagado (`prod-detail.deactivate`, `pres.deactivate`, `code.deactivate`, `cat-refs.*-toggle`). Desativar o produto leva junto apresentações e códigos; desativar apresentação, categoria ou marca não altera o que já está registrado. Produto e apresentação reativam (`prod-detail.reactivate`, `pres.reactivate`).

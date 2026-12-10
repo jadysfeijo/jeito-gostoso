@@ -15,24 +15,29 @@ Pasta de **design** do sistema de estoque do restaurante Jeito Gostoso: protóti
 | Agente de QA | Critérios de aceite em cada spec + [`specifications/testids.md`](specifications/testids.md) + [`specifications/flows.md`](specifications/flows.md) + [`screens/`](screens) + [`specifications/fixtures.json`](specifications/fixtures.json) |
 | Pessoa revisora | Abra o protótipo (abaixo) |
 
-## Estado atual (v0.15.0 · 07/12/2026)
+## Estado atual (v0.21.0 · 10/12/2026)
 
 | ID | Tela | Versão | Status |
 |---|---|---|---|
 | DS-FOUNDATIONS | Fundamentos (identidade, cores, tipografia, espaço, layout) | 1.2.1 | ✅ aprovado |
-| DS-COMPONENTS | Componentes do admin | 1.1.1 | ✅ aprovado |
+| DS-COMPONENTS | Componentes do admin (+ Leitor de código) | 1.2.0 | ✅ aprovado |
 | A01 | Login administrativo e recuperação de senha | 1.0.0 | ✅ aprovado |
-| A02 | Shell administrativo e Painel | 1.1.0 | ✅ aprovado |
+| A02 | Shell administrativo e Painel (menu Produtos) | 1.2.0 | ✅ aprovado |
 | A03 | Funcionários: listagem | 1.0.0 | ✅ aprovado |
 | A04 | Funcionário: cadastro e detalhe | 1.0.1 | ✅ aprovado |
 | A05 | Permissões | 1.0.0 | ✅ aprovado |
 | A06 | PIN (4 dígitos) | 2.0.0 | ✅ aprovado |
 | A07 | Terminais: listagem | 1.0.0 | ✅ aprovado |
 | A08 | Terminal: cadastro, detalhe e revogação (com QR Code) | 1.1.0 | ✅ aprovado |
+| A09 | Produtos: listagem | 1.0.0 | ✅ aprovado |
+| A10 | Produto: cadastro, detalhe, apresentações e códigos | 1.1.0 | ✅ aprovado |
+| A11 | Categorias e marcas | 1.0.1 | ✅ aprovado |
 | T-COMPONENTS | Componentes-base do terminal | 0.1.1 | 🔍 em revisão |
 | T01 | Terminal: ativação do dispositivo | 1.0.0 | ✅ aprovado (implementação bloqueada por OQ-18) |
 | T02 | Terminal: identificação do funcionário | 1.0.0 | ✅ aprovado (implementação bloqueada por OQ-18, OQ-20) |
 | T03 | Terminal: confirmação por PIN | 1.0.0 | ✅ aprovado |
+| T04 | Terminal: escanear e consultar produto | — | ✏️ rascunho (segunda revisão do Módulo 2) |
+| T05 | Terminal: vincular código novo (gestor) | — | ✏️ rascunho (segunda revisão do Módulo 2) |
 
 A fonte de verdade dos status é o `manifest.json`. Esta tabela é só um resumo.
 

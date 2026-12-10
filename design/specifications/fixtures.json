@@ -1,6 +1,6 @@
 {
   "$description": "Dados fictícios fixos. Fonte única para o protótipo (gera prototypes/js/fixtures.js), para as capturas de referência e para mocks dos testes da implementação. Não contém dados reais.",
-  "version": "1.4.0",
+  "version": "1.8.0",
   "seed": 20261204,
   "session": {
     "employeeId": 1,
@@ -194,6 +194,16 @@
       "label": "Conferência de acesso",
       "description": "Verificação de teste do terminal (Módulo 1).",
       "$comment": "Operação fictícia já preparada. Único tipo aceito hoje pelo backend é jg_reference_check; nome e descrição de exibição dependem da OQ-21. PIN que confirma: demo.terminalPinOk (todos os funcionários com PIN); qualquer outro = denied."
+    },
+    "catalog": {
+      "$comment": "Valores para estados do A10/A11.",
+      "newProductName": "Requeijão cremoso",
+      "duplicateCode": "2000003000012",
+      "duplicateOwner": "Leite condensado · Vale Bom · Lata 395 g",
+      "invalidCheckDigitCode": "2000001100012",
+      "newValidCode": "2000001100011",
+      "otherCode": "LOTE-A7-2026",
+      "duplicateCategory": "laticinios"
     }
   },
   "expected": {
@@ -212,6 +222,638 @@
       "total": 12,
       "pageSize": 8,
       "pages": 2
+    },
+    "productsList": {
+      "active": 14,
+      "total": 15,
+      "pageSize": 8,
+      "activePages": 2
     }
+  },
+  "catalog": {
+    "$comment": "Catálogo fictício do Módulo 2. Códigos com prefixo GS1 2xx (circulação restrita), dígito verificador válido. Quantidades inteiras na unidade-base. stockOnHand: saldo fictício na unidade-base, só para demonstrar a troca de unidade (o estoque é do Módulo 3).",
+    "categories": [
+      {
+        "id": 1,
+        "name": "Laticínios",
+        "active": true
+      },
+      {
+        "id": 2,
+        "name": "Mercearia",
+        "active": true
+      },
+      {
+        "id": 3,
+        "name": "Carnes",
+        "active": true
+      },
+      {
+        "id": 4,
+        "name": "Hortifrúti",
+        "active": true
+      },
+      {
+        "id": 5,
+        "name": "Bebidas",
+        "active": true
+      },
+      {
+        "id": 6,
+        "name": "Descartáveis",
+        "active": false
+      }
+    ],
+    "brands": [
+      {
+        "id": 1,
+        "name": "Vale Bom",
+        "active": true
+      },
+      {
+        "id": 2,
+        "name": "Dona Clara",
+        "active": true
+      },
+      {
+        "id": 3,
+        "name": "Campo Real",
+        "active": true
+      },
+      {
+        "id": 4,
+        "name": "Boa Mesa",
+        "active": true
+      },
+      {
+        "id": 5,
+        "name": "Serrana",
+        "active": true
+      },
+      {
+        "id": 6,
+        "name": "Fazenda Aurora",
+        "active": false
+      }
+    ],
+    "products": [
+      {
+        "id": 1,
+        "name": "Creme de leite",
+        "categoryId": 1,
+        "baseUnit": "g",
+        "controlMode": "bulk",
+        "storageType": "dry",
+        "minStock": 2000,
+        "active": true,
+        "stockOnHand": 5400
+      },
+      {
+        "id": 2,
+        "name": "Leite integral",
+        "categoryId": 1,
+        "baseUnit": "ml",
+        "controlMode": "bulk",
+        "storageType": "refrigerated",
+        "minStock": 12000,
+        "active": true,
+        "stockOnHand": 24000
+      },
+      {
+        "id": 3,
+        "name": "Leite condensado",
+        "categoryId": 1,
+        "baseUnit": "g",
+        "controlMode": "bulk",
+        "storageType": "dry",
+        "minStock": 1185,
+        "active": true,
+        "stockOnHand": 1975
+      },
+      {
+        "id": 4,
+        "name": "Queijo muçarela",
+        "categoryId": 1,
+        "baseUnit": "g",
+        "controlMode": "package",
+        "storageType": "refrigerated",
+        "minStock": 3000,
+        "active": true,
+        "stockOnHand": 0
+      },
+      {
+        "id": 5,
+        "name": "Filé de frango",
+        "categoryId": 3,
+        "baseUnit": "g",
+        "controlMode": "package",
+        "storageType": "frozen",
+        "minStock": 5000,
+        "active": true,
+        "stockOnHand": 0
+      },
+      {
+        "id": 6,
+        "name": "Carne moída",
+        "categoryId": 3,
+        "baseUnit": "g",
+        "controlMode": "package",
+        "storageType": "frozen",
+        "minStock": null,
+        "active": true,
+        "stockOnHand": 0
+      },
+      {
+        "id": 7,
+        "name": "Tomate",
+        "categoryId": 4,
+        "baseUnit": "g",
+        "controlMode": "package",
+        "storageType": "refrigerated",
+        "minStock": 2000,
+        "active": true,
+        "stockOnHand": 0
+      },
+      {
+        "id": 8,
+        "name": "Cebola",
+        "categoryId": 4,
+        "baseUnit": "g",
+        "controlMode": "package",
+        "storageType": "dry",
+        "minStock": null,
+        "active": true,
+        "stockOnHand": 0
+      },
+      {
+        "id": 9,
+        "name": "Arroz branco",
+        "categoryId": 2,
+        "baseUnit": "g",
+        "controlMode": "bulk",
+        "storageType": "dry",
+        "minStock": 10000,
+        "active": true,
+        "stockOnHand": 30000
+      },
+      {
+        "id": 10,
+        "name": "Feijão carioca",
+        "categoryId": 2,
+        "baseUnit": "g",
+        "controlMode": "bulk",
+        "storageType": "dry",
+        "minStock": 5000,
+        "active": true,
+        "stockOnHand": 0
+      },
+      {
+        "id": 11,
+        "name": "Óleo de soja",
+        "categoryId": 2,
+        "baseUnit": "ml",
+        "controlMode": "bulk",
+        "storageType": "dry",
+        "minStock": null,
+        "active": true,
+        "stockOnHand": 0
+      },
+      {
+        "id": 12,
+        "name": "Molho de tomate",
+        "categoryId": 2,
+        "baseUnit": "g",
+        "controlMode": "bulk",
+        "storageType": "dry",
+        "minStock": null,
+        "active": true,
+        "stockOnHand": 0
+      },
+      {
+        "id": 13,
+        "name": "Refrigerante lata",
+        "categoryId": 5,
+        "baseUnit": "un",
+        "controlMode": "bulk",
+        "storageType": "refrigerated",
+        "minStock": 24,
+        "active": true,
+        "stockOnHand": 48
+      },
+      {
+        "id": 14,
+        "name": "Água mineral",
+        "categoryId": 5,
+        "baseUnit": "un",
+        "controlMode": "bulk",
+        "storageType": "dry",
+        "minStock": 24,
+        "active": true,
+        "stockOnHand": 0
+      },
+      {
+        "id": 15,
+        "name": "Farinha de trigo",
+        "categoryId": 2,
+        "baseUnit": "g",
+        "controlMode": "bulk",
+        "storageType": "dry",
+        "minStock": null,
+        "active": false,
+        "stockOnHand": 0
+      }
+    ],
+    "presentations": [
+      {
+        "id": 1,
+        "productId": 1,
+        "kind": "unit",
+        "brandId": 1,
+        "description": "Caixinha 200 g",
+        "defaultContent": 200,
+        "containedPresentationId": null,
+        "containedQuantity": null,
+        "conversionLockedAt": "2026-12-03",
+        "active": true,
+        "barcodes": [
+          {
+            "id": 1,
+            "code": "2000001000014",
+            "symbology": "ean13",
+            "active": true
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "productId": 1,
+        "kind": "pack",
+        "brandId": null,
+        "description": "Caixa com 27",
+        "defaultContent": null,
+        "containedPresentationId": 1,
+        "containedQuantity": 27,
+        "conversionLockedAt": "2026-12-03",
+        "active": true,
+        "barcodes": [
+          {
+            "id": 2,
+            "code": "12000001000011",
+            "symbology": "gtin14",
+            "active": true
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "productId": 1,
+        "kind": "unit",
+        "brandId": 2,
+        "description": "Caixinha 200 g",
+        "defaultContent": 200,
+        "containedPresentationId": null,
+        "containedQuantity": null,
+        "conversionLockedAt": null,
+        "active": true,
+        "barcodes": []
+      },
+      {
+        "id": 4,
+        "productId": 1,
+        "kind": "unit",
+        "brandId": 6,
+        "description": "Lata 300 g",
+        "defaultContent": 300,
+        "containedPresentationId": null,
+        "containedQuantity": null,
+        "conversionLockedAt": null,
+        "active": false,
+        "barcodes": [
+          {
+            "id": 3,
+            "code": "2000001000021",
+            "symbology": "ean13",
+            "active": false
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "productId": 2,
+        "kind": "unit",
+        "brandId": 3,
+        "description": "Caixa 1 L",
+        "defaultContent": 1000,
+        "containedPresentationId": null,
+        "containedQuantity": null,
+        "conversionLockedAt": null,
+        "active": true,
+        "barcodes": [
+          {
+            "id": 4,
+            "code": "2000002000013",
+            "symbology": "ean13",
+            "active": true
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "productId": 2,
+        "kind": "pack",
+        "brandId": null,
+        "description": "Fardo com 12",
+        "defaultContent": null,
+        "containedPresentationId": 5,
+        "containedQuantity": 12,
+        "conversionLockedAt": null,
+        "active": true,
+        "barcodes": [
+          {
+            "id": 5,
+            "code": "12000002000010",
+            "symbology": "gtin14",
+            "active": true
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "productId": 3,
+        "kind": "unit",
+        "brandId": 1,
+        "description": "Lata 395 g",
+        "defaultContent": 395,
+        "containedPresentationId": null,
+        "containedQuantity": null,
+        "conversionLockedAt": null,
+        "active": true,
+        "barcodes": [
+          {
+            "id": 6,
+            "code": "2000003000012",
+            "symbology": "ean13",
+            "active": true
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "productId": 4,
+        "kind": "unit",
+        "brandId": 2,
+        "description": "Peça",
+        "defaultContent": null,
+        "containedPresentationId": null,
+        "containedQuantity": null,
+        "conversionLockedAt": null,
+        "active": true,
+        "barcodes": []
+      },
+      {
+        "id": 9,
+        "productId": 5,
+        "kind": "unit",
+        "brandId": null,
+        "description": "Pacote porcionado",
+        "defaultContent": null,
+        "containedPresentationId": null,
+        "containedQuantity": null,
+        "conversionLockedAt": null,
+        "active": true,
+        "barcodes": []
+      },
+      {
+        "id": 10,
+        "productId": 6,
+        "kind": "unit",
+        "brandId": null,
+        "description": "Pacote porcionado",
+        "defaultContent": null,
+        "containedPresentationId": null,
+        "containedQuantity": null,
+        "conversionLockedAt": null,
+        "active": true,
+        "barcodes": []
+      },
+      {
+        "id": 11,
+        "productId": 7,
+        "kind": "unit",
+        "brandId": null,
+        "description": "A granel",
+        "defaultContent": null,
+        "containedPresentationId": null,
+        "containedQuantity": null,
+        "conversionLockedAt": null,
+        "active": true,
+        "barcodes": []
+      },
+      {
+        "id": 12,
+        "productId": 8,
+        "kind": "unit",
+        "brandId": null,
+        "description": "A granel",
+        "defaultContent": null,
+        "containedPresentationId": null,
+        "containedQuantity": null,
+        "conversionLockedAt": null,
+        "active": true,
+        "barcodes": []
+      },
+      {
+        "id": 13,
+        "productId": 9,
+        "kind": "unit",
+        "brandId": 4,
+        "description": "Pacote 5 kg",
+        "defaultContent": 5000,
+        "containedPresentationId": null,
+        "containedQuantity": null,
+        "conversionLockedAt": null,
+        "active": true,
+        "barcodes": [
+          {
+            "id": 7,
+            "code": "2000004000011",
+            "symbology": "ean13",
+            "active": true
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "productId": 9,
+        "kind": "pack",
+        "brandId": null,
+        "description": "Fardo com 6",
+        "defaultContent": null,
+        "containedPresentationId": 13,
+        "containedQuantity": 6,
+        "conversionLockedAt": null,
+        "active": true,
+        "barcodes": []
+      },
+      {
+        "id": 15,
+        "productId": 10,
+        "kind": "unit",
+        "brandId": 4,
+        "description": "Pacote 1 kg",
+        "defaultContent": 1000,
+        "containedPresentationId": null,
+        "containedQuantity": null,
+        "conversionLockedAt": null,
+        "active": true,
+        "barcodes": [
+          {
+            "id": 8,
+            "code": "2000005000010",
+            "symbology": "ean13",
+            "active": true
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "productId": 11,
+        "kind": "unit",
+        "brandId": 1,
+        "description": "Garrafa 900 ml",
+        "defaultContent": 900,
+        "containedPresentationId": null,
+        "containedQuantity": null,
+        "conversionLockedAt": null,
+        "active": true,
+        "barcodes": [
+          {
+            "id": 9,
+            "code": "2000006000019",
+            "symbology": "ean13",
+            "active": true
+          }
+        ]
+      },
+      {
+        "id": 17,
+        "productId": 11,
+        "kind": "pack",
+        "brandId": null,
+        "description": "Caixa com 20",
+        "defaultContent": null,
+        "containedPresentationId": 16,
+        "containedQuantity": 20,
+        "conversionLockedAt": null,
+        "active": true,
+        "barcodes": [
+          {
+            "id": 10,
+            "code": "12000006000016",
+            "symbology": "gtin14",
+            "active": true
+          }
+        ]
+      },
+      {
+        "id": 18,
+        "productId": 12,
+        "kind": "unit",
+        "brandId": 2,
+        "description": "Sachê 340 g",
+        "defaultContent": 340,
+        "containedPresentationId": null,
+        "containedQuantity": null,
+        "conversionLockedAt": null,
+        "active": true,
+        "barcodes": [
+          {
+            "id": 11,
+            "code": "2000007000018",
+            "symbology": "ean13",
+            "active": true
+          },
+          {
+            "id": 12,
+            "code": "20000714",
+            "symbology": "ean8",
+            "active": true
+          }
+        ]
+      },
+      {
+        "id": 19,
+        "productId": 13,
+        "kind": "unit",
+        "brandId": 5,
+        "description": "Lata 350 ml",
+        "defaultContent": 1,
+        "containedPresentationId": null,
+        "containedQuantity": null,
+        "conversionLockedAt": null,
+        "active": true,
+        "barcodes": [
+          {
+            "id": 13,
+            "code": "2000008000017",
+            "symbology": "ean13",
+            "active": true
+          }
+        ]
+      },
+      {
+        "id": 20,
+        "productId": 13,
+        "kind": "pack",
+        "brandId": null,
+        "description": "Fardo com 12",
+        "defaultContent": null,
+        "containedPresentationId": 19,
+        "containedQuantity": 12,
+        "conversionLockedAt": null,
+        "active": true,
+        "barcodes": [
+          {
+            "id": 14,
+            "code": "12000008000014",
+            "symbology": "gtin14",
+            "active": true
+          }
+        ]
+      },
+      {
+        "id": 21,
+        "productId": 14,
+        "kind": "unit",
+        "brandId": 5,
+        "description": "Garrafa 500 ml",
+        "defaultContent": 1,
+        "containedPresentationId": null,
+        "containedQuantity": null,
+        "conversionLockedAt": null,
+        "active": true,
+        "barcodes": []
+      },
+      {
+        "id": 22,
+        "productId": 15,
+        "kind": "unit",
+        "brandId": 6,
+        "description": "Pacote 1 kg",
+        "defaultContent": 1000,
+        "containedPresentationId": null,
+        "containedQuantity": null,
+        "conversionLockedAt": null,
+        "active": false,
+        "barcodes": [
+          {
+            "id": 15,
+            "code": "2000009000016",
+            "symbology": "ean13",
+            "active": false
+          }
+        ]
+      }
+    ]
   }
 }

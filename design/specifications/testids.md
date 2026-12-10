@@ -140,6 +140,62 @@ Convenção: `<área>.<elemento>`, em minúsculas e com hífen. Atributos auxili
 | `t03.cancel` / `t03.confirm` | Cancelar (volta à T02) / Confirmar (envio único) |
 | `t03.success` / `t03.done` | Operação confirmada / Concluir (volta à T02) |
 
+## Leitor de código (DS)
+
+| testid | Elemento |
+|---|---|
+| `code-reader` | Componente (`data-sym`: tipo detectado ou escolhido) |
+| `code-reader.input` / `code-reader.camera` / `code-reader.type` | Campo / botão da câmera / tipo |
+| `code-reader.message` | Mensagem (`data-kind`: `empty`, `length`, `digit`, `dup`, `fail`, `ok`, `other`) |
+| `code-reader.camera-dialog` | Visor da câmera (admin) |
+| `proto.camera-read` | **Só no protótipo.** Simula a leitura |
+
+## Produtos (A09)
+
+| testid | Elemento |
+|---|---|
+| `nav.produtos` | Item do menu (A02 1.2.0) |
+| `prod-list.new` / `prod-list.refs` | Novo produto / Categorias e marcas |
+| `prod-list.search` `prod-list.filter-category` `prod-list.filter-mode` `prod-list.filter-storage` `prod-list.filter-status` | Filtros |
+| `prod-list.count` / `prod-list.clear-filters` | Contagem / limpar filtros |
+| `prod-list.table` / `prod-list.row` · `prod-list.cards` / `prod-list.card` | Tabela e cards (`data-id`) |
+| `prod-list.pagination` / `prod-list.empty` / `prod-list.no-results` | Paginação / vazio / sem resultado |
+
+## Produto (A10)
+
+| testid | Elemento |
+|---|---|
+| `prod-form` / `prod-form.errors` / `prod-form.error` / `prod-form.save` | Formulário / resumo de erros / falha ao salvar / salvar |
+| `prod-form.name` `prod-form.category` `prod-form.min-stock` `prod-form.min-unit` | Campos |
+| `prod-form.unit-g` `prod-form.unit-ml` `prod-form.unit-un` | Unidade-base |
+| `prod-form.mode-bulk` `prod-form.mode-package` | Identificação |
+| `prod-form.storage-dry` `prod-form.storage-refrigerated` `prod-form.storage-frozen` | Armazenamento |
+| `prod-detail.name` / `prod-detail.badges` / `prod-detail.data` / `prod-detail.mode-help` | Detalhe |
+| `prod-detail.created` / `prod-detail.inactive-alert` / `prod-detail.edit` / `prod-detail.deactivate` | Alertas e ações |
+| `prod-detail.reactivate` / `pres.reactivate` / `pres.inactive-item` | Reativar produto / reativar apresentação / item inativo |
+| `prod-form.unit-change-note` / `prod-form.mode-locked` | Edição: aviso de troca de unidade / identificação travada |
+| `prod-form.conversion` `prod-form.conversion-from` `prod-form.conversion-to` `prod-form.conversion-preview` `prod-form.conversion-error` | Conversão ao trocar a unidade com estoque |
+| `pres.orphans` | Bloco “Coletivas de unitárias inativas” |
+| `prod-detail.cascade` | Aviso na confirmação: apresentações e códigos que serão desativados junto |
+| `pres.section` / `pres.new` / `pres.empty` / `pres.inactive` | Seção de apresentações |
+| `pres.item` (`data-id`, `data-kind`: `unit`, `pack`) / `pres.name` / `pres.equivalence` / `pres.locked` | Apresentação |
+| `pres.edit` / `pres.deactivate` / `pres.deactivate-dialog` | Ações |
+| `pres.form` `pres.form-kind-unit` `pres.form-kind-pack` `pres.form-brand` `pres.form-description` `pres.form-content` `pres.form-contains` `pres.form-quantity` `pres.form-pack-description` `pres.form-equivalence` | Modal de apresentação |
+| `pres.locked-alert` / `pres.replace` | Conversão travada / Desativar e criar nova |
+| `pres.codes` / `pres.no-code-warning` | Códigos da apresentação / aviso “Sem código de barras” |
+| `code.item` (`data-code`) / `code.add` / `code.form` / `code.save` / `code.cancel` / `code.deactivate` / `code.duplicate-owner` | Códigos |
+
+## Categorias e marcas (A11)
+
+| testid | Elemento |
+|---|---|
+| `cat-refs.categories` / `cat-refs.brands` | Cards |
+| `cat-refs.category-input` `cat-refs.category-add` · `cat-refs.brand-input` `cat-refs.brand-add` | Adicionar |
+| `cat-refs.category` / `cat-refs.brand` | Linha (`data-id`) |
+| `cat-refs.category-rename` `cat-refs.category-rename-input` `cat-refs.category-rename-save` · `cat-refs.brand-rename` `cat-refs.brand-rename-input` `cat-refs.brand-rename-save` | Renomear |
+| `cat-refs.category-toggle` / `cat-refs.brand-toggle` | Desativar / Reativar |
+| `cat-refs.category-error` / `cat-refs.brand-error` / `cat-refs.empty` | Erros / lista vazia |
+
 ## Genéricos
 
 | testid | Elemento |
