@@ -3,7 +3,7 @@ export type AuthNotice = 'invalid' | 'unavailable' | 'network' | 'expired' | 'lo
 export function adminDestination(next: string | null): string {
   if (!next) return '/admin';
   const path = next.split(/[?#]/, 1)[0];
-  return /^\/admin(?:\/(?:funcionarios|terminais)(?:\/[\w-]+)?)?\/?$/.test(path)
+  return /^\/admin(?:\/(?:funcionarios|terminais|produtos)(?:\/[\w-]+)?)?\/?$/.test(path)
     ? next : '/admin';
 }
 

@@ -112,5 +112,6 @@ export class Shell {
     { path: '/admin', label: 'Painel', testId: 'nav.painel', icon: '⌂', exact: true, detail: '' },
     { path: '/admin/funcionarios', label: 'Funcionários', testId: 'nav.funcionarios', icon: '♙', exact: false, detail: 'Funcionário' },
     { path: '/admin/terminais', label: 'Terminais', testId: 'nav.terminais', icon: '▣', exact: false, detail: 'Terminal' },
+    { path: '/admin/produtos', label: 'Produtos', testId: 'nav.produtos', icon: '◇', exact: false, detail: 'Produto' },
   ];
 }
