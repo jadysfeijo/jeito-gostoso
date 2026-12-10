@@ -2,6 +2,21 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.16.0] · 2026-12-09 · Módulo 2: catálogo no admin (em revisão)
+
+### Adicionado
+- **A09 Produtos: listagem 1.0.0**, **A10 Produto: cadastro, detalhe, apresentações e códigos 1.0.0** e **A11 Categorias e marcas 1.0.0** (em revisão), seguindo `docs/modules/module2-catalog-decisions.md`.
+- Componente **Leitor de código** (DS-COMPONENTS 1.2.0, em revisão): leitor USB, câmera e digitação, tipo detectado e dígito verificador. Seção nova na página do Design System.
+- Catálogo fictício em `fixtures.json → catalog` (fixtures 1.5.0; códigos GS1 2xx de circulação restrita), ações `JG` do Módulo 2, testids `prod-list.*`, `prod-form.*`, `prod-detail.*`, `pres.*`, `code.*`, `code-reader.*`, `cat-refs.*`, fluxo F07 e pendências OQ-M2-01 a OQ-M2-04.
+- `planned`: T04 e T05 (segunda revisão do Módulo 2).
+
+### Alterado
+- **A02 1.2.0** (em revisão): “Produtos” sai de “Em breve” e entra no menu. As referências de A02–A08 e da página do Design System foram regeradas só por causa do menu lateral e da nova seção; essas telas não mudaram.
+- `manifest.schema.json`: `blockedBy` aceita ids `OQ-M2-xx`.
+
+### Inalterado
+- A01, A03–A08 e T01–T03 (aprovados).
+
 ## [0.15.0] · 2026-12-07 · T03 aprovada
 
 ### Status

@@ -1,8 +1,8 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.15.0",
-  "updatedAt": "2026-12-07",
+  "designVersion": "0.16.0",
+  "updatedAt": "2026-12-09",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
     "version": "1.1",
@@ -65,17 +65,19 @@
           ],
           "fullPage": true
         }
-      ]
+      ],
+      "notes": "Fundamentos inalterados. A referência de página inteira passou a incluir a seção “Leitor de código” (DS-COMPONENTS 1.2.0)."
     },
     {
       "id": "DS-COMPONENTS",
       "name": "Componentes reutilizáveis do admin",
-      "version": "1.1.1",
-      "status": "approved",
-      "approvedAt": "2026-12-04",
+      "version": "1.2.0",
+      "status": "in_review",
+      "approvedAt": null,
       "stage": "Etapa 1",
       "spec": "design-system/components.md",
-      "states": []
+      "states": [],
+      "notes": "1.2.0 em revisão: novo componente Leitor de código (Módulo 2). Demais componentes inalterados."
     },
     {
       "id": "T-COMPONENTS",
@@ -348,9 +350,9 @@
     {
       "id": "A02",
       "name": "Shell administrativo e Painel",
-      "version": "1.1.0",
-      "status": "approved",
-      "approvedAt": "2026-12-04",
+      "version": "1.2.0",
+      "status": "in_review",
+      "approvedAt": null,
       "stage": "Etapa 1",
       "spec": "specifications/A02-painel.md",
       "briefingRef": "§6 A02; fluxos F01, F06",
@@ -486,7 +488,8 @@
             "desktop"
           ]
         }
-      ]
+      ],
+      "notes": "1.2.0 em revisão (09/12/2026): item “Produtos” sai de “Em breve” e entra no menu (Módulo 2). Painel inalterado; 1.1.0 aprovada em 04/12/2026."
     },
     {
       "id": "A03",
@@ -1009,6 +1012,517 @@
         }
       ],
       "notes": "v1.1.0 aprovada em 06/12/2026: ativação por QR Code (PR-01) além da digitação. Substitui a v1.0.0 (commit 5450f4f)."
+    },
+    {
+      "id": "A09",
+      "name": "Produtos — listagem",
+      "version": "1.0.0",
+      "status": "in_review",
+      "approvedAt": null,
+      "stage": "Módulo 2",
+      "spec": "specifications/A09-produtos-lista.md",
+      "briefingRef": "docs/modules/module2-design-brief.md (A09)",
+      "route": {
+        "page": "produtos"
+      },
+      "notes": "Em revisão. Regras: docs/modules/module2-catalog-decisions.md. Depende de API-CAT-ADMIN-PRODUCTS (backlog).",
+      "states": [
+        {
+          "id": "default",
+          "description": "Ativos, página 1",
+          "params": {
+            "page": "produtos"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "page-2",
+          "description": "Página 2",
+          "params": {
+            "page": "produtos",
+            "pfilters": {
+              "pg": 2
+            }
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "filtered",
+          "description": "Filtro: etiqueta individual",
+          "params": {
+            "page": "produtos",
+            "pfilters": {
+              "mode": "package"
+            }
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "no-results",
+          "description": "Busca sem resultado",
+          "params": {
+            "page": "produtos",
+            "pfilters": {
+              "q": "zzz"
+            }
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "empty",
+          "description": "Nenhum produto",
+          "params": {
+            "page": "produtos",
+            "sim": "empty"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "loading",
+          "description": "Carregando",
+          "params": {
+            "page": "produtos",
+            "sim": "loadingPage"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "load-error",
+          "description": "Falha ao carregar",
+          "params": {
+            "page": "produtos",
+            "sim": "listError"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "no-permission",
+          "description": "Somente consulta",
+          "params": {
+            "page": "produtos",
+            "sim": "noPerm"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A10",
+      "name": "Produto — cadastro, detalhe, apresentações e códigos",
+      "version": "1.0.0",
+      "status": "in_review",
+      "approvedAt": null,
+      "stage": "Módulo 2",
+      "spec": "specifications/A10-produto.md",
+      "briefingRef": "docs/modules/module2-design-brief.md (A10)",
+      "route": {
+        "page": "prodDet"
+      },
+      "notes": "Em revisão. Pendências OQ-M2-01 a OQ-M2-04. Depende de API-CAT-ADMIN-PRODUCTS, API-CAT-ADMIN-PRESENTATIONS e API-CAT-ADMIN-REFS (backlog).",
+      "states": [
+        {
+          "id": "new",
+          "description": "Novo produto",
+          "params": {
+            "page": "produtos"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "prod-new"
+        },
+        {
+          "id": "new-invalid",
+          "description": "Novo produto enviado vazio",
+          "params": {
+            "page": "produtos"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "prod-new-invalid"
+        },
+        {
+          "id": "saving",
+          "description": "Salvando",
+          "params": {
+            "page": "produtos"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "prod-saving"
+        },
+        {
+          "id": "save-error",
+          "description": "Falha ao salvar",
+          "params": {
+            "page": "produtos"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "prod-save-error"
+        },
+        {
+          "id": "edit",
+          "description": "Editar dados (unidade e identificação travadas)",
+          "params": {
+            "page": "produtos"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "prod-edit:1"
+        },
+        {
+          "id": "created",
+          "description": "Produto criado, sem apresentações",
+          "params": {
+            "page": "produtos"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "prod-created"
+        },
+        {
+          "id": "detail",
+          "description": "Detalhe: Creme de leite",
+          "params": {
+            "page": "prodDet",
+            "prod": 1
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "detail-package",
+          "description": "Detalhe: etiqueta individual",
+          "params": {
+            "page": "prodDet",
+            "prod": 4
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "detail-inactive",
+          "description": "Produto inativo",
+          "params": {
+            "page": "prodDet",
+            "prod": 15
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "new-presentation",
+          "description": "Nova apresentação unitária",
+          "params": {
+            "page": "produtos"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "pres-new:1"
+        },
+        {
+          "id": "new-pack",
+          "description": "Nova apresentação coletiva com equivalência",
+          "params": {
+            "page": "produtos"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "pres-new-pack:1"
+        },
+        {
+          "id": "conversion-locked",
+          "description": "Editar apresentação com conversão travada",
+          "params": {
+            "page": "produtos"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "pres-edit:1"
+        },
+        {
+          "id": "add-code",
+          "description": "Adicionar código (apresentação sem código)",
+          "params": {
+            "page": "produtos"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "code-add:3"
+        },
+        {
+          "id": "duplicate-code",
+          "description": "Código já vinculado a outro produto",
+          "params": {
+            "page": "produtos"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "code-duplicate:3"
+        },
+        {
+          "id": "invalid-check-digit",
+          "description": "Dígito verificador inválido",
+          "params": {
+            "page": "produtos"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "code-invalid:3"
+        },
+        {
+          "id": "code-saving",
+          "description": "Vinculando código",
+          "params": {
+            "page": "produtos"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "code-saving:3"
+        },
+        {
+          "id": "deactivate-confirm",
+          "description": "Confirmar desativação do produto",
+          "params": {
+            "page": "produtos"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "prod-deactivate:1"
+        },
+        {
+          "id": "presentation-deactivate",
+          "description": "Confirmar desativação da apresentação",
+          "params": {
+            "page": "produtos"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "pres-deactivate:1"
+        },
+        {
+          "id": "code-deactivate",
+          "description": "Confirmar desativação do código",
+          "params": {
+            "page": "produtos"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "code-deactivate:1"
+        },
+        {
+          "id": "no-permission",
+          "description": "Somente consulta",
+          "params": {
+            "page": "prodDet",
+            "prod": 1,
+            "sim": "noPerm"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "loading",
+          "description": "Carregando",
+          "params": {
+            "page": "prodDet",
+            "prod": 1,
+            "sim": "loadingPage"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "load-error",
+          "description": "Falha ao carregar",
+          "params": {
+            "page": "prodDet",
+            "prod": 1,
+            "sim": "listError"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "A11",
+      "name": "Categorias e marcas",
+      "version": "1.0.0",
+      "status": "in_review",
+      "approvedAt": null,
+      "stage": "Módulo 2",
+      "spec": "specifications/A11-categorias-marcas.md",
+      "briefingRef": "docs/modules/module2-design-brief.md (A11)",
+      "route": {
+        "page": "catalogo"
+      },
+      "notes": "Em revisão. Pendência OQ-M2-03. Depende de API-CAT-ADMIN-REFS (backlog).",
+      "states": [
+        {
+          "id": "default",
+          "description": "Listas",
+          "params": {
+            "page": "catalogo"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "add-duplicate",
+          "description": "Nome duplicado recusado",
+          "params": {
+            "page": "catalogo"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "ref-add-duplicate"
+        },
+        {
+          "id": "rename",
+          "description": "Renomear marca",
+          "params": {
+            "page": "catalogo"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "ref-rename:2"
+        },
+        {
+          "id": "deactivate-confirm",
+          "description": "Confirmar desativação de categoria em uso",
+          "params": {
+            "page": "catalogo"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "cat-deactivate:5"
+        },
+        {
+          "id": "empty",
+          "description": "Sem cadastros",
+          "params": {
+            "page": "catalogo",
+            "sim": "empty"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "loading",
+          "description": "Carregando",
+          "params": {
+            "page": "catalogo",
+            "sim": "loadingPage"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "load-error",
+          "description": "Falha ao carregar",
+          "params": {
+            "page": "catalogo",
+            "sim": "listError"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "no-permission",
+          "description": "Somente consulta",
+          "params": {
+            "page": "catalogo",
+            "sim": "noPerm"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        }
+      ]
     },
     {
       "id": "T01",
@@ -1555,9 +2069,34 @@
         "A05",
         "A06"
       ]
+    },
+    {
+      "id": "F07",
+      "name": "Cadastrar produto, apresentações e códigos (admin)",
+      "status": "in_review",
+      "screens": [
+        "A02",
+        "A09",
+        "A10",
+        "A11"
+      ],
+      "notes": "Módulo 2. Produto sem código → apresentações (unitária e coletiva) → códigos opcionais. Regras em docs/modules/module2-catalog-decisions.md."
     }
   ],
-  "planned": [],
+  "planned": [
+    {
+      "id": "T04",
+      "name": "Terminal — escanear e consultar produto",
+      "status": "draft",
+      "notes": "Módulo 2, segunda revisão (terminal). Usa o Leitor de código."
+    },
+    {
+      "id": "T05",
+      "name": "Terminal — vincular código novo (gestor, com PIN)",
+      "status": "draft",
+      "notes": "Módulo 2, segunda revisão. Reusa T02/T03; papel stock_manager ou administrator."
+    }
+  ],
   "layout": {
     "design-system/": "Cores, tipografia e componentes: tokens.json (fonte única), foundations.md, components.md, responsive.md",
     "prototypes/": "Código navegável exportado do Claude (index.html, styles/, js/, assets/) e ferramentas em prototypes/tools/",

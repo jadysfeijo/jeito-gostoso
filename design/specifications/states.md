@@ -10,11 +10,11 @@ O protótipo não tem backend. Os estados de sistema são simulados e podem ser 
 | `loggedOut` | Sem sessão: abre o login (A01) e guarda a página atual como destino | A01 |
 | `authDown` | `admin/me` responde 503 ao entrar | A01 |
 | `loadingSession` | Tela cheia “Verificando sua sessão…” (volta ao normal em 2,2s no modo interativo) | shell |
-| `loadingPage` | Skeleton no conteúdo da página atual | A02, A03, A04, A07, A08 |
-| `listError` | Card “Não foi possível carregar …” com “Tentar de novo” (`state.load-error`) | A02, A03, A04, A07, A08 |
-| `empty` | Sem funcionários e sem terminais. Cadastros feitos neste estado continuam nele | A02 (Primeiros passos), A03, A07 |
+| `loadingPage` | Skeleton no conteúdo da página atual | A02, A03, A04, A07, A08, A09, A10, A11 |
+| `listError` | Card “Não foi possível carregar …” com “Tentar de novo” (`state.load-error`) | A02, A03, A04, A07, A08, A09, A10, A11 |
+| `empty` | Sem funcionários, terminais, produtos, categorias e marcas. Cadastros feitos neste estado continuam nele | A02 (Primeiros passos), A03, A07, A09, A11 |
 | `saveFail` | Toda gravação falha após a latência simulada (erro em modal, erro na linha de papel, toast de erro) | ações |
-| `noPerm` | Alerta “Somente consulta” e ações de alteração desabilitadas | A03, A04–A06, A07, A08 |
+| `noPerm` | Alerta “Somente consulta” e ações de alteração desabilitadas | A03, A04–A06, A07, A08, A09–A11 |
 | `offline` | Banner de conexão (`shell.offline-banner`); gravações e login falham com erro de rede | shell, A01 |
 | `expired` | Modal “Sua sessão expirou”, que só fecha pela ação | shell |
 | `denied` | Tela “Acesso não autorizado” (conta sem perfil Administrador) | shell |
@@ -38,6 +38,9 @@ Latência simulada de gravação: 850ms (só no protótipo).
 Códigos de demonstração: `validCode` ativa a **Câmara fria** (key 4), que passa a Ativa também na A08; `expiredCode` simula expirado; qualquer outro, não reconhecido. A câmera é simulada: na leitura, os botões “QR válido / inválido / expirado” representam o QR lido.
 
 ## Parâmetros de URL
+
+Módulo 2: `page=produtos|prodDet|prodForm|catalogo`, `prod=<id>`, filtros de Produtos `pq`, `pcat`, `pmode`, `pstor`, `pst`. Em `JG.apply`: `prod` e `pfilters{q,cat,mode,stor,st,pg}`.
+
 
 ```
 index.html?embed=1&view=app&page=funcDet&emp=3&sim=normal&action=pin:3
@@ -86,6 +89,11 @@ await JG.ready();   // espera fontes e dois frames
 | `t01:<estado>` | Estado da T01 (requer `view:terminal`): `start`, `camera-requesting`, `camera-scanning`, `camera-unavailable`, `camera-denied`, `manual`, `manual-filled`, `manual-incomplete`, `activating`, `manual-invalid`, `manual-network-error`, `qr-invalid`, `qr-expired`, `unavailable`, `done` |
 | `t02:<estado>` | Estado da T02 (terminal já ativado): `default`, `selected`, `no-pin-notice`, `search`, `search-empty`, `loading`, `load-error`, `offline`, `empty` |
 | `t03:<estado>` | Estado da T03 (com a funcionária Marta Lima selecionada): `default`, `typing`, `ready`, `confirming`, `denied`, `unavailable`, `offline`, `success` |
+| `prod-new` / `prod-new-invalid` / `prod-new-filled` / `prod-saving` / `prod-save-error` | A10: cadastro novo vazio, enviado vazio, preenchido (`demo.catalog.newProductName`), salvando, falha |
+| `prod-edit:<id>` / `prod-created` / `prod-deactivate:<id>` | A10: editar dados, produto recém-criado, confirmação de desativação |
+| `pres-new:<produto>` / `pres-new-pack:<produto>` / `pres-edit:<apresentação>` / `pres-deactivate:<apresentação>` | A10: modais de apresentação (coletiva com 24 unidades; edição com conversão travada quando houver) |
+| `code-add:<apresentação>` / `code-duplicate:<apresentação>` / `code-invalid:<apresentação>` / `code-saving:<apresentação>` / `code-deactivate:<código>` | A10: leitor aberto, código duplicado, dígito verificador inválido, vinculando, confirmação |
+| `ref-add-duplicate` / `ref-rename:<marca>` / `cat-deactivate:<categoria>` | A11 |
 | `auth:<estado>` | Estado de A01 (requer `auth:false`): `invalid-fields`, `password-visible`, `authenticating`, `success`, `wrong-credentials`, `network-error`, `unavailable`, `session-expired`, `logged-out`, `forgot`, `forgot-sending`, `forgot-network-error`, `forgot-sent`, `reset`, `reset-mismatch`, `reset-saving`, `reset-invalid-link`, `reset-done`, `login-after-reset` |
 
 ## Determinismo

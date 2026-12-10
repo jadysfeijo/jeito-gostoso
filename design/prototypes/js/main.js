@@ -4,6 +4,7 @@
      &view=app|ds        &page=painel|funcionarios|funcDet|terminais|trmDet  &emp=<id>  &trm=<key>
      &sim=<estado>       ver lista em #simSel ou specifications/states.md       &deps=0|1  &soon=0|1  &collapsed=1
      &q= &st= &role= &pin=  (filtros de Funcionários)   &tq= &tst=  (filtros de Terminais)
+     &prod=<id>  &pq= &pcat= &pmode= &pstor= &pst=  (Produtos, Módulo 2)
      &action=<ação>      ver JG.actions (abrir modal, menu, criar registro etc.)
    API: window.JG (usada por prototypes/tools/capture.mjs). */
 const params=new URLSearchParams(location.search);
@@ -60,10 +61,13 @@ function authState(st){
   if(!M[st])throw new Error('JG: estado de login desconhecido '+st);
   M[st]();renderApp();
 }
+/* Módulo 2: preenche o cadastro com um produto válido (dados de fixtures.demo.catalog). */
+function fillProd(){Object.assign(PS.form,{name:FIXTURES.demo.catalog.newProductName,cat:1,unit:'g',ctl:'bulk',stor:'refrigerated',min:'1000'})}
+function goPres(id){const x=PRES.find(k=>k.id===id);goProd(x.productId)}
 const byId=id=>DB().find(x=>x.id===+id), byKey=k=>TDB().find(x=>x.k===+k);
 const JG={
   version:document.documentElement.dataset.version,
-  S,F,TF,
+  S,F,TF,PF,PS,
   /* Aplica um estado declarativo e redesenha. Campos: page, emp, trm, sim, deps, soon, collapsed, vp, filters{q,st,role,pin}, tfilters{q,st} */
   apply(o={}){
     if(o.sim){S.sim=o.sim;simSel.value=o.sim}
@@ -74,6 +78,8 @@ const JG={
     if(o.tfilters)Object.assign(TF,o.tfilters);
     if(o.emp!=null)S.empId=+o.emp;
     if(o.trm!=null)S.trmId=+o.trm;
+    if(o.prod!=null)PS.prodId=+o.prod;
+    if(o.pfilters)Object.assign(PF,o.pfilters,{pg:o.pfilters.pg||1});
     if(o.view==='terminal'){if(o.tsim){T.sim=o.tsim;document.getElementById('tsimSel').value=o.tsim}if(document.body.dataset.view!=='terminal')setView('terminal');else{bpNow();renderTerminal()}return JG.ready()}
     if(o.page)S.page=o.page;
     if(o.auth===false){S.auth=false;A.view='login'}
@@ -100,6 +106,27 @@ const JG={
     't02':st=>t02State(st),
     't03':st=>t03State(st),
     'new-terminal':()=>newTrm(),
+    /* Módulo 2 · catálogo (A09–A11) */
+    'prod-new':()=>openProdForm(false),
+    'prod-new-invalid':()=>{openProdForm(false);submitProd()},
+    'prod-new-filled':()=>{openProdForm(false);fillProd();renderApp()},
+    'prod-saving':()=>{openProdForm(false);fillProd();renderApp();submitProd(true)},
+    'prod-save-error':()=>{openProdForm(false);fillProd();PS.form.alert='fail';renderApp()},
+    'prod-edit':id=>{PS.prodId=+id;openProdForm(true)},
+    'prod-created':()=>{const d=FIXTURES.demo.catalog,id=Math.max(...PRODS.map(p=>p.id))+1;PRODS.push({id,name:d.newProductName,categoryId:1,baseUnit:'g',controlMode:'bulk',storageType:'refrigerated',minStock:null,active:true});PS.created=id;goProd(id)},
+    'prod-deactivate':id=>{goProd(+id);askProdDeact(curP())},
+    'pres-new':id=>{goProd(+id);presModal(curP())},
+    'pres-new-pack':id=>{goProd(+id);presModal(curP());const L=document.getElementById('layer');const r=L.querySelector('[data-testid="pres.form-kind-pack"]');r.checked=true;r.dispatchEvent(new Event('change'));L.querySelector('#pQty').value='24';L.querySelector('#pQty').dispatchEvent(new Event('input'));L.querySelector('#pDescP').value='Caixa com 24'},
+    'pres-edit':id=>{goPres(+id);presModal(curP(),{edit:PRES.find(x=>x.id===+id)})},
+    'pres-deactivate':id=>{goPres(+id);askPresDeact(PRES.find(x=>x.id===+id))},
+    'code-add':id=>{goPres(+id);PS.code={presId:+id,value:'',sym:'ean13',msg:null,busy:false};renderApp();dev.querySelector('#acode').focus()},
+    'code-duplicate':id=>{goPres(+id);PS.code={presId:+id,value:FIXTURES.demo.catalog.duplicateCode,sym:'ean13',msg:null,busy:false};renderApp();codeSave()},
+    'code-invalid':id=>{goPres(+id);PS.code={presId:+id,value:FIXTURES.demo.catalog.invalidCheckDigitCode,sym:'ean13',msg:null,busy:false};renderApp();codeSave()},
+    'code-saving':id=>{goPres(+id);PS.code={presId:+id,value:FIXTURES.demo.catalog.newValidCode,sym:'ean13',msg:null,busy:false};renderApp();codeSave(true);dev.querySelector('[data-testid="code.form"]').scrollIntoView({block:'center'})},
+    'code-deactivate':id=>{const x=PRES.find(k=>k.barcodes.some(b=>b.id===+id));goPres(x.id);askCodeDeact(+id)},
+    'ref-add-duplicate':()=>{S.page='catalogo';RS.add.cat=FIXTURES.demo.catalog.duplicateCategory;renderApp();refAdd('cat')},
+    'ref-rename':id=>{S.page='catalogo';const x=BRANDS.find(b=>b.id===+id);RS.ren={k:'brand',id:x.id,value:x.name,err:null,busy:false};renderApp();dev.querySelector('#ren-brand').focus()},
+    'cat-deactivate':id=>{S.page='catalogo';renderApp();refToggle('cat',+id)},
     'terminal-created':()=>{const code=genCode(),k=Math.max(...TRM.map(x=>x.k))+1;TRM.push({k,n:FIXTURES.demo.newTerminalName,id:shortId(code),st:'pendente',code});S.newCode={k,code};goTrm(k)},
     'revoke':k=>askRevoke(byKey(k)),
     'revoke-ack':k=>{askRevoke(byKey(k));const c=document.getElementById('ackRev');c.checked=true;c.dispatchEvent(new Event('change'))},
@@ -114,10 +141,11 @@ fromHash();
 if(params.get('view')==='terminal'){
   const o={view:'terminal'};if(params.has('tsim'))o.tsim=params.get('tsim');JG.apply(o);if(params.has('action'))JG.run(params.get('action'));
 }else if(params.get('view')==='app'||params.has('page')){
-  const o={};['page','emp','trm','sim'].forEach(k=>{if(params.has(k))o[k]=params.get(k)});
+  const o={};['page','emp','trm','prod','sim'].forEach(k=>{if(params.has(k))o[k]=params.get(k)});
   ['deps','soon','collapsed'].forEach(k=>{if(params.has(k))o[k]=params.get(k)==='1'});
   if(!EMBED&&params.has('vp'))o.vp=params.get('vp');
   const f={};['q','st','role','pin'].forEach(k=>{if(params.has(k))f[k]=params.get(k)});if(Object.keys(f).length)o.filters=f;
+  const pf={};[['pq','q'],['pcat','cat'],['pmode','mode'],['pstor','stor'],['pst','st']].forEach(([a,b])=>{if(params.has(a))pf[b]=params.get(a)});if(Object.keys(pf).length)o.pfilters=pf;
   const tf={};if(params.has('tq'))tf.q=params.get('tq');if(params.has('tst'))tf.st=params.get('tst');if(Object.keys(tf).length)o.tfilters=tf;
   JG.apply(o);
   if(params.has('action'))JG.run(params.get('action'));
