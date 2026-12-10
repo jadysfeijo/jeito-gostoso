@@ -143,6 +143,10 @@ respostas incluem `Cache-Control: no-store`.
 |---|---|---|
 | GET | `/terminal/catalog/lookup?code={code}` | `200 LookupResult` |
 | GET | `/terminal/catalog/search?q={query}` | `200 {"items":[ProductSelection]}` |
+| GET | `/terminal/catalog/products/:productId/presentations` | `200 {"items":[TerminalPresentation]}` |
+
+The equivalent query form `/terminal/catalog/presentations?productId={productId}`
+is accepted for clients that do not use nested resource routes.
 
 `LookupResult` é `{ "status": "not_found" }` quando o código não existe ou
 quando o código, a apresentação ou o produto está inativo. Quando encontrado,
@@ -172,6 +176,24 @@ calculada. `brand` é o nome da marca ativa, ou `null`.
 `storageType`. A busca é textual, sem diferenciar caixa ou acentos: cada palavra
 digitada precisa aparecer no nome, em qualquer ordem ("leite 2ded" encontra
 "Leite Integral 2ded…"). Considera somente produtos ativos e ordena por nome e UUID.
+
+`TerminalPresentation` contém somente `id`, `kind`, `description`, `brand`,
+`defaultContent`, `containedQuantity`, `baseQuantity` e `barcodeCount`. A rota
+considera somente o produto e as apresentações ativos; `barcodeCount` conta
+apenas códigos ativos. Não expõe datas, versões, IDs de usuário/terminal ou
+outros metadados administrativos. A ordem é unitárias primeiro, depois
+coletivas, por descrição e UUID.
+
+`GET /terminal/employees` mantém a lista de operadores. Para a identificação do
+vínculo, `GET /terminal/employees?purpose=catalog_link_barcode` inclui também
+funcionários ativos com papel `stock_manager` ou `administrator` (inclusive os
+que acumulam papéis), retornando os mesmos campos `id`, `displayName` e
+`hasPin`. A seleção não autoriza a operação; a autorização continua no PIN.
+
+Para uma apresentação coletiva, `LookupResult.presentation` inclui ainda
+`containedPresentation: {"name": string, "content": integer|null}` quando a
+unitária contida está ativa. Esse campo é opcional e não altera o contrato das
+apresentações unitárias.
 
 Código ausente, vazio ou consulta `q` ausente/vazia retorna `400`. Token
 ausente, inválido, expirado ou sem sessão de terminal válida retorna `401`;

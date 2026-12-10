@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import {
   BadRequestException, ConflictException, ForbiddenException, Injectable, ServiceUnavailableException, UnauthorizedException,
 } from '@nestjs/common';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CATALOG_UNITS = new Set(['g', 'ml', 'un']);
@@ -57,9 +57,14 @@ export class TerminalAuthService {
     return { terminalId, sessionId };
   }
 
-  async listEmployees(bearer: string | undefined) {
+  async listEmployees(bearer: string | undefined, purpose?: unknown) {
     const { client } = await this.verifyDevice(bearer);
-    const { data, error, status } = await client.rpc('jg_employee_picker');
+    const normalizedPurpose = purpose === undefined ? 'operator' : String(purpose);
+    if (!['operator', 'link', 'catalog_link_barcode'].includes(normalizedPurpose)) {
+      throw new BadRequestException('Invalid terminal employee purpose');
+    }
+    const rpcPurpose = normalizedPurpose === 'link' ? 'catalog_link_barcode' : normalizedPurpose;
+    const { data, error, status } = await client.rpc('jg_employee_picker', { p_purpose: rpcPurpose });
     if (status === 401 || status === 403) throw new UnauthorizedException();
     if (error || !Array.isArray(data)) throw new ServiceUnavailableException('Terminal employee list unavailable');
 
@@ -75,6 +80,10 @@ export class TerminalAuthService {
 
   private async catalogRpc(bearer: string | undefined, fn: string, args: Record<string, unknown>) {
     const { client } = await this.verifyDevice(bearer);
+    return this.catalogRpcClient(client, fn, args);
+  }
+
+  private async catalogRpcClient(client: SupabaseClient<any>, fn: string, args: Record<string, unknown>) {
     const { data, error, status } = await client.rpc(fn, args);
     if (status === 401 || error?.code === 'PT401') throw new UnauthorizedException();
     if (status === 403 || error?.code === 'PT403' || error?.code === '42501') throw new ForbiddenException();
@@ -120,7 +129,7 @@ export class TerminalAuthService {
         (presentation.brand !== null && typeof presentation.brand !== 'string')) {
       throw new ServiceUnavailableException('Terminal catalog unavailable');
     }
-    return {
+    const result = {
       id: presentation.id,
       kind: presentation.kind as 'unit' | 'pack',
       description: presentation.description,
@@ -129,6 +138,24 @@ export class TerminalAuthService {
       containedQuantity: this.catalogQuantity(presentation.containedQuantity),
       baseQuantity: this.catalogQuantity(presentation.baseQuantity),
     };
+    if (presentation.containedPresentation !== undefined) {
+      const contained = presentation.containedPresentation;
+      const containedRecord = contained && typeof contained === 'object' && !Array.isArray(contained)
+        ? contained as Record<string, unknown>
+        : null;
+      const content = containedRecord?.content;
+      if (!contained || typeof contained !== 'object' || Array.isArray(contained) ||
+          typeof containedRecord?.name !== 'string' ||
+          (content !== null &&
+            (typeof content !== 'number' || !Number.isSafeInteger(content) || content <= 0))) {
+        throw new ServiceUnavailableException('Terminal catalog unavailable');
+      }
+      return { ...result, containedPresentation: {
+        name: containedRecord!.name,
+        content: content as number | null,
+      } };
+    }
+    return result;
   }
 
   async catalogLookup(bearer: string | undefined, code: unknown) {
@@ -136,14 +163,17 @@ export class TerminalAuthService {
     // preserves 401/403 precedence for requests without a terminal session.
     const normalizedCode = typeof code === 'string' ? code.trim() : '';
     const data = await this.catalogRpc(bearer, 'jg_terminal_catalog_lookup', { p_code: normalizedCode });
-    if (data?.status === 'not_found') return { status: 'not_found' as const };
-    if (data?.status !== 'found' || !data.product || !data.presentation) {
+    const lookup = data && typeof data === 'object' && !Array.isArray(data)
+      ? data as Record<string, unknown>
+      : null;
+    if (lookup?.status === 'not_found') return { status: 'not_found' as const };
+    if (lookup?.status !== 'found' || !lookup.product || !lookup.presentation) {
       throw new ServiceUnavailableException('Terminal catalog unavailable');
     }
     return {
       status: 'found' as const,
-      product: this.catalogProduct(data.product),
-      presentation: this.catalogPresentation(data.presentation),
+      product: this.catalogProduct(lookup.product),
+      presentation: this.catalogPresentation(lookup.presentation),
     };
   }
 
@@ -153,6 +183,27 @@ export class TerminalAuthService {
     const data = await this.catalogRpc(bearer, 'jg_terminal_catalog_search', { p_query: normalizedQuery });
     if (!Array.isArray(data)) throw new ServiceUnavailableException('Terminal catalog unavailable');
     return { items: data.map((item: unknown) => this.catalogProduct(item)) };
+  }
+
+  async catalogPresentations(bearer: string | undefined, productId: string) {
+    const { client } = await this.verifyDevice(bearer);
+    if (!UUID.test(productId)) throw new BadRequestException('Invalid product id');
+    const data = await this.catalogRpcClient(client, 'jg_terminal_catalog_presentations', { p_product_id: productId });
+    if (!Array.isArray(data)) throw new ServiceUnavailableException('Terminal catalog unavailable');
+    return { items: data.map((item: unknown) => this.catalogPresentationSummary(item)) };
+  }
+
+  private catalogPresentationSummary(value: unknown) {
+    const presentation = this.catalogPresentation(value);
+    const record = value && typeof value === 'object' && !Array.isArray(value)
+      ? value as Record<string, unknown>
+      : null;
+    const barcodeCount = record?.barcodeCount;
+    if (!value || typeof value !== 'object' || Array.isArray(value) ||
+        typeof barcodeCount !== 'number' || !Number.isSafeInteger(barcodeCount) || barcodeCount < 0) {
+      throw new ServiceUnavailableException('Terminal catalog unavailable');
+    }
+    return { ...presentation, barcodeCount };
   }
 
   async prepareOperation(bearer: string | undefined, type: unknown, idempotencyKey: unknown, command?: unknown) {

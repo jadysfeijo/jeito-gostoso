@@ -75,3 +75,31 @@ test('[API-TERM-EMPLOYEES-AC02] [API-TERM-EMPLOYEES-AC04] requires the linked de
     select case when claims is not null then public.jg_employee_picker() end from caller`, [claims]))
     .rejects.toMatchObject({ code: '42501' });
 });
+
+test('[API-CAT-TERM-PRESENTATIONS-AC04] link purpose includes active stock managers and administrators without exposing credentials', async () => {
+  const { token, device } = await terminalSession();
+  async function employee(name: string, role: string, active = true) {
+    const displayName = `${name} ${device.id}`;
+    const [{ id }] = await sql<{ id: string }>('insert into public.employees(display_name, active) values ($1,$2) returning id', [displayName, active]);
+    await sql('insert into public.employee_roles(employee_id, role) values ($1,$2)', [id, role]);
+    return { id, displayName };
+  }
+  const operator = await employee('Operador', 'operator');
+  const manager = await employee('Gestor', 'stock_manager');
+  const administrator = await employee('Administrador', 'administrator');
+  const inactive = await employee('Inativo', 'administrator', false);
+
+  const defaultResult = await api('GET', path, token);
+  expect(defaultResult.body.items.map((item: { id: string }) => item.id)).toContain(operator.id);
+  expect(defaultResult.body.items.map((item: { id: string }) => item.id)).not.toEqual(expect.arrayContaining([manager.id, administrator.id]));
+
+  const result = await api('GET', `${path}?purpose=catalog_link_barcode`, token);
+  expect(result.status).toBe(200);
+  expect(result.body.items).toEqual(expect.arrayContaining([
+    { id: manager.id, displayName: manager.displayName, hasPin: false },
+    { id: administrator.id, displayName: administrator.displayName, hasPin: false },
+    { id: operator.id, displayName: operator.displayName, hasPin: false },
+  ]));
+  expect(result.body.items.map((item: { id: string }) => item.id)).not.toContain(inactive.id);
+  expect(result.text).not.toMatch(/credential|hash|encoded_hash/i);
+});
