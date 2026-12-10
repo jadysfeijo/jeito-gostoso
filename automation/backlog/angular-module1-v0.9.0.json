@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generatedFrom": {
     "manifest": "design/manifest.json",
-    "designVersion": "0.25.0",
+    "designVersion": "0.25.1",
     "sourceBranch": "main",
     "policy": "approved-only",
     "sourceCommit": "941bd57ce8d22019b258753db61ef34863e63727"
@@ -1911,7 +1911,7 @@
     {
       "id": "API-CAT-TERM-PRESENTATIONS",
       "type": "backend",
-      "title": "Terminal: listar apresentações ativas de um produto (OQ-M2-06)",
+      "title": "Terminal: apresentações de um produto e autorizadores do vínculo (OQ-M2-06)",
       "dependsOn": [
         "API-CAT-LOOKUP"
       ],
@@ -1923,6 +1923,7 @@
       "status": "ready_after_dependencies",
       "acceptanceCriteria": [
         "GET com sessão de terminal: apresentações ativas do produto (unitárias e coletivas), marca, descrição, conteúdo/equivalência e contagem de códigos ativos, sem metadados administrativos",
+        "Identificação do vínculo (T05): listar também funcionários ativos com papel stock_manager ou administrator sem operator (ex.: parâmetro de finalidade em GET /terminal/employees), com id, displayName e hasPin",
         "Opcional: LookupResult de coletiva inclui conteúdo e nome da unitária",
         "Resolve OQ-M2-06; depois, remover blockedBy de ANG-T05/QA-T05"
       ]

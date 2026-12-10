@@ -11,7 +11,7 @@ briefing: "docs/modules/module2-design-brief.md (T05); permissões em docs/modul
 
 # T05 · Terminal: vincular código novo · APROVADO (10/12/2026)
 
-> Design aprovado. Implementação bloqueada até OQ-M2-06, OQ-18, OQ-20 (`blockedBy` no manifesto).
+> Design aprovado. Implementação bloqueada até OQ-M2-06 e OQ-18 (`blockedBy` no manifesto). OQ-20 resolvida em 10/12/2026.
 
 ## Objetivo
 Quando a T04 lê um código não cadastrado, o **gestor de estoque ou administrador** liga esse código a uma apresentação **já existente**, no próprio terminal, confirmando com PIN. Produto e apresentação novos continuam sendo cadastrados só pelo administrador (A10).
@@ -72,7 +72,7 @@ Celular prioritário: listas de uma coluna com itens de 76 px; resumo da revisã
 
 ## Pendências técnicas
 - **OQ-M2-06 (bloqueante, reduzida em 10/12/2026):** preparo e confirmação já existem (`jg_catalog_link_barcode`). Falta **listar as apresentações ativas de um produto para o terminal** (com a contagem de códigos), usada na etapa 2. Opcional: conteúdo e nome da unitária no `LookupResult` de coletivas (T04).
-- **OQ-20:** lista de funcionários para o terminal (herdada da T02).
+- **Identificação no modo vínculo:** `GET /terminal/employees` (OQ-20, resolvida) lista só quem tem papel `operator`. Quem tem só `stock_manager` ou `administrator` precisa aparecer na lista da T05: incluído na **OQ-M2-06**.
 - **OQ-18:** sessão do terminal.
 
 ## Critérios de aceite

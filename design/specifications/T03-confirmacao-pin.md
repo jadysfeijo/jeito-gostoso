@@ -11,7 +11,7 @@ briefing: "§6 T03, F05; OQ-06 (PIN de 4 dígitos)"
 
 # T03 · Terminal: confirmação de operação por PIN · APROVADO (07/12/2026)
 
-> Design aprovado. Implementação bloqueada até OQ-18, OQ-19, OQ-20 e OQ-21 (`blockedBy` no manifesto).
+> Design aprovado. Implementação bloqueada até OQ-18, OQ-19 e OQ-21 (OQ-20 resolvida em 10/12/2026) (`blockedBy` no manifesto).
 
 ## Objetivo
 Autorizar **uma** operação já preparada com o PIN pessoal do funcionário escolhido na T02. O backend valida o PIN e executa a operação numa transação única.
@@ -100,7 +100,7 @@ T02 ─ Continuar ─► T03 ─ 4 dígitos + Confirmar ─► Confirmando ─�
 - **OQ-21:** catálogo, preparo, nome e descrição de exibição da operação. Hoje só existe `jg_reference_check`; o rótulo “Conferência de acesso” é provisório.
 - **OQ-22:** granularidade da resposta `denied` (por exemplo, operação expirada ou já usada, ou tentativas esgotadas), para orientar melhor sem expor dados sensíveis. Até lá, mensagem única.
 - **OQ-06:** tentativas, bloqueio e redefinição do PIN.
-- **OQ-18 e OQ-20:** sessão do terminal e lista de funcionários (herdadas).
+- **OQ-18:** sessão do terminal (herdada). OQ-20 resolvida em 10/12/2026.
 
 ## Critérios de aceite
 - **T03-AC01** A tela mostra o nome da operação (`t03.operation-name`) e o funcionário escolhido na T02 (`t03.employee` com o mesmo `data-id`).
