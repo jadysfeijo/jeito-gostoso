@@ -2,6 +2,12 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.18.0] · 2026-12-09 · A10 1.1.0: desativação do produto em cascata (em revisão)
+
+### Alterado
+- **A10 1.1.0** (em revisão): desativar o produto desativa em cascata as apresentações (unitárias e coletivas) e os códigos delas. A confirmação mostra as quantidades (`prod-detail.cascade`). Novo critério A10-AC17.
+- `open-questions.md`: decisão de produto registrada; OQ-M2-03 fica parcialmente decidida.
+
 ## [0.17.0] · 2026-12-09 · Módulo 2 admin aprovado
 
 ### Status

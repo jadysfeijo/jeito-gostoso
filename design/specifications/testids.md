@@ -172,6 +172,7 @@ Convenção: `<área>.<elemento>`, em minúsculas e com hífen. Atributos auxili
 | `prod-form.storage-dry` `prod-form.storage-refrigerated` `prod-form.storage-frozen` | Armazenamento |
 | `prod-detail.name` / `prod-detail.badges` / `prod-detail.data` / `prod-detail.mode-help` | Detalhe |
 | `prod-detail.created` / `prod-detail.inactive-alert` / `prod-detail.edit` / `prod-detail.deactivate` | Alertas e ações |
+| `prod-detail.cascade` | Aviso na confirmação: apresentações e códigos que serão desativados junto |
 | `pres.section` / `pres.new` / `pres.empty` / `pres.inactive` | Seção de apresentações |
 | `pres.item` (`data-id`, `data-kind`: `unit`, `pack`) / `pres.name` / `pres.equivalence` / `pres.locked` | Apresentação |
 | `pres.edit` / `pres.deactivate` / `pres.deactivate-dialog` | Ações |

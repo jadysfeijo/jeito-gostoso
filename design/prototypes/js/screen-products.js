@@ -185,10 +185,13 @@ function askPresDeact(x,then){
   onSubmit:m=>{m.error('');m.busy(true);save(()=>{x.active=false;m.close();renderApp();toast('ok','Apresentação desativada',nm);then?.()},()=>{m.busy(false);m.error('Não foi possível desativar. A apresentação continua ativa; tente de novo.')})}});
  document.querySelector('#layer .modal').dataset.testid='pres.deactivate-dialog';
 }
+/* Decisão 09/12/2026 (OQ-M2-03, parte do produto): desativar o produto desativa em cascata todas as apresentações e os códigos delas. */
 function askProdDeact(p){
+ const pr=presOf(p.id).filter(x=>x.active),nc=pr.reduce((n,x)=>n+actCodes(x).length,0);
+ const cas=pr.length?`<div class="alert al-warn" data-testid="prod-detail.cascade">${ic('alert',20)}<div><b>Também serão desativados: ${pl(pr.length,'apresentação','apresentações')}${nc?` e ${pl(nc,'código','códigos')} de barras`:''}</b>Os códigos ficam livres para ser vinculados a outra apresentação.</div></div>`:'';
  modal({icon:'alert',tone:'warn',title:`Desativar “${esc(p.name)}”?`,text:'O produto deixa de aparecer para novas operações. Nada é apagado e o histórico continua.',ok:'Desativar produto',okCls:'dan',
-  body:`<div class="note-dep">${dep('Apresentações, estoque e reativação: OQ-M2-02 e OQ-M2-03')}</div>`,
-  onSubmit:m=>{m.error('');m.busy(true);save(()=>{p.active=false;m.close();renderApp();toast('ok','Produto desativado',p.name)},()=>{m.busy(false);m.error('Não foi possível desativar. O produto continua ativo; tente de novo.')})}});
+  body:`${cas}<div class="note-dep">${dep('Estoque e reativação: OQ-M2-02 e OQ-M2-03')}</div>`,
+  onSubmit:m=>{m.error('');m.busy(true);save(()=>{p.active=false;pr.forEach(x=>{x.active=false;x.barcodes.forEach(b=>b.active=false)});PS.code=null;m.close();renderApp();toast('ok','Produto desativado',pr.length?`${p.name} e ${pl(pr.length,'apresentação','apresentações')}.`:p.name)},()=>{m.busy(false);m.error('Não foi possível desativar. O produto continua ativo; tente de novo.')})}});
 }
 
 /* ---------- A10 · Produto: cadastro e edição ---------- */

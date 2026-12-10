@@ -43,7 +43,7 @@ Cada item abaixo aparece no protótipo como etiqueta roxa “Pendência técnica
 | OQ-22 | Granularidade da recusa na confirmação por PIN | T03 | `confirm` devolve só `denied` para PIN incorreto, falta de perfil, tentativa não admitida e operação inválida, de outro terminal ou já usada; a T03 mostra uma mensagem única, sem afirmar que o PIN está errado | Se o backend deve distinguir, sem expor dados sensíveis, operação expirada/já usada e tentativas esgotadas, e quais textos mostrar (depende da OQ-06) |
 | OQ-M2-01 | Alterar unidade-base e modo de identificação depois do cadastro | A10 | Na edição, os dois ficam travados (“Não muda depois do cadastro”) | Se podem mudar antes do primeiro uso, como M2-R09 faz com a conversão, ou nunca |
 | OQ-M2-02 | Reativar produto, apresentação e código | A10 | Sem ação de reativar para produto e apresentação; código desativado pode ser vinculado de novo (unicidade só entre ativos). Categorias e marcas reativam (A11) | Regra de reativação e conflito de nome único ao reativar |
-| OQ-M2-03 | Efeitos da desativação em cascata | A10, A11 | Confirmação avisa quando há coletiva formada pela unitária ou cadastros usando a categoria/marca, sem afirmar o que acontece com eles | O que ocorre com coletivas e códigos de uma apresentação desativada, com apresentações de um produto desativado (e com estoque, Módulo 3) e com produtos de uma categoria ou marca desativada |
+| OQ-M2-03 | Efeitos da desativação em cascata (**parcialmente decidida**: ver abaixo) | A10, A11 | Confirmação avisa quando há coletiva formada pela unitária ou cadastros usando a categoria/marca, sem afirmar o que acontece com eles | O que ocorre com coletivas e códigos de uma apresentação desativada, com apresentações de um produto desativado (e com estoque, Módulo 3) e com produtos de uma categoria ou marca desativada |
 | OQ-M2-04 | Descrição da apresentação | A10 | Texto livre obrigatório (“Caixinha 200 g”, “Caixa com 27”); o nome exibido é marca · descrição | Se a descrição é obrigatória, gerada a partir de marca e conteúdo, ou única por produto |
 
 ## Decisões de produto aprovadas (06/12/2026)
@@ -62,3 +62,8 @@ Essas decisões são a fonte de verdade para o coordenador. As linhas da tabela 
 | ID | Proposta | Motivo |
 |---|---|---|
 | PR-01 | **APROVADA:** QR code com o código de ativação, lido pela câmera do terminal, além da entrada manual | Implementar com validação equivalente ao código manual |
+
+
+## Decisões de produto do Módulo 2 (09/12/2026)
+
+- **OQ-M2-03 (parte do produto):** ao **desativar um produto**, todos os dependentes também são desativados: as apresentações unitárias e coletivas e os códigos de barras delas. Os códigos desativados ficam livres para ser vinculados de novo (unicidade só entre ativos, M2-R07). Continua em aberto: coletivas e códigos de uma **apresentação** desativada, produto com estoque (Módulo 3) e categoria ou marca em uso.

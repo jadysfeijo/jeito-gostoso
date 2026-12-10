@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.17.0",
+  "designVersion": "0.18.0",
   "updatedAt": "2026-12-09",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
@@ -1133,16 +1133,16 @@
     {
       "id": "A10",
       "name": "Produto — cadastro, detalhe, apresentações e códigos",
-      "version": "1.0.0",
-      "status": "approved",
-      "approvedAt": "2026-12-09",
+      "version": "1.1.0",
+      "status": "in_review",
+      "approvedAt": null,
       "stage": "Módulo 2",
       "spec": "specifications/A10-produto.md",
       "briefingRef": "docs/modules/module2-design-brief.md (A10)",
       "route": {
         "page": "prodDet"
       },
-      "notes": "Design aprovado em 09/12/2026. Implementação bloqueada até OQ-M2-01 a OQ-M2-04. Depende de API-CAT-ADMIN-PRODUCTS, API-CAT-ADMIN-PRESENTATIONS e API-CAT-ADMIN-REFS (backlog).",
+      "notes": "1.1.0 em revisão (09/12/2026): desativar o produto desativa em cascata apresentações e códigos (decisão OQ-M2-03, parte do produto). 1.0.0 aprovada em 09/12/2026. Implementação bloqueada até OQ-M2-01 a OQ-M2-04.",
       "states": [
         {
           "id": "new",

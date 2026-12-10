@@ -1,17 +1,18 @@
 ---
 id: A10
 name: Produto — cadastro, detalhe, apresentações e códigos
-version: 1.0.0
-status: approved
-approved_at: 2026-12-09
+version: 1.1.0
+status: in_review
+approved_at: null
 route: { page: prodDet, prod: <id> }
 references: screens/A10/
 briefing: "docs/modules/module2-design-brief.md (A10); regras M2-R01…R13 em docs/modules/module2-catalog-decisions.md"
 ---
 
-# A10 · Produto: cadastro, detalhe, apresentações e códigos · APROVADO (09/12/2026)
+# A10 · Produto: cadastro, detalhe, apresentações e códigos · 1.1.0 EM REVISÃO
 
-> Design aprovado. Implementação bloqueada até OQ-M2-01 a OQ-M2-04 (`blockedBy` no manifesto).
+> **1.1.0 (09/12/2026):** desativar o produto desativa em cascata as apresentações e os códigos (decisão de produto, parte da OQ-M2-03). A 1.0.0 foi aprovada em 09/12/2026; o resto da tela não mudou.
+> Implementação bloqueada até OQ-M2-01 a OQ-M2-04 (`blockedBy` no manifesto).
 
 ## Objetivo
 Cadastrar o produto (o item consolidado no estoque), suas apresentações (marcas e tamanhos, unitárias e coletivas) e os códigos de barras de cada apresentação. **Nenhum código é exigido no cadastro** (M2-R05, M2-R06).
@@ -78,7 +79,7 @@ A equivalência aparece ao vivo (`pres.form-equivalence`). Na edição de aprese
 ### Desativações (confirmação, nada é apagado)
 | O quê | Texto | testid |
 |---|---|---|
-| Produto | “Desativar “Creme de leite”? O produto deixa de aparecer para novas operações. Nada é apagado e o histórico continua.” + **OQ-M2-02/03** | `modal` |
+| Produto | “Desativar “Creme de leite”? O produto deixa de aparecer para novas operações. Nada é apagado e o histórico continua.” **Desativa junto, em cascata, todas as apresentações ativas (unitárias e coletivas) e os códigos delas**; a confirmação informa quantas: “Também serão desativados: 3 apresentações e 2 códigos de barras. Os códigos ficam livres para ser vinculados a outra apresentação.” (`prod-detail.cascade`). Estoque e reativação: **OQ-M2-02/03** | `modal` |
 | Apresentação | “Ela deixa de aparecer para novas operações…”; se houver coletiva formada por ela, aviso + **OQ-M2-03** | `pres.deactivate-dialog` |
 | Código | “Ele deixa de identificar <apresentação>. Nada é apagado, e o código pode ser vinculado de novo depois.” | `modal` |
 
@@ -116,7 +117,7 @@ Blocos do formulário em `fieldset`/`legend`; cartões de opção são `input ty
 ## Pendências técnicas
 - **OQ-M2-01:** alterar unidade-base e modo de identificação depois do cadastro.
 - **OQ-M2-02:** reativar produto e apresentação (e conflito de nome único ao reativar).
-- **OQ-M2-03:** efeitos da desativação em cascata (coletivas de uma unitária desativada, códigos, produto com estoque, categoria e marca em uso).
+- **OQ-M2-03:** efeitos da desativação em cascata ainda em aberto: coletivas e códigos de uma **apresentação** desativada, produto com estoque, categoria e marca em uso. (Produto → apresentações e códigos: decidido, cascata.)
 - **OQ-M2-04:** descrição da apresentação: obrigatória e livre, como desenhado, ou gerada.
 - **OQ-M3-01** (do refinamento): uso de produtos `PACKAGE` antes dos Módulos 4 e 6.
 - APIs `API-CAT-ADMIN-PRODUCTS`, `API-CAT-ADMIN-PRESENTATIONS` e `API-CAT-ADMIN-REFS` (backlog).
@@ -136,5 +137,6 @@ Blocos do formulário em `fieldset`/`legend`; cartões de opção são `input ty
 - **A10-AC12** EAN-8, EAN-13, UPC-A e GTIN-14 com dígito verificador errado são recusados (`data-kind="digit"`); tipo Outro aceita qualquer sequência.
 - **A10-AC13** Código já ativo em outra apresentação é recusado (`data-kind="dup"`) com o nome do produto e da apresentação e o link `code.duplicate-owner`.
 - **A10-AC14** Desativar produto, apresentação ou código sempre pede confirmação e não apaga nada; o código desativado pode ser vinculado de novo.
+- **A10-AC17** Desativar um produto desativa na mesma operação todas as apresentações ativas dele (unitárias e coletivas) e os códigos delas; a confirmação (`prod-detail.cascade`) mostra as quantidades antes de confirmar.
 - **A10-AC15** Sem permissão, nenhuma ação de escrita aparece e `state.read-only` é exibido.
 - **A10-AC16** Em 390 px, formulário, apresentações e leitor cabem sem rolagem horizontal.
