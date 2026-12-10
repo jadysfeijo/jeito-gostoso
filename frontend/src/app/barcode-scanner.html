@@ -1,0 +1,27 @@
+@if (mode() === 'camera') {
+  <section data-testid="t01.camera" [attr.data-state]="cameraState()">
+    <h1 tabindex="-1">Ler código</h1>
+    <p>{{ cameraState() === 'requesting' ? 'Permita o uso da câmera quando o navegador pedir.' : 'Aponte a câmera para o código de barras ou QR Code.' }}</p>
+    <div class="viewfinder" data-testid="t01.viewfinder" role="img" aria-label="Visor da câmera"><span>{{ cameraState() === 'requesting' ? 'Aguardando a câmera…' : 'Procurando código…' }}</span></div>
+    <div class="actions"><button class="tbtn secondary" type="button" (click)="requestManual()">Digitar código</button><button class="tbtn ghost" type="button" (click)="goBack()">Voltar</button></div>
+  </section>
+} @else if (mode() === 'denied' || mode() === 'unavailable') {
+  <section [attr.data-testid]="mode() === 'denied' ? 't01.camera-denied' : 't01.camera-unavailable'">
+    <div class="hero-icon warn" aria-hidden="true">{{ mode() === 'denied' ? '▣' : '⌁' }}</div>
+    <h1 tabindex="-1">{{ mode() === 'denied' ? 'Acesso à câmera bloqueado' : 'Câmera indisponível' }}</h1>
+    <p>{{ mode() === 'denied' ? 'Para ler o código, libere a câmera nas configurações do navegador para este endereço. Você também pode digitar o código.' : 'Não encontramos uma câmera disponível neste dispositivo, ou o navegador não permite usá-la aqui. Digite o código para continuar.' }}</p>
+    <div class="actions"><button class="tbtn primary" type="button" data-testid="t01.type-code" (click)="requestManual()">Digitar código</button><button class="tbtn secondary" type="button" data-testid="t01.camera-retry" (click)="requestCamera()">Tentar de novo</button></div>
+  </section>
+} @else {
+  <section data-testid="t01.manual">
+    <h1 tabindex="-1">Digitar código</h1>
+    <p>Digite ou use um leitor USB. Pressione Enter para enviar. Espaços e hífens são aceitos.</p>
+    <form (submit)="$event.preventDefault(); submit()">
+      <label for="barcode-code">Código</label>
+      <textarea #codeInput id="barcode-code" data-testid="t01.code" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" [value]="code()" (input)="onCode(codeInput.value)" (keydown.enter)="$event.preventDefault(); submit()"></textarea>
+      <small>EAN-8, EAN-13, UPC-A, GTIN-14, Code 128, ITF ou QR Code.</small>
+      <div class="actions"><button class="tbtn primary" data-testid="t01.activate" type="submit">{{ submitLabel() }}</button><button class="tbtn secondary" type="button" (click)="requestCamera()">Ler código com câmera</button></div>
+    </form>
+    <button class="back" data-testid="t01.back" type="button" (click)="goBack()">Voltar</button>
+  </section>
+}
