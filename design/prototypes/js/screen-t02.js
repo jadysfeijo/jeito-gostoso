@@ -5,13 +5,15 @@
    - A seleção NÃO autoriza nada: a autorização acontece só na T03, com PIN validado pelo backend.
    Elegíveis exibidos: funcionários ATIVOS com perfil Operador. Inativos nunca aparecem no terminal. */
 const T2={q:'',sel:null,notice:null};
-const t2Eligible=()=>EMP.filter(e=>e.active&&e.roles.includes('operator')).sort((a,b)=>a.n.localeCompare(b.n,'pt-BR'));
+/* Vínculo de código (T05): lista quem pode usar o terminal; a autorização (gestor ou admin) é do backend. */
+const t2Link=()=>T.op?.type==='link';
+const t2Eligible=()=>EMP.filter(e=>e.active&&(t2Link()?e.roles.some(r=>['operator','stock_manager','administrator'].includes(r)):e.roles.includes('operator'))).sort((a,b)=>a.n.localeCompare(b.n,'pt-BR'));
 const t2Status=()=>T.sim==='loadingList'?'loading':T.sim==='offline'?'network':T.sim==='listError'?'error':T.sim==='noEmployees'?'empty':'ok';
 const t2Sel=()=>t2Eligible().find(e=>e.id===T2.sel)||null;
 
 function t02HTML(){
   const st=t2Status();
-  const head=`<div class="t2-head"><h1>Quem vai operar?</h1><p class="tlead">Toque no seu nome. O PIN será pedido na próxima etapa.</p></div>`;
+  const head=`<div class="t2-head"><button type="button" class="tlink" data-t="t2back" data-testid="t02.back">${ic('cl',20)}Voltar</button>${t2Link()?'<h1>Quem vai autorizar?</h1><p class="tlead">Só gestor de estoque ou administrador pode vincular código. O PIN será pedido na próxima etapa.</p>':'<h1>Quem vai operar?</h1><p class="tlead">Toque no seu nome. O PIN será pedido na próxima etapa.</p>'}</div>`;
   if(st==='loading')return `<section class="t2-wrap" data-testid="t02.screen" data-state="loading">${head}
     <div class="t2-grid" data-testid="t02.loading" aria-busy="true">${Array.from({length:8},()=>'<div class="temp tskel" aria-hidden="true"><span class="sk-c"></span><span class="sk-l"></span></div>').join('')}</div><span class="sr" role="status">Carregando funcionários…</span></section>`;
   if(st==='network'||st==='error'){const net=st==='network';
@@ -45,7 +47,7 @@ function t02Bottom(){
   if(t2Status()!=='ok')return '';
   const e=t2Sel();
   return `<div class="tbottom" data-testid="t02.selected-bar">
-    <div class="who" aria-live="polite">${e?`<span class="av ${avc(e.id)}" aria-hidden="true">${ini(e.n)}</span><span><small>Vai operar</small><b data-testid="t02.selected-name">${esc(e.n)}</b></span>`:`<span class="tmuted">Nenhum funcionário selecionado</span>`}</div>
+    <div class="who" aria-live="polite">${e?`<span class="av ${avc(e.id)}" aria-hidden="true">${ini(e.n)}</span><span><small>${t2Link()?'Vai autorizar':'Vai operar'}</small><b data-testid="t02.selected-name">${esc(e.n)}</b></span>`:`<span class="tmuted">Nenhum funcionário selecionado</span>`}</div>
     <button type="button" class="tbtn p" data-t="t2continue" data-testid="t02.continue" ${e?'':'disabled'}>Continuar${ic('arrow',22)}</button>
   </div>`;
 }
@@ -54,6 +56,7 @@ function t2Click(k,v){
   if(k==='t2pick'){const e=t2Eligible().find(x=>x.id===+v);if(!e)return true;
     if(!e.pin){T2.notice=e.id;T2.sel=null;renderTerminal();tFocus('[data-testid="t02.notice"]');return true}
     T2.notice=null;T2.sel=T2.sel===e.id?null:e.id;renderTerminal();tFocus(`[data-testid="t02.employee"][data-id="${e.id}"]`);return true}
+  if(k==='t2back'){Object.assign(T2,{q:'',sel:null,notice:null});if(t2Link()){T.op=null;T.screen='t05';T5.step='review';renderTerminal();tFocus('.t5 h1')}else{T.screen='t04';t4Reset('home');renderTerminal();tFocus('.t4 h1')}return true}
   if(k==='t2clear'){T2.q='';renderTerminal();tFocus('#t2q');return true}
   if(k==='t2retry'){T.sim='loadingList';renderTerminal();setTimeout(()=>{T.sim='normal';document.getElementById('tsimSel').value='normal';renderTerminal();tFocus('.t2-head h1')},900);return true}
   if(k==='t2continue'){if(!t2Sel())return true;t3Reset();T.screen='t03';renderTerminal();tFocus('.t3 h1');return true}
@@ -64,7 +67,7 @@ document.getElementById('device').addEventListener('input',e=>{if(document.body.
 
 /* Estados determinísticos para captura (JG.run('t02:<estado>')). */
 function t02State(st){
-  Object.assign(T,{activated:true,terminalKey:TA.terminalKey,screen:'t02',alert:null});
+  Object.assign(T,{activated:true,terminalKey:TA.terminalKey,screen:'t02',alert:null,op:null});
   Object.assign(T2,{q:'',sel:null,notice:null});
   const sim=v=>{T.sim=v;document.getElementById('tsimSel').value=v};
   const M={

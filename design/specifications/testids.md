@@ -140,6 +140,43 @@ Convenção: `<área>.<elemento>`, em minúsculas e com hífen. Atributos auxili
 | `t03.cancel` / `t03.confirm` | Cancelar (volta à T02) / Confirmar (envio único) |
 | `t03.success` / `t03.done` | Operação confirmada / Concluir (volta à T02) |
 
+
+## Terminal · T02 (1.1.0) e T03 em modo vínculo
+
+| testid | Elemento |
+|---|---|
+| `t02.back` | Voltar (T04 ou revisão da T05) |
+| `t03.operation` com `data-operation-type="jg_barcode_link"` | Operação de vínculo na T03 |
+
+## Terminal · T04 Consultar produto
+
+| testid | Elemento |
+|---|---|
+| `t04.home` / `t04.opt-search` / `t04.opt-location` / `t04.opt-withdraw` | Menu inicial (local e retirada: “Em breve”) |
+| `t04.screen` / `t04.back` | Busca (`data-state`: `ready`, `results`, `looking`, `invalid`, `length`, `empty`, `unavailable`, `network`) / Início |
+| `t04.results` / `t04.product` / `t04.no-results` | Resultados pelo nome |
+| `t04.product-view` / `t04.presentations` / `t04.presentation-item` / `t04.stock` / `t04.home-link` | Produto pelo nome / embalagens / saldo (Módulo 3) / Início |
+| `proto.terminal-go` / `proto.lookup-name` | **Só no protótipo**: atalho “Ir para” e exemplo de nome |
+| `t04.camera` / `t04.camera-view` / `t04.viewfinder` / `t04.camera-cancel` | Câmera |
+| `t04.camera-denied` / `t04.camera-unavailable` / `t04.type-code` / `t04.camera-retry` | Câmera bloqueada ou indisponível |
+| `code-reader` `code-reader.input` | Campo “Nome ou código” (Leitor de código no tema do terminal; tipo detectado em `data-sym`) |
+| `t04.submit` / `t04.message` (`data-kind`) | Consultar / mensagem |
+| `t04.found` / `t04.result` / `t04.code` | Resultado |
+| `t04.product-name` `t04.presentation` `t04.kind` `t04.brand` `t04.quantity` `t04.storage` | Campos do resultado |
+| `t04.not-found` / `t04.link` / `t04.again` | Não cadastrado / vincular (gestor) / ler outro |
+| `t04.reference-check` | Conferência de acesso (teste) → T02 |
+| `proto.lookup-unit` `proto.lookup-pack` `proto.lookup-new` `proto.lookup-invalid` `proto.read-unit` `proto.read-pack` `proto.read-new` | **Só no protótipo** |
+
+## Terminal · T05 Vincular código
+
+| testid | Elemento |
+|---|---|
+| `t05.screen` (`data-state`: `search`, `presentation`, `review`) / `t05.back` / `t05.step` / `t05.code` | Etapas |
+| `t05.search` `t05.clear-search` `t05.search-hint` `t05.results` `t05.product` `t05.no-results` `t05.error` | Busca de produto |
+| `t05.presentations` `t05.presentation` (`data-kind`) `t05.no-presentations` | Apresentação |
+| `t05.summary` `t05.summary-product` `t05.summary-presentation` `t05.has-codes` `t05.continue` `t05.change` | Revisão |
+| `t05.success` / `t05.conflict` / `t05.conflict-owner` / `t05.check` / `t05.done` | Fim |
+
 ## Leitor de código (DS)
 
 | testid | Elemento |
@@ -185,7 +222,7 @@ Convenção: `<área>.<elemento>`, em minúsculas e com hífen. Atributos auxili
 | `pres.codes` / `pres.no-code-warning` | Códigos da apresentação / aviso “Sem código de barras” |
 | `code.item` (`data-code`) / `code.add` / `code.form` / `code.save` / `code.cancel` / `code.deactivate` / `code.duplicate-owner` | Códigos |
 
-## Categorias e marcas (A11)
+## Categorias, marcas e locais (A11)
 
 | testid | Elemento |
 |---|---|
@@ -195,6 +232,8 @@ Convenção: `<área>.<elemento>`, em minúsculas e com hífen. Atributos auxili
 | `cat-refs.category-rename` `cat-refs.category-rename-input` `cat-refs.category-rename-save` · `cat-refs.brand-rename` `cat-refs.brand-rename-input` `cat-refs.brand-rename-save` | Renomear |
 | `cat-refs.category-toggle` / `cat-refs.brand-toggle` | Desativar / Reativar |
 | `cat-refs.category-error` / `cat-refs.brand-error` / `cat-refs.empty` | Erros / lista vazia |
+| `cat-refs.locations` `cat-refs.location-input` `cat-refs.location-type` `cat-refs.location-add` `cat-refs.location` `cat-refs.location-rename` `cat-refs.location-rename-input` `cat-refs.location-rename-type` `cat-refs.location-rename-save` `cat-refs.location-toggle` `cat-refs.location-error` | Locais de armazenamento (1.1.0) |
+| `trm-list.location` / `trm-new.location` / `trm-detail.location` / `trm-detail.change-location` / `trm-detail.location-dialog` / `trm-detail.location-select` | Local padrão do terminal (A07 1.1.0, A08 1.2.0) |
 
 ## Genéricos
 

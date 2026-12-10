@@ -11,7 +11,9 @@ const T3_MSG={
   unavailable:['err','xc','Não foi possível confirmar agora','O servidor não respondeu. Nada foi autorizado. Tente de novo em instantes.'],
   network:['warn','wifiOff','Sem conexão com o servidor','Nada foi autorizado. Verifique a internet do dispositivo e tente de novo.'],
 };
-function t03Op(){return `<div class="t3-op" data-testid="t03.operation" data-operation-id="${esc(OP.operationId)}">
+function t03Op(){if(T.op?.type==='link'){const x=t5Pres(),p=t5Prod();return `<div class="t3-op" data-testid="t03.operation" data-operation-id="${esc(LOP.operationId)}" data-operation-type="${LOP.type}">
+    <span class="tico sm">${ic('barcode',26)}</span><div><small>Operação</small><b data-testid="t03.operation-name">${esc(LOP.label)}</b><span><span class="mono">${esc(T5.code.value)}</span> → ${esc(p.name)} · ${esc(presName(x))}</span></div></div>`}
+  return `<div class="t3-op" data-testid="t03.operation" data-operation-id="${esc(OP.operationId)}">
     <span class="tico sm">${ic('shield',26)}</span><div><small>Operação</small><b data-testid="t03.operation-name">${esc(OP.label)}</b><span>${esc(OP.description)}</span></div></div>`}
 function t03HTML(){
   const e=t2Sel();
@@ -41,7 +43,7 @@ function t03HTML(){
           :`<button type="button" class="tbtn p" data-t="t3confirm" data-testid="t03.confirm" ${n===4?'':'disabled'}>${ic('check',22)}Confirmar</button>`}
       </div>
     </div>
-    ${S.deps?`<div class="t3-deps">${dep('Nome e descrição da operação a definir (OQ-21)')}${dep('Backend exige 6 dígitos hoje (OQ-19)')}</div>`:''}
+    ${S.deps?`<div class="t3-deps">${T.op?.type==='link'?dep('jg_catalog_link_barcode: recusa neutra; conflito identificado pela consulta do código'):`${dep('Nome e descrição da operação a definir (OQ-21)')}${dep('Backend exige 6 dígitos hoje (OQ-19)')}`}</div>`:''}
   </section>`;
 }
 /* comportamento */
@@ -55,12 +57,15 @@ function t3Confirm(hold){
   /* Simulação do backend. Uma única chamada por toque em Confirmar; nenhuma nova tentativa automática. */
   setTimeout(()=>{
     const e=t2Sel();
-    const r=tFails()?'network':T.sim==='confirmDown'?'unavailable':(e&&e.pin&&pin===FIXTURES.demo.terminalPinOk)?'ok':'denied';
+    const pinOk=!!(e&&e.pin&&pin===FIXTURES.demo.terminalPinOk);
+    const r=tFails()?'network':T.sim==='confirmDown'?'unavailable':T.op?.type==='link'?t5Outcome(e,pinOk):pinOk?'ok':'denied';
+    if(r==='ok'&&T.op?.type==='link'||r==='conflict'){t3Reset();T5.step=r==='ok'?'success':'conflict';T.screen='t05';renderTerminal();tFocus('.tscreen h1');return}
     if(r==='ok'){T3.state='success';renderTerminal();tFocus('.tscreen h1');return}
     T3.state='idle';T3.msg=r;T3.shake=r==='denied';renderTerminal();tFocus('[data-testid="t03.message"]');
   },900);
 }
-function t3Exit(){t3Reset();T.screen='t02';Object.assign(T2,{sel:null,notice:null});renderTerminal();tFocus('.t2-head h1')}
+function t3Exit(){if(T.op?.type==='link'){t3Reset();Object.assign(T2,{sel:null,notice:null});T.op=null;T.screen='t05';T5.step='review';renderTerminal();tFocus('.t5 h1');return}
+  t3Reset();T.screen='t02';Object.assign(T2,{sel:null,notice:null});renderTerminal();tFocus('.t2-head h1')}
 function t3Click(k,v){
   if(k==='t3key'){t3Key(v);return true}
   if(k==='t3del'){t3Del();return true}
@@ -79,7 +84,7 @@ document.addEventListener('keydown',e=>{
 
 /* Estados determinísticos para captura (JG.run('t03:<estado>')). */
 function t03State(st){
-  Object.assign(T,{activated:true,terminalKey:TA.terminalKey,screen:'t03',alert:null});
+  Object.assign(T,{activated:true,terminalKey:TA.terminalKey,screen:'t03',alert:null,op:null});
   Object.assign(T2,{q:'',sel:6,notice:null});t3Reset();
   const sim=v=>{T.sim=v;document.getElementById('tsimSel').value=v};sim('normal');
   const M={

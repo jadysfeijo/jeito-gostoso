@@ -1,6 +1,6 @@
 {
   "$generatedBy": "prototypes/tools/capture.mjs",
-  "designVersion": "0.20.0",
+  "designVersion": "0.25.0",
   "browser": "chromium 153.0.8010.12",
   "viewports": {
     "desktop": {
@@ -1553,7 +1553,7 @@
     {
       "file": "screens/A07/default--desktop.png",
       "screen": "A07",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "default",
       "viewport": "desktop",
@@ -1562,12 +1562,12 @@
         "page": "terminais"
       },
       "action": null,
-      "sha256": "b3bd36c388b6da925e7820954db038e5debd614348174916e22dd11879ba81ff"
+      "sha256": "723210deffaf36fd70ab6dc1fa0bae1b342acebbbabaed766c4455ac8bcfb0ea"
     },
     {
       "file": "screens/A07/default--mobile.png",
       "screen": "A07",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "default",
       "viewport": "mobile",
@@ -1576,12 +1576,12 @@
         "page": "terminais"
       },
       "action": null,
-      "sha256": "376c68253f3588e6895cc1ba06582bf6393bf51a96beefa03862552fe6af189b"
+      "sha256": "2824df2a99cc318feafb7f137293d69489c911decb9424792a67b3380880bb97"
     },
     {
       "file": "screens/A07/filtered-pending--desktop.png",
       "screen": "A07",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "filtered-pending",
       "viewport": "desktop",
@@ -1593,12 +1593,12 @@
         }
       },
       "action": null,
-      "sha256": "36a0eb4e3b8a8967218cbe818dcc313d7ec7c02fe3e2a7267220ca0a082adf01"
+      "sha256": "a493a9302c87e9927914f1c54b216fc5f9b443ef29aacbd5f8a33da4e9dc822a"
     },
     {
       "file": "screens/A07/filtered-pending--mobile.png",
       "screen": "A07",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "filtered-pending",
       "viewport": "mobile",
@@ -1610,12 +1610,12 @@
         }
       },
       "action": null,
-      "sha256": "b3d54b965c29fc2445ed8fc7731cedf35b7c4d4fd7ff708c06c1872c7cb7d280"
+      "sha256": "11aa1acc2cecb56ac8442c9fb24db1649bfe289a796d2ad706545f1a370fcbba"
     },
     {
       "file": "screens/A07/no-results--desktop.png",
       "screen": "A07",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "no-results",
       "viewport": "desktop",
@@ -1632,7 +1632,7 @@
     {
       "file": "screens/A07/no-results--mobile.png",
       "screen": "A07",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "no-results",
       "viewport": "mobile",
@@ -1649,7 +1649,7 @@
     {
       "file": "screens/A07/empty--desktop.png",
       "screen": "A07",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "empty",
       "viewport": "desktop",
@@ -1664,7 +1664,7 @@
     {
       "file": "screens/A07/empty--mobile.png",
       "screen": "A07",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "empty",
       "viewport": "mobile",
@@ -1679,7 +1679,7 @@
     {
       "file": "screens/A07/loading--desktop.png",
       "screen": "A07",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "loading",
       "viewport": "desktop",
@@ -1694,7 +1694,7 @@
     {
       "file": "screens/A07/loading--mobile.png",
       "screen": "A07",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "loading",
       "viewport": "mobile",
@@ -1709,7 +1709,7 @@
     {
       "file": "screens/A07/row-menu--desktop.png",
       "screen": "A07",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "row-menu",
       "viewport": "desktop",
@@ -1718,12 +1718,12 @@
         "page": "terminais"
       },
       "action": "trm-row-menu:4",
-      "sha256": "99532840cad96e749dfcd4f4670adf304105a2da547a6db9b551595e70283ea7"
+      "sha256": "dbb2898f4ebdbc574aff2f330b7f88be1a4337eed141690d9e1545b5d5ed7c70"
     },
     {
       "file": "screens/A07/row-menu--mobile.png",
       "screen": "A07",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "row-menu",
       "viewport": "mobile",
@@ -1732,12 +1732,12 @@
         "page": "terminais"
       },
       "action": "trm-row-menu:4",
-      "sha256": "95092e25d07e2bbc7176aea3805c61745d54059b726c6c1536e25cb572bd9193"
+      "sha256": "eebda6c555c880a4984ef4bb32bf06347307a924096960223931f5217a0ba103"
     },
     {
       "file": "screens/A08/new-modal--desktop.png",
       "screen": "A08",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "approved",
       "state": "new-modal",
       "viewport": "desktop",
@@ -1746,12 +1746,12 @@
         "page": "terminais"
       },
       "action": "new-terminal",
-      "sha256": "bd9d7d697e1d575b1903f0c710a15de4daa7319e5bf7eb043e538168e2057fba"
+      "sha256": "ed149d57074365b5fa4c29abcdc2f3e60742e152f441aa5ec2eb12a7f87184e1"
     },
     {
       "file": "screens/A08/new-modal--mobile.png",
       "screen": "A08",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "approved",
       "state": "new-modal",
       "viewport": "mobile",
@@ -1760,12 +1760,12 @@
         "page": "terminais"
       },
       "action": "new-terminal",
-      "sha256": "266eba75309e97313eb359d95532c0d62e96068b23430ca72db1e684da00b219"
+      "sha256": "54cb8ffb6b7b7303944852a9459fe9981d523d854dc893d2deda37ab5ba3b4a9"
     },
     {
       "file": "screens/A08/created-code--desktop.png",
       "screen": "A08",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "approved",
       "state": "created-code",
       "viewport": "desktop",
@@ -1774,12 +1774,12 @@
         "page": "terminais"
       },
       "action": "terminal-created",
-      "sha256": "4914040d9ab160e8828897d9b2ea701fccd6125258211a094fb1d8cb9bcb6a8b"
+      "sha256": "05b64403792182c18454814a292580fc939fb8fe4eff7abd101074fa99a28912"
     },
     {
       "file": "screens/A08/created-code--mobile.png",
       "screen": "A08",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "approved",
       "state": "created-code",
       "viewport": "mobile",
@@ -1793,7 +1793,7 @@
     {
       "file": "screens/A08/pending--desktop.png",
       "screen": "A08",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "approved",
       "state": "pending",
       "viewport": "desktop",
@@ -1803,12 +1803,12 @@
         "trm": 4
       },
       "action": null,
-      "sha256": "c93221b6a540c0497a2a8b9d525e379e40d5ccc34fb27fbcff8d578d13f75fdd"
+      "sha256": "d2142faef357acd9d5243558b42a9e33ac45e9f3280b95e8d84b33f258d14373"
     },
     {
       "file": "screens/A08/pending--mobile.png",
       "screen": "A08",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "approved",
       "state": "pending",
       "viewport": "mobile",
@@ -1823,7 +1823,7 @@
     {
       "file": "screens/A08/active--desktop.png",
       "screen": "A08",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "approved",
       "state": "active",
       "viewport": "desktop",
@@ -1833,12 +1833,12 @@
         "trm": 1
       },
       "action": null,
-      "sha256": "99ef9024719b6f2701c31902437efb20f8e899ccd382ade6db4411cdf2259886"
+      "sha256": "d1db30131d0d7ee1e84e5772b4df5518e1951d306807267057dae3945577be49"
     },
     {
       "file": "screens/A08/active--mobile.png",
       "screen": "A08",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "approved",
       "state": "active",
       "viewport": "mobile",
@@ -1848,12 +1848,12 @@
         "trm": 1
       },
       "action": null,
-      "sha256": "cf019ea539aebe109ce49e8b9be3b3acce66511c7d2ed9725b27403b7fc59c8d"
+      "sha256": "352682e17c7f39a8f36954cb3ee42541a72e72669b823ae2b703453094caf301"
     },
     {
       "file": "screens/A08/revoked--desktop.png",
       "screen": "A08",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "approved",
       "state": "revoked",
       "viewport": "desktop",
@@ -1863,12 +1863,12 @@
         "trm": 5
       },
       "action": null,
-      "sha256": "2aa8a4021b9aa82c27cade3f2c54b0ab0564b3f3122890d72649633c2282bd77"
+      "sha256": "33c040484563d42cdb7b70d626d429c207c0ae39ad364095db95a74833748596"
     },
     {
       "file": "screens/A08/revoked--mobile.png",
       "screen": "A08",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "approved",
       "state": "revoked",
       "viewport": "mobile",
@@ -1878,12 +1878,12 @@
         "trm": 5
       },
       "action": null,
-      "sha256": "b6cd3792f150dee767ccfa1f90a346f6567b000dc2f93737eb1764e0ffc758ee"
+      "sha256": "a533193e2eee60b57eaa8e0ecdf40b094960270e2ed6b6723d72e49ce96b9f47"
     },
     {
       "file": "screens/A08/revoke-confirm--desktop.png",
       "screen": "A08",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "approved",
       "state": "revoke-confirm",
       "viewport": "desktop",
@@ -1893,12 +1893,12 @@
         "trm": 1
       },
       "action": "revoke-ack:1",
-      "sha256": "efa3dbb67cf53b2e7327f98bd05592bfc37d00db0860ebfa3122c72186f4cdca"
+      "sha256": "b65e400a0e1b536b899aa34401e5956d25cd626e36b0d687a8f20e1e68ef6e61"
     },
     {
       "file": "screens/A08/revoke-confirm--mobile.png",
       "screen": "A08",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "approved",
       "state": "revoke-confirm",
       "viewport": "mobile",
@@ -1911,9 +1911,39 @@
       "sha256": "8ab83c9284dc6a712baa2434f37a76a455d575dbea6a5a40365e24cf16c1cbb5"
     },
     {
+      "file": "screens/A08/location-dialog--desktop.png",
+      "screen": "A08",
+      "version": "1.2.0",
+      "status": "approved",
+      "state": "location-dialog",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "trmDet",
+        "trm": 1
+      },
+      "action": "trm-location:1",
+      "sha256": "3729eda235b203c347fa11b012e5b9c8f316f602cafbd88c456de579488e755d"
+    },
+    {
+      "file": "screens/A08/location-dialog--mobile.png",
+      "screen": "A08",
+      "version": "1.2.0",
+      "status": "approved",
+      "state": "location-dialog",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "trmDet",
+        "trm": 1
+      },
+      "action": "trm-location:1",
+      "sha256": "484caae470d4f0a23ea622cf3758ecc0672a562c5885da4b0c4263ada7625181"
+    },
+    {
       "file": "screens/A09/default--desktop.png",
       "screen": "A09",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "default",
       "viewport": "desktop",
@@ -1922,12 +1952,12 @@
         "page": "produtos"
       },
       "action": null,
-      "sha256": "e5f8cea7f076b5141cb5f4c2b0b6fd68c1b4e4840089be9086902e5cb81930fe"
+      "sha256": "ee770d7a4c256a70e3df9527aecc21dfa7f6b1b28f2b5202581c23c599b49d4d"
     },
     {
       "file": "screens/A09/default--mobile.png",
       "screen": "A09",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "default",
       "viewport": "mobile",
@@ -1936,12 +1966,12 @@
         "page": "produtos"
       },
       "action": null,
-      "sha256": "ee5fe3637fba627beb85023fda67524a4c25ad025f6cb4874b6d479cc6263c7e"
+      "sha256": "427b53bf7ea64280f247b522a99c027d4c5bb3047ecc53626499c11e0319bf05"
     },
     {
       "file": "screens/A09/page-2--desktop.png",
       "screen": "A09",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "page-2",
       "viewport": "desktop",
@@ -1953,12 +1983,12 @@
         }
       },
       "action": null,
-      "sha256": "e56e6191ee2e6e2664d041cdf265256f2b05e92f0355df48bae206151f4fbc31"
+      "sha256": "0ad7c22802bcd634e7337c6bfe0522956bc9e9c1594563146c4eac297647b63f"
     },
     {
       "file": "screens/A09/page-2--mobile.png",
       "screen": "A09",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "page-2",
       "viewport": "mobile",
@@ -1970,12 +2000,12 @@
         }
       },
       "action": null,
-      "sha256": "0767c9fa16445abfe1d2a1e37303992806a008765ea33ca89bc72f1de9aaa3d0"
+      "sha256": "65152215b2d1dc2f8bb0b22649b73121b548852b5dee2ac669bbae9cf3d465f8"
     },
     {
       "file": "screens/A09/filtered--desktop.png",
       "screen": "A09",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "filtered",
       "viewport": "desktop",
@@ -1987,12 +2017,12 @@
         }
       },
       "action": null,
-      "sha256": "470b104824346bc5c9444f9edf5413b28daa10216a02508df01e7bf3cfcbd699"
+      "sha256": "a113ad85233023d4c757a909411c6efd384de261e990fdd9b9ed89dbeb43c03d"
     },
     {
       "file": "screens/A09/filtered--mobile.png",
       "screen": "A09",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "filtered",
       "viewport": "mobile",
@@ -2004,12 +2034,12 @@
         }
       },
       "action": null,
-      "sha256": "affb05b887f2887040de3bf5c7aa66f080aed7c9d831222d2095dc76f1a2d3f7"
+      "sha256": "f8011b9c2d9a78c786a301f3f89fef4ff1f27bff51f7a384718920c99eb357c3"
     },
     {
       "file": "screens/A09/no-results--desktop.png",
       "screen": "A09",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "no-results",
       "viewport": "desktop",
@@ -2021,12 +2051,12 @@
         }
       },
       "action": null,
-      "sha256": "b7d23fe78705422c4e0f477f8140efd939928b83930274ac86a0cf1bc4764c29"
+      "sha256": "97d4d9154ad933586c8a0969e038b559044d3e782f5caeb8202303d92dffa530"
     },
     {
       "file": "screens/A09/no-results--mobile.png",
       "screen": "A09",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "no-results",
       "viewport": "mobile",
@@ -2038,12 +2068,12 @@
         }
       },
       "action": null,
-      "sha256": "66c8785cb1e32447c0446849a994189199e496ea8949713056158367590ea9b4"
+      "sha256": "029e9cd4f4ece8c6a585ae6bf9ab5411bd56d4b5421d7dec1d0ef3a83d77a533"
     },
     {
       "file": "screens/A09/empty--desktop.png",
       "screen": "A09",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "empty",
       "viewport": "desktop",
@@ -2053,12 +2083,12 @@
         "sim": "empty"
       },
       "action": null,
-      "sha256": "b5ea46d9673e1518d565e178ba21e772809fec16ead6548a0c2ecce88cfb32ad"
+      "sha256": "7ffab6c658d2a24067065bd479064aa727124b5944c09d11be079a6ee5bbce66"
     },
     {
       "file": "screens/A09/empty--mobile.png",
       "screen": "A09",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "empty",
       "viewport": "mobile",
@@ -2068,12 +2098,12 @@
         "sim": "empty"
       },
       "action": null,
-      "sha256": "377a0f0feba0ca9b7b165af01c05862b23185d8156e6eee2b969b611cea4d4ef"
+      "sha256": "1cce90f862f5befc979adac0500dd6b7b8f32403d61bffc3b2f0ab5e222ce168"
     },
     {
       "file": "screens/A09/loading--desktop.png",
       "screen": "A09",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "loading",
       "viewport": "desktop",
@@ -2083,12 +2113,12 @@
         "sim": "loadingPage"
       },
       "action": null,
-      "sha256": "bbd80654480fcf18fa9608f6ec941110e1e35f4a736215b0c9e717f2b0b4b504"
+      "sha256": "0e247dc68c260a819f55c955e9ae2d6846b8c3852b62d83ebc2e5aaa359aa6cc"
     },
     {
       "file": "screens/A09/loading--mobile.png",
       "screen": "A09",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "loading",
       "viewport": "mobile",
@@ -2098,12 +2128,12 @@
         "sim": "loadingPage"
       },
       "action": null,
-      "sha256": "6ff9b665a0598d51277a0608124a716156e0807dd99bd0c17444e9002e8b3153"
+      "sha256": "aa1f73e0195270e883f637f36fa4f67032fda7747e71f0d36aa4d8225131662f"
     },
     {
       "file": "screens/A09/load-error--desktop.png",
       "screen": "A09",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "load-error",
       "viewport": "desktop",
@@ -2113,12 +2143,12 @@
         "sim": "listError"
       },
       "action": null,
-      "sha256": "e65e990b010a33c3a01dff0d8ecd338c361ca4b36993c179849116fa519e9b57"
+      "sha256": "4e2ac22b059ab196e9f0faaba2af6e90bbbcac3dfe05b583652f66a575063b12"
     },
     {
       "file": "screens/A09/load-error--mobile.png",
       "screen": "A09",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "load-error",
       "viewport": "mobile",
@@ -2128,12 +2158,12 @@
         "sim": "listError"
       },
       "action": null,
-      "sha256": "0d69b8cd1d7818683096073fdd618ec08d0b5e1a3ec9dcec13a2ae5250c62c7b"
+      "sha256": "4abfc8ff4f48c10a25c5be6e7b464ff2e8c85626554fa599b393eb39ef3fc6cc"
     },
     {
       "file": "screens/A09/no-permission--desktop.png",
       "screen": "A09",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "no-permission",
       "viewport": "desktop",
@@ -2143,12 +2173,12 @@
         "sim": "noPerm"
       },
       "action": null,
-      "sha256": "cbb2026b813cf16e8c4fc6352590174419b658e23d7fff5a8cc8e53c2333b9e6"
+      "sha256": "457281cad65a2b53aab61207ecb1620d553fd72f49965dc2b9463757efb3a5bc"
     },
     {
       "file": "screens/A09/no-permission--mobile.png",
       "screen": "A09",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "no-permission",
       "viewport": "mobile",
@@ -2158,13 +2188,13 @@
         "sim": "noPerm"
       },
       "action": null,
-      "sha256": "9f9683cd1819f7607eb103d25b0bacbbf3f412298c7135e513ec2a38110d959b"
+      "sha256": "5cb45ba0dd1cae4070bb0922c8d51e347167dc58b56256c6a59037edade5bdb4"
     },
     {
       "file": "screens/A10/new--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "new",
       "viewport": "desktop",
       "width": 1440,
@@ -2178,7 +2208,7 @@
       "file": "screens/A10/new--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "new",
       "viewport": "mobile",
       "width": 390,
@@ -2192,7 +2222,7 @@
       "file": "screens/A10/new-invalid--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "new-invalid",
       "viewport": "desktop",
       "width": 1440,
@@ -2206,7 +2236,7 @@
       "file": "screens/A10/new-invalid--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "new-invalid",
       "viewport": "mobile",
       "width": 390,
@@ -2220,7 +2250,7 @@
       "file": "screens/A10/saving--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "saving",
       "viewport": "desktop",
       "width": 1440,
@@ -2234,7 +2264,7 @@
       "file": "screens/A10/saving--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "saving",
       "viewport": "mobile",
       "width": 390,
@@ -2248,7 +2278,7 @@
       "file": "screens/A10/save-error--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "save-error",
       "viewport": "desktop",
       "width": 1440,
@@ -2262,7 +2292,7 @@
       "file": "screens/A10/save-error--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "save-error",
       "viewport": "mobile",
       "width": 390,
@@ -2276,7 +2306,7 @@
       "file": "screens/A10/edit--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "edit",
       "viewport": "desktop",
       "width": 1440,
@@ -2290,7 +2320,7 @@
       "file": "screens/A10/edit--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "edit",
       "viewport": "mobile",
       "width": 390,
@@ -2304,7 +2334,7 @@
       "file": "screens/A10/created--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "created",
       "viewport": "desktop",
       "width": 1440,
@@ -2318,7 +2348,7 @@
       "file": "screens/A10/created--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "created",
       "viewport": "mobile",
       "width": 390,
@@ -2332,7 +2362,7 @@
       "file": "screens/A10/detail--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "detail",
       "viewport": "desktop",
       "width": 1440,
@@ -2347,7 +2377,7 @@
       "file": "screens/A10/detail--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "detail",
       "viewport": "mobile",
       "width": 390,
@@ -2362,7 +2392,7 @@
       "file": "screens/A10/detail-package--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "detail-package",
       "viewport": "desktop",
       "width": 1440,
@@ -2377,7 +2407,7 @@
       "file": "screens/A10/detail-package--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "detail-package",
       "viewport": "mobile",
       "width": 390,
@@ -2392,7 +2422,7 @@
       "file": "screens/A10/detail-inactive--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "detail-inactive",
       "viewport": "desktop",
       "width": 1440,
@@ -2407,7 +2437,7 @@
       "file": "screens/A10/detail-inactive--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "detail-inactive",
       "viewport": "mobile",
       "width": 390,
@@ -2422,7 +2452,7 @@
       "file": "screens/A10/reactivate-conflict--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "reactivate-conflict",
       "viewport": "desktop",
       "width": 1440,
@@ -2436,7 +2466,7 @@
       "file": "screens/A10/reactivate-conflict--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "reactivate-conflict",
       "viewport": "mobile",
       "width": 390,
@@ -2450,7 +2480,7 @@
       "file": "screens/A10/unit-conversion--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "unit-conversion",
       "viewport": "desktop",
       "width": 1440,
@@ -2464,7 +2494,7 @@
       "file": "screens/A10/unit-conversion--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "unit-conversion",
       "viewport": "mobile",
       "width": 390,
@@ -2478,7 +2508,7 @@
       "file": "screens/A10/unit-conversion-fraction--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "unit-conversion-fraction",
       "viewport": "desktop",
       "width": 1440,
@@ -2492,7 +2522,7 @@
       "file": "screens/A10/unit-conversion-fraction--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "unit-conversion-fraction",
       "viewport": "mobile",
       "width": 390,
@@ -2506,7 +2536,7 @@
       "file": "screens/A10/unit-change-free--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "unit-change-free",
       "viewport": "desktop",
       "width": 1440,
@@ -2520,7 +2550,7 @@
       "file": "screens/A10/unit-change-free--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "unit-change-free",
       "viewport": "mobile",
       "width": 390,
@@ -2534,7 +2564,7 @@
       "file": "screens/A10/orphan-pack--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "orphan-pack",
       "viewport": "desktop",
       "width": 1440,
@@ -2548,7 +2578,7 @@
       "file": "screens/A10/orphan-pack--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "orphan-pack",
       "viewport": "mobile",
       "width": 390,
@@ -2562,7 +2592,7 @@
       "file": "screens/A10/new-presentation--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "new-presentation",
       "viewport": "desktop",
       "width": 1440,
@@ -2576,7 +2606,7 @@
       "file": "screens/A10/new-presentation--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "new-presentation",
       "viewport": "mobile",
       "width": 390,
@@ -2590,7 +2620,7 @@
       "file": "screens/A10/new-pack--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "new-pack",
       "viewport": "desktop",
       "width": 1440,
@@ -2604,7 +2634,7 @@
       "file": "screens/A10/new-pack--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "new-pack",
       "viewport": "mobile",
       "width": 390,
@@ -2618,7 +2648,7 @@
       "file": "screens/A10/conversion-locked--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "conversion-locked",
       "viewport": "desktop",
       "width": 1440,
@@ -2632,7 +2662,7 @@
       "file": "screens/A10/conversion-locked--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "conversion-locked",
       "viewport": "mobile",
       "width": 390,
@@ -2646,7 +2676,7 @@
       "file": "screens/A10/add-code--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "add-code",
       "viewport": "desktop",
       "width": 1440,
@@ -2660,7 +2690,7 @@
       "file": "screens/A10/add-code--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "add-code",
       "viewport": "mobile",
       "width": 390,
@@ -2674,7 +2704,7 @@
       "file": "screens/A10/duplicate-code--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "duplicate-code",
       "viewport": "desktop",
       "width": 1440,
@@ -2688,7 +2718,7 @@
       "file": "screens/A10/duplicate-code--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "duplicate-code",
       "viewport": "mobile",
       "width": 390,
@@ -2702,7 +2732,7 @@
       "file": "screens/A10/invalid-check-digit--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "invalid-check-digit",
       "viewport": "desktop",
       "width": 1440,
@@ -2716,7 +2746,7 @@
       "file": "screens/A10/invalid-check-digit--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "invalid-check-digit",
       "viewport": "mobile",
       "width": 390,
@@ -2730,7 +2760,7 @@
       "file": "screens/A10/code-saving--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "code-saving",
       "viewport": "desktop",
       "width": 1440,
@@ -2744,7 +2774,7 @@
       "file": "screens/A10/code-saving--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "code-saving",
       "viewport": "mobile",
       "width": 390,
@@ -2758,7 +2788,7 @@
       "file": "screens/A10/deactivate-confirm--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "deactivate-confirm",
       "viewport": "desktop",
       "width": 1440,
@@ -2772,7 +2802,7 @@
       "file": "screens/A10/deactivate-confirm--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "deactivate-confirm",
       "viewport": "mobile",
       "width": 390,
@@ -2786,7 +2816,7 @@
       "file": "screens/A10/presentation-deactivate--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "presentation-deactivate",
       "viewport": "desktop",
       "width": 1440,
@@ -2800,7 +2830,7 @@
       "file": "screens/A10/presentation-deactivate--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "presentation-deactivate",
       "viewport": "mobile",
       "width": 390,
@@ -2814,7 +2844,7 @@
       "file": "screens/A10/code-deactivate--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "code-deactivate",
       "viewport": "desktop",
       "width": 1440,
@@ -2828,7 +2858,7 @@
       "file": "screens/A10/code-deactivate--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "code-deactivate",
       "viewport": "mobile",
       "width": 390,
@@ -2842,7 +2872,7 @@
       "file": "screens/A10/no-permission--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "no-permission",
       "viewport": "desktop",
       "width": 1440,
@@ -2858,7 +2888,7 @@
       "file": "screens/A10/no-permission--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "no-permission",
       "viewport": "mobile",
       "width": 390,
@@ -2874,7 +2904,7 @@
       "file": "screens/A10/loading--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "loading",
       "viewport": "desktop",
       "width": 1440,
@@ -2890,7 +2920,7 @@
       "file": "screens/A10/loading--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "loading",
       "viewport": "mobile",
       "width": 390,
@@ -2906,7 +2936,7 @@
       "file": "screens/A10/load-error--desktop.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "load-error",
       "viewport": "desktop",
       "width": 1440,
@@ -2922,7 +2952,7 @@
       "file": "screens/A10/load-error--mobile.png",
       "screen": "A10",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "load-error",
       "viewport": "mobile",
       "width": 390,
@@ -2937,8 +2967,8 @@
     {
       "file": "screens/A11/default--desktop.png",
       "screen": "A11",
-      "version": "1.0.1",
-      "status": "in_review",
+      "version": "1.1.0",
+      "status": "approved",
       "state": "default",
       "viewport": "desktop",
       "width": 1440,
@@ -2946,13 +2976,13 @@
         "page": "catalogo"
       },
       "action": null,
-      "sha256": "2b132d56c9c459787791b81dbe77f3942621defd200c31790f9282e28a4eb99c"
+      "sha256": "be2a4b31efa9de1c2ca533de4feda44fad40be2ef3016f506f91da531816c1b7"
     },
     {
       "file": "screens/A11/default--mobile.png",
       "screen": "A11",
-      "version": "1.0.1",
-      "status": "in_review",
+      "version": "1.1.0",
+      "status": "approved",
       "state": "default",
       "viewport": "mobile",
       "width": 390,
@@ -2960,13 +2990,13 @@
         "page": "catalogo"
       },
       "action": null,
-      "sha256": "5baf07c521283ee33cdcac7c44b14fa59d56cf136b078cccdd775f16a572ab59"
+      "sha256": "0788d468ea05332d87d366663c9a743702d148e6c2c6bbdf6d638db69852a96b"
     },
     {
       "file": "screens/A11/add-duplicate--desktop.png",
       "screen": "A11",
-      "version": "1.0.1",
-      "status": "in_review",
+      "version": "1.1.0",
+      "status": "approved",
       "state": "add-duplicate",
       "viewport": "desktop",
       "width": 1440,
@@ -2974,13 +3004,13 @@
         "page": "catalogo"
       },
       "action": "ref-add-duplicate",
-      "sha256": "95965cf62fc763aaecc76840d393fafc213bc255f1131764ca42712bcdb1f564"
+      "sha256": "f5c5886495c2353d759263ec3b4d625bdbf0276bbeefc9bee249c414e7585415"
     },
     {
       "file": "screens/A11/add-duplicate--mobile.png",
       "screen": "A11",
-      "version": "1.0.1",
-      "status": "in_review",
+      "version": "1.1.0",
+      "status": "approved",
       "state": "add-duplicate",
       "viewport": "mobile",
       "width": 390,
@@ -2988,13 +3018,13 @@
         "page": "catalogo"
       },
       "action": "ref-add-duplicate",
-      "sha256": "8a52568243c7702475f635df2391341dcd8c26bd0801fcab54366fe9c0d35148"
+      "sha256": "ffcc3f2c91dd767bdc804473564435d20e4b845d38e3f604c2b8fadcffebee72"
     },
     {
       "file": "screens/A11/rename--desktop.png",
       "screen": "A11",
-      "version": "1.0.1",
-      "status": "in_review",
+      "version": "1.1.0",
+      "status": "approved",
       "state": "rename",
       "viewport": "desktop",
       "width": 1440,
@@ -3002,13 +3032,13 @@
         "page": "catalogo"
       },
       "action": "ref-rename:2",
-      "sha256": "74b49daca04695aaccad69e1d7366ff6111317df64589531855888b4a60faf9e"
+      "sha256": "b10d8ad9fd9f6e5ef82ad43b55b0d33187984376df21d26e295f3a1a9d16e34d"
     },
     {
       "file": "screens/A11/rename--mobile.png",
       "screen": "A11",
-      "version": "1.0.1",
-      "status": "in_review",
+      "version": "1.1.0",
+      "status": "approved",
       "state": "rename",
       "viewport": "mobile",
       "width": 390,
@@ -3016,13 +3046,13 @@
         "page": "catalogo"
       },
       "action": "ref-rename:2",
-      "sha256": "20ba42d8e3858c2cef8c2d683d498f9f9a8c6d6b1c930927dd6d00556c04309b"
+      "sha256": "b036e8e7d4b9bfe1ce6f417cc3e79bdb5184ca53b5771b5609767a239b8c57f7"
     },
     {
       "file": "screens/A11/deactivate-confirm--desktop.png",
       "screen": "A11",
-      "version": "1.0.1",
-      "status": "in_review",
+      "version": "1.1.0",
+      "status": "approved",
       "state": "deactivate-confirm",
       "viewport": "desktop",
       "width": 1440,
@@ -3030,13 +3060,13 @@
         "page": "catalogo"
       },
       "action": "cat-deactivate:5",
-      "sha256": "23848edbc37f7f003bf8bb91d045a87f2647b589be43a911b4d9cff6261f71cd"
+      "sha256": "d54c644ffe9fcdd42925a81f70ea489faef0921a92b2763974bfb029081e48a2"
     },
     {
       "file": "screens/A11/deactivate-confirm--mobile.png",
       "screen": "A11",
-      "version": "1.0.1",
-      "status": "in_review",
+      "version": "1.1.0",
+      "status": "approved",
       "state": "deactivate-confirm",
       "viewport": "mobile",
       "width": 390,
@@ -3044,13 +3074,97 @@
         "page": "catalogo"
       },
       "action": "cat-deactivate:5",
-      "sha256": "3fa5485c5a8e8403284849e959d809e3d9ea515c6c80ad7e9a10df5c5af84033"
+      "sha256": "933a3628da71293748c2e8d7392a9d8b52f825b58f872b8f6490bc627f48fc66"
+    },
+    {
+      "file": "screens/A11/location-edit--desktop.png",
+      "screen": "A11",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "location-edit",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "catalogo"
+      },
+      "action": "loc-edit:1",
+      "sha256": "3de22bc81cd3a9fb09f34c0891c943acf6f38dd98cf7fc7a1e9e14c96772db9b"
+    },
+    {
+      "file": "screens/A11/location-edit--mobile.png",
+      "screen": "A11",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "location-edit",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "catalogo"
+      },
+      "action": "loc-edit:1",
+      "sha256": "bdbda02cf85b1fa2b4a1c385e06a4664c6736d916f31a5a3a9e36e4e71142567"
+    },
+    {
+      "file": "screens/A11/location-add-duplicate--desktop.png",
+      "screen": "A11",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "location-add-duplicate",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "catalogo"
+      },
+      "action": "loc-add-duplicate",
+      "sha256": "48206c0bd9ee5a7cd043d2d7c5e8010d193ba8c985687b90182bcff5dec599d4"
+    },
+    {
+      "file": "screens/A11/location-add-duplicate--mobile.png",
+      "screen": "A11",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "location-add-duplicate",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "catalogo"
+      },
+      "action": "loc-add-duplicate",
+      "sha256": "20ccc407230f3c9c955a87638c247fd901eea940928708e699f76cc8dc85aaea"
+    },
+    {
+      "file": "screens/A11/location-deactivate-confirm--desktop.png",
+      "screen": "A11",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "location-deactivate-confirm",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "catalogo"
+      },
+      "action": "loc-deactivate:4",
+      "sha256": "6c629843090190ef1b4ac4bc56dc7b3094a4d779ac420fadf7dd2684baa7983e"
+    },
+    {
+      "file": "screens/A11/location-deactivate-confirm--mobile.png",
+      "screen": "A11",
+      "version": "1.1.0",
+      "status": "approved",
+      "state": "location-deactivate-confirm",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "catalogo"
+      },
+      "action": "loc-deactivate:4",
+      "sha256": "e92600d7438be17aaf22e956ef3ae25c55c31f54b3f5e0a0f20f30ad85bf934e"
     },
     {
       "file": "screens/A11/empty--desktop.png",
       "screen": "A11",
-      "version": "1.0.1",
-      "status": "in_review",
+      "version": "1.1.0",
+      "status": "approved",
       "state": "empty",
       "viewport": "desktop",
       "width": 1440,
@@ -3059,13 +3173,13 @@
         "sim": "empty"
       },
       "action": null,
-      "sha256": "ff87cc4b7ae809158722af91860cfe8ea210644b55abb2db3cded046eddb9a82"
+      "sha256": "274b5b30d4a9bcad17bdc0f8a4ee3019f3be9d0d04b2dfd246075d1f228e447d"
     },
     {
       "file": "screens/A11/empty--mobile.png",
       "screen": "A11",
-      "version": "1.0.1",
-      "status": "in_review",
+      "version": "1.1.0",
+      "status": "approved",
       "state": "empty",
       "viewport": "mobile",
       "width": 390,
@@ -3074,13 +3188,13 @@
         "sim": "empty"
       },
       "action": null,
-      "sha256": "e0d63229aac8c5b5284e75e5b4fc87d731e1b848cefd346c8388fed817a2832c"
+      "sha256": "6c540000579d2d7ce6df271046b57cfa610479f41e4dea44fc0e4a4d062fb44f"
     },
     {
       "file": "screens/A11/loading--desktop.png",
       "screen": "A11",
-      "version": "1.0.1",
-      "status": "in_review",
+      "version": "1.1.0",
+      "status": "approved",
       "state": "loading",
       "viewport": "desktop",
       "width": 1440,
@@ -3089,13 +3203,13 @@
         "sim": "loadingPage"
       },
       "action": null,
-      "sha256": "422b5c539c47e19657272a1f9289b0b8aae3c9e6971adc9c2c3121f9ef7e8e11"
+      "sha256": "de227a56b7ef530e3e6d61d31d0d0ebd6b5c067afa56ad96ea56d8372a9c84a8"
     },
     {
       "file": "screens/A11/loading--mobile.png",
       "screen": "A11",
-      "version": "1.0.1",
-      "status": "in_review",
+      "version": "1.1.0",
+      "status": "approved",
       "state": "loading",
       "viewport": "mobile",
       "width": 390,
@@ -3104,13 +3218,13 @@
         "sim": "loadingPage"
       },
       "action": null,
-      "sha256": "bf9c5eeb5653d1f1dd4b05ef77996166097685af716b8681832ed8764fd507f7"
+      "sha256": "a8cf99ef54b8b475e75b6693a2a56283ba2aed6024df453a375d6e629107a911"
     },
     {
       "file": "screens/A11/load-error--desktop.png",
       "screen": "A11",
-      "version": "1.0.1",
-      "status": "in_review",
+      "version": "1.1.0",
+      "status": "approved",
       "state": "load-error",
       "viewport": "desktop",
       "width": 1440,
@@ -3119,13 +3233,13 @@
         "sim": "listError"
       },
       "action": null,
-      "sha256": "9b9e10dbd271834120552e255240c388017ff0af4ac74bd2b36f65a21a207dea"
+      "sha256": "bf36f3f408bd0e78a885120104d505fee7c6ed666b3de50aae5e961e6bfb1ce5"
     },
     {
       "file": "screens/A11/load-error--mobile.png",
       "screen": "A11",
-      "version": "1.0.1",
-      "status": "in_review",
+      "version": "1.1.0",
+      "status": "approved",
       "state": "load-error",
       "viewport": "mobile",
       "width": 390,
@@ -3134,13 +3248,13 @@
         "sim": "listError"
       },
       "action": null,
-      "sha256": "f8d8bbc9eed8f4e8731a6b9a6957c5c5534a408d2f7c075ca44060b9949e10c0"
+      "sha256": "ea8c802e55e54e674169e7dcdc1a31d70233b747cff764b5d3949dd836fcddfb"
     },
     {
       "file": "screens/A11/no-permission--desktop.png",
       "screen": "A11",
-      "version": "1.0.1",
-      "status": "in_review",
+      "version": "1.1.0",
+      "status": "approved",
       "state": "no-permission",
       "viewport": "desktop",
       "width": 1440,
@@ -3149,13 +3263,13 @@
         "sim": "noPerm"
       },
       "action": null,
-      "sha256": "59601451de15653864c420f0c029450c85ee36c793e433d1fd1d6967c399b340"
+      "sha256": "8929efc3db47c8c3ae6035fb9b91db50d41d9f3dcc2231600f8c3daa7b12c4ca"
     },
     {
       "file": "screens/A11/no-permission--mobile.png",
       "screen": "A11",
-      "version": "1.0.1",
-      "status": "in_review",
+      "version": "1.1.0",
+      "status": "approved",
       "state": "no-permission",
       "viewport": "mobile",
       "width": 390,
@@ -3164,12 +3278,12 @@
         "sim": "noPerm"
       },
       "action": null,
-      "sha256": "f0f594f8d8ad2ed4dd90a9f37757091265ee704867dc8622a5160b3c89446e81"
+      "sha256": "adf8dc3be2106257f6d5c175a3b9f667c8b5d0df9a44c5480e00439706269361"
     },
     {
       "file": "screens/T01/start--desktop.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "start",
       "viewport": "desktop",
@@ -3183,7 +3297,7 @@
     {
       "file": "screens/T01/start--tablet.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "start",
       "viewport": "tablet",
@@ -3197,7 +3311,7 @@
     {
       "file": "screens/T01/start--mobile.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "start",
       "viewport": "mobile",
@@ -3211,7 +3325,7 @@
     {
       "file": "screens/T01/camera-requesting--desktop.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "camera-requesting",
       "viewport": "desktop",
@@ -3225,7 +3339,7 @@
     {
       "file": "screens/T01/camera-requesting--tablet.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "camera-requesting",
       "viewport": "tablet",
@@ -3239,7 +3353,7 @@
     {
       "file": "screens/T01/camera-requesting--mobile.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "camera-requesting",
       "viewport": "mobile",
@@ -3253,7 +3367,7 @@
     {
       "file": "screens/T01/camera-scanning--desktop.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "camera-scanning",
       "viewport": "desktop",
@@ -3267,7 +3381,7 @@
     {
       "file": "screens/T01/camera-scanning--tablet.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "camera-scanning",
       "viewport": "tablet",
@@ -3281,7 +3395,7 @@
     {
       "file": "screens/T01/camera-scanning--mobile.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "camera-scanning",
       "viewport": "mobile",
@@ -3295,7 +3409,7 @@
     {
       "file": "screens/T01/camera-unavailable--desktop.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "camera-unavailable",
       "viewport": "desktop",
@@ -3309,7 +3423,7 @@
     {
       "file": "screens/T01/camera-unavailable--tablet.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "camera-unavailable",
       "viewport": "tablet",
@@ -3323,7 +3437,7 @@
     {
       "file": "screens/T01/camera-unavailable--mobile.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "camera-unavailable",
       "viewport": "mobile",
@@ -3337,7 +3451,7 @@
     {
       "file": "screens/T01/camera-denied--desktop.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "camera-denied",
       "viewport": "desktop",
@@ -3351,7 +3465,7 @@
     {
       "file": "screens/T01/camera-denied--tablet.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "camera-denied",
       "viewport": "tablet",
@@ -3365,7 +3479,7 @@
     {
       "file": "screens/T01/camera-denied--mobile.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "camera-denied",
       "viewport": "mobile",
@@ -3379,7 +3493,7 @@
     {
       "file": "screens/T01/manual--desktop.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "manual",
       "viewport": "desktop",
@@ -3393,7 +3507,7 @@
     {
       "file": "screens/T01/manual--tablet.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "manual",
       "viewport": "tablet",
@@ -3407,7 +3521,7 @@
     {
       "file": "screens/T01/manual--mobile.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "manual",
       "viewport": "mobile",
@@ -3421,7 +3535,7 @@
     {
       "file": "screens/T01/manual-filled--desktop.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "manual-filled",
       "viewport": "desktop",
@@ -3435,7 +3549,7 @@
     {
       "file": "screens/T01/manual-filled--tablet.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "manual-filled",
       "viewport": "tablet",
@@ -3449,7 +3563,7 @@
     {
       "file": "screens/T01/manual-filled--mobile.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "manual-filled",
       "viewport": "mobile",
@@ -3463,7 +3577,7 @@
     {
       "file": "screens/T01/manual-incomplete--desktop.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "manual-incomplete",
       "viewport": "desktop",
@@ -3477,7 +3591,7 @@
     {
       "file": "screens/T01/manual-incomplete--tablet.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "manual-incomplete",
       "viewport": "tablet",
@@ -3491,7 +3605,7 @@
     {
       "file": "screens/T01/manual-incomplete--mobile.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "manual-incomplete",
       "viewport": "mobile",
@@ -3505,7 +3619,7 @@
     {
       "file": "screens/T01/activating--desktop.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "activating",
       "viewport": "desktop",
@@ -3519,7 +3633,7 @@
     {
       "file": "screens/T01/activating--tablet.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "activating",
       "viewport": "tablet",
@@ -3533,7 +3647,7 @@
     {
       "file": "screens/T01/activating--mobile.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "activating",
       "viewport": "mobile",
@@ -3547,7 +3661,7 @@
     {
       "file": "screens/T01/manual-invalid--desktop.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "manual-invalid",
       "viewport": "desktop",
@@ -3561,7 +3675,7 @@
     {
       "file": "screens/T01/manual-invalid--tablet.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "manual-invalid",
       "viewport": "tablet",
@@ -3575,7 +3689,7 @@
     {
       "file": "screens/T01/manual-invalid--mobile.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "manual-invalid",
       "viewport": "mobile",
@@ -3589,7 +3703,7 @@
     {
       "file": "screens/T01/manual-network-error--desktop.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "manual-network-error",
       "viewport": "desktop",
@@ -3604,7 +3718,7 @@
     {
       "file": "screens/T01/manual-network-error--tablet.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "manual-network-error",
       "viewport": "tablet",
@@ -3619,7 +3733,7 @@
     {
       "file": "screens/T01/manual-network-error--mobile.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "manual-network-error",
       "viewport": "mobile",
@@ -3634,7 +3748,7 @@
     {
       "file": "screens/T01/qr-invalid--desktop.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "qr-invalid",
       "viewport": "desktop",
@@ -3648,7 +3762,7 @@
     {
       "file": "screens/T01/qr-invalid--tablet.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "qr-invalid",
       "viewport": "tablet",
@@ -3662,7 +3776,7 @@
     {
       "file": "screens/T01/qr-invalid--mobile.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "qr-invalid",
       "viewport": "mobile",
@@ -3676,7 +3790,7 @@
     {
       "file": "screens/T01/qr-expired--desktop.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "qr-expired",
       "viewport": "desktop",
@@ -3690,7 +3804,7 @@
     {
       "file": "screens/T01/qr-expired--tablet.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "qr-expired",
       "viewport": "tablet",
@@ -3704,7 +3818,7 @@
     {
       "file": "screens/T01/qr-expired--mobile.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "qr-expired",
       "viewport": "mobile",
@@ -3718,7 +3832,7 @@
     {
       "file": "screens/T01/unavailable--desktop.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "unavailable",
       "viewport": "desktop",
@@ -3732,7 +3846,7 @@
     {
       "file": "screens/T01/unavailable--tablet.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "unavailable",
       "viewport": "tablet",
@@ -3746,7 +3860,7 @@
     {
       "file": "screens/T01/unavailable--mobile.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "unavailable",
       "viewport": "mobile",
@@ -3760,7 +3874,7 @@
     {
       "file": "screens/T01/done--desktop.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "done",
       "viewport": "desktop",
@@ -3774,7 +3888,7 @@
     {
       "file": "screens/T01/done--tablet.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "done",
       "viewport": "tablet",
@@ -3788,7 +3902,7 @@
     {
       "file": "screens/T01/done--mobile.png",
       "screen": "T01",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "approved",
       "state": "done",
       "viewport": "mobile",
@@ -3802,7 +3916,7 @@
     {
       "file": "screens/T02/default--desktop.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "default",
       "viewport": "desktop",
@@ -3811,12 +3925,12 @@
         "view": "terminal"
       },
       "action": "t02:default",
-      "sha256": "3637439ac3cb4a2ad778e89a8ab582779f9cca8650d876539e4f127693a85bdc"
+      "sha256": "059dc97688c769a02cfd13bd12bc1d61cf9d64b0f0ad5e7d33071e47f82de939"
     },
     {
       "file": "screens/T02/default--tablet.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "default",
       "viewport": "tablet",
@@ -3825,12 +3939,12 @@
         "view": "terminal"
       },
       "action": "t02:default",
-      "sha256": "81fad7a278afae585ecf5c3b00b6886d171b8c46f9128d085c0758dca090e375"
+      "sha256": "f3ec405215c5153939053475dcfc675ad6cc194606abc82387bb3ba2ccc65f6d"
     },
     {
       "file": "screens/T02/default--mobile.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "default",
       "viewport": "mobile",
@@ -3839,12 +3953,12 @@
         "view": "terminal"
       },
       "action": "t02:default",
-      "sha256": "40cc180c5c7c8d5341477fb46fd2842dcec82c74052249d1d67381aff0b96388"
+      "sha256": "d94e322a9bf869ecd5321eb1dbf96c954331e6875eaf52553a5781a5acd0b107"
     },
     {
       "file": "screens/T02/selected--desktop.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "selected",
       "viewport": "desktop",
@@ -3853,12 +3967,12 @@
         "view": "terminal"
       },
       "action": "t02:selected",
-      "sha256": "46f908d59a4610498a7d27d50ead8fab88a936a023b2655d67ccb64e6de2761c"
+      "sha256": "7d219a4c2d81e3b9b07935caf8fa40ee2bceb4ca6b26075380fbbf25dc902af7"
     },
     {
       "file": "screens/T02/selected--tablet.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "selected",
       "viewport": "tablet",
@@ -3867,12 +3981,12 @@
         "view": "terminal"
       },
       "action": "t02:selected",
-      "sha256": "81a7c475c1e2a4b0941d2543b556fdbadedfbc3835074322492a39a42c6f519f"
+      "sha256": "029c38ad17c32ed9518eb13ad2531358b5c726f80e015afdbe75c4084f659bb2"
     },
     {
       "file": "screens/T02/selected--mobile.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "selected",
       "viewport": "mobile",
@@ -3881,12 +3995,12 @@
         "view": "terminal"
       },
       "action": "t02:selected",
-      "sha256": "06f042be69249de25ddd01dc977b152837c4d08833d7600ba22882327adc265d"
+      "sha256": "527a4530586df7971a07a36449ad1c0ec354a9044d33e97f9413f7fe8698ef71"
     },
     {
       "file": "screens/T02/no-pin-notice--desktop.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "no-pin-notice",
       "viewport": "desktop",
@@ -3895,12 +4009,12 @@
         "view": "terminal"
       },
       "action": "t02:no-pin-notice",
-      "sha256": "ff747d0ef1a85357cbac7feba0e5221c4a837694b436c8dcf28828eacc968fac"
+      "sha256": "543b9b0af115491ae8fc392199145fcd5d8b85b4b47c75cecd2d90d6e5454d9f"
     },
     {
       "file": "screens/T02/no-pin-notice--tablet.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "no-pin-notice",
       "viewport": "tablet",
@@ -3909,12 +4023,12 @@
         "view": "terminal"
       },
       "action": "t02:no-pin-notice",
-      "sha256": "8f168fb653d962e8bf7fc1e9403d45edc7128fc957f611eebb7d6230c4402de1"
+      "sha256": "d3d8a72981d4c8b3406585304a6bb3a2ffdae85b47e9c425d5ab3a8a54498d86"
     },
     {
       "file": "screens/T02/no-pin-notice--mobile.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "no-pin-notice",
       "viewport": "mobile",
@@ -3923,12 +4037,12 @@
         "view": "terminal"
       },
       "action": "t02:no-pin-notice",
-      "sha256": "b78819ea24efdbc07c6fe1a0127539906ebb767be5aa06b1ed3be5f3423c2c8e"
+      "sha256": "cfc7a373ec28414bd2d0eb9ffcb5579e7b3612c235e94294a2355e69c83a41ae"
     },
     {
       "file": "screens/T02/search--desktop.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "search",
       "viewport": "desktop",
@@ -3937,12 +4051,12 @@
         "view": "terminal"
       },
       "action": "t02:search",
-      "sha256": "d6345023cb6232125fbfec88e82a6844ae0047eb15808913e2b2770abde74591"
+      "sha256": "5687489b743773a64cd511470c6524a3b5de91489706e383f2712092a7fdf53e"
     },
     {
       "file": "screens/T02/search--tablet.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "search",
       "viewport": "tablet",
@@ -3951,12 +4065,12 @@
         "view": "terminal"
       },
       "action": "t02:search",
-      "sha256": "005b1f2b43112d1e897a8d74f4199691e510cf06794269cc7ae6997ec78293ed"
+      "sha256": "07395abb9039efd30b6cdf788f2a8b4598d9aa9bbc12b9b6f66756c10329a4ef"
     },
     {
       "file": "screens/T02/search--mobile.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "search",
       "viewport": "mobile",
@@ -3965,12 +4079,12 @@
         "view": "terminal"
       },
       "action": "t02:search",
-      "sha256": "93cf1c2de938c3d6f20610a1be4740a94870cd08984a881a30363477de3593ac"
+      "sha256": "9e5768c6e9062c673bd6fd2c35876540f63ca291cfbe836159ad0a85aa164319"
     },
     {
       "file": "screens/T02/search-empty--desktop.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "search-empty",
       "viewport": "desktop",
@@ -3979,12 +4093,12 @@
         "view": "terminal"
       },
       "action": "t02:search-empty",
-      "sha256": "fd3c6adb53e289ec6bb0ffc1b2f7f1210a4232b3d07891e93f53beffe4f4fb53"
+      "sha256": "d023341f1dd9af45606a7a39c19dc97872258990595bfb13ea8f31db2f479172"
     },
     {
       "file": "screens/T02/search-empty--tablet.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "search-empty",
       "viewport": "tablet",
@@ -3993,12 +4107,12 @@
         "view": "terminal"
       },
       "action": "t02:search-empty",
-      "sha256": "14630f46641ab598323033dd10eb652a8c6ec825141b1a11c62a882080eaec6e"
+      "sha256": "a461b65b0c327c703f9dd525bc1d9cbb97f0f7445f4c544bfa9aab69a1ddf3b1"
     },
     {
       "file": "screens/T02/search-empty--mobile.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "search-empty",
       "viewport": "mobile",
@@ -4007,12 +4121,12 @@
         "view": "terminal"
       },
       "action": "t02:search-empty",
-      "sha256": "34ea8bb0044a68e2b782fa936db432766259b6104526745086fd09404cffa9a2"
+      "sha256": "c4ca55055349b3408253119e2a83c08c344ac0f941000a582b803717bb6d1bd7"
     },
     {
       "file": "screens/T02/loading--desktop.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "loading",
       "viewport": "desktop",
@@ -4021,12 +4135,12 @@
         "view": "terminal"
       },
       "action": "t02:loading",
-      "sha256": "cbb58d01c2d9378acd68c8bdc849bb525bc9ab0f2ed45aba79e3557d035daedd"
+      "sha256": "83f7058db5c921ae7860bc25c88ec6ce212c4bba2afebcb2ce888523ad1854c4"
     },
     {
       "file": "screens/T02/loading--tablet.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "loading",
       "viewport": "tablet",
@@ -4035,12 +4149,12 @@
         "view": "terminal"
       },
       "action": "t02:loading",
-      "sha256": "56b08da6d1e9842354484cd0c8c1cb7d469b2432855eee5269a35eed82568616"
+      "sha256": "bf503689ce6d36980e7ec8f5b4dacd820daa5daaf8f5a7281bb615bad5a4c314"
     },
     {
       "file": "screens/T02/loading--mobile.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "loading",
       "viewport": "mobile",
@@ -4049,12 +4163,12 @@
         "view": "terminal"
       },
       "action": "t02:loading",
-      "sha256": "4859c430e5e6aadbe910f88796828f6b0a59995a8f8c84c3bfa3413bbd06435b"
+      "sha256": "e191e11f30cf1979bfc040bb7e9ca15d2e7de3fbc4f58c997b8675c32b3303cb"
     },
     {
       "file": "screens/T02/load-error--desktop.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "load-error",
       "viewport": "desktop",
@@ -4063,12 +4177,12 @@
         "view": "terminal"
       },
       "action": "t02:load-error",
-      "sha256": "8100bc4fd6b39b5eacf279a90e5ffff971510a4aba4a5350cf12e0ffa73e7385"
+      "sha256": "afa9780ad2b2b3389d1f66c0afdcede28ba5b01e78265afa2d5b4cc02f29ac95"
     },
     {
       "file": "screens/T02/load-error--tablet.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "load-error",
       "viewport": "tablet",
@@ -4077,12 +4191,12 @@
         "view": "terminal"
       },
       "action": "t02:load-error",
-      "sha256": "48c3adaea73a90840e0a9efeb82eea3c2b5a3e79422c22b7ad6f0f6293dd902c"
+      "sha256": "6a4d9c934d07cdf452d76bffba411d4f1128dbd0d4e0f345840b919e81c989f1"
     },
     {
       "file": "screens/T02/load-error--mobile.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "load-error",
       "viewport": "mobile",
@@ -4091,12 +4205,12 @@
         "view": "terminal"
       },
       "action": "t02:load-error",
-      "sha256": "9855290dbd4a0bb85eb27c55d6d09d113c0febbc8f0cbd08a8a4dc4ba73d248a"
+      "sha256": "5e674582e223842e3f5649e11b7b29005b0a08f67484c3144e18fa6e6cda221e"
     },
     {
       "file": "screens/T02/offline--desktop.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "offline",
       "viewport": "desktop",
@@ -4105,12 +4219,12 @@
         "view": "terminal"
       },
       "action": "t02:offline",
-      "sha256": "1e27d2d2c504afe74ca2d576a8c8f533b107fa8ea73ce494ab76f3b67fab591d"
+      "sha256": "95b26240b61cdd4981a1a3a80fdb0ce9e0e1c205d5592b4772e22746e9fc4e56"
     },
     {
       "file": "screens/T02/offline--tablet.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "offline",
       "viewport": "tablet",
@@ -4119,12 +4233,12 @@
         "view": "terminal"
       },
       "action": "t02:offline",
-      "sha256": "cfeb1f6fa389f0f97e2f1c00b4bc46e6f3bc46d32b6e98ebe884f4e91aa88133"
+      "sha256": "91fcca683b36a344354627dfb0ca8ef1bb041db3e8a1063d406e792f68ed23bc"
     },
     {
       "file": "screens/T02/offline--mobile.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "offline",
       "viewport": "mobile",
@@ -4133,12 +4247,12 @@
         "view": "terminal"
       },
       "action": "t02:offline",
-      "sha256": "2985e290bb858808e6f23ed6256449125524c598180fdc32ced0b828a4f8539e"
+      "sha256": "47eb8ef5c25c0ae23bb1a5d4a4b8f9003309d5ab3596fa7a833ae233caaf2bef"
     },
     {
       "file": "screens/T02/empty--desktop.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "empty",
       "viewport": "desktop",
@@ -4152,7 +4266,7 @@
     {
       "file": "screens/T02/empty--tablet.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "empty",
       "viewport": "tablet",
@@ -4166,7 +4280,7 @@
     {
       "file": "screens/T02/empty--mobile.png",
       "screen": "T02",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
       "state": "empty",
       "viewport": "mobile",
@@ -4512,6 +4626,1308 @@
       },
       "action": "t03:success",
       "sha256": "7df1aa3ff71062d5d8c90be39b220166d17f57ac3f7cd538aa94d7c2a96d578f"
+    },
+    {
+      "file": "screens/T04/home--desktop.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "home",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:home",
+      "sha256": "74dbf51afb68dc6878df13975fccc97f4b882472160a71a0ff378ee02908a0fe"
+    },
+    {
+      "file": "screens/T04/home--tablet.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "home",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:home",
+      "sha256": "9ddb41e8bce785a6aeff566cb4462175b8933d88bab3091755eb89571e42f86a"
+    },
+    {
+      "file": "screens/T04/home--mobile.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "home",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:home",
+      "sha256": "9292b859838bcdd036fd6f1f6dc1df3ae88d3feb18e8dc5d1919019d04cb02e2"
+    },
+    {
+      "file": "screens/T04/ready--desktop.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "ready",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:ready",
+      "sha256": "9299e45324a16311e4b5d70bd4b2f91b06945ec09830648709beab1f8defa694"
+    },
+    {
+      "file": "screens/T04/ready--tablet.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "ready",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:ready",
+      "sha256": "d262f29e97c65a80ee667f458fd07e1300e0273b1c8584c9c331030b80a32776"
+    },
+    {
+      "file": "screens/T04/ready--mobile.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "ready",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:ready",
+      "sha256": "bebd4f24207e3c0f8a610927bb2b3f6b7175169a70a68233c39e82a11a2b551b"
+    },
+    {
+      "file": "screens/T04/search-name--desktop.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "search-name",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:search-name",
+      "sha256": "9b768ebd655e1299f5d55d70082ee9b5cd8ee8e740907e7eb267b9f5e8e4f958"
+    },
+    {
+      "file": "screens/T04/search-name--tablet.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "search-name",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:search-name",
+      "sha256": "9177bb3156f26a553b9fe18496ef7922648feaa18507610df64302db5e1041c5"
+    },
+    {
+      "file": "screens/T04/search-name--mobile.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "search-name",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:search-name",
+      "sha256": "a1c8a1950202caddc00638029574b0f0ebfc902f69451e69f8101d3c96173724"
+    },
+    {
+      "file": "screens/T04/search-name-empty--desktop.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "search-name-empty",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:search-name-empty",
+      "sha256": "9968cf223882b07b4485965977a101e76601695acc8aaeda9bccd0f3ce939d14"
+    },
+    {
+      "file": "screens/T04/search-name-empty--tablet.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "search-name-empty",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:search-name-empty",
+      "sha256": "3177a6c983a95b1af57cb4c4945a0f2613f2a605887370e0d4722dfab4624f74"
+    },
+    {
+      "file": "screens/T04/search-name-empty--mobile.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "search-name-empty",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:search-name-empty",
+      "sha256": "f1a1372cf8165ec5c357de3e13cebdf2b3176fd396928c5a18c564e73899a74e"
+    },
+    {
+      "file": "screens/T04/product--desktop.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "product",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:product",
+      "sha256": "3647aa3e18181c7e39ee9baa694ee8a9d38b945e1ea92ea06ad7473e2066fc53"
+    },
+    {
+      "file": "screens/T04/product--tablet.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "product",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:product",
+      "sha256": "4e39d857a5ab463880cd3d3fe91f6c526286f05cd34a845d940a09b56829ba6a"
+    },
+    {
+      "file": "screens/T04/product--mobile.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "product",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:product",
+      "sha256": "c7e3c0cbc61cbda8fe78829c1dc72eea82f4212acc55f135efc06ab084caab5a"
+    },
+    {
+      "file": "screens/T04/typing--desktop.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "typing",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:typing",
+      "sha256": "5f876a8a359b0629dd97db732efd6afa4bbebe3808811f17dad6220f16a162ef"
+    },
+    {
+      "file": "screens/T04/typing--tablet.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "typing",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:typing",
+      "sha256": "4c97a14945bacf5dd5de02fa4f7323231fab1ab6dc259741df78c31a3ec6ba8b"
+    },
+    {
+      "file": "screens/T04/typing--mobile.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "typing",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:typing",
+      "sha256": "2fc571eac63670f41febfa8f4a0e1a98fbdd6250ab593c08cd89616152df3ba2"
+    },
+    {
+      "file": "screens/T04/invalid-code--desktop.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "invalid-code",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:invalid-code",
+      "sha256": "a678ed3786c92ef934fcdce455b493c89aa8cd2df05e7b5ba017467ce0130f01"
+    },
+    {
+      "file": "screens/T04/invalid-code--tablet.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "invalid-code",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:invalid-code",
+      "sha256": "04416d530654607767be4754e4aaaa3fd888d7d8a8dc3a163e1bae5e659caea4"
+    },
+    {
+      "file": "screens/T04/invalid-code--mobile.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "invalid-code",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:invalid-code",
+      "sha256": "8abab96006c62efb225ad913faa240af1e472f04af0e3c1f9414b493b571ceac"
+    },
+    {
+      "file": "screens/T04/looking-up--desktop.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "looking-up",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:looking-up",
+      "sha256": "add9ebd8740280c9416543c49e3ed5eebf300a9a58ed309865b0ec7ec35e1b67"
+    },
+    {
+      "file": "screens/T04/looking-up--tablet.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "looking-up",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:looking-up",
+      "sha256": "05dff6e818cf598de536f6dff4bd0c5e804e00c81e73334ea7d18f66c905be69"
+    },
+    {
+      "file": "screens/T04/looking-up--mobile.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "looking-up",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:looking-up",
+      "sha256": "120a65756093813525ec755dfe7e9955f8ece4d33333a0464bd8dcee185a8340"
+    },
+    {
+      "file": "screens/T04/camera-requesting--desktop.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "camera-requesting",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:camera-requesting",
+      "sha256": "cc256c1208e8942ffda420fb1d0b234c7a47815b23ca3cf87e7a54c8aed7960d"
+    },
+    {
+      "file": "screens/T04/camera-requesting--tablet.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "camera-requesting",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:camera-requesting",
+      "sha256": "abe70f7d060da2b5094e1ce782cab790037499a3530cec9dda92fdf76fb2b2a5"
+    },
+    {
+      "file": "screens/T04/camera-requesting--mobile.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "camera-requesting",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:camera-requesting",
+      "sha256": "939570907afd7c702655ae8faa59113f6e9fedd2215f1ae1ff479cd699409590"
+    },
+    {
+      "file": "screens/T04/camera-scanning--desktop.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "camera-scanning",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:camera-scanning",
+      "sha256": "f4807816e9bf023fb31a78d6675006c81fa13fbe172be8a49168c501d42f0e1c"
+    },
+    {
+      "file": "screens/T04/camera-scanning--tablet.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "camera-scanning",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:camera-scanning",
+      "sha256": "f7dacc6561f3aa92aef17c4e1f68f7fd609ea485df38c75cad6046c8858cb2f7"
+    },
+    {
+      "file": "screens/T04/camera-scanning--mobile.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "camera-scanning",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:camera-scanning",
+      "sha256": "7e810fb942de087d70ef8e7fd0119fd97ab25b445288f00824305eea90075a63"
+    },
+    {
+      "file": "screens/T04/camera-denied--desktop.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "camera-denied",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:camera-denied",
+      "sha256": "dc30157b4f615000e8384d9784fc59fb58f343ddf7dbecaa72b3b4eb8c247644"
+    },
+    {
+      "file": "screens/T04/camera-denied--tablet.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "camera-denied",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:camera-denied",
+      "sha256": "da4e019e7cce52c0a00d741b132c73010d900071479285624e1b190c188120f5"
+    },
+    {
+      "file": "screens/T04/camera-denied--mobile.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "camera-denied",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:camera-denied",
+      "sha256": "3459616bba360b8f4178075669ca434ffa9e25cb6bf9d944da6b6ff2892ba7f0"
+    },
+    {
+      "file": "screens/T04/camera-unavailable--desktop.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "camera-unavailable",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:camera-unavailable",
+      "sha256": "0505c9ce40b7e04a235ffc9dc29e163a2a1a9bf617da6a21dffc65b4b1c72c8a"
+    },
+    {
+      "file": "screens/T04/camera-unavailable--tablet.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "camera-unavailable",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:camera-unavailable",
+      "sha256": "0d58de11ff8737105cc148de15cf3fda6ebcb81ee57687f48573a5250dec9032"
+    },
+    {
+      "file": "screens/T04/camera-unavailable--mobile.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "camera-unavailable",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:camera-unavailable",
+      "sha256": "a14a0a7b45de4578c1c8576d38c894d96e4d9fd1891cd48f6b5dfe02ee7beded"
+    },
+    {
+      "file": "screens/T04/found-unit--desktop.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "found-unit",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:found-unit",
+      "sha256": "277b9937329b4535feed256664fd0032d6883eef6b615f979e97d82727b9dbe9"
+    },
+    {
+      "file": "screens/T04/found-unit--tablet.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "found-unit",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:found-unit",
+      "sha256": "59a5a20cc2be7512bd02ced1ccd57d7c2a26ae4010cdb7f60a36e9ce99898366"
+    },
+    {
+      "file": "screens/T04/found-unit--mobile.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "found-unit",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:found-unit",
+      "sha256": "aee1c414cc987276b1eb92e5472073a95e8dd2bdf5d94b6dfe2f93463f850ca5"
+    },
+    {
+      "file": "screens/T04/found-pack--desktop.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "found-pack",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:found-pack",
+      "sha256": "48fdebf3f4abe30c79f4b2f1faf6c12c7ceee6bf5f50ef1c5344ebdebaa7050e"
+    },
+    {
+      "file": "screens/T04/found-pack--tablet.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "found-pack",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:found-pack",
+      "sha256": "6d8635e6a78b0aa9cceafe64dc01fd6ca88b96223c40d21215f69ce65abceb9f"
+    },
+    {
+      "file": "screens/T04/found-pack--mobile.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "found-pack",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:found-pack",
+      "sha256": "a7ace60c412f1673aef93da5d27e4cccd06347aa45cae9940617c8782f8eb11b"
+    },
+    {
+      "file": "screens/T04/not-found--desktop.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "not-found",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:not-found",
+      "sha256": "c25fefe1e325d2096538d69541ce6f94b02b1926370daa92ab5dd3437cafd8a6"
+    },
+    {
+      "file": "screens/T04/not-found--tablet.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "not-found",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:not-found",
+      "sha256": "664bd70bb75a855cbc201d22d7abcfd0ccadfb36bf046e37f49706f6c95c75b4"
+    },
+    {
+      "file": "screens/T04/not-found--mobile.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "not-found",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:not-found",
+      "sha256": "024e29855bd52887dd5dbc2f87acdd66486522bc2218a6915c57d22ae3f19146"
+    },
+    {
+      "file": "screens/T04/lookup-error--desktop.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "lookup-error",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:lookup-error",
+      "sha256": "e301a2cd5ade36459d04645c1107cc1672c6708d52d53f14d2450e4322d99660"
+    },
+    {
+      "file": "screens/T04/lookup-error--tablet.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "lookup-error",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:lookup-error",
+      "sha256": "f26f777801293f52b59be339658603d05c0d5ec95b50468b67b88471828e0cf5"
+    },
+    {
+      "file": "screens/T04/lookup-error--mobile.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "lookup-error",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:lookup-error",
+      "sha256": "6a99aae9640c121af6005fd544441764e4955ea5980824cc779bfe14c3790d83"
+    },
+    {
+      "file": "screens/T04/offline--desktop.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "offline",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:offline",
+      "sha256": "71bfc2205bd66575c0c0f11772a5d50ba07aeed8cf124826fc5ed1172f9216d7"
+    },
+    {
+      "file": "screens/T04/offline--tablet.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "offline",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:offline",
+      "sha256": "cf7a0dc7a61e6a022330494dd44ffde15c532f9143e3d11659ac4b2e912901db"
+    },
+    {
+      "file": "screens/T04/offline--mobile.png",
+      "screen": "T04",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "offline",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t04:offline",
+      "sha256": "dc7d5eeaa14ebc996b99bca0bd2a31b96e1ddebda702acf0434f5cbad38d2848"
+    },
+    {
+      "file": "screens/T05/search--desktop.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "search",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:search",
+      "sha256": "8272b5b8dd747002d8c996cf41a9d6ce018546840772820c0892e5e42c010088"
+    },
+    {
+      "file": "screens/T05/search--tablet.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "search",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:search",
+      "sha256": "35f1d8d1d591ffb0cd74bb45ebfe3042a4b88b77df0062db59db86c4262466ea"
+    },
+    {
+      "file": "screens/T05/search--mobile.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "search",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:search",
+      "sha256": "0efceb56bc6e987191b6ece6f784c13bb116efb55bc17c241cb180518c00baa0"
+    },
+    {
+      "file": "screens/T05/search-results--desktop.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "search-results",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:search-results",
+      "sha256": "dbd988e5df9bedd33cd6975c7f3b712cbdf4ec647ab3993e64d55ffb229d52da"
+    },
+    {
+      "file": "screens/T05/search-results--tablet.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "search-results",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:search-results",
+      "sha256": "5fc58175589b6cdc69c04df0f1d7c5192f70c1e051569b23be77c49a82aff57f"
+    },
+    {
+      "file": "screens/T05/search-results--mobile.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "search-results",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:search-results",
+      "sha256": "0f3712da526519c81c915fddd2b7b254c02fd4cfea569f77e4d6232d4f7c8404"
+    },
+    {
+      "file": "screens/T05/search-empty--desktop.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "search-empty",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:search-empty",
+      "sha256": "d08a5367124cc16b4e735a47acf85d4765499308236bdaa96ace85cd10adf6ff"
+    },
+    {
+      "file": "screens/T05/search-empty--tablet.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "search-empty",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:search-empty",
+      "sha256": "23e6697b6bb6761ecba8ee64f9c2dfbd95ff692d2abc685734b961e25e3275a2"
+    },
+    {
+      "file": "screens/T05/search-empty--mobile.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "search-empty",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:search-empty",
+      "sha256": "7a64853c15c47e350d9f946149add454a1e4e819e9e62938a96ff3e9ec7c73a9"
+    },
+    {
+      "file": "screens/T05/search-offline--desktop.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "search-offline",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:search-offline",
+      "sha256": "c6622706102437b73cd407ae4aa2cdab528d22917df15a265e68aac3227c6c72"
+    },
+    {
+      "file": "screens/T05/search-offline--tablet.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "search-offline",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:search-offline",
+      "sha256": "e506e45ee7cacd124e0451904ecaf9ddedc675a181500e1acc444ccd8fe9f090"
+    },
+    {
+      "file": "screens/T05/search-offline--mobile.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "search-offline",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:search-offline",
+      "sha256": "bc40109d4177788c48e62a4596f3b81e90c6a5b2aaf7b4e54c4c561951258881"
+    },
+    {
+      "file": "screens/T05/presentation--desktop.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "presentation",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:presentation",
+      "sha256": "073593dd936b8ac19c5cdc15f3f8a55ad1dafb025a24f68f18113defd164a54b"
+    },
+    {
+      "file": "screens/T05/presentation--tablet.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "presentation",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:presentation",
+      "sha256": "cc7e13681f5b596b67655f98b3c1c3a4501292548df659794c6a0b32668b13fb"
+    },
+    {
+      "file": "screens/T05/presentation--mobile.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "presentation",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:presentation",
+      "sha256": "f3f2f20556ec54c03f8bcc9db7bf12eee4153f8ec0b7cc6f41823a41b307aa38"
+    },
+    {
+      "file": "screens/T05/review--desktop.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "review",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:review",
+      "sha256": "ddbb53f67c1797963b6e3414062be7d3dbcc4c05d5663fa5de7ac4c7515cf391"
+    },
+    {
+      "file": "screens/T05/review--tablet.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "review",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:review",
+      "sha256": "e78f8496b215ac294b701aec5c8e7120697ff2798d2edb6ad06d1c784bbbb98a"
+    },
+    {
+      "file": "screens/T05/review--mobile.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "review",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:review",
+      "sha256": "79d1616a57edf143a02c5c21f65f855f6fc0a1a6772588409c658933da3d3448"
+    },
+    {
+      "file": "screens/T05/review-has-codes--desktop.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "review-has-codes",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:review-has-codes",
+      "sha256": "d86f028b7353e703199eca7f5972bb05f7fe63e400d37a6e2e7d1c4b1df80e25"
+    },
+    {
+      "file": "screens/T05/review-has-codes--tablet.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "review-has-codes",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:review-has-codes",
+      "sha256": "7db66142f5143633da2e6b5cb43961190ee293e4f37cc2944d9f9fca6283be00"
+    },
+    {
+      "file": "screens/T05/review-has-codes--mobile.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "review-has-codes",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:review-has-codes",
+      "sha256": "e8492235d35528183085edb7c56ae7f0d84e0faa0ab134c483c5febeda209da1"
+    },
+    {
+      "file": "screens/T05/identify--desktop.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "identify",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:identify",
+      "sha256": "e5f53e1e4de2c89433159cd90744419d3b6960466f1c785c29a481209ae202fe"
+    },
+    {
+      "file": "screens/T05/identify--tablet.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "identify",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:identify",
+      "sha256": "d0018a3211ba342e153631a20c0031451c0c432769ed267e341fabd8eed0612b"
+    },
+    {
+      "file": "screens/T05/identify--mobile.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "identify",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:identify",
+      "sha256": "e303ac8a7ef44195bc3b0734b98d95dd2f67edad8fa803cac17999a6d0357c93"
+    },
+    {
+      "file": "screens/T05/pin--desktop.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "pin",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:pin",
+      "sha256": "d4bc17514e1378fb39668e94f2beafc19e663c07a9c5b9fb18cf575650c50026"
+    },
+    {
+      "file": "screens/T05/pin--tablet.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "pin",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:pin",
+      "sha256": "0252e0c84a57611a946c3fdfe25022cadeacfca009554f237a887ff5881b42a9"
+    },
+    {
+      "file": "screens/T05/pin--mobile.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "pin",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:pin",
+      "sha256": "737f0fc68369db8583fa43c6a01504aa46cd42d0ccc7f931752048a0e3204731"
+    },
+    {
+      "file": "screens/T05/confirming--desktop.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "confirming",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:confirming",
+      "sha256": "3d65dd977d8fbb50c69413276fc0b51c0f339fc8a0e384d84a5f939b39ccdbb2"
+    },
+    {
+      "file": "screens/T05/confirming--tablet.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "confirming",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:confirming",
+      "sha256": "1bbc37692addc850bf9272b7cf53ce0c51987c947a347a98df655e7012135df1"
+    },
+    {
+      "file": "screens/T05/confirming--mobile.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "confirming",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:confirming",
+      "sha256": "e916c1464b122ca8161ea53d46e9a54f67cb2ab91f3b2664fda3f75602a19eb3"
+    },
+    {
+      "file": "screens/T05/denied--desktop.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "denied",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:denied",
+      "sha256": "84ebfa2e14b7c8b1d83d432c62d8b790871498e8c9fb23cb4c0b5a8319c940fd"
+    },
+    {
+      "file": "screens/T05/denied--tablet.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "denied",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:denied",
+      "sha256": "db2488870ec762f5038715e3956710457f6e38d6e746e9012fb082d1c21d2c40"
+    },
+    {
+      "file": "screens/T05/denied--mobile.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "denied",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:denied",
+      "sha256": "1729e946b73b797b06f1451ed9bfa22597643ed3c7beb8fd5b5c85029aab6901"
+    },
+    {
+      "file": "screens/T05/offline--desktop.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "offline",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:offline",
+      "sha256": "1b06305b92fcd5fb3466924d177b267a585a51a1e763b8e84bd851f579f0e431"
+    },
+    {
+      "file": "screens/T05/offline--tablet.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "offline",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:offline",
+      "sha256": "83ad07eac8f8101b305d8370117f0c136988dc70e13a8f741d68644f3bb015d0"
+    },
+    {
+      "file": "screens/T05/offline--mobile.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "offline",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:offline",
+      "sha256": "c0d15cd25979de04f3e84bc655d6c1113ac64c665ecfa9c24ba903931ac225cd"
+    },
+    {
+      "file": "screens/T05/conflict--desktop.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "conflict",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:conflict",
+      "sha256": "f7f36948521d6c402dcaaf2af27cf897199a0ac6fd02757a9eeced00e5fcaee9"
+    },
+    {
+      "file": "screens/T05/conflict--tablet.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "conflict",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:conflict",
+      "sha256": "b82782ed7e1dd058d91b61aee972c4d830f791e73539b679df3543a62016a2e5"
+    },
+    {
+      "file": "screens/T05/conflict--mobile.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "conflict",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:conflict",
+      "sha256": "071de291a149acccfc11d33afb3067a8f6e75aa6eb65a438fe2098d1cd749d66"
+    },
+    {
+      "file": "screens/T05/success--desktop.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "success",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:success",
+      "sha256": "714af1b567bd20220926bf7a5b9c06e349270b0345c5ff0a1899228a6a517e0d"
+    },
+    {
+      "file": "screens/T05/success--tablet.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "success",
+      "viewport": "tablet",
+      "width": 834,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:success",
+      "sha256": "b85d50adccb4cceb1d3ae37724b004483a82ee0ffa419b615be260b1bfbe45b3"
+    },
+    {
+      "file": "screens/T05/success--mobile.png",
+      "screen": "T05",
+      "version": "1.0.0",
+      "status": "approved",
+      "state": "success",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "view": "terminal"
+      },
+      "action": "t05:success",
+      "sha256": "9edb845f606db3444a4eafca79189d29a7f03c07f362cf325530dcb0703b30e9"
     }
   ]
 }

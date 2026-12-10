@@ -15,7 +15,11 @@ Pasta de **design** do sistema de estoque do restaurante Jeito Gostoso: protóti
 | Agente de QA | Critérios de aceite em cada spec + [`specifications/testids.md`](specifications/testids.md) + [`specifications/flows.md`](specifications/flows.md) + [`screens/`](screens) + [`specifications/fixtures.json`](specifications/fixtures.json) |
 | Pessoa revisora | Abra o protótipo (abaixo) |
 
-## Estado atual (v0.21.0 · 10/12/2026)
+## Ícones para o frontend
+
+`design-system/icons/` tem um SVG por ícone e o índice `icons.json` (gerados de `prototypes/js/icons.js`). Regras e uso no Angular: `design-system/icons.md`.
+
+## Estado atual (v0.25.0 · 10/12/2026)
 
 | ID | Tela | Versão | Status |
 |---|---|---|---|
@@ -27,17 +31,17 @@ Pasta de **design** do sistema de estoque do restaurante Jeito Gostoso: protóti
 | A04 | Funcionário: cadastro e detalhe | 1.0.1 | ✅ aprovado |
 | A05 | Permissões | 1.0.0 | ✅ aprovado |
 | A06 | PIN (4 dígitos) | 2.0.0 | ✅ aprovado |
-| A07 | Terminais: listagem | 1.0.0 | ✅ aprovado |
-| A08 | Terminal: cadastro, detalhe e revogação (com QR Code) | 1.1.0 | ✅ aprovado |
-| A09 | Produtos: listagem | 1.0.0 | ✅ aprovado |
+| A07 | Terminais: listagem | 1.1.0 | ✅ aprovado |
+| A08 | Terminal: cadastro, detalhe e revogação (com QR Code) | 1.2.0 | ✅ aprovado |
+| A09 | Produtos: listagem | 1.0.1 | ✅ aprovado |
 | A10 | Produto: cadastro, detalhe, apresentações e códigos | 1.1.0 | ✅ aprovado |
-| A11 | Categorias e marcas | 1.0.1 | ✅ aprovado |
-| T-COMPONENTS | Componentes-base do terminal | 0.1.1 | 🔍 em revisão |
-| T01 | Terminal: ativação do dispositivo | 1.0.0 | ✅ aprovado (implementação bloqueada por OQ-18) |
-| T02 | Terminal: identificação do funcionário | 1.0.0 | ✅ aprovado (implementação bloqueada por OQ-18, OQ-20) |
+| A11 | Categorias, marcas e locais | 1.1.0 | ✅ aprovado |
+| T-COMPONENTS | Componentes-base do terminal | 0.1.1 | ✅ aprovado |
+| T01 | Terminal: ativação do dispositivo | 1.0.1 | ✅ aprovado |
+| T02 | Terminal: identificação do funcionário | 1.1.0 | ✅ aprovado |
 | T03 | Terminal: confirmação por PIN | 1.0.0 | ✅ aprovado |
-| T04 | Terminal: escanear e consultar produto | — | ✏️ rascunho (segunda revisão do Módulo 2) |
-| T05 | Terminal: vincular código novo (gestor) | — | ✏️ rascunho (segunda revisão do Módulo 2) |
+| T04 | Terminal: início e buscar produto (nome ou código) | 1.0.0 | ✅ aprovado |
+| T05 | Terminal: vincular código novo (gestor) | 1.0.0 | ✅ aprovado |
 
 A fonte de verdade dos status é o `manifest.json`. Esta tabela é só um resumo.
 

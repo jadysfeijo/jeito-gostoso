@@ -2,6 +2,46 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.25.0] · 2026-12-10 · Módulo 2 completo aprovado + ícones para o frontend
+
+### Status
+- **Aprovados (10/12/2026):** T01 1.0.1, T02 1.1.0, T04 1.0.0, T05 1.0.0, A07 1.1.0, A08 1.2.0, A09 1.0.1, A11 1.1.0 e o fluxo F08. `blockedBy`: T04 por OQ-18; T05 por OQ-M2-06, OQ-18 e OQ-20.
+
+### Adicionado
+- **DS-ICONS:** `design-system/icons/*.svg` (um por ícone), `icons.json` e `LICENSE`, gerados por `npm run build` a partir de `prototypes/js/icons.js` e verificados por `npm run check`. Regras em `design-system/icons.md`.
+
+### Alterado
+- **T05** alinhada ao contrato `jg_catalog_link_barcode` (PR #115): preparo + confirmação; recusa neutra; conflito identificado consultando o código depois de `denied`. OQ-M2-06 reduzida à listagem de apresentações no terminal.
+- Backlog `automation/backlog/angular-module1-v0.9.0.json`: tarefas do Módulo 2 saem de `awaiting_design`; tarefas de A07, A08, T01, T02 e A09 recebem a nova versão de design; novas tarefas `API-LOCATIONS` e `API-CAT-TERM-PRESENTATIONS`.
+
+## [0.24.0] · 2026-12-10 · Locais de armazenamento e local padrão do terminal (em revisão)
+
+### Adicionado
+- **A11 1.1.0** “Categorias, marcas e locais”: lista de **locais de armazenamento** com tipo (seco, refrigerado, congelado), nome único entre ativos, editar, desativar e reativar.
+- **A07 1.1.0** e **A08 1.2.0**: **local padrão** do terminal (coluna na lista; campo no cadastro; item editável no detalhe).
+- Fixtures 1.10.0: `catalog.locations` e `terminals[].defaultLocationId`.
+
+### Alterado
+- **A09 1.0.1**: botão “Categorias, marcas e locais”.
+- **T04**: opção do menu renomeada para “Consultar por local de armazenamento” (Módulo 3). OQ-M2-07 decidida.
+
+## [0.23.0] · 2026-12-10 · T04: menu inicial e busca por nome (em revisão)
+
+### Alterado
+- **T04** (em revisão): tela inicial vira menu (Buscar produto; Ver o que tem em um local e Retirar do estoque “Em breve”). Busca única por **nome ou código**: lista enquanto digita (`/terminal/catalog/search`), código por Enter, leitor USB ou câmera (`/lookup`). Novo “produto pelo nome” com embalagens e saldo (Módulo 3). Pendência **OQ-M2-07** (locais).
+- Protótipo: atalho **“Ir para”** na barra da visão Terminal (T01, T04, T05, T02).
+
+## [0.22.0] · 2026-12-10 · Módulo 2: terminal (T04, T05) em revisão
+
+### Adicionado
+- **T04 Consultar produto 1.0.0** (em revisão): tela inicial do terminal ativado; câmera, leitor USB e digitação; resultado com produto, apresentação, conteúdo ou equivalência e armazenamento; “Código não cadastrado — chame o gestor”. Contrato `GET /terminal/catalog/lookup` existente.
+- **T05 Vincular código novo 1.0.0** (em revisão): produto → apresentação → revisão → T02/T03 em modo vínculo → vinculado, recusado ou conflito. Pendência **OQ-M2-06**.
+- Fluxo **F08**, fixtures 1.9.0 (`demo.terminalLookup`, `demo.linkOperation`), simulações `lookupDown` e `linkConflict`, ícone `link`.
+
+### Alterado
+- **F07** aprovado (10/12/2026).
+- **T01 1.0.1** (em revisão): “Começar a usar” leva à T04. **T02 1.1.0** (em revisão): Voltar e modo vínculo. T03 inalterada na conferência (o modo vínculo é parte da T05).
+
 ## [0.21.0] · 2026-12-10 · A10 1.1.0 e A11 1.0.1 aprovadas
 
 ### Status

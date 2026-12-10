@@ -121,7 +121,7 @@ Comportamento:
 ---
 
 <a id="terminal"></a>
-## Terminal (componentes-base) · status: em revisão
+## Terminal (componentes-base) · status: aprovado (10/12/2026)
 
 Tema escuro (`tokens.terminal`, escopo `.term`) e alvos de 64px. As telas T01–T03 ainda não foram desenhadas; estes componentes aparecem na página do Design System, seção “Experiência do terminal”.
 

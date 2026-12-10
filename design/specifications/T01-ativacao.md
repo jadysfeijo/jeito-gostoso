@@ -1,15 +1,17 @@
 ---
 id: T01
 name: Terminal — ativação do dispositivo
-version: 1.0.0
+version: 1.0.1
 status: approved
-approved_at: 2026-12-07
+approved_at: 2026-12-10
 route: { view: terminal, screen: start }
 references: screens/T01/
 briefing: "§6 T01, F04; PR-01 (QR Code); A08 v1.1.0"
 ---
 
 # T01 · Terminal: ativação do dispositivo
+
+> **1.0.1 (aprovada em 10/12/2026):** só a navegação muda: “Começar a usar” leva à **T04 Consultar produto**, a nova tela inicial do terminal ativado (antes levava à T02). Telas e textos iguais à 1.0.0 aprovada.
 
 > **Design aprovado em 07/12/2026.** A implementação depende de um contrato de ativação que **ainda não existe** no backend (OQ-18, bloqueante): o coordenador deve abrir primeiro a tarefa de alinhamento da OQ-18 e só depois as de implementação e QA desta tela.
 

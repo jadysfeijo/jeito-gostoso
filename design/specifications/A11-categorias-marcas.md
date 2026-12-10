@@ -1,7 +1,7 @@
 ---
 id: A11
-name: Categorias e marcas
-version: 1.0.1
+name: Categorias, marcas e locais
+version: 1.1.0
 status: approved
 approved_at: 2026-12-10
 route: { page: catalogo }
@@ -9,7 +9,9 @@ references: screens/A11/
 briefing: "docs/modules/module2-design-brief.md (A11); padrões adotados em docs/modules/module2-catalog-decisions.md"
 ---
 
-# A11 · Categorias e marcas · 1.0.1 APROVADO (10/12/2026)
+# A11 · Categorias, marcas e locais · 1.0.1 APROVADO (10/12/2026)
+
+> **1.1.0 (aprovada em 10/12/2026):** terceira lista, **Locais de armazenamento** (decisão de 10/12/2026), e a tela passa a se chamar **“Categorias, marcas e locais”**. Categorias e marcas iguais à 1.0.1 aprovada.
 
 > **1.0.1 (10/12/2026):** só o texto da confirmação de desativação muda, com a decisão da OQ-M2-03 (não altera o que já está registrado). A 1.0.0 foi aprovada em 09/12/2026.
 
@@ -17,7 +19,7 @@ briefing: "docs/modules/module2-design-brief.md (A11); padrões adotados em docs
 Manter as duas listas de apoio do cadastro de produtos. Marca é opcional nos produtos (ex.: hortifrúti). Só o Administrador acessa.
 
 ## Acesso
-Botão “Categorias e marcas” em A09 (`prod-list.refs`) e no estado vazio. Breadcrumb: Produtos › Categorias e marcas.
+Botão “Categorias, marcas e locais” em A09 (`prod-list.refs`) e no estado vazio. Breadcrumb: Produtos › Categorias, marcas e locais.
 
 ## Layout e componentes
 Duas listas iguais, lado a lado no desktop e empilhadas abaixo de 900 px de conteúdo:
@@ -40,6 +42,20 @@ Ordem: ativas primeiro, depois inativas (badge “Inativa”, texto acinzentado)
 - Reativar é direto; se já existir outra ativa com o mesmo nome, é recusado com aviso para renomear antes.
 - Nada é apagado (M2-R13).
 
+## Locais de armazenamento (1.1.0)
+Terceira lista, com o mesmo padrão das outras duas, mais o **tipo de armazenamento**:
+
+| Elemento | testid |
+|---|---|
+| Card | `cat-refs.locations` |
+| Adicionar: nome + tipo (Seco, Refrigerado, Congelado) + Adicionar | `cat-refs.location-input`, `cat-refs.location-type`, `cat-refs.location-add` |
+| Linha: nome, tipo com ícone e “padrão de N terminais” | `cat-refs.location` |
+| Editar (nome e tipo na linha) | `cat-refs.location-rename`, `cat-refs.location-rename-input`, `cat-refs.location-rename-type`, `cat-refs.location-rename-save` |
+| Desativar / Reativar | `cat-refs.location-toggle` |
+| Erro | `cat-refs.location-error` |
+
+Regras: nome obrigatório e único entre os locais ativos (“Já existe um local ativo com esse nome.”); tipo obrigatório (“Escolha o tipo de armazenamento.”). Desativar: “Desativar o local “Freezer 1”? Ele deixa de aparecer como opção de local padrão dos terminais.” Se algum terminal usa: “1 terminal usa este local como padrão. Ele continua como está.” (OQ-M2-03). O local padrão é atribuído em A07/A08. A **consulta por local** no terminal fica para o **Módulo 3**. Layout: três colunas no desktop; abaixo de 1.100 px, categorias e marcas lado a lado e locais embaixo; no celular, empilhadas.
+
 ## Estados (referências `screens/A11/<estado>--{desktop,mobile}.png`)
 | Estado | Reproduzir | Comportamento |
 |---|---|---|
@@ -47,6 +63,9 @@ Ordem: ativas primeiro, depois inativas (badge “Inativa”, texto acinzentado)
 | `add-duplicate` | `ref-add-duplicate` | “laticinios” recusado como duplicado |
 | `rename` | `ref-rename:2` | Linha “Dona Clara” em edição |
 | `deactivate-confirm` | `cat-deactivate:5` | Confirmação para “Bebidas” (2 produtos) |
+| `location-edit` | `loc-edit:1` | Local “Câmara fria” em edição (nome e tipo) |
+| `location-add-duplicate` | `loc-add-duplicate` | “freezer 1” recusado |
+| `location-deactivate-confirm` | `loc-deactivate:4` | Confirmação para “Estoque seco” (padrão de 1 terminal) |
 | `empty` | `sim=empty` | Listas vazias com exemplos e o campo de adicionar (`cat-refs.empty`) |
 | `loading` | `sim=loadingPage` | Esqueleto |
 | `load-error` | `sim=listError` | `state.load-error` |
@@ -67,3 +86,5 @@ Rótulo visível no campo de adicionar; botão de renomear com `aria-label` “R
 - **A11-AC06** Categorias e marcas inativas não aparecem para escolha no cadastro de produto (A10), mas continuam visíveis aqui.
 - **A11-AC07** Sem permissão, as listas ficam só para consulta.
 - **A11-AC08** Em 390 px, as duas listas ficam empilhadas e todas as ações continuam acessíveis.
+- **A11-AC09** Locais exigem nome único entre os ativos e um tipo (Seco, Refrigerado ou Congelado); editar permite mudar nome e tipo.
+- **A11-AC10** Cada local mostra o tipo e quantos terminais o usam como padrão; desativar avisa e não altera os terminais.

@@ -177,3 +177,10 @@
 .cv-frac{display:block;font-size:11.5px;font-weight:600}
 @container main (max-width:640px){.cvtab{font-size:12.5px}.cvtab td:nth-child(n+2){white-space:normal}.cvtab th,.cvtab td{padding:6px 8px}}
 @container main (max-width:640px){.cvtab td:nth-child(2){white-space:nowrap}}
+.g-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+@container main (max-width:1100px){.g-three{grid-template-columns:repeat(2,minmax(0,1fr))}.g-three>.refcard:last-child{grid-column:1/-1}}
+@container main (max-width:720px){.g-three{grid-template-columns:minmax(0,1fr)}}
+.refadd[data-refadd=loc] .refrow,.ref.ren [data-refren=loc]{flex-wrap:wrap}
+.refadd[data-refadd=loc] .refrow>.inp:first-child,.ref.ren [data-refren=loc]>.inp:first-of-type{flex-basis:100%}
+.refrow .loctype{flex:1;min-width:140px}
+.ref-n span .stor{font-size:12.5px;gap:4px}

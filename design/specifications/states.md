@@ -33,6 +33,8 @@ Latência simulada de gravação: 850ms (só no protótipo).
 | `loadingList` | T02: carregando funcionários |
 | `listError` | T02: erro ao carregar (503) |
 | `noEmployees` | T02: nenhum funcionário elegível |
+| `lookupDown` | T04: consulta responde 503 |
+| `linkConflict` | T05: código vinculado a outra apresentação enquanto o gestor confirmava |
 | `confirmDown` | T03: confirmação responde `unavailable` (503) |
 
 Códigos de demonstração: `validCode` ativa a **Câmara fria** (key 4), que passa a Ativa também na A08; `expiredCode` simula expirado; qualquer outro, não reconhecido. A câmera é simulada: na leitura, os botões “QR válido / inválido / expirado” representam o QR lido.
@@ -88,12 +90,15 @@ await JG.ready();   // espera fontes e dois frames
 | `revoke-ack:<key>` | Idem, com “Entendo que…” marcado |
 | `t01:<estado>` | Estado da T01 (requer `view:terminal`): `start`, `camera-requesting`, `camera-scanning`, `camera-unavailable`, `camera-denied`, `manual`, `manual-filled`, `manual-incomplete`, `activating`, `manual-invalid`, `manual-network-error`, `qr-invalid`, `qr-expired`, `unavailable`, `done` |
 | `t02:<estado>` | Estado da T02 (terminal já ativado): `default`, `selected`, `no-pin-notice`, `search`, `search-empty`, `loading`, `load-error`, `offline`, `empty` |
+| `t04:<estado>` | T04: `home`, `ready`, `search-name`, `search-name-empty`, `product`, `typing`, `invalid-code`, `looking-up`, `camera-requesting`, `camera-scanning`, `camera-denied`, `camera-unavailable`, `found-unit`, `found-pack`, `not-found`, `lookup-error`, `offline` |
+| `t05:<estado>` | T05: `search`, `search-results`, `search-empty`, `search-offline`, `presentation`, `review`, `review-has-codes`, `identify`, `pin`, `confirming`, `denied`, `offline`, `conflict`, `success` |
 | `t03:<estado>` | Estado da T03 (com a funcionária Marta Lima selecionada): `default`, `typing`, `ready`, `confirming`, `denied`, `unavailable`, `offline`, `success` |
 | `prod-new` / `prod-new-invalid` / `prod-new-filled` / `prod-saving` / `prod-save-error` | A10: cadastro novo vazio, enviado vazio, preenchido (`demo.catalog.newProductName`), salvando, falha |
 | `prod-edit:<id>` / `prod-created` / `prod-deactivate:<id>` / `prod-reactivate-conflict` / `prod-unit-conversion` / `prod-unit-conversion-fraction` / `prod-unit-change-free` | A10: editar dados, produto recém-criado, confirmação de desativação |
 | `pres-new:<produto>` / `pres-new-pack:<produto>` / `pres-edit:<apresentação>` / `pres-deactivate:<apresentação>` / `pres-orphan:<unitária>` | A10: modais de apresentação (coletiva com 24 unidades; edição com conversão travada quando houver) |
 | `code-add:<apresentação>` / `code-duplicate:<apresentação>` / `code-invalid:<apresentação>` / `code-saving:<apresentação>` / `code-deactivate:<código>` | A10: leitor aberto, código duplicado, dígito verificador inválido, vinculando, confirmação |
-| `ref-add-duplicate` / `ref-rename:<marca>` / `cat-deactivate:<categoria>` | A11 |
+| `ref-add-duplicate` / `ref-rename:<marca>` / `cat-deactivate:<categoria>` / `loc-edit:<local>` / `loc-add-duplicate` / `loc-deactivate:<local>` | A11 |
+| `trm-location:<terminal>` | A08: modal do local padrão |
 | `auth:<estado>` | Estado de A01 (requer `auth:false`): `invalid-fields`, `password-visible`, `authenticating`, `success`, `wrong-credentials`, `network-error`, `unavailable`, `session-expired`, `logged-out`, `forgot`, `forgot-sending`, `forgot-network-error`, `forgot-sent`, `reset`, `reset-mismatch`, `reset-saving`, `reset-invalid-link`, `reset-done`, `login-after-reset` |
 
 ## Determinismo
