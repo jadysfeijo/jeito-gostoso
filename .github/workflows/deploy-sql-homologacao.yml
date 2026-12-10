@@ -19,6 +19,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: homologation
     timeout-minutes: 15
     env:
       SUPABASE_PROJECT_REF: uxdlobvqebropitefkdm

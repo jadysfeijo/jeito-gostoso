@@ -7,7 +7,7 @@ A Integration CI aplica `automation/api-qa/baseline/` + `backend/sql/*.sql` num 
 - `jg_private.sql_deployments` guarda `file`, `sha256`, `commit_sha` e `applied_at`. Arquivo com o mesmo hash é ignorado; arquivo novo ou alterado é aplicado.
 - Cada arquivo roda numa única transação junto com o seu registro. `BEGIN;`/`COMMIT;` de linha inteira dentro do arquivo são removidos para não quebrar essa transação.
 - Falha em qualquer arquivo interrompe o workflow; nada daquele arquivo fica aplicado e os seguintes não rodam.
-- Usa o segredo `JG_HML_SUPABASE_ACCESS_TOKEN` e a Management API do Supabase, somente no projeto de homologação `uxdlobvqebropitefkdm`. Produção não é tocada.
+- Usa o segredo `JG_HML_SUPABASE_ACCESS_TOKEN` do ambiente `homologation` e a Management API do Supabase, somente no projeto de homologação `uxdlobvqebropitefkdm`. Produção não é tocada.
 
 ## Regras para quem escreve SQL
 - **Mudança nova = arquivo novo** com prefixo ordenável (ex.: `catalog-003-rpc-admin.sql`). Não reescreva um arquivo que cria tabelas (`CREATE TABLE`) depois de aplicado: a reaplicação falharia.
