@@ -20,6 +20,8 @@ export class AdminAuth {
   private recovery?: SupabaseClient;
   private passwordUpdated = false;
   private authorized?: Session;
+  /** When the current session was last confirmed by /admin/me; page APIs still authorize every request. */
+  private authorizedAt = 0;
   private handoff?: { token: string; destination: string };
   private loginState?: { notice?: AuthNotice; denied?: boolean; email: string };
   readonly expired = signal(false);
@@ -85,9 +87,13 @@ export class AdminAuth {
       const handoff = this.handoff;
       this.handoff = undefined;
       if (handoff?.token === session.access_token && handoff.destination === destination) return true;
+      // Same session confirmed moments ago: navigate without another /admin/me round trip.
+      // Each page's API calls are still authorized server-side, so a revoked role surfaces there.
+      if (this.authorized?.access_token === session.access_token && Date.now() - this.authorizedAt < REAUTHORIZE_MS) return true;
       const result = await this.authorize(session);
       if (result === 'allowed') {
         this.authorized = session;
+        this.authorizedAt = Date.now();
         return true;
       }
       if (result === 'expired' && this.authorized) {
@@ -218,5 +224,7 @@ export class AdminAuth {
     return undefined;
   }
 }
+
+const REAUTHORIZE_MS = 5 * 60_000;
 
 export const requireAdmin: CanActivateFn = (_route, state) => inject(AdminAuth).protect(state.url);
