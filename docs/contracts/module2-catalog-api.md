@@ -116,3 +116,49 @@ código desconhecido retorna `404`.
 
 `PATCH /admin/catalog/barcodes/:id {active:false|true}` desativa ou reativa o
 código sem apagá-lo; editar código/simbologia usa os dois campos juntos.
+
+## Consulta do terminal — v0.15.0
+
+Este é o contrato de leitura consumido pelo Módulo 3. As rotas exigem uma
+sessão de terminal anônima ativa. Não retornam auditoria, usuário responsável,
+datas de cadastro ou qualquer outro metadado administrativo. Todas as
+respostas incluem `Cache-Control: no-store`.
+
+| Método | Rota | Resposta |
+|---|---|---|
+| GET | `/terminal/catalog/lookup?code={code}` | `200 LookupResult` |
+| GET | `/terminal/catalog/search?q={query}` | `200 {"items":[ProductSelection]}` |
+
+`LookupResult` é `{ "status": "not_found" }` quando o código não existe ou
+quando o código, a apresentação ou o produto está inativo. Quando encontrado,
+é:
+
+```json
+{
+  "status": "found",
+  "product": {
+    "id": "uuid", "name": "string", "baseUnit": "g|ml|un",
+    "controlMode": "bulk|package", "storageType": "dry|refrigerated|frozen"
+  },
+  "presentation": {
+    "id": "uuid", "kind": "unit|pack", "description": "string",
+    "brand": "string|null", "defaultContent": "integer|null",
+    "containedQuantity": "integer|null", "baseQuantity": "integer|null"
+  }
+}
+```
+
+`baseQuantity` é o conteúdo padrão da apresentação unitária ou, para uma
+apresentação coletiva, o conteúdo padrão da unitária multiplicado por
+`containedQuantity`; permanece `null` quando essa conversão não pode ser
+calculada. `brand` é o nome da marca ativa, ou `null`.
+
+`ProductSelection` contém somente `id`, `name`, `baseUnit`, `controlMode` e
+`storageType`. A busca é textual, sem diferenciar caixa ou acentos: cada palavra
+digitada precisa aparecer no nome, em qualquer ordem ("leite 2ded" encontra
+"Leite Integral 2ded…"). Considera somente produtos ativos e ordena por nome e UUID.
+
+Código ausente, vazio ou consulta `q` ausente/vazia retorna `400`. Token
+ausente, inválido, expirado ou sem sessão de terminal válida retorna `401`;
+terminal revogado retorna `403`; falhas de dependência retornam `503` sem
+detalhes internos.

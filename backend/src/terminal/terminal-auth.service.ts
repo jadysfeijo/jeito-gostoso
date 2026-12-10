@@ -1,10 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import {
-  BadRequestException, ConflictException, Injectable, ServiceUnavailableException, UnauthorizedException,
+  BadRequestException, ConflictException, ForbiddenException, Injectable, ServiceUnavailableException, UnauthorizedException,
 } from '@nestjs/common';
 import { createClient } from '@supabase/supabase-js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CATALOG_UNITS = new Set(['g', 'ml', 'un']);
+const CONTROL_MODES = new Set(['bulk', 'package']);
+const STORAGE_TYPES = new Set(['dry', 'refrigerated', 'frozen']);
+const PRESENTATION_KINDS = new Set(['unit', 'pack']);
 
 export const TERMINAL_OPERATION = {
   type: 'jg_reference_check',
@@ -62,6 +66,88 @@ export class TerminalAuthService {
       return { id: item.id, displayName: item.displayName, hasPin: item.hasPin };
     });
     return { items };
+  }
+
+  private async catalogRpc(bearer: string | undefined, fn: string, args: Record<string, unknown>) {
+    const { client } = await this.verifyDevice(bearer);
+    const { data, error, status } = await client.rpc(fn, args);
+    if (status === 401 || error?.code === 'PT401') throw new UnauthorizedException();
+    if (status === 403 || error?.code === 'PT403' || error?.code === '42501') throw new ForbiddenException();
+    if (error?.code === 'PT400') throw new BadRequestException('Invalid terminal catalog request');
+    if (error) throw new ServiceUnavailableException('Terminal catalog unavailable');
+    return data;
+  }
+
+  private catalogProduct(value: unknown) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      throw new ServiceUnavailableException('Terminal catalog unavailable');
+    }
+    const product = value as Record<string, unknown>;
+    if (typeof product.id !== 'string' || !UUID.test(product.id) ||
+        typeof product.name !== 'string' || !CATALOG_UNITS.has(String(product.baseUnit)) ||
+        !CONTROL_MODES.has(String(product.controlMode)) || !STORAGE_TYPES.has(String(product.storageType))) {
+      throw new ServiceUnavailableException('Terminal catalog unavailable');
+    }
+    return {
+      id: product.id,
+      name: product.name,
+      baseUnit: product.baseUnit as 'g' | 'ml' | 'un',
+      controlMode: product.controlMode as 'bulk' | 'package',
+      storageType: product.storageType as 'dry' | 'refrigerated' | 'frozen',
+    };
+  }
+
+  private catalogQuantity(value: unknown): number | null {
+    if (value === null) return null;
+    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) {
+      throw new ServiceUnavailableException('Terminal catalog unavailable');
+    }
+    return value;
+  }
+
+  private catalogPresentation(value: unknown) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      throw new ServiceUnavailableException('Terminal catalog unavailable');
+    }
+    const presentation = value as Record<string, unknown>;
+    if (typeof presentation.id !== 'string' || !UUID.test(presentation.id) ||
+        !PRESENTATION_KINDS.has(String(presentation.kind)) || typeof presentation.description !== 'string' ||
+        (presentation.brand !== null && typeof presentation.brand !== 'string')) {
+      throw new ServiceUnavailableException('Terminal catalog unavailable');
+    }
+    return {
+      id: presentation.id,
+      kind: presentation.kind as 'unit' | 'pack',
+      description: presentation.description,
+      brand: presentation.brand as string | null,
+      defaultContent: this.catalogQuantity(presentation.defaultContent),
+      containedQuantity: this.catalogQuantity(presentation.containedQuantity),
+      baseQuantity: this.catalogQuantity(presentation.baseQuantity),
+    };
+  }
+
+  async catalogLookup(bearer: string | undefined, code: unknown) {
+    // Let the RPC authenticate/authorize before validating the input. This
+    // preserves 401/403 precedence for requests without a terminal session.
+    const normalizedCode = typeof code === 'string' ? code.trim() : '';
+    const data = await this.catalogRpc(bearer, 'jg_terminal_catalog_lookup', { p_code: normalizedCode });
+    if (data?.status === 'not_found') return { status: 'not_found' as const };
+    if (data?.status !== 'found' || !data.product || !data.presentation) {
+      throw new ServiceUnavailableException('Terminal catalog unavailable');
+    }
+    return {
+      status: 'found' as const,
+      product: this.catalogProduct(data.product),
+      presentation: this.catalogPresentation(data.presentation),
+    };
+  }
+
+  async catalogSearch(bearer: string | undefined, query: unknown) {
+    // The database guard runs before the RPC's PT400 input validation.
+    const normalizedQuery = typeof query === 'string' ? query.trim() : '';
+    const data = await this.catalogRpc(bearer, 'jg_terminal_catalog_search', { p_query: normalizedQuery });
+    if (!Array.isArray(data)) throw new ServiceUnavailableException('Terminal catalog unavailable');
+    return { items: data.map((item: unknown) => this.catalogProduct(item)) };
   }
 
   async prepareOperation(bearer: string | undefined, type: unknown, idempotencyKey: unknown) {
