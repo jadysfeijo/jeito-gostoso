@@ -15,6 +15,11 @@ export const TERMINAL_OPERATION = {
   name: 'Verificação de referência',
   description: 'Verificação técnica da autorização do terminal, sem alteração de estoque.',
 } as const;
+export const CATALOG_LINK_OPERATION = {
+  type: 'jg_catalog_link_barcode',
+  name: 'Vincular código à apresentação',
+  description: 'Vincula um código novo a uma apresentação existente, com PIN.',
+} as const;
 
 @Injectable()
 export class TerminalAuthService {
@@ -150,15 +155,17 @@ export class TerminalAuthService {
     return { items: data.map((item: unknown) => this.catalogProduct(item)) };
   }
 
-  async prepareOperation(bearer: string | undefined, type: unknown, idempotencyKey: unknown) {
+  async prepareOperation(bearer: string | undefined, type: unknown, idempotencyKey: unknown, command?: unknown) {
     const { client } = await this.verifyDevice(bearer);
-    if (type !== TERMINAL_OPERATION.type || typeof idempotencyKey !== 'string' || !UUID.test(idempotencyKey)) {
+    if ((type !== TERMINAL_OPERATION.type && type !== CATALOG_LINK_OPERATION.type) || typeof idempotencyKey !== 'string' || !UUID.test(idempotencyKey)) {
       throw new BadRequestException('Invalid operation type or idempotency key');
     }
+    const pCommand = type === TERMINAL_OPERATION.type ? { kind: 'reference_check', v: 1 } : command;
+    if (type === CATALOG_LINK_OPERATION.type && !this.validCatalogLinkCommand(pCommand)) throw new BadRequestException('Invalid catalog link command');
     const { data, error, status } = await client.rpc('jg_prepare_operation', {
-      p_operation_type: TERMINAL_OPERATION.type,
+      p_operation_type: type,
       p_idempotency_key: idempotencyKey,
-      p_command: { kind: 'reference_check', v: 1 },
+      p_command: pCommand,
       p_correlation_id: randomUUID(),
     });
     if (status === 401 || status === 403) throw new UnauthorizedException();
@@ -167,6 +174,15 @@ export class TerminalAuthService {
       throw new ServiceUnavailableException('Terminal operation preparation unavailable');
     }
     return { operationId: data };
+  }
+
+  private validCatalogLinkCommand(value: unknown): boolean {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    const command = value as Record<string, unknown>;
+    return Object.keys(command).length === 5 && command.kind === 'catalog_link_barcode' && command.v === 1 &&
+      typeof command.code === 'string' && command.code.trim().length > 0 && command.code.trim().length <= 200 &&
+      ['ean8', 'ean13', 'upca', 'gtin14', 'other'].includes(String(command.symbology)) &&
+      typeof command.presentationId === 'string' && UUID.test(command.presentationId);
   }
 
   async activate(bearer: string | undefined, code: unknown): Promise<{ terminalId: string; name: string }> {

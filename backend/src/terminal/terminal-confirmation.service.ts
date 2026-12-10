@@ -54,12 +54,20 @@ export class TerminalConfirmationService {
       const { data: operation, error: opError } = await privileged.from('operation_requests')
         .select('id,operation_type,command,command_hash,version,terminal_id,session_id,state').eq('id', operationId).maybeSingle();
       if (opError) return { ok: false, reason: 'unavailable' };
-      if (!operation || operation.id !== operationId || operation.operation_type !== 'jg_reference_check' ||
+      const referenceCommand = operation?.operation_type === 'jg_reference_check';
+      const catalogLinkCommand = operation?.operation_type === 'jg_catalog_link_barcode';
+      if (!operation || operation.id !== operationId || (!referenceCommand && !catalogLinkCommand) ||
           operation.state !== 'prepared' || operation.terminal_id !== terminal.terminalId ||
           operation.session_id !== terminal.sessionId || !Number.isSafeInteger(operation.version) || operation.version < 1 ||
           typeof operation.command_hash !== 'string' || !/^[0-9a-f]{64}$/.test(operation.command_hash) ||
           !operation.command || typeof operation.command !== 'object' || Array.isArray(operation.command) ||
-          Object.keys(operation.command).length !== 2 || operation.command.kind !== 'reference_check' || operation.command.v !== 1)
+          (referenceCommand && (Object.keys(operation.command).length !== 2 || operation.command.kind !== 'reference_check' || operation.command.v !== 1)) ||
+          (catalogLinkCommand && (Object.keys(operation.command).length !== 5 || operation.command.kind !== 'catalog_link_barcode' || operation.command.v !== 1 ||
+            typeof operation.command.code !== 'string' || operation.command.code.trim().length === 0 ||
+            operation.command.code.trim().length > 200 ||
+            !['ean8', 'ean13', 'upca', 'gtin14', 'other'].includes(operation.command.symbology) ||
+            typeof operation.command.presentationId !== 'string' || !uuid.test(operation.command.presentationId)))
+        )
         return { ok: false, reason: 'denied' };
       // Until a trusted edge adapter supplies a verified client address, the origin bucket is per
       // terminal. A single shared bucket turned the limiter into a restaurant-wide lockout: 5 wrong
@@ -76,22 +84,24 @@ export class TerminalConfirmationService {
       const row = credential.data[0];
       const { data: roles, error: rolesError } = await privileged.from('employee_roles').select('role').eq('employee_id', employeeId);
       if (rolesError || !Array.isArray(roles)) return { ok: false, reason: 'unavailable' };
-      const permitted = roles.some((r: { role: string }) => r.role === 'operator');
+      const requiredRole = referenceCommand ? 'operator' :
+        (roles.some((r: { role: string }) => r.role === 'stock_manager') ? 'stock_manager' :
+          (roles.some((r: { role: string }) => r.role === 'administrator') ? 'administrator' : null));
       const credentialVersion = Number(row?.credential_version);
       const hasCredential = row?.pepper_version === 1 && typeof row.encoded_hash === 'string' &&
         Number.isSafeInteger(credentialVersion) && credentialVersion > 0;
       const matched = await verify(pin, pepper, hasCredential ? row.encoded_hash : DUMMY_HASH);
-      if (!hasCredential || !matched || !permitted) {
+      if (!hasCredential || !matched || !requiredRole) {
         const failed = await privileged.rpc('jg_record_pin_failure', scopes);
         if (failed.error) return { ok: false, reason: 'unavailable' };
         return { ok: false, reason: 'denied' };
       }
       // One SECURITY DEFINER domain RPC performs authorization issuance, single-use consumption,
       // effect and audit in one database transaction. No separate consume call and no automatic retries.
-      const committed = await privileged.rpc('jg_execute_reference_check', {
+      const committed = await privileged.rpc(referenceCommand ? 'jg_execute_reference_check' : 'jg_execute_catalog_link_barcode', {
         p_operation_id: operationId, p_operation_version: operation.version, p_command_hash: operation.command_hash,
         p_terminal_id: terminal.terminalId, p_session_id: terminal.sessionId, p_employee_id: employeeId,
-        p_credential_version: credentialVersion, p_required_role: 'operator', p_correlation_id: randomUUID(),
+        p_credential_version: credentialVersion, p_required_role: requiredRole, p_correlation_id: randomUUID(),
       });
       if (committed.error?.code === 'PT403') return { ok: false, reason: 'denied' };
       if (committed.error || committed.data !== operationId) return { ok: false, reason: 'unavailable' };

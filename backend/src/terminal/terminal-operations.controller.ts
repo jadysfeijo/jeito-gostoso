@@ -19,8 +19,8 @@ export class TerminalOperationsController {
   @Post('prepare')
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
-  prepare(@Headers('authorization') bearer: string | undefined, @Body() body: { type?: unknown; idempotencyKey?: unknown }) {
-    return this.auth.prepareOperation(bearer, body?.type, body?.idempotencyKey);
+  prepare(@Headers('authorization') bearer: string | undefined, @Body() body: { type?: unknown; idempotencyKey?: unknown; command?: unknown }) {
+    return this.auth.prepareOperation(bearer, body?.type, body?.idempotencyKey, body?.command);
   }
 
   @Post('confirm')
