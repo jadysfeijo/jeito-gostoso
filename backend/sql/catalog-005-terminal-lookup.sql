@@ -124,7 +124,14 @@ BEGIN
     ) ORDER BY public.jg_catalog_normalize_name(p.name), p.id)
     FROM public.products p
     WHERE p.active
-      AND public.jg_catalog_normalize_name(p.name) LIKE '%' || normalized_query || '%' ESCAPE chr(92)
+      -- Every typed word must appear in the name, in any order: "leite 2ded" finds
+      -- "Leite Integral 2ded...". A plain substring of the whole query would not.
+      AND NOT EXISTS (
+        SELECT 1
+        FROM unnest(regexp_split_to_array(btrim(normalized_query), '\s+')) AS word
+        WHERE word <> ''
+          AND public.jg_catalog_normalize_name(p.name) NOT LIKE '%' || word || '%' ESCAPE chr(92)
+      )
   ), '[]'::jsonb);
 END;
 $$;

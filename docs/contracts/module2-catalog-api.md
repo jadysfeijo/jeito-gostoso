@@ -154,8 +154,9 @@ apresentação coletiva, o conteúdo padrão da unitária multiplicado por
 calculada. `brand` é o nome da marca ativa, ou `null`.
 
 `ProductSelection` contém somente `id`, `name`, `baseUnit`, `controlMode` e
-`storageType`. A busca é textual, sem diferenciar caixa ou acentos, considera
-somente produtos ativos e ordena por nome e UUID.
+`storageType`. A busca é textual, sem diferenciar caixa ou acentos: cada palavra
+digitada precisa aparecer no nome, em qualquer ordem ("leite 2ded" encontra
+"Leite Integral 2ded…"). Considera somente produtos ativos e ordena por nome e UUID.
 
 Código ausente, vazio ou consulta `q` ausente/vazia retorna `400`. Token
 ausente, inválido, expirado ou sem sessão de terminal válida retorna `401`;
