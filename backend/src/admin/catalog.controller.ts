@@ -27,6 +27,22 @@ export class CatalogController {
     return this.operations.listCatalogReferences(token, 'brands');
   }
 
+  @Get('locations')
+  locations(@Headers('authorization') token: string | undefined) {
+    return this.operations.listStorageLocations(token);
+  }
+
+  @Post('locations')
+  @HttpCode(201)
+  createLocation(@Headers('authorization') token: string | undefined, @Headers('idempotency-key') idempotencyKey: string | undefined, @Headers('x-correlation-id') correlationId: string | undefined, @Body() body: ProductBody) {
+    return this.operations.createStorageLocation(token, body, idempotencyKey, correlationId);
+  }
+
+  @Patch('locations/:id')
+  updateLocation(@Headers('authorization') token: string | undefined, @Headers('idempotency-key') idempotencyKey: string | undefined, @Headers('x-correlation-id') correlationId: string | undefined, @Param('id') id: string, @Body() body: ProductBody) {
+    return this.operations.updateStorageLocation(token, id, body, idempotencyKey, correlationId);
+  }
+
   @Get('products')
   products(@Headers('authorization') token: string | undefined, @Query() query: Record<string, unknown>) {
     return this.operations.listProducts(token, query);
