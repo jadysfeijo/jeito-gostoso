@@ -1,0 +1,17 @@
+:host { display: block; width: 100%; }
+.actions { display: flex; gap: 12px; margin-top: 28px; }
+.tbtn { min-height: 64px; flex: 1; border: 1px solid var(--t-border); border-radius: 8px; padding: 12px 20px; cursor: pointer; font-weight: 700; font-size: 17px; }
+.primary { background: var(--t-pri); color: var(--t-pri-ink); border-color: var(--t-pri); }
+.secondary { background: var(--t-surface); color: var(--t-text); }
+.ghost, .back { background: none; color: var(--t-pri); border: 0; }
+.back { margin-top: 24px; min-height: 64px; padding: 12px 20px; font-size: 17px; cursor: pointer; }
+.viewfinder { aspect-ratio: 4/3; display: grid; place-items: center; margin: 24px auto; background: var(--t-surface); border: 2px solid var(--t-pri); border-radius: 12px; color: var(--t-text-2); }
+[data-state="requesting"] .viewfinder { border-color: var(--t-border); }
+label { display: block; text-align: left; font-weight: 700; margin-top: 24px; }
+textarea { display: block; width: 100%; margin-top: 8px; min-height: 128px; resize: vertical; padding: 16px; border: 2px solid var(--t-border); border-radius: 8px; background: var(--t-surface); color: var(--t-text); font: 20px/1.5 var(--mono); box-sizing: border-box; }
+textarea:focus { outline: 3px solid var(--t-pri); }
+small { color: var(--t-text-2); display: block; margin-top: 16px; }
+h1 { font-size: 36px; line-height: 1.15; margin: 16px 0; }
+p { color: var(--t-text-2); line-height: 1.6; }
+.hero-icon { font-size: 64px; color: var(--t-pri); }.hero-icon.warn { color: var(--t-warn); }
+@media (max-width: 639px) { .actions { flex-direction: column; } .viewfinder { aspect-ratio: 1; } h1 { font-size: 27px; } }

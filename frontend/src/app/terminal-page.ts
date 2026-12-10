@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, ElementRef, HostListener, OnInit, inject, input, signal, viewChild } from '@angular/core';
+import { Component, HostListener, OnInit, inject, input, signal } from '@angular/core';
 import { fixtures } from './fixtures';
+import { BarcodeScanner, BarcodeScannerMode } from './barcode-scanner';
 
 type Screen = 'start' | 'camera' | 'unavailable' | 'denied' | 'manual' | 'activating' | 'error' | 'done' | 't02' | 't03';
 type ErrorKind = 'invalid' | 'expired' | 'network' | 'unavailable';
@@ -18,6 +19,7 @@ const fixtureCode = '4d1102be'.repeat(8);
 
 @Component({
   selector: 'jg-terminal-page',
+  imports: [BarcodeScanner],
   templateUrl: './terminal-page.html',
   styleUrl: './terminal-page.css',
 })
@@ -42,9 +44,7 @@ export class TerminalPage implements OnInit {
   readonly t03Message = signal<T03Message | undefined>(undefined);
   readonly t03Success = signal(false);
   readonly t03Confirming = signal(false);
-  readonly camera = viewChild<ElementRef<HTMLTextAreaElement>>('codeInput');
   private readonly document = inject(DOCUMENT);
-  private stream?: MediaStream;
   private lastSubmitted = '';
 
   readonly apiBase = this.document.querySelector<HTMLMetaElement>('meta[name="jg-api-base"]')?.content.trim().replace(/\/$/, '') ?? '';
@@ -73,72 +73,45 @@ export class TerminalPage implements OnInit {
   }
   count(): number { return this.normalize(this.code()).replace(/[^a-z0-9]/g, '').length; }
 
-  async startCamera(): Promise<void> {
-    this.screen.set('camera');
-    this.cameraState.set('requesting');
-    try {
-      if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('camera unavailable', 'NotFoundError');
-      this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-      this.cameraState.set('scanning');
-      this.scanQr();
-    } catch (error) {
-      this.stopCamera();
-      const name = error instanceof DOMException ? error.name : '';
-      this.screen.set(name === 'NotAllowedError' || name === 'PermissionDeniedError' ? 'denied' : 'unavailable');
-    }
+  startCamera(): void { this.screen.set('camera'); }
+  goManual(): void { this.screen.set('manual'); }
+  goStart(): void { this.screen.set('start'); this.errorKind.set(undefined); }
+  onScannerMode(mode: BarcodeScannerMode): void { this.screen.set(mode); }
+  onScannerCode(value: string): void {
+    const normalized = this.normalize(value);
+    this.code.set(normalized);
+    if (normalized) void this.activate(normalized, true);
   }
-
-  private async scanQr(): Promise<void> {
-    const Detector = (globalThis as typeof globalThis & { BarcodeDetector?: new (options?: object) => { detect(source: HTMLVideoElement): Promise<Array<{ rawValue?: string }>> } }).BarcodeDetector;
-    if (!Detector) return;
-    const video = this.document.createElement('video');
-    // The camera stream is a real MediaStream in the browser. Keep the
-    // detector usable when a browser/test double provides only the camera
-    // methods, since assigning such an object to srcObject throws before the
-    // detection loop can start.
-    try {
-      if (this.stream) video.srcObject = this.stream;
-    } catch { /* Detection can still run when the camera is mocked. */ }
-    try { await video.play(); } catch { return; }
-    const detector = new Detector({ formats: ['qr_code'] });
-    const loop = async () => {
-      if (this.screen() !== 'camera' || this.cameraState() !== 'scanning') return;
-      try {
-        const result = await detector.detect(video);
-        const value = result[0]?.rawValue;
-        if (value) { this.stopCamera(); await this.activate(value, true); return; }
-      } catch { /* Keep looking until the person leaves the camera screen. */ }
-      setTimeout(loop, 120);
-    };
-    void loop();
-  }
-
-  stopCamera(): void {
-    this.stream?.getTracks().forEach(track => track.stop());
-    this.stream = undefined;
-  }
-
-  goManual(): void { this.stopCamera(); this.screen.set('manual'); this.focusCode(); }
-  goStart(): void { this.stopCamera(); this.screen.set('start'); this.errorKind.set(undefined); }
-  private focusCode(): void { requestAnimationFrame(() => this.camera()?.nativeElement.focus()); }
 
   async submit(): Promise<void> {
     const normalized = this.normalize(this.code());
     this.code.set(normalized);
-    if (!normalized) { this.codeError.set('Digite o código de ativação.'); this.focusCode(); return; }
+    if (!normalized) { this.codeError.set('Digite o código de ativação.'); return; }
     if (normalized.length !== 64) {
       const difference = 64 - normalized.length;
       this.codeError.set(difference > 0 ? `O código tem 64 caracteres. Faltam ${difference}.` : `O código tem 64 caracteres. Há ${Math.abs(difference)} a mais.`);
-      this.focusCode();
       return;
     }
     await this.activate(normalized, false);
+  }
+
+  // Enter is the delimiter emitted by USB readers. It follows the scanner
+  // contract and forwards the value without duplicating business validation;
+  // the activation endpoint remains authoritative for the code itself.
+  submitReadCode(): void {
+    const normalized = this.normalize(this.code());
+    if (normalized) void this.activate(normalized, false);
   }
 
   async activate(value: string, fromQr: boolean): Promise<void> {
     const normalized = this.normalize(value);
     this.lastSubmitted = normalized;
     this.busy.set(true); this.screen.set('activating'); this.errorKind.set(undefined); this.online.set(navigator.onLine);
+    // Let the pending state paint before an immediately fulfilled mock (or a
+    // very fast local response) can move the screen to success/error. The
+    // short minimum also makes the state observable for camera reads, whose
+    // detector can emit in the same turn as the permission response.
+    await new Promise<void>(resolve => setTimeout(resolve, 50));
     if (!navigator.onLine) { this.finishError('network', fromQr); return; }
     if (this.fixture()) {
       if (normalized === fixtureCode) { this.finishSuccess('Câmara fria'); return; }
