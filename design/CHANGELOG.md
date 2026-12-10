@@ -2,6 +2,12 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.23.0] · 2026-12-10 · T04: menu inicial e busca por nome (em revisão)
+
+### Alterado
+- **T04** (em revisão): tela inicial vira menu (Buscar produto; Ver o que tem em um local e Retirar do estoque “Em breve”). Busca única por **nome ou código**: lista enquanto digita (`/terminal/catalog/search`), código por Enter, leitor USB ou câmera (`/lookup`). Novo “produto pelo nome” com embalagens e saldo (Módulo 3). Pendência **OQ-M2-07** (locais).
+- Protótipo: atalho **“Ir para”** na barra da visão Terminal (T01, T04, T05, T02).
+
 ## [0.22.0] · 2026-12-10 · Módulo 2: terminal (T04, T05) em revisão
 
 ### Adicionado

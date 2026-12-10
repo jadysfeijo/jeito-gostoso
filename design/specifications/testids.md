@@ -152,10 +152,14 @@ Convenção: `<área>.<elemento>`, em minúsculas e com hífen. Atributos auxili
 
 | testid | Elemento |
 |---|---|
-| `t04.screen` | Tela de leitura (`data-state`: `ready`, `looking`, `invalid`, `length`, `empty`, `unavailable`, `network`) |
+| `t04.home` / `t04.opt-search` / `t04.opt-location` / `t04.opt-withdraw` | Menu inicial (local e retirada: “Em breve”) |
+| `t04.screen` / `t04.back` | Busca (`data-state`: `ready`, `results`, `looking`, `invalid`, `length`, `empty`, `unavailable`, `network`) / Início |
+| `t04.results` / `t04.product` / `t04.no-results` | Resultados pelo nome |
+| `t04.product-view` / `t04.presentations` / `t04.presentation-item` / `t04.stock` / `t04.home-link` | Produto pelo nome / embalagens / saldo (Módulo 3) / Início |
+| `proto.terminal-go` / `proto.lookup-name` | **Só no protótipo**: atalho “Ir para” e exemplo de nome |
 | `t04.camera` / `t04.camera-view` / `t04.viewfinder` / `t04.camera-cancel` | Câmera |
 | `t04.camera-denied` / `t04.camera-unavailable` / `t04.type-code` / `t04.camera-retry` | Câmera bloqueada ou indisponível |
-| `code-reader` `code-reader.input` `code-reader.type` | Leitor de código (tema do terminal) |
+| `code-reader` `code-reader.input` | Campo “Nome ou código” (Leitor de código no tema do terminal; tipo detectado em `data-sym`) |
 | `t04.submit` / `t04.message` (`data-kind`) | Consultar / mensagem |
 | `t04.found` / `t04.result` / `t04.code` | Resultado |
 | `t04.product-name` `t04.presentation` `t04.kind` `t04.brand` `t04.quantity` `t04.storage` | Campos do resultado |

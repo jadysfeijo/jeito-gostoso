@@ -89,8 +89,8 @@ function t5Click(k,v){
   if(k==='t5back'){if(T5.step==='review'){T5.step='pres'}else if(T5.step==='pres'){T5.step='search'}else{T.screen='t04';T4.step='notfound'}
     renderTerminal();tFocus(T.screen==='t04'?'.t4 h1':T5.step==='search'?'#t5q':'.t2-head h1');return true}
   if(k==='t5go'){T.op={type:'link'};Object.assign(T2,{q:'',sel:null,notice:null});T.screen='t02';renderTerminal();tFocus('.t2-head h1');return true}
-  if(k==='t5check'){T.op=null;Object.assign(T2,{sel:null});t4Reset();Object.assign(T4,{value:T5.code.value,sym:T5.code.sym});T.screen='t04';t4Submit();return true}
-  if(k==='t5home'){T.op=null;Object.assign(T2,{sel:null});t4Reset();T.screen='t04';renderTerminal();tFocus('#t4c');return true}
+  if(k==='t5check'){T.op=null;Object.assign(T2,{sel:null});t4Reset('ready');Object.assign(T4,{value:T5.code.value,sym:T5.code.sym});T.screen='t04';t4Submit();return true}
+  if(k==='t5home'){T.op=null;Object.assign(T2,{sel:null});t4Reset('ready');T.screen='t04';renderTerminal();tFocus('#t4c');return true}
   return false;
 }
 document.getElementById('device').addEventListener('input',e=>{if(document.body.dataset.view!=='terminal'||e.target.id!=='t5q')return;

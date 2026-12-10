@@ -174,7 +174,7 @@ function terminalClick(e){
   else if(k==='scan'){tActivate(v==='valid'?TA.validCode:v==='expired'?TA.expiredCode:TA.invalidCode,'camera')}
   else if(k==='fill'){T.code=(v==='valid'?TA.validCode:v==='expired'?TA.expiredCode:TA.invalidCode).match(/.{1,8}/g).join(' ');T.codeErr='';renderTerminal();tFocus('[data-testid="t01.activate"]')}
   else if(k==='retry'){tActivate(T.pendingCode,T.origin)}
-  else if(k==='ready'){T.screen='t04';T.op=null;t4Reset();renderTerminal();tFocus('.t4 h1')}
+  else if(k==='ready'){T.screen='t04';T.op=null;t4Reset('home');renderTerminal();tFocus('.t4 h1')}
   else if(k==='reset'){Object.assign(T,{activated:false,terminalKey:null,screen:'start',alert:null,code:'',codeErr:'',origin:null});Object.assign(T2,{q:'',sel:null,notice:null});t3Reset();t4Reset();T.op=null;const t=TRM.find(x=>x.k===TA.terminalKey);if(t)t.st='pendente';renderTerminal();tFocus('.tscreen h1')}
 }
 document.getElementById('device').addEventListener('click',e=>{if(document.body.dataset.view==='terminal')terminalClick(e)});
@@ -209,5 +209,7 @@ function t01State(st){
   if(!M[st])throw new Error('JG: estado de T01 desconhecido '+st);
   M[st]();renderTerminal();
 }
+/* Atalho "Ir para" da barra do protótipo (visão Terminal): pula direto para uma tela, já com o terminal ativado. */
+document.getElementById('tgoSel').addEventListener('change',e=>{const v=e.target.value;if(!v)return;const [s,st]=v.split(':');({t01:t01State,t02:t02State,t04:t04State,t05:t05State})[s](st);e.target.value='';tFocus('h1')});
 /* Seletor "Simular" da barra do protótipo (visão Terminal). */
 document.getElementById('tsimSel').addEventListener('change',e=>{T.sim=e.target.value;if(document.body.dataset.view==='terminal')renderTerminal()});

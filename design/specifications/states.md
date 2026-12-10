@@ -90,7 +90,7 @@ await JG.ready();   // espera fontes e dois frames
 | `revoke-ack:<key>` | Idem, com “Entendo que…” marcado |
 | `t01:<estado>` | Estado da T01 (requer `view:terminal`): `start`, `camera-requesting`, `camera-scanning`, `camera-unavailable`, `camera-denied`, `manual`, `manual-filled`, `manual-incomplete`, `activating`, `manual-invalid`, `manual-network-error`, `qr-invalid`, `qr-expired`, `unavailable`, `done` |
 | `t02:<estado>` | Estado da T02 (terminal já ativado): `default`, `selected`, `no-pin-notice`, `search`, `search-empty`, `loading`, `load-error`, `offline`, `empty` |
-| `t04:<estado>` | T04: `ready`, `typing`, `invalid-code`, `looking-up`, `camera-requesting`, `camera-scanning`, `camera-denied`, `camera-unavailable`, `found-unit`, `found-pack`, `not-found`, `lookup-error`, `offline` |
+| `t04:<estado>` | T04: `home`, `ready`, `search-name`, `search-name-empty`, `product`, `typing`, `invalid-code`, `looking-up`, `camera-requesting`, `camera-scanning`, `camera-denied`, `camera-unavailable`, `found-unit`, `found-pack`, `not-found`, `lookup-error`, `offline` |
 | `t05:<estado>` | T05: `search`, `search-results`, `search-empty`, `search-offline`, `presentation`, `review`, `review-has-codes`, `identify`, `pin`, `confirming`, `denied`, `offline`, `conflict`, `success` |
 | `t03:<estado>` | Estado da T03 (com a funcionária Marta Lima selecionada): `default`, `typing`, `ready`, `confirming`, `denied`, `unavailable`, `offline`, `success` |
 | `prod-new` / `prod-new-invalid` / `prod-new-filled` / `prod-saving` / `prod-save-error` | A10: cadastro novo vazio, enviado vazio, preenchido (`demo.catalog.newProductName`), salvando, falha |

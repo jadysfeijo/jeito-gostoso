@@ -54,7 +54,7 @@ Falhas: em `saveFail`, a criação e o PIN mostram `modal.error` sem fechar o mo
 
 ## F08 · Consultar produto e vincular código novo (terminal) · em revisão
 
-1. Terminal ativado abre na **T04** (`t04.screen`). Câmera (`t04.camera`), leitor USB ou digitação (`code-reader.input` + Enter).
+1. Terminal ativado abre no **menu da T04** (`t04.home`) → Buscar produto (`t04.opt-search`). Nome (lista enquanto digita, `t04.product` → `t04.product-view`) ou código: câmera (`t04.camera`), leitor USB ou digitação + Enter.
 2. Encontrado → `t04.found` com produto, apresentação, conteúdo ou equivalência e armazenamento. “Ler outro código” (`t04.again`).
 3. Não cadastrado → `t04.not-found` (“Código não cadastrado — chame o gestor”) → `t04.link` → **T05**.
 4. T05: produto (`t05.search` → `t05.product`) → apresentação (`t05.presentation`) → revisão (`t05.continue`).

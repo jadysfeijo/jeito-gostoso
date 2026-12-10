@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.22.0",
+  "designVersion": "0.23.0",
   "updatedAt": "2026-12-10",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
@@ -2067,7 +2067,7 @@
     },
     {
       "id": "T04",
-      "name": "Terminal — consultar produto pelo código",
+      "name": "Terminal — início e buscar produto (nome ou código)",
       "version": "1.0.0",
       "status": "in_review",
       "approvedAt": null,
@@ -2078,15 +2078,67 @@
         "view": "terminal",
         "screen": "t04"
       },
-      "notes": "Em revisão. Tela inicial do terminal ativado. Contrato GET /terminal/catalog/lookup existente (v0.15.0). Depende de OQ-18 (sessão do terminal).",
+      "notes": "Em revisão. Tela inicial do terminal: menu (Buscar produto; Ver local e Retirar em breve). Busca por nome (search) ou código (lookup), contratos existentes. Depende de OQ-18; locais e saldo: OQ-M2-07 / Módulo 3.",
       "states": [
         {
+          "id": "home",
+          "description": "Menu inicial",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t04:home",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
           "id": "ready",
-          "description": "Pronto para ler",
+          "description": "Busca vazia",
           "params": {
             "view": "terminal"
           },
           "action": "t04:ready",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "search-name",
+          "description": "Busca por nome",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t04:search-name",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "search-name-empty",
+          "description": "Nome sem resultados",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t04:search-name-empty",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "product",
+          "description": "Produto pelo nome",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t04:product",
           "viewports": [
             "desktop",
             "tablet",

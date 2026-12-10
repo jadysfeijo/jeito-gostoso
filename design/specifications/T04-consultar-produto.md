@@ -14,7 +14,27 @@ briefing: "docs/modules/module2-design-brief.md (T04); permissões e M2-R08 em d
 > Não implementar até o status mudar para `approved`.
 
 ## Objetivo
-Ler o código de barras de uma embalagem e mostrar qual produto e qual apresentação ele identifica. **Sem PIN e sem identificação:** qualquer terminal ativo consulta. É a **tela inicial do terminal ativado** (decisão de 10/12/2026): “Começar a usar” (T01) leva para cá.
+Tela inicial do terminal ativado (decisão de 10/12/2026): um **menu** de tarefas. A primeira, **Buscar produto**, encontra um item pelo **nome ou pelo código de barras** para conferir o produto (e, a partir do Módulo 3, o saldo) ou, depois, dar saída. **Sem PIN e sem identificação:** qualquer terminal ativo consulta. “Começar a usar” (T01) leva para cá.
+
+## Menu inicial (`t04.home`)
+“O que você quer fazer?” · “Consultas não pedem PIN.” Opções em cartões de 96 px:
+
+| Opção | testid | Situação |
+|---|---|---|
+| **Buscar produto** — “Pelo nome ou pelo código de barras” | `t04.opt-search` | Ativa |
+| **Ver o que tem em um local** — “Escolha o freezer, a câmara ou a prateleira” | `t04.opt-location` | **Em breve** (locais e saldo não existem ainda: **OQ-M2-07**) |
+| **Retirar do estoque** — “Dar saída de um item” | `t04.opt-withdraw` | **Em breve** (Módulo 3) |
+
+“Em breve” fica visível, com selo, e não responde ao toque (`aria-disabled`). Abaixo: “Outras operações · Conferência de acesso (teste)” (`t04.reference-check`), que leva à T02/T03 do Módulo 1.
+
+## Buscar produto (`t04.screen`)
+“Início” (`t04.back`) volta ao menu. Um campo só, **“Nome ou código”** (`code-reader.input`, 64 px), com botão de câmera dentro (`t04.camera`):
+- **Nome:** a partir de 2 letras, a lista aparece enquanto digita (`t04.results`, itens `t04.product`), usando `GET /terminal/catalog/search?q=` (todas as palavras, em qualquer ordem, sem acentos, só ativos). Enter com um único resultado abre o produto. Sem resultado: `t04.no-results`.
+- **Código:** texto sem espaços e com algum número é tratado como código. Aparece “Parece um código (EAN-13). Tecle Enter ou toque em Consultar código.” e o botão “Consultar código” (`t04.submit`). O leitor USB digita e manda Enter, então consulta sozinho. O tipo é detectado pelo formato (componente Leitor de código, M2-R08); o dígito verificador é conferido antes de enviar.
+- **Câmera:** visor de código de barras (`t04.camera-view`), com os estados pedindo, lendo, bloqueada (`t04.camera-denied`) e indisponível (`t04.camera-unavailable`); ao ler, consulta direto.
+
+## Produto pelo nome (`t04.product-view`)
+Cartão com nome, armazenamento, unidade do estoque e **Saldo em estoque** (`t04.stock`, “Disponível com o Módulo 3”); abaixo, **Embalagens** ativas (`t04.presentations`), com conteúdo ou equivalência. Ações: “Voltar à busca” e “Buscar outro” (`t04.again`). Listar embalagens no terminal depende da OQ-M2-06.
 
 ## Contrato existente (verificado em 10/12/2026, `docs/contracts/module2-catalog-api.md`)
 `GET /terminal/catalog/lookup?code={code}` com a sessão do terminal:
@@ -27,11 +47,7 @@ Ler o código de barras de uma embalagem e mostrar qual produto e qual apresenta
 | `401` / `403` | Sessão do terminal inválida ou terminal revogado: tratados pelo shell do terminal (T01) |
 | `503` / sem resposta | Mensagem de indisponível ou sem conexão; o código continua no campo |
 
-## Entrada do código (componente Leitor de código, M2-R08)
-- **Câmera** (`t04.camera`, botão primário de 76 px): abre o visor (`t04.camera-view`) em formato de código de barras. Estados: pedindo acesso, lendo, bloqueada (`t04.camera-denied`), indisponível (`t04.camera-unavailable`); nos dois últimos, “Digitar código” e “Tentar de novo”. Ao ler, consulta direto.
-- **Leitor USB e digitação** (mesmo campo, `code-reader.input`, 64 px, fonte mono): o leitor USB digita e termina com Enter, que consulta. Tipo detectado ao lado (`code-reader.type`), editável.
-- Antes de consultar, o aparelho confere o formato: dígito verificador errado → “Código inválido — O dígito verificador não confere. Leia o código de novo.”; tamanho errado para o tipo → “Código incompleto” com o texto do componente. Tipo **Outro** consulta como foi lido.
-- “Consultar” (`t04.submit`) mostra “Consultando…” com spinner e desabilita tudo durante a chamada (uma chamada por envio).
+Durante a consulta de código, o campo fica desabilitado com “Consultando o código…” (uma chamada por envio).
 
 ## Resultado encontrado (`t04.found`)
 Selo “Produto encontrado”, o código lido com o tipo (`t04.code`) e um cartão (`t04.result`):
@@ -45,11 +61,12 @@ Selo “Produto encontrado”, o código lido com o tipo (`t04.code`) e um cart�
 | Conteúdo / Equivalência | `t04.quantity` | Unitária: conteúdo padrão (“200 g”; produto em `un`: “1 unidade”; sem conteúdo: “Não definido — a quantidade é informada na entrada”). Coletiva: “27 × 200 g = **5.400 g**” (`baseQuantity`); sem conteúdo na unitária: “27 × <unitária>” + “Sem conteúdo padrão: a quantidade é informada na entrada” (o nome da unitária não está no contrato, ver pendências; sem ele, “27 unidades”) |
 | Armazenamento | `t04.storage` | Ícone + Seco / Refrigerado / Congelado |
 | Estoque em | — | Gramas / Mililitros / Unidades |
+| Saldo em estoque | `t04.stock` | “Disponível com o Módulo 3” |
 
-Ação: “Ler outro código” (`t04.again`, volta ao campo vazio e focado).
+Ações: “Buscar outro” (`t04.again`, volta ao campo vazio e focado) e “Início” (`t04.home-link`).
 
 ## Não cadastrado (`t04.not-found`)
-Título **“Código não cadastrado — chame o gestor”**, o código lido e o texto “Este código não está ligado a nenhum produto ativo. O gestor de estoque pode vincular agora, com PIN.” Ações: “Ler outro código” (primária) e **“Vincular código (gestor)”** (`t04.link`, abre a T05 com o código).
+Título **“Código não cadastrado — chame o gestor”**, o código lido e o texto “Este código não está ligado a nenhum produto ativo. O gestor de estoque pode vincular agora, com PIN.” Ações: “Buscar outro” (primária) e **“Vincular código (gestor)”** (`t04.link`, abre a T05 com o código).
 
 ## Mensagens (`t04.message`, `data-kind`)
 | kind | Título | Texto |
@@ -62,14 +79,15 @@ Título **“Código não cadastrado — chame o gestor”**, o código lido e o
 
 Em `unavailable` e `network`, o código fica no campo e “Consultar” tenta de novo. Não há nova tentativa automática.
 
-## Outras operações
-Abaixo do campo: “Conferência de acesso (teste)” (`t04.reference-check`), que leva à T02/T03 do Módulo 1. A T02 ganhou “Voltar” para retornar aqui (T02 1.1.0).
-
 ## Estados (referências `screens/T04/<estado>--{desktop,tablet,mobile}.png`)
 | Estado | Reproduzir |
 |---|---|
-| `ready` | `t04:ready` |
-| `typing` | `t04:typing` |
+| `home` | `t04:home` (menu inicial) |
+| `ready` | `t04:ready` (busca vazia) |
+| `search-name` | `t04:search-name` (“creme”) |
+| `search-name-empty` | `t04:search-name-empty` |
+| `product` | `t04:product` (produto pelo nome) |
+| `typing` | `t04:typing` (código digitado) |
 | `invalid-code` | `t04:invalid-code` |
 | `looking-up` | `t04:looking-up` |
 | `camera-requesting` / `camera-scanning` / `camera-denied` / `camera-unavailable` | `t04:<estado>` |
@@ -79,25 +97,29 @@ Abaixo do campo: “Conferência de acesso (teste)” (`t04.reference-check`), q
 | `lookup-error` | `t04:lookup-error` (503) |
 | `offline` | `t04:offline` |
 
-No protótipo, a consulta usa o mesmo catálogo do admin: códigos vinculados em A10 aparecem aqui. Simular: “Consulta de produto indisponível (503)”, “Sem conexão”, câmera indisponível ou negada.
+No protótipo, a consulta usa o mesmo catálogo do admin: códigos vinculados em A10 aparecem aqui. Simular: “Consulta de produto indisponível (503)”, “Sem conexão”, câmera indisponível ou negada. Na barra do protótipo, **“Ir para”** pula direto para T01, T04 (menu, busca, não cadastrado), T05 ou T02.
 
 ## Responsividade
-Celular prioritário: uma coluna, câmera primeiro, campo e tipo empilhados, botões de 64 a 76 px. Tablet e computador: coluna central de até 560 px, campo e tipo lado a lado; o leitor USB é a entrada natural nos computadores dos setores.
+Celular prioritário: uma coluna, cartões do menu de 96 px, campo de 64 px com a câmera dentro. Tablet e computador: coluna central de até 560 px (640 px no produto); o leitor USB é a entrada natural nos computadores dos setores.
 
 ## Acessibilidade
 Campo com rótulo visível; mensagens com `role="alert"` e ícone + texto; resultado com `role="status"`; foco vai para “Ler outro código” no resultado e para o título quando não cadastrado.
 
 ## Pendências técnicas
 - **OQ-18:** sessão do terminal (ativação) é pré-requisito da consulta.
+- **OQ-M2-07 (nova):** locais de armazenamento (freezer, câmara, prateleira): onde são cadastrados e em que módulo; necessários para “Ver o que tem em um local”. Saldo em estoque e saída: Módulo 3.
 - O cartão usa o `LookupResult` existente. Para a coletiva, a conta “27 × 200 g” precisa do conteúdo da unitária, e a variante sem conteúdo usa o nome da unitária: nenhum dos dois está no contrato (só `baseQuantity`). Pedido de ajuste registrado na **OQ-M2-06**; sem ele, a tela mostra “27 unidades = 5.400 g”.
 
 ## Critérios de aceite
 - **T04-AC01** Depois de ativado, o terminal abre na T04; “Começar a usar” da T01 leva para cá.
 - **T04-AC02** Ler pelo leitor USB (texto + Enter) consulta sem tocar em nada.
+- **T04-AC10** O menu inicial mostra Buscar produto (ativo), Ver o que tem em um local e Retirar do estoque (“Em breve”, sem ação).
+- **T04-AC11** Digitar 2 letras ou mais lista os produtos ativos pelo nome; tocar num resultado abre o produto com as embalagens ativas e o saldo indicado como “Disponível com o Módulo 3”.
+- **T04-AC12** Texto sem espaços e com números é tratado como código: Enter ou “Consultar código” fazem a consulta por código.
 - **T04-AC03** A câmera tem os estados pedindo, lendo, bloqueada e indisponível; bloqueada e indisponível oferecem digitação.
 - **T04-AC04** EAN-8, EAN-13, UPC-A e GTIN-14 com dígito verificador errado não são enviados e mostram `data-kind="invalid"`; tipo Outro consulta como lido.
 - **T04-AC05** Encontrado mostra produto, apresentação, marca, embalagem, conteúdo ou equivalência e armazenamento, com os testids da tabela.
 - **T04-AC06** `not_found` mostra “Código não cadastrado — chame o gestor” e a ação `t04.link`, que abre a T05 com o mesmo código.
 - **T04-AC07** 503 e falta de conexão mantêm o código no campo e não tentam de novo sozinhos.
 - **T04-AC08** A consulta não pede PIN nem identificação e não grava nada no navegador.
-- **T04-AC09** Em 390×844, câmera, campo e Consultar ficam visíveis sem rolar.
+- **T04-AC09** Em 390×844, o menu inteiro e, na busca, o campo com a câmera ficam visíveis sem rolar.

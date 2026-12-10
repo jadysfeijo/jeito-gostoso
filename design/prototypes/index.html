@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-version="0.22.0">
+<html lang="pt-BR" data-version="0.23.0">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,7 +20,7 @@
 <body>
 <!-- ============ BARRA DO PROTÓTIPO (fora do produto) ============ -->
 <header class="pbar" aria-label="Controles do protótipo">
-  <span class="tag"><b>Jeito Gostoso</b> · Protótipo de design · v0.22.0</span>
+  <span class="tag"><b>Jeito Gostoso</b> · Protótipo de design · v0.23.0</span>
   <div class="seg" role="group" aria-label="Seção">
     <button type="button" data-view="ds" aria-pressed="true"><i data-i="palette" data-s="16"></i>Design System</button>
     <button type="button" data-view="app" aria-pressed="false"><i data-i="layout" data-s="16"></i>App administrativo</button>
@@ -47,6 +47,17 @@
         <option value="offline">Sem conexão</option>
         <option value="expired">Sessão expirada</option>
         <option value="denied">Acesso negado</option>
+      </select>
+    </label>
+    <label for="tgoSel" class="term-only">Ir para
+      <select id="tgoSel" data-testid="proto.terminal-go">
+        <option value="">Escolha…</option>
+        <option value="t01:start">T01 · Ativação</option>
+        <option value="t04:home">T04 · Início (menu)</option>
+        <option value="t04:ready">T04 · Buscar produto</option>
+        <option value="t04:not-found">T04 · Código não cadastrado</option>
+        <option value="t05:search">T05 · Vincular código</option>
+        <option value="t02:default">T02 · Identificação (conferência)</option>
       </select>
     </label>
     <label for="tsimSel" class="term-only">Simular

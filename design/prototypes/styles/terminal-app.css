@@ -214,3 +214,19 @@
 .device[data-bp=m] .t5-sum>div{grid-template-columns:minmax(0,1fr);gap:2px}
 .device[data-bp=m] .t5-item.pack{margin-left:16px}
 .t5-item .tico.sm,.t4 .tico.sm{width:48px;height:48px;border-radius:14px}
+/* T04 revisão: menu inicial e busca por nome ou código */
+.t4-opts{display:flex;flex-direction:column;gap:12px}
+.t4-opt{display:flex;align-items:center;gap:16px;min-height:96px;padding:14px 18px;border:2px solid var(--t-border);border-radius:18px;background:var(--t-surface);color:var(--t-text);text-align:left;cursor:pointer;font:inherit}
+.t4-opt:hover{border-color:#4A5650}.t4-opt:focus-visible{outline:3px solid var(--t-pri);outline-offset:2px}
+.t4-opt .tico{width:60px;height:60px;border-radius:16px;flex:none;color:var(--t-pri)}
+.t4-opt b{font-size:20px}.t4-opt small{font-size:15px}
+.t4-opt>.i:last-child{color:var(--t-text-2);flex:none}
+.t4-opt.soon{cursor:not-allowed;opacity:.6}.t4-opt.soon .tico{color:var(--t-text-2)}
+.t4-soon{flex:none;font-size:13px;font-weight:700;color:var(--t-warn);border:1px solid #6B5420;background:#2A2312;border-radius:99px;padding:3px 10px}
+.t4-row.one{grid-template-columns:minmax(0,1fr)}
+.t4-inp .tinput{padding-right:72px;letter-spacing:0}
+.t4-camb{position:absolute;right:6px;width:56px;height:52px;border:0;border-radius:12px;background:var(--t-surface-2);color:var(--t-text);display:grid;place-items:center;cursor:pointer}
+.t4-camb:hover{color:var(--t-pri)}.t4-camb:focus-visible{outline:3px solid var(--t-pri)}
+.t4-h2{font-size:20px;font-weight:700;margin-top:4px}
+.t5-item.static{cursor:default}.t5-item.static:hover{border-color:var(--t-border)}
+.t4 .tlink{margin-left:-6px}

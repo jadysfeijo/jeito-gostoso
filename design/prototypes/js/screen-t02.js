@@ -56,7 +56,7 @@ function t2Click(k,v){
   if(k==='t2pick'){const e=t2Eligible().find(x=>x.id===+v);if(!e)return true;
     if(!e.pin){T2.notice=e.id;T2.sel=null;renderTerminal();tFocus('[data-testid="t02.notice"]');return true}
     T2.notice=null;T2.sel=T2.sel===e.id?null:e.id;renderTerminal();tFocus(`[data-testid="t02.employee"][data-id="${e.id}"]`);return true}
-  if(k==='t2back'){Object.assign(T2,{q:'',sel:null,notice:null});if(t2Link()){T.op=null;T.screen='t05';T5.step='review';renderTerminal();tFocus('.t5 h1')}else{T.screen='t04';renderTerminal();tFocus('#t4c')}return true}
+  if(k==='t2back'){Object.assign(T2,{q:'',sel:null,notice:null});if(t2Link()){T.op=null;T.screen='t05';T5.step='review';renderTerminal();tFocus('.t5 h1')}else{T.screen='t04';t4Reset('home');renderTerminal();tFocus('.t4 h1')}return true}
   if(k==='t2clear'){T2.q='';renderTerminal();tFocus('#t2q');return true}
   if(k==='t2retry'){T.sim='loadingList';renderTerminal();setTimeout(()=>{T.sim='normal';document.getElementById('tsimSel').value='normal';renderTerminal();tFocus('.t2-head h1')},900);return true}
   if(k==='t2continue'){if(!t2Sel())return true;t3Reset();T.screen='t03';renderTerminal();tFocus('.t3 h1');return true}
