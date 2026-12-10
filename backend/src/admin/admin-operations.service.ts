@@ -24,6 +24,24 @@ export interface TerminalSummary {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CATALOG_NAME_MAX = 120;
+const PRODUCT_NAME_MAX = 160;
+const BASE_UNITS = ['g', 'ml', 'un'] as const;
+const CONTROL_MODES = ['bulk', 'package'] as const;
+const STORAGE_TYPES = ['dry', 'refrigerated', 'frozen'] as const;
+type Product = {
+  id: string; name: string; categoryId: string | null; categoryName: string | null;
+  baseUnit: typeof BASE_UNITS[number]; controlMode: typeof CONTROL_MODES[number];
+  storageType: typeof STORAGE_TYPES[number]; minStock: number | null; active: boolean;
+};
+type ProductInput = {
+  name?: string;
+  categoryId?: string | null;
+  baseUnit?: typeof BASE_UNITS[number];
+  controlMode?: typeof CONTROL_MODES[number];
+  storageType?: typeof STORAGE_TYPES[number];
+  minStock?: number | null;
+  active?: boolean;
+};
 @Injectable()
 export class AdminOperationsService {
   constructor(private readonly authorization: AdminAuthorizationService) {}
@@ -50,9 +68,149 @@ export class AdminOperationsService {
       if (error.code === '23505') throw new ConflictException('Catalog name already exists');
       if (error.code === '22023' || error.code === '23514' || error.code === '23503') throw new BadRequestException('Invalid catalog request');
       if (error.code === 'P0002') throw new NotFoundException('Catalog item not found');
+      if (error.code === '55000') throw new ConflictException('Product conversion fields are locked');
       if (error.code === '42501') throw new ForbiddenException();
       throw new ServiceUnavailableException('Database operation failed');
     }
+    return data;
+  }
+
+  private productName(value: unknown): string {
+    if (typeof value !== 'string' || !value.trim() || value.trim().length > PRODUCT_NAME_MAX) throw new BadRequestException('Invalid product name');
+    return value.trim();
+  }
+
+  private enumValue<T extends readonly string[]>(value: unknown, values: T, message: string): T[number] {
+    if (typeof value !== 'string' || !values.includes(value)) throw new BadRequestException(message);
+    return value as T[number];
+  }
+
+  private productCategory(value: unknown): string | null {
+    if (value === null || value === undefined) return null;
+    if (typeof value !== 'string') throw new BadRequestException('Invalid category id');
+    return this.catalogUuid(value);
+  }
+
+  private minStock(value: unknown): number | null {
+    if (value === null || value === undefined) return null;
+    if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new BadRequestException('Invalid minimum stock');
+    return value;
+  }
+
+  private productInput(body: unknown, partial = false): ProductInput {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw new BadRequestException('Invalid product request');
+    const input = body as Record<string, unknown>;
+    const allowed = new Set(['name', 'categoryId', 'baseUnit', 'controlMode', 'storageType', 'minStock', 'active']);
+    if (Object.keys(input).some(key => !allowed.has(key)) || (!partial && Object.keys(input).some(key => key === 'active')) || (partial && Object.keys(input).length === 0)) throw new BadRequestException('Invalid product request');
+    const result: Record<string, unknown> = {};
+    if ('name' in input) result.name = this.productName(input.name);
+    if ('categoryId' in input) result.categoryId = this.productCategory(input.categoryId);
+    if ('baseUnit' in input) result.baseUnit = this.enumValue(input.baseUnit, BASE_UNITS, 'Invalid base unit');
+    if ('controlMode' in input) result.controlMode = this.enumValue(input.controlMode, CONTROL_MODES, 'Invalid control mode');
+    if ('storageType' in input) result.storageType = this.enumValue(input.storageType, STORAGE_TYPES, 'Invalid storage type');
+    if ('minStock' in input) result.minStock = this.minStock(input.minStock);
+    if ('active' in input) {
+      if (typeof input.active !== 'boolean') throw new BadRequestException('Invalid active flag');
+      result.active = input.active;
+    }
+    return result as ProductInput;
+  }
+
+  private productSummary(row: any): Product {
+    if (!row || typeof row.id !== 'string' || !UUID.test(row.id) || typeof row.name !== 'string' ||
+      (row.category_id !== null && typeof row.category_id !== 'string') ||
+      !BASE_UNITS.includes(row.base_unit) || !CONTROL_MODES.includes(row.control_mode) || !STORAGE_TYPES.includes(row.storage_type) ||
+      (row.category_name !== null && typeof row.category_name !== 'string') ||
+      (row.min_stock !== null && (!/^\d+$/.test(String(row.min_stock)) || !Number.isSafeInteger(Number(row.min_stock)))) ||
+      typeof row.active !== 'boolean') {
+      throw new ServiceUnavailableException('Unexpected database result');
+    }
+    return { id: row.id, name: row.name, categoryId: row.category_id, categoryName: row.category_name ?? null,
+      baseUnit: row.base_unit, controlMode: row.control_mode, storageType: row.storage_type,
+      minStock: row.min_stock === null ? null : Number(row.min_stock), active: row.active };
+  }
+
+  private async catalogClient(token: string | undefined) {
+    await this.authorization.requireAdmin(token);
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_ANON_KEY;
+    if (!url || !key) throw new ServiceUnavailableException('Supabase not configured');
+    return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: token! } } });
+  }
+
+  async listProducts(token: string | undefined, query: Record<string, unknown>): Promise<{ items: Product[] }> {
+    const client = await this.catalogClient(token);
+    const allowed = new Set(['search', 'categoryId', 'controlMode', 'storageType', 'active', 'belowMinimum']);
+    if (Object.keys(query).some(key => !allowed.has(key))) throw new BadRequestException('Invalid product filter');
+    if (query.belowMinimum !== undefined) throw new BadRequestException('Below-minimum filter is reserved for M3');
+    if (query.search !== undefined && typeof query.search !== 'string') throw new BadRequestException('Invalid product search');
+    if (query.categoryId !== undefined) {
+      if (typeof query.categoryId !== 'string') throw new BadRequestException('Invalid category filter');
+      this.catalogUuid(query.categoryId);
+    }
+    if (query.controlMode !== undefined) this.enumValue(query.controlMode, CONTROL_MODES, 'Invalid control mode');
+    if (query.storageType !== undefined) this.enumValue(query.storageType, STORAGE_TYPES, 'Invalid storage type');
+    if (query.active !== undefined && query.active !== 'true' && query.active !== 'false') throw new BadRequestException('Invalid active filter');
+    let request = client.from('products').select('id,name,category_id,base_unit,control_mode,storage_type,min_stock,active,product_categories(name)').order('name').order('id');
+    if (query.search !== undefined) request = request.ilike('name', `%${String(query.search).trim()}%`);
+    if (query.categoryId !== undefined) request = request.eq('category_id', query.categoryId as string);
+    if (query.controlMode !== undefined) request = request.eq('control_mode', String(query.controlMode));
+    if (query.storageType !== undefined) request = request.eq('storage_type', String(query.storageType));
+    if (query.active !== undefined) request = request.eq('active', query.active === 'true');
+    const { data, error } = await request;
+    if (error || !Array.isArray(data)) throw new ServiceUnavailableException('Database operation failed');
+    return { items: data.map((row: any) => this.productSummary({ ...row, category_name: row.product_categories?.name ?? null })) };
+  }
+
+  async getProduct(token: string | undefined, id: string): Promise<any> {
+    const client = await this.catalogClient(token);
+    const productId = this.catalogUuid(id);
+    const productQuery = await client.from('products').select('id,name,category_id,base_unit,control_mode,storage_type,min_stock,active,product_categories(name)').eq('id', productId).maybeSingle();
+    if (productQuery.error) throw new ServiceUnavailableException('Database operation failed');
+    if (!productQuery.data) throw new NotFoundException('Product not found');
+    const presentations = await client.from('product_presentations').select('id,product_id,brand_id,description,kind,default_content,contained_presentation_id,contained_quantity,conversion_locked_at,active,brands(name)').eq('product_id', productId).order('description').order('id');
+    if (presentations.error || !Array.isArray(presentations.data)) throw new ServiceUnavailableException('Database operation failed');
+    const presentationIds = presentations.data.map((row: any) => row.id);
+    let barcodes: any[] = [];
+    if (presentationIds.length) {
+      const barcodeQuery = await client.from('presentation_barcodes').select('id,presentation_id,code,symbology,active').in('presentation_id', presentationIds).order('code').order('id');
+      if (barcodeQuery.error || !Array.isArray(barcodeQuery.data)) throw new ServiceUnavailableException('Database operation failed');
+      barcodes = barcodeQuery.data;
+    }
+    return { ...this.productSummary({ ...productQuery.data, category_name: (productQuery.data as any).product_categories?.name ?? null }), presentations: presentations.data.map((row: any) => ({
+      id: row.id, productId: row.product_id, brandId: row.brand_id, brandName: row.brands?.name ?? null, description: row.description, kind: row.kind,
+      defaultContent: row.default_content === null ? null : Number(row.default_content), containedPresentationId: row.contained_presentation_id,
+      containedQuantity: row.contained_quantity, conversionLockedAt: row.conversion_locked_at, active: row.active,
+      codes: barcodes.filter(code => code.presentation_id === row.id).map(code => ({ id: code.id, code: code.code, symbology: code.symbology, active: code.active })),
+    })) };
+  }
+
+  async createProduct(token: string | undefined, body: unknown, idempotencyKey?: unknown, correlationId?: unknown): Promise<{ id: string; entity: string }> {
+    await this.authorization.requireAdmin(token);
+    const input = this.productInput(body);
+    for (const key of ['name', 'baseUnit', 'controlMode', 'storageType'] as const) if (input[key] === undefined) throw new BadRequestException('Missing product field');
+    const ids = this.mutationIds(idempotencyKey, correlationId);
+    const data = await this.callCatalogRpc(token, 'jg_admin_create_product', { p_name: input.name, p_category_id: input.categoryId ?? null, p_base_unit: input.baseUnit, p_control_mode: input.controlMode, p_storage_type: input.storageType, p_min_stock: input.minStock ?? null, ...ids });
+    if (!data || typeof data.id !== 'string' || data.entity !== 'product') throw new ServiceUnavailableException('Unexpected database result');
+    return { id: data.id, entity: data.entity };
+  }
+
+  async updateProduct(token: string | undefined, id: string, body: unknown, idempotencyKey?: unknown, correlationId?: unknown): Promise<any> {
+    await this.authorization.requireAdmin(token);
+    const productId = this.catalogUuid(id);
+    const input = this.productInput(body, true);
+    if (input.active !== undefined && Object.keys(input).length !== 1) throw new BadRequestException('Active flag must be updated alone');
+    if (input.active !== undefined) {
+      const ids = this.mutationIds(idempotencyKey, correlationId);
+      const data = await this.callCatalogRpc(token, 'jg_admin_set_product_active', { p_product_id: productId, p_active: input.active, ...ids });
+      if (!data || data.id !== productId || data.entity !== 'product') throw new ServiceUnavailableException('Unexpected database result');
+      return data;
+    }
+    const current = await this.getProduct(token, productId) as Product;
+    const merged = { ...current, ...input };
+    const ids = this.mutationIds(idempotencyKey, correlationId);
+    const data = await this.callCatalogRpc(token, 'jg_admin_edit_product', { p_product_id: productId, p_name: this.productName(merged.name), p_category_id: merged.categoryId ?? null, p_base_unit: merged.baseUnit, p_control_mode: merged.controlMode, p_storage_type: merged.storageType, p_min_stock: merged.minStock ?? null, ...ids });
+    if (!data || data.id !== productId || data.entity !== 'product') throw new ServiceUnavailableException('Unexpected database result');
     return data;
   }
 

@@ -1,7 +1,8 @@
-import { Body, CallHandler, Controller, ExecutionContext, Get, Headers, HttpCode, Injectable, NestInterceptor, Param, Patch, Post, UseInterceptors } from '@nestjs/common';
+import { Body, CallHandler, Controller, ExecutionContext, Get, Headers, HttpCode, Injectable, NestInterceptor, Param, Patch, Post, Query, UseInterceptors } from '@nestjs/common';
 import { AdminOperationsService } from './admin-operations.service';
 
 type ReferenceBody = { name?: unknown; active?: unknown };
+type ProductBody = Record<string, unknown>;
 
 @Injectable()
 class CatalogNoStoreInterceptor implements NestInterceptor {
@@ -24,6 +25,27 @@ export class CatalogController {
   @Get('brands')
   brands(@Headers('authorization') token: string | undefined) {
     return this.operations.listCatalogReferences(token, 'brands');
+  }
+
+  @Get('products')
+  products(@Headers('authorization') token: string | undefined, @Query() query: Record<string, unknown>) {
+    return this.operations.listProducts(token, query);
+  }
+
+  @Get('products/:id')
+  product(@Headers('authorization') token: string | undefined, @Param('id') id: string) {
+    return this.operations.getProduct(token, id);
+  }
+
+  @Post('products')
+  @HttpCode(201)
+  createProduct(@Headers('authorization') token: string | undefined, @Headers('idempotency-key') idempotencyKey: string | undefined, @Headers('x-correlation-id') correlationId: string | undefined, @Body() body: ProductBody) {
+    return this.operations.createProduct(token, body, idempotencyKey, correlationId);
+  }
+
+  @Patch('products/:id')
+  updateProduct(@Headers('authorization') token: string | undefined, @Headers('idempotency-key') idempotencyKey: string | undefined, @Headers('x-correlation-id') correlationId: string | undefined, @Param('id') id: string, @Body() body: ProductBody) {
+    return this.operations.updateProduct(token, id, body, idempotencyKey, correlationId);
   }
 
   @Post('categories')
