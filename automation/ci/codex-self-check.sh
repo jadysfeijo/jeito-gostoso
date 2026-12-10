@@ -10,6 +10,9 @@ root="$(git rev-parse --show-toplevel)"
 cd "$root"
 fail=0
 changed="$( (git diff --name-only HEAD; git ls-files --others --exclude-standard) | sort -u)"
+deps() { # install dependencies outside the sandbox when the job has not done it yet
+  [ -d "$1/node_modules" ] || (cd "$1" && npm install --no-audit --no-fund >/dev/null 2>&1) || echo "### could not install $1 dependencies"
+}
 step() { # step <dir> <label> <command...>
   local dir="$1" label="$2"; shift 2
   echo "### $label"
@@ -18,6 +21,7 @@ step() { # step <dir> <label> <command...>
 ui_task=0
 [[ "$task" =~ ^(ANG|QA)- && "$task" != QA-M1-E2E* ]] && ui_task=1
 if [ "$ui_task" = 1 ] || grep -q '^frontend/' <<<"$changed"; then
+  deps frontend
   step frontend "frontend typecheck" npm run typecheck
   step frontend "frontend unit tests" npm test
   step frontend "frontend build" npm run build
@@ -28,6 +32,7 @@ fi
 backend_task=0
 [[ "$task" =~ ^(API|SEC|DB|LIB)- ]] && backend_task=1
 if [ "$backend_task" = 1 ] || grep -q '^backend/' <<<"$changed"; then
+  deps backend
   step backend "backend typecheck" npm run typecheck
   step backend "backend unit tests" npm test
   # Real database/HTTP behaviour (RLS, SQL functions, PIN flow): the script sanitizes its own environment.

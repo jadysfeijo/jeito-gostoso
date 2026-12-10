@@ -20,6 +20,10 @@ jobs:
         with:
           version: '2.122.1'
       - name: Round 1 (start + tests)
-        run: time bash automation/ci/codex-self-check.sh SEC-SMOKE-v0-0-0 > /tmp/r1.log 2>&1; echo "exit=$?"; grep -E '^###|Tests:|skipped' /tmp/r1.log; tail -5 /tmp/r1.log
+        run: |
+          set +e
+          time bash automation/ci/codex-self-check.sh SEC-SMOKE-v0-0-0  > /tmp/r1.log 2>&1; echo "exit=$?"; grep -E '^###|Tests:|skipped' /tmp/r1.log; tail -40 /tmp/r1.log
       - name: Round 2 (reset + tests)
-        run: time bash automation/ci/codex-integration-check.sh > /tmp/r2.log 2>&1; echo "exit=$?"; grep -E '^###|Tests:|skipped' /tmp/r2.log; git status --short
+        run: |
+          set +e
+          time bash automation/ci/codex-integration-check.sh  > /tmp/r2.log 2>&1; echo "exit=$?"; grep -E '^###|Tests:|skipped' /tmp/r2.log; tail -20 /tmp/r2.log; git status --short
