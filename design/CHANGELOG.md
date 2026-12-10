@@ -2,6 +2,12 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.21.0] · 2026-12-10 · A10 1.1.0 e A11 1.0.1 aprovadas
+
+### Status
+- **A10 Produto 1.1.0** e **A11 Categorias e marcas 1.0.1** → **aprovadas** (10/12/2026). Sem `blockedBy`: OQ-M2-01 a OQ-M2-05 decididas.
+- F07 continua em revisão (fluxo).
+
 ## [0.20.0] · 2026-12-10 · OQ-M2-05: troca de unidade com fator de conversão (em revisão)
 
 ### Alterado

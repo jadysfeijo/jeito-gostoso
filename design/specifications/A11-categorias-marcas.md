@@ -2,14 +2,14 @@
 id: A11
 name: Categorias e marcas
 version: 1.0.1
-status: in_review
-approved_at: null
+status: approved
+approved_at: 2026-12-10
 route: { page: catalogo }
 references: screens/A11/
 briefing: "docs/modules/module2-design-brief.md (A11); padrões adotados em docs/modules/module2-catalog-decisions.md"
 ---
 
-# A11 · Categorias e marcas · 1.0.1 EM REVISÃO
+# A11 · Categorias e marcas · 1.0.1 APROVADO (10/12/2026)
 
 > **1.0.1 (10/12/2026):** só o texto da confirmação de desativação muda, com a decisão da OQ-M2-03 (não altera o que já está registrado). A 1.0.0 foi aprovada em 09/12/2026.
 

@@ -2,14 +2,14 @@
 id: A10
 name: Produto — cadastro, detalhe, apresentações e códigos
 version: 1.1.0
-status: in_review
-approved_at: null
+status: approved
+approved_at: 2026-12-10
 route: { page: prodDet, prod: <id> }
 references: screens/A10/
 briefing: "docs/modules/module2-design-brief.md (A10); regras M2-R01…R13 em docs/modules/module2-catalog-decisions.md"
 ---
 
-# A10 · Produto: cadastro, detalhe, apresentações e códigos · 1.1.0 EM REVISÃO
+# A10 · Produto: cadastro, detalhe, apresentações e códigos · 1.1.0 APROVADO (10/12/2026)
 
 > **1.1.0 (09/12/2026), decisões de produto do mesmo dia:**
 > - Desativar o produto desativa em cascata as apresentações e os códigos (OQ-M2-03, parte do produto).

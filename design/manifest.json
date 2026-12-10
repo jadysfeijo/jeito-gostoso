@@ -1,8 +1,8 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.20.0",
-  "updatedAt": "2026-12-09",
+  "designVersion": "0.21.0",
+  "updatedAt": "2026-12-10",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
     "version": "1.1",
@@ -1134,15 +1134,15 @@
       "id": "A10",
       "name": "Produto — cadastro, detalhe, apresentações e códigos",
       "version": "1.1.0",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-10",
       "stage": "Módulo 2",
       "spec": "specifications/A10-produto.md",
       "briefingRef": "docs/modules/module2-design-brief.md (A10)",
       "route": {
         "page": "prodDet"
       },
-      "notes": "1.1.0 em revisão: cascata ao desativar produto; demais desativações não alteram o registrado; unidade-base editável com fator de conversão quando há estoque (identificação travada); reativação; descrição mantida. 1.0.0 aprovada em 09/12/2026. Sem pendências bloqueantes.",
+      "notes": "1.1.0 aprovada em 10/12/2026: cascata ao desativar produto; demais desativações não alteram o registrado; unidade-base editável com fator de conversão quando há estoque (identificação travada); reativação; descrição mantida. Depende das APIs do catálogo (backlog) e do saldo do Módulo 3 para a conversão.",
       "states": [
         {
           "id": "new",
@@ -1477,15 +1477,15 @@
       "id": "A11",
       "name": "Categorias e marcas",
       "version": "1.0.1",
-      "status": "in_review",
-      "approvedAt": null,
+      "status": "approved",
+      "approvedAt": "2026-12-10",
       "stage": "Módulo 2",
       "spec": "specifications/A11-categorias-marcas.md",
       "briefingRef": "docs/modules/module2-design-brief.md (A11)",
       "route": {
         "page": "catalogo"
       },
-      "notes": "1.0.1 em revisão (10/12/2026): texto da confirmação de desativação com a decisão OQ-M2-03. 1.0.0 aprovada em 09/12/2026.",
+      "notes": "1.0.1 aprovada em 10/12/2026 (texto da desativação, OQ-M2-03). Depende de API-CAT-ADMIN-REFS (backlog).",
       "states": [
         {
           "id": "default",
