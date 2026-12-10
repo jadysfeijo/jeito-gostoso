@@ -69,4 +69,31 @@ export class CatalogController {
   updateBrand(@Headers('authorization') token: string | undefined, @Headers('idempotency-key') idempotencyKey: string | undefined, @Headers('x-correlation-id') correlationId: string | undefined, @Param('id') id: string, @Body() body: ReferenceBody) {
     return this.operations.updateCatalogReference(token, 'brand', id, body, idempotencyKey, correlationId);
   }
+
+  @Post('presentations')
+  @HttpCode(201)
+  createPresentation(@Headers('authorization') token: string | undefined, @Headers('idempotency-key') idempotencyKey: string | undefined, @Headers('x-correlation-id') correlationId: string | undefined, @Body() body: ProductBody) {
+    return this.operations.createPresentation(token, body, idempotencyKey, correlationId);
+  }
+
+  @Patch('presentations/:id')
+  updatePresentation(@Headers('authorization') token: string | undefined, @Headers('idempotency-key') idempotencyKey: string | undefined, @Headers('x-correlation-id') correlationId: string | undefined, @Param('id') id: string, @Body() body: ProductBody) {
+    return this.operations.updatePresentation(token, id, body, idempotencyKey, correlationId);
+  }
+
+  @Post('presentations/:id/barcodes')
+  @HttpCode(201)
+  createBarcode(@Headers('authorization') token: string | undefined, @Headers('idempotency-key') idempotencyKey: string | undefined, @Headers('x-correlation-id') correlationId: string | undefined, @Param('id') id: string, @Body() body: ProductBody) {
+    return this.operations.createBarcode(token, id, body, idempotencyKey, correlationId);
+  }
+
+  @Patch('barcodes/:id')
+  updateBarcode(@Headers('authorization') token: string | undefined, @Headers('idempotency-key') idempotencyKey: string | undefined, @Headers('x-correlation-id') correlationId: string | undefined, @Param('id') id: string, @Body() body: ProductBody) {
+    return this.operations.updateBarcode(token, id, body, idempotencyKey, correlationId);
+  }
+
+  @Get('barcodes/:code')
+  barcode(@Headers('authorization') token: string | undefined, @Param('code') code: string) {
+    return this.operations.getBarcode(token, code);
+  }
 }
