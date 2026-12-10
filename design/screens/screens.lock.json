@@ -1,6 +1,6 @@
 {
   "$generatedBy": "prototypes/tools/capture.mjs",
-  "designVersion": "0.17.0",
+  "designVersion": "0.18.0",
   "browser": "chromium 153.0.8010.12",
   "viewports": {
     "desktop": {
@@ -609,7 +609,7 @@
       "file": "screens/A02/default--desktop.png",
       "screen": "A02",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "default",
       "viewport": "desktop",
       "width": 1440,
@@ -623,7 +623,7 @@
       "file": "screens/A02/default--mobile.png",
       "screen": "A02",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "default",
       "viewport": "mobile",
       "width": 390,
@@ -637,7 +637,7 @@
       "file": "screens/A02/loading--desktop.png",
       "screen": "A02",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "loading",
       "viewport": "desktop",
       "width": 1440,
@@ -652,7 +652,7 @@
       "file": "screens/A02/loading--mobile.png",
       "screen": "A02",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "loading",
       "viewport": "mobile",
       "width": 390,
@@ -667,7 +667,7 @@
       "file": "screens/A02/load-error--desktop.png",
       "screen": "A02",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "load-error",
       "viewport": "desktop",
       "width": 1440,
@@ -682,7 +682,7 @@
       "file": "screens/A02/load-error--mobile.png",
       "screen": "A02",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "load-error",
       "viewport": "mobile",
       "width": 390,
@@ -697,7 +697,7 @@
       "file": "screens/A02/empty--desktop.png",
       "screen": "A02",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "empty",
       "viewport": "desktop",
       "width": 1440,
@@ -712,7 +712,7 @@
       "file": "screens/A02/empty--mobile.png",
       "screen": "A02",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "empty",
       "viewport": "mobile",
       "width": 390,
@@ -727,7 +727,7 @@
       "file": "screens/A02/offline--desktop.png",
       "screen": "A02",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "offline",
       "viewport": "desktop",
       "width": 1440,
@@ -742,7 +742,7 @@
       "file": "screens/A02/offline--mobile.png",
       "screen": "A02",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "offline",
       "viewport": "mobile",
       "width": 390,
@@ -757,7 +757,7 @@
       "file": "screens/A02/session-loading--desktop.png",
       "screen": "A02",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "session-loading",
       "viewport": "desktop",
       "width": 1440,
@@ -772,7 +772,7 @@
       "file": "screens/A02/session-loading--mobile.png",
       "screen": "A02",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "session-loading",
       "viewport": "mobile",
       "width": 390,
@@ -787,7 +787,7 @@
       "file": "screens/A02/access-denied--desktop.png",
       "screen": "A02",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "access-denied",
       "viewport": "desktop",
       "width": 1440,
@@ -802,7 +802,7 @@
       "file": "screens/A02/access-denied--mobile.png",
       "screen": "A02",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "access-denied",
       "viewport": "mobile",
       "width": 390,
@@ -817,7 +817,7 @@
       "file": "screens/A02/session-expired--desktop.png",
       "screen": "A02",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "session-expired",
       "viewport": "desktop",
       "width": 1440,
@@ -831,7 +831,7 @@
       "file": "screens/A02/session-expired--mobile.png",
       "screen": "A02",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "session-expired",
       "viewport": "mobile",
       "width": 390,
@@ -845,7 +845,7 @@
       "file": "screens/A02/nav-collapsed--desktop.png",
       "screen": "A02",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "nav-collapsed",
       "viewport": "desktop",
       "width": 1440,
@@ -860,7 +860,7 @@
       "file": "screens/A02/nav-drawer--mobile.png",
       "screen": "A02",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "nav-drawer",
       "viewport": "mobile",
       "width": 390,
@@ -874,7 +874,7 @@
       "file": "screens/A02/user-menu--desktop.png",
       "screen": "A02",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "user-menu",
       "viewport": "desktop",
       "width": 1440,
@@ -1914,7 +1914,7 @@
       "file": "screens/A09/default--desktop.png",
       "screen": "A09",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "default",
       "viewport": "desktop",
       "width": 1440,
@@ -1928,7 +1928,7 @@
       "file": "screens/A09/default--mobile.png",
       "screen": "A09",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "default",
       "viewport": "mobile",
       "width": 390,
@@ -1942,7 +1942,7 @@
       "file": "screens/A09/page-2--desktop.png",
       "screen": "A09",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "page-2",
       "viewport": "desktop",
       "width": 1440,
@@ -1959,7 +1959,7 @@
       "file": "screens/A09/page-2--mobile.png",
       "screen": "A09",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "page-2",
       "viewport": "mobile",
       "width": 390,
@@ -1976,7 +1976,7 @@
       "file": "screens/A09/filtered--desktop.png",
       "screen": "A09",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "filtered",
       "viewport": "desktop",
       "width": 1440,
@@ -1993,7 +1993,7 @@
       "file": "screens/A09/filtered--mobile.png",
       "screen": "A09",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "filtered",
       "viewport": "mobile",
       "width": 390,
@@ -2010,7 +2010,7 @@
       "file": "screens/A09/no-results--desktop.png",
       "screen": "A09",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "no-results",
       "viewport": "desktop",
       "width": 1440,
@@ -2027,7 +2027,7 @@
       "file": "screens/A09/no-results--mobile.png",
       "screen": "A09",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "no-results",
       "viewport": "mobile",
       "width": 390,
@@ -2044,7 +2044,7 @@
       "file": "screens/A09/empty--desktop.png",
       "screen": "A09",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "empty",
       "viewport": "desktop",
       "width": 1440,
@@ -2059,7 +2059,7 @@
       "file": "screens/A09/empty--mobile.png",
       "screen": "A09",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "empty",
       "viewport": "mobile",
       "width": 390,
@@ -2074,7 +2074,7 @@
       "file": "screens/A09/loading--desktop.png",
       "screen": "A09",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "loading",
       "viewport": "desktop",
       "width": 1440,
@@ -2089,7 +2089,7 @@
       "file": "screens/A09/loading--mobile.png",
       "screen": "A09",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "loading",
       "viewport": "mobile",
       "width": 390,
@@ -2104,7 +2104,7 @@
       "file": "screens/A09/load-error--desktop.png",
       "screen": "A09",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "load-error",
       "viewport": "desktop",
       "width": 1440,
@@ -2119,7 +2119,7 @@
       "file": "screens/A09/load-error--mobile.png",
       "screen": "A09",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "load-error",
       "viewport": "mobile",
       "width": 390,
@@ -2134,7 +2134,7 @@
       "file": "screens/A09/no-permission--desktop.png",
       "screen": "A09",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "no-permission",
       "viewport": "desktop",
       "width": 1440,
@@ -2149,7 +2149,7 @@
       "file": "screens/A09/no-permission--mobile.png",
       "screen": "A09",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "no-permission",
       "viewport": "mobile",
       "width": 390,
@@ -2163,7 +2163,7 @@
     {
       "file": "screens/A10/new--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "new",
       "viewport": "desktop",
@@ -2177,7 +2177,7 @@
     {
       "file": "screens/A10/new--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "new",
       "viewport": "mobile",
@@ -2191,7 +2191,7 @@
     {
       "file": "screens/A10/new-invalid--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "new-invalid",
       "viewport": "desktop",
@@ -2205,7 +2205,7 @@
     {
       "file": "screens/A10/new-invalid--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "new-invalid",
       "viewport": "mobile",
@@ -2219,7 +2219,7 @@
     {
       "file": "screens/A10/saving--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "saving",
       "viewport": "desktop",
@@ -2233,7 +2233,7 @@
     {
       "file": "screens/A10/saving--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "saving",
       "viewport": "mobile",
@@ -2247,7 +2247,7 @@
     {
       "file": "screens/A10/save-error--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "save-error",
       "viewport": "desktop",
@@ -2261,7 +2261,7 @@
     {
       "file": "screens/A10/save-error--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "save-error",
       "viewport": "mobile",
@@ -2275,7 +2275,7 @@
     {
       "file": "screens/A10/edit--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "edit",
       "viewport": "desktop",
@@ -2284,12 +2284,12 @@
         "page": "produtos"
       },
       "action": "prod-edit:1",
-      "sha256": "405bd89b7fd04f4e31a24ed40d32d67b4073f3649a18e18a82e6e4875d9b35e3"
+      "sha256": "f8323ff8c9fac474b16f56ec60296dfc722491751a6fcbcf6e94fc16d35bd0c3"
     },
     {
       "file": "screens/A10/edit--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "edit",
       "viewport": "mobile",
@@ -2298,12 +2298,12 @@
         "page": "produtos"
       },
       "action": "prod-edit:1",
-      "sha256": "9e3d9567ee781c5ba982c7c83acde19aa73c12d3ef113f35711c3610f0eb4e6e"
+      "sha256": "5d762e98a427e69dae67ecb5dd1226dc73cd53fba0b06ed0d1330a7f985bbefb"
     },
     {
       "file": "screens/A10/created--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "created",
       "viewport": "desktop",
@@ -2317,7 +2317,7 @@
     {
       "file": "screens/A10/created--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "created",
       "viewport": "mobile",
@@ -2331,7 +2331,7 @@
     {
       "file": "screens/A10/detail--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "detail",
       "viewport": "desktop",
@@ -2341,12 +2341,12 @@
         "prod": 1
       },
       "action": null,
-      "sha256": "7bc006739c68e932e465e85cd5c1d854f53eab5b113afe4e9edddacd4eeaa674"
+      "sha256": "30fc5c9e9a6008c714a62efd30cdc3c55747f2a455f4ec4b7b915d27a895226f"
     },
     {
       "file": "screens/A10/detail--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "detail",
       "viewport": "mobile",
@@ -2356,12 +2356,12 @@
         "prod": 1
       },
       "action": null,
-      "sha256": "3fd390fd68d206418d07383aad5050d89c1a87d121b1d50e29fe93978466d401"
+      "sha256": "8434b924bbf3d64bb8bc15eda930e72ca745f713689c3972c04e993a951ac3b7"
     },
     {
       "file": "screens/A10/detail-package--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "detail-package",
       "viewport": "desktop",
@@ -2371,12 +2371,12 @@
         "prod": 4
       },
       "action": null,
-      "sha256": "d52e5d80d022bf00e374fb2c1e38d6e205565f8061b0efa927931a97dd66bffd"
+      "sha256": "f0aaffcd84704e62a8d81648755bca6a1c69b1a0c79e34e633a1a782c547675c"
     },
     {
       "file": "screens/A10/detail-package--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "detail-package",
       "viewport": "mobile",
@@ -2386,12 +2386,12 @@
         "prod": 4
       },
       "action": null,
-      "sha256": "b835b119561e91cf4233f05ca274329831aca87884051fafb0c2fe70cb0fa2b2"
+      "sha256": "067c9c2c960162bfc3055e9ac2c82eedffabcd5476a0be2d8979e100fde8edf8"
     },
     {
       "file": "screens/A10/detail-inactive--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "detail-inactive",
       "viewport": "desktop",
@@ -2401,12 +2401,12 @@
         "prod": 15
       },
       "action": null,
-      "sha256": "70aef0153327548eb375d08830e017eac7cdaf89d83e6de84b2381b439fe3784"
+      "sha256": "749018b5a60a85bdb610f9fdd8a18a19333bc5ca92dd74867b8f62b4a54eef4e"
     },
     {
       "file": "screens/A10/detail-inactive--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "detail-inactive",
       "viewport": "mobile",
@@ -2416,12 +2416,40 @@
         "prod": 15
       },
       "action": null,
-      "sha256": "02c525183fbe10923cda0ae796208853fe77e0316e29b2bf832ceef854ecc0d4"
+      "sha256": "ab415aebb50ba9d289c9ff28cf98ec9174a2b0fd88b7eced15479259d5b4a721"
+    },
+    {
+      "file": "screens/A10/reactivate-conflict--desktop.png",
+      "screen": "A10",
+      "version": "1.1.0",
+      "status": "in_review",
+      "state": "reactivate-conflict",
+      "viewport": "desktop",
+      "width": 1440,
+      "params": {
+        "page": "produtos"
+      },
+      "action": "prod-reactivate-conflict",
+      "sha256": "749018b5a60a85bdb610f9fdd8a18a19333bc5ca92dd74867b8f62b4a54eef4e"
+    },
+    {
+      "file": "screens/A10/reactivate-conflict--mobile.png",
+      "screen": "A10",
+      "version": "1.1.0",
+      "status": "in_review",
+      "state": "reactivate-conflict",
+      "viewport": "mobile",
+      "width": 390,
+      "params": {
+        "page": "produtos"
+      },
+      "action": "prod-reactivate-conflict",
+      "sha256": "ab415aebb50ba9d289c9ff28cf98ec9174a2b0fd88b7eced15479259d5b4a721"
     },
     {
       "file": "screens/A10/new-presentation--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "new-presentation",
       "viewport": "desktop",
@@ -2430,12 +2458,12 @@
         "page": "produtos"
       },
       "action": "pres-new:1",
-      "sha256": "d5bd8ea5707a898ab02070c7665e1a6f6bc737ba422d9ede7d199c16c798a4c8"
+      "sha256": "3d7d70c2f9528d3c868aadbb26e2c3ce72964e9437272f4647ab0a8e2f88ec8a"
     },
     {
       "file": "screens/A10/new-presentation--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "new-presentation",
       "viewport": "mobile",
@@ -2444,12 +2472,12 @@
         "page": "produtos"
       },
       "action": "pres-new:1",
-      "sha256": "5f956d445b8c142a2cb4a06d74f3f73c856d000766d7408212f88ab4db3706df"
+      "sha256": "ff6b8062f329c6726f8140da4ba3db634d5923f5eea3ffea167bfb53eed012fb"
     },
     {
       "file": "screens/A10/new-pack--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "new-pack",
       "viewport": "desktop",
@@ -2458,12 +2486,12 @@
         "page": "produtos"
       },
       "action": "pres-new-pack:1",
-      "sha256": "3ca6ccba0ad3ef2bf1e856695c554ee3518f119011a2fad5e4c69f793be6c877"
+      "sha256": "3f1238a768a877c6d1988f2e83c3d04828a818485e530e9eb961537a8f3ad2d5"
     },
     {
       "file": "screens/A10/new-pack--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "new-pack",
       "viewport": "mobile",
@@ -2472,12 +2500,12 @@
         "page": "produtos"
       },
       "action": "pres-new-pack:1",
-      "sha256": "82b18ba1cbc01b6b8b5c72262713adf0b42c732c8bb5c3a515433db5955368c0"
+      "sha256": "ec2936b814c7800ce873da59b40bf8b1384f3636bf980fdfe2d1d2058d0164c1"
     },
     {
       "file": "screens/A10/conversion-locked--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "conversion-locked",
       "viewport": "desktop",
@@ -2486,12 +2514,12 @@
         "page": "produtos"
       },
       "action": "pres-edit:1",
-      "sha256": "d4bfbc9a0de6dfbd61b7029cd8182086c7a4482fdefac2098e16009078906fe4"
+      "sha256": "e1bb45da03b66039b09634d6dca8889d1edef69f4d1a0942becd6fb689375f1c"
     },
     {
       "file": "screens/A10/conversion-locked--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "conversion-locked",
       "viewport": "mobile",
@@ -2500,12 +2528,12 @@
         "page": "produtos"
       },
       "action": "pres-edit:1",
-      "sha256": "ef90b0039890cf052b0b4ecce1a39e0612ceee551982f070aab72d36b86bc2fe"
+      "sha256": "55f45dca384e6e9257fa8d40f111866fd27db44bf56d8e9eaa7ede211ecaa503"
     },
     {
       "file": "screens/A10/add-code--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "add-code",
       "viewport": "desktop",
@@ -2514,12 +2542,12 @@
         "page": "produtos"
       },
       "action": "code-add:3",
-      "sha256": "9b76eeda948d53b47c3d35f8dfd52c3975d531f700d91fb3742a534a97fb4ff8"
+      "sha256": "528d88febc9300e12252edbc26097c6720966ea4036320414cf4dd4565d5b581"
     },
     {
       "file": "screens/A10/add-code--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "add-code",
       "viewport": "mobile",
@@ -2528,12 +2556,12 @@
         "page": "produtos"
       },
       "action": "code-add:3",
-      "sha256": "b9c29849ab7a4d56713ddaae2770351b8e496b237308dd8d5f1776b22ae9427c"
+      "sha256": "8f559b7ea911b52404e7a531064e3b6e264b49be263468f45c0f985a04cbae1d"
     },
     {
       "file": "screens/A10/duplicate-code--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "duplicate-code",
       "viewport": "desktop",
@@ -2542,12 +2570,12 @@
         "page": "produtos"
       },
       "action": "code-duplicate:3",
-      "sha256": "35fcee78199029aec12af7eea5636c9d697823fba556c24edd9312bdbfd9835d"
+      "sha256": "ec16b7e9820ff8de1f1a68a7fc9345491fbdeb7e9efb36cab7c108a855d55314"
     },
     {
       "file": "screens/A10/duplicate-code--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "duplicate-code",
       "viewport": "mobile",
@@ -2556,12 +2584,12 @@
         "page": "produtos"
       },
       "action": "code-duplicate:3",
-      "sha256": "dbe171b05d5e8ec1c28db0068cb4db2e6dc8d3fd68ecd6b33dd43f8c899889e9"
+      "sha256": "6caa87c438d01ad13cf8473144312050c6438de85e84cfa6749d85a7e56d7bf4"
     },
     {
       "file": "screens/A10/invalid-check-digit--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "invalid-check-digit",
       "viewport": "desktop",
@@ -2570,12 +2598,12 @@
         "page": "produtos"
       },
       "action": "code-invalid:3",
-      "sha256": "e0bd00a898fd86ed46042732b0f4e46a0e4508391f462cd14eccb8ef938c0068"
+      "sha256": "1ce7811cbe84f76260045be75c485d780841fb31a792f2baef099e90386befc0"
     },
     {
       "file": "screens/A10/invalid-check-digit--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "invalid-check-digit",
       "viewport": "mobile",
@@ -2584,12 +2612,12 @@
         "page": "produtos"
       },
       "action": "code-invalid:3",
-      "sha256": "edb87a8c39a8640cec3ed577d5c932e64dd5b2bf278699b79e427ee8aaffa62d"
+      "sha256": "330627732dadedc2dfdafabae9a25820a15874dee5dac717cc86c92c2a5ed75d"
     },
     {
       "file": "screens/A10/code-saving--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "code-saving",
       "viewport": "desktop",
@@ -2598,12 +2626,12 @@
         "page": "produtos"
       },
       "action": "code-saving:3",
-      "sha256": "1f7277c6bbf08d53635bd75f32511a82857c4ca4597d356c2042f38b46528dd3"
+      "sha256": "4635cfdca2e1dc4199f79226e431d608f1dd8b0081c12f2e305bba5da5ec0a7d"
     },
     {
       "file": "screens/A10/code-saving--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "code-saving",
       "viewport": "mobile",
@@ -2612,12 +2640,12 @@
         "page": "produtos"
       },
       "action": "code-saving:3",
-      "sha256": "97f43036c3d88ee9bca827f2a2996664ebb9422352ad4b650e248f34428fb566"
+      "sha256": "56197c34abd24f521a228286427eacdd53cf079bcf695254c5fd5166499ea6b7"
     },
     {
       "file": "screens/A10/deactivate-confirm--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "deactivate-confirm",
       "viewport": "desktop",
@@ -2626,12 +2654,12 @@
         "page": "produtos"
       },
       "action": "prod-deactivate:1",
-      "sha256": "6eaa4f7a3c7342f79c60d70a04ac71edce080dc92a94195e209faa0c292d7f1e"
+      "sha256": "9577349c0d038e05e8544abe433aee2789dc78fa34c65372637f380e3f287106"
     },
     {
       "file": "screens/A10/deactivate-confirm--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "deactivate-confirm",
       "viewport": "mobile",
@@ -2640,12 +2668,12 @@
         "page": "produtos"
       },
       "action": "prod-deactivate:1",
-      "sha256": "f0106db8caed7c224156f9583ea81f530d28e5b74d4bbd752031613f6dfa1a67"
+      "sha256": "57e7fd6eb0dfbb90f024f1abfae172102395fb03e1eb9e792f8222795cb1605e"
     },
     {
       "file": "screens/A10/presentation-deactivate--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "presentation-deactivate",
       "viewport": "desktop",
@@ -2654,12 +2682,12 @@
         "page": "produtos"
       },
       "action": "pres-deactivate:1",
-      "sha256": "d054c45f7982007054e7d35aae1fa968a9a963778a9b2117809cf8e990a217ef"
+      "sha256": "8222d92e69a2fb6a06bcc57e25678bec4fc18232e37cfe03478a3b2f7c46946b"
     },
     {
       "file": "screens/A10/presentation-deactivate--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "presentation-deactivate",
       "viewport": "mobile",
@@ -2668,12 +2696,12 @@
         "page": "produtos"
       },
       "action": "pres-deactivate:1",
-      "sha256": "94b4406889effab295701c59f08c328dab081c745804b107140ee684830e5d66"
+      "sha256": "d17779d31003063f1de5c6faf33955496b53b7a7cf2c236fb3bb41694c1816e5"
     },
     {
       "file": "screens/A10/code-deactivate--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "code-deactivate",
       "viewport": "desktop",
@@ -2682,12 +2710,12 @@
         "page": "produtos"
       },
       "action": "code-deactivate:1",
-      "sha256": "dbe9529b867a87f5c86ae1ac20531dc7506ad07fde468512deb9daa1ded89727"
+      "sha256": "cc14e5092d5e1ab0f6a72ff874dadfa1bba39a82084d8f8b00f105810d888d55"
     },
     {
       "file": "screens/A10/code-deactivate--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "code-deactivate",
       "viewport": "mobile",
@@ -2696,12 +2724,12 @@
         "page": "produtos"
       },
       "action": "code-deactivate:1",
-      "sha256": "54fa7b2e75cf6bb2d646976b132ec98256e8ff26545faf8075c8a0a73bad5067"
+      "sha256": "269c1d3e0491d928d9b7c102ff88d1ee74ed85f53080bd38f60c29f4f5e3e2f9"
     },
     {
       "file": "screens/A10/no-permission--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "no-permission",
       "viewport": "desktop",
@@ -2712,12 +2740,12 @@
         "sim": "noPerm"
       },
       "action": null,
-      "sha256": "cdcf36c173f9fad615f781c41a1e462747f77549595604aef14c8485197c9825"
+      "sha256": "4be60d3d5a8117e4a28a0e02644aeb8591d4a3aa45a7cea60b418ab547d59b25"
     },
     {
       "file": "screens/A10/no-permission--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "no-permission",
       "viewport": "mobile",
@@ -2728,12 +2756,12 @@
         "sim": "noPerm"
       },
       "action": null,
-      "sha256": "605b74f7f524f3e17a69cde5c804c73391afcc164c34b884bb27b758c36d1e91"
+      "sha256": "8348200874f3a85915af6ad2e0d32a2ee1cfeb2d77a180b1fc8a4e5ca86619ca"
     },
     {
       "file": "screens/A10/loading--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "loading",
       "viewport": "desktop",
@@ -2749,7 +2777,7 @@
     {
       "file": "screens/A10/loading--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "loading",
       "viewport": "mobile",
@@ -2765,7 +2793,7 @@
     {
       "file": "screens/A10/load-error--desktop.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "load-error",
       "viewport": "desktop",
@@ -2781,7 +2809,7 @@
     {
       "file": "screens/A10/load-error--mobile.png",
       "screen": "A10",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "in_review",
       "state": "load-error",
       "viewport": "mobile",
@@ -2798,7 +2826,7 @@
       "file": "screens/A11/default--desktop.png",
       "screen": "A11",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "default",
       "viewport": "desktop",
       "width": 1440,
@@ -2812,7 +2840,7 @@
       "file": "screens/A11/default--mobile.png",
       "screen": "A11",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "default",
       "viewport": "mobile",
       "width": 390,
@@ -2826,7 +2854,7 @@
       "file": "screens/A11/add-duplicate--desktop.png",
       "screen": "A11",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "add-duplicate",
       "viewport": "desktop",
       "width": 1440,
@@ -2840,7 +2868,7 @@
       "file": "screens/A11/add-duplicate--mobile.png",
       "screen": "A11",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "add-duplicate",
       "viewport": "mobile",
       "width": 390,
@@ -2854,7 +2882,7 @@
       "file": "screens/A11/rename--desktop.png",
       "screen": "A11",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "rename",
       "viewport": "desktop",
       "width": 1440,
@@ -2868,7 +2896,7 @@
       "file": "screens/A11/rename--mobile.png",
       "screen": "A11",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "rename",
       "viewport": "mobile",
       "width": 390,
@@ -2882,7 +2910,7 @@
       "file": "screens/A11/deactivate-confirm--desktop.png",
       "screen": "A11",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "deactivate-confirm",
       "viewport": "desktop",
       "width": 1440,
@@ -2896,7 +2924,7 @@
       "file": "screens/A11/deactivate-confirm--mobile.png",
       "screen": "A11",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "deactivate-confirm",
       "viewport": "mobile",
       "width": 390,
@@ -2910,7 +2938,7 @@
       "file": "screens/A11/empty--desktop.png",
       "screen": "A11",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "empty",
       "viewport": "desktop",
       "width": 1440,
@@ -2925,7 +2953,7 @@
       "file": "screens/A11/empty--mobile.png",
       "screen": "A11",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "empty",
       "viewport": "mobile",
       "width": 390,
@@ -2940,7 +2968,7 @@
       "file": "screens/A11/loading--desktop.png",
       "screen": "A11",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "loading",
       "viewport": "desktop",
       "width": 1440,
@@ -2955,7 +2983,7 @@
       "file": "screens/A11/loading--mobile.png",
       "screen": "A11",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "loading",
       "viewport": "mobile",
       "width": 390,
@@ -2970,7 +2998,7 @@
       "file": "screens/A11/load-error--desktop.png",
       "screen": "A11",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "load-error",
       "viewport": "desktop",
       "width": 1440,
@@ -2985,7 +3013,7 @@
       "file": "screens/A11/load-error--mobile.png",
       "screen": "A11",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "load-error",
       "viewport": "mobile",
       "width": 390,
@@ -3000,7 +3028,7 @@
       "file": "screens/A11/no-permission--desktop.png",
       "screen": "A11",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "no-permission",
       "viewport": "desktop",
       "width": 1440,
@@ -3015,7 +3043,7 @@
       "file": "screens/A11/no-permission--mobile.png",
       "screen": "A11",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "state": "no-permission",
       "viewport": "mobile",
       "width": 390,
