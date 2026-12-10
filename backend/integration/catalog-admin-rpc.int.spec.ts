@@ -24,6 +24,17 @@ const catalogRpcNames = new Set([
 
 type RpcResult = { body: any; code?: string };
 
+/** A valid, per-test EAN-13 avoids collisions between independently-run tests. */
+function ean13(): string {
+  const payload = Array.from(randomUUID().replaceAll('-', '').slice(0, 12), (char) =>
+    String(char.charCodeAt(0) % 10),
+  ).join('');
+  const total = Array.from(payload, (digit, index) =>
+    Number(digit) * (index % 2 === 0 ? 1 : 3),
+  ).reduce((sum, value) => sum + value, 0);
+  return payload + ((10 - total % 10) % 10);
+}
+
 /**
  * `api()` targets the Nest application in integration CI. Catalog RPCs are
  * PostgREST/database entry points, so run them with the same JWT claims
@@ -103,7 +114,7 @@ test('[DB-CAT-RPC-ADMIN-AC03] [DB-CAT-RPC-ADMIN-AC06] validates barcode symbolog
   const otherUnit = await rpc('jg_admin_create_presentation', owner.token, { p_product_id: other.body.id, p_brand_id: null, p_description: 'unit', p_kind: 'unit', p_default_content: 100, p_contained_presentation_id: null, p_contained_quantity: null, p_idempotency_key: randomUUID(), p_correlation_id: randomUUID() });
   const pack = await rpc('jg_admin_create_presentation', owner.token, { p_product_id: p.body.id, p_brand_id: null, p_description: 'cross product pack', p_kind: 'pack', p_default_content: null, p_contained_presentation_id: otherUnit.body.id, p_contained_quantity: 2, p_idempotency_key: randomUUID(), p_correlation_id: randomUUID() });
   expect(['23503', '23514']).toContain(pack.code);
-  const code = '4006381333931';
+  const code = ean13();
   const barcode = await rpc('jg_admin_create_barcode', owner.token, { p_presentation_id: unit.body.id, p_code: code, p_symbology: 'ean13', p_idempotency_key: randomUUID(), p_correlation_id: randomUUID() });
   expect(barcode.code).toBeUndefined();
   expect((await rpc('jg_admin_edit_barcode', owner.token, { p_barcode_id: barcode.body.id, p_code: code, p_symbology: 'ean13', p_idempotency_key: randomUUID(), p_correlation_id: randomUUID() })).code).toBeUndefined();
@@ -138,7 +149,7 @@ test('[DB-CAT-RPC-ADMIN-AC06] adds suite-level evidence for duplicate barcodes a
     p_product_id: product.body.id, p_brand_id: null, p_description: 'unit', p_kind: 'unit', p_default_content: 1,
     p_contained_presentation_id: null, p_contained_quantity: null, p_idempotency_key: randomUUID(), p_correlation_id: randomUUID(),
   });
-  const code = '4006381333931';
+  const code = ean13();
   expect((await rpc('jg_admin_create_barcode', owner.token, { p_presentation_id: unit.body.id, p_code: code, p_symbology: 'ean13', p_idempotency_key: randomUUID(), p_correlation_id: randomUUID() })).code).toBeUndefined();
   expect((await rpc('jg_admin_create_barcode', owner.token, { p_presentation_id: unit.body.id, p_code: code, p_symbology: 'ean13', p_idempotency_key: randomUUID(), p_correlation_id: randomUUID() })).code).toBe('23505');
   const key = randomUUID();
