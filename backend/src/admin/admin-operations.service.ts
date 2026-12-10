@@ -28,6 +28,8 @@ const PRODUCT_NAME_MAX = 160;
 const BASE_UNITS = ['g', 'ml', 'un'] as const;
 const CONTROL_MODES = ['bulk', 'package'] as const;
 const STORAGE_TYPES = ['dry', 'refrigerated', 'frozen'] as const;
+const PRESENTATION_KINDS = ['unit', 'pack'] as const;
+const BARCODE_SYMBOLOGIES = ['ean8', 'ean13', 'upca', 'gtin14', 'other'] as const;
 type Product = {
   id: string; name: string; categoryId: string | null; categoryName: string | null;
   baseUnit: typeof BASE_UNITS[number]; controlMode: typeof CONTROL_MODES[number];
@@ -138,6 +140,188 @@ export class AdminOperationsService {
     return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: token! } } });
   }
 
+  private presentationId(id: string): string { return this.catalogUuid(id); }
+
+  private presentationInput(body: unknown, partial = false): Record<string, unknown> {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw new BadRequestException('Invalid presentation request');
+    const input = body as Record<string, unknown>;
+    const allowed = new Set(['productId', 'brandId', 'description', 'kind', 'defaultContent', 'containedPresentationId', 'containedQuantity']);
+    if (Object.keys(input).some(key => !allowed.has(key)) || (!partial && Object.keys(input).some(key => key === 'active')) || (partial && Object.keys(input).length === 0)) throw new BadRequestException('Invalid presentation request');
+    const out: Record<string, unknown> = {};
+    if ('productId' in input) out.productId = this.catalogUuid(String(input.productId));
+    if ('brandId' in input) out.brandId = input.brandId === null ? null : this.catalogUuid(String(input.brandId));
+    if ('description' in input) {
+      if (typeof input.description !== 'string' || !input.description.trim() || input.description.trim().length > 160) throw new BadRequestException('Invalid presentation description');
+      out.description = input.description.trim();
+    }
+    if ('kind' in input) out.kind = this.enumValue(input.kind, PRESENTATION_KINDS, 'Invalid presentation kind');
+    if ('defaultContent' in input) {
+      if (input.defaultContent !== null && (typeof input.defaultContent !== 'number' || !Number.isSafeInteger(input.defaultContent) || input.defaultContent <= 0)) throw new BadRequestException('Invalid default content');
+      out.defaultContent = input.defaultContent;
+    }
+    if ('containedPresentationId' in input) out.containedPresentationId = input.containedPresentationId === null ? null : this.catalogUuid(String(input.containedPresentationId));
+    if ('containedQuantity' in input) {
+      if (input.containedQuantity !== null && (typeof input.containedQuantity !== 'number' || !Number.isSafeInteger(input.containedQuantity) || input.containedQuantity < 2)) throw new BadRequestException('Invalid contained quantity');
+      out.containedQuantity = input.containedQuantity;
+    }
+    return out;
+  }
+
+  private validatePresentationShape(input: Record<string, unknown>, kind: typeof PRESENTATION_KINDS[number]): void {
+    if (kind === 'unit' && (input.containedPresentationId !== undefined && input.containedPresentationId !== null || input.containedQuantity !== undefined && input.containedQuantity !== null)) {
+      throw new BadRequestException('Unit presentations cannot contain another presentation');
+    }
+    if (kind === 'pack' && input.defaultContent !== undefined && input.defaultContent !== null) {
+      throw new BadRequestException('Pack presentations cannot have default content');
+    }
+    if (kind === 'pack' && (input.containedPresentationId === undefined || input.containedPresentationId === null || input.containedQuantity === undefined || input.containedQuantity === null)) {
+      throw new BadRequestException('Pack presentations require contained presentation and quantity');
+    }
+  }
+
+  private barcodeInput(body: unknown): { code: string; symbology: typeof BARCODE_SYMBOLOGIES[number] } {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw new BadRequestException('Invalid barcode request');
+    const input = body as Record<string, unknown>;
+    if (Object.keys(input).length !== 2 || typeof input.code !== 'string' || !input.code.trim()) throw new BadRequestException('Invalid barcode request');
+    return { code: input.code.trim(), symbology: this.enumValue(input.symbology, BARCODE_SYMBOLOGIES, 'Invalid barcode symbology') };
+  }
+
+  private presentationView(row: any, barcodes: any[], unitContents = new Map<string, number | null>) {
+    const unitContent = row.kind === 'unit' ? (row.default_content === null ? null : Number(row.default_content)) : unitContents.get(row.contained_presentation_id) ?? null;
+    const baseQuantity = row.kind === 'pack' && unitContent !== null ? unitContent * Number(row.contained_quantity) : unitContent;
+    const codes = barcodes.filter(code => code.presentation_id === row.id).map(code => ({ id: code.id, code: code.code, symbology: code.symbology, active: code.active }));
+    return { id: row.id, productId: row.product_id, brandId: row.brand_id, brandName: row.brands?.name ?? null, description: row.description, kind: row.kind,
+      defaultContent: row.default_content === null ? null : Number(row.default_content), containedPresentationId: row.contained_presentation_id,
+      containedQuantity: row.contained_quantity, conversionLockedAt: row.conversion_locked_at, active: row.active,
+      hasBarcode: codes.some(code => code.active), baseQuantity, codes };
+  }
+
+  private async barcodeConflict(client: any, code: string, excludeId?: string): Promise<never | void> {
+    let query = client.from('presentation_barcodes').select('code,product_presentations(id,description,products(id,name))').eq('code', code).eq('active', true);
+    if (excludeId) query = query.neq('id', excludeId);
+    const found = await query.maybeSingle();
+    if (found.error) throw new ServiceUnavailableException('Database operation failed');
+    if (found.data) {
+      const presentation = found.data.product_presentations;
+      throw new ConflictException({ message: 'Barcode is already active', code: found.data.code, current: { productId: presentation.products.id, productName: presentation.products.name, presentationId: presentation.id, presentationDescription: presentation.description } });
+    }
+  }
+
+  async createPresentation(token: string | undefined, body: unknown, idempotencyKey?: unknown, correlationId?: unknown) {
+    await this.authorization.requireAdmin(token);
+    const input = this.presentationInput(body);
+    for (const key of ['productId', 'description', 'kind'] as const) if (input[key] === undefined) throw new BadRequestException('Missing presentation field');
+    this.validatePresentationShape(input, input.kind as typeof PRESENTATION_KINDS[number]);
+    const data = await this.callCatalogRpc(token, 'jg_admin_create_presentation', { p_product_id: input.productId, p_brand_id: input.brandId ?? null, p_description: input.description, p_kind: input.kind, p_default_content: input.defaultContent ?? null, p_contained_presentation_id: input.containedPresentationId ?? null, p_contained_quantity: input.containedQuantity ?? null, ...this.mutationIds(idempotencyKey, correlationId) });
+    if (!data || typeof data.id !== 'string' || data.entity !== 'presentation') throw new ServiceUnavailableException('Unexpected database result');
+    const detail = await this.getProduct(token, String(input.productId));
+    const presentation = detail.presentations.find((item: any) => item.id === data.id);
+    if (!presentation) throw new ServiceUnavailableException('Unexpected database result');
+    return { id: data.id, entity: data.entity, hasBarcode: presentation.hasBarcode, baseQuantity: presentation.baseQuantity };
+  }
+
+  async updatePresentation(token: string | undefined, id: string, body: unknown, idempotencyKey?: unknown, correlationId?: unknown) {
+    await this.authorization.requireAdmin(token);
+    const presentationId = this.presentationId(id);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw new BadRequestException('Invalid presentation request');
+    const input = body as Record<string, unknown>;
+    if (Object.keys(input).length === 1 && 'active' in input) {
+      if (typeof input.active !== 'boolean') throw new BadRequestException('Invalid active flag');
+      const data = await this.callCatalogRpc(token, 'jg_admin_set_presentation_active', { p_presentation_id: presentationId, p_active: input.active, ...this.mutationIds(idempotencyKey, correlationId) });
+      if (!data || data.id !== presentationId || data.entity !== 'presentation') throw new ServiceUnavailableException('Unexpected database result');
+      const current = await this.getPresentationRow(token, presentationId);
+      const detail = await this.getProduct(token, current.product_id);
+      const presentation = detail.presentations.find((item: any) => item.id === presentationId);
+      return { ...data, hasBarcode: presentation?.hasBarcode ?? false, baseQuantity: presentation?.baseQuantity ?? null };
+    }
+    const current = await this.getPresentationRow(token, presentationId);
+    const updates = this.presentationInput(body, true);
+    if ('productId' in updates || 'kind' in updates) {
+      throw new BadRequestException('Product and presentation kind cannot be changed');
+    }
+    this.validatePresentationShape({ ...current, ...updates, containedPresentationId: 'containedPresentationId' in updates ? updates.containedPresentationId : current.contained_presentation_id, containedQuantity: 'containedQuantity' in updates ? updates.containedQuantity : current.contained_quantity, defaultContent: 'defaultContent' in updates ? updates.defaultContent : current.default_content }, current.kind);
+    const brandId = 'brandId' in updates ? updates.brandId : current.brand_id;
+    const description = 'description' in updates ? updates.description : current.description;
+    const defaultContent = 'defaultContent' in updates ? updates.defaultContent : current.default_content;
+    const containedPresentationId = 'containedPresentationId' in updates ? updates.containedPresentationId : current.contained_presentation_id;
+    const containedQuantity = 'containedQuantity' in updates ? updates.containedQuantity : current.contained_quantity;
+    const data = await this.callCatalogRpc(token, 'jg_admin_edit_presentation', { p_presentation_id: presentationId, p_brand_id: brandId, p_description: description, p_default_content: defaultContent, p_contained_presentation_id: containedPresentationId, p_contained_quantity: containedQuantity, ...this.mutationIds(idempotencyKey, correlationId) });
+    if (!data || data.id !== presentationId || data.entity !== 'presentation') throw new ServiceUnavailableException('Unexpected database result');
+    const detail = await this.getProduct(token, current.product_id);
+    const presentation = detail.presentations.find((item: any) => item.id === presentationId);
+    if (!presentation) throw new ServiceUnavailableException('Unexpected database result');
+    return { ...data, hasBarcode: presentation.hasBarcode, baseQuantity: presentation.baseQuantity };
+  }
+
+  private async getPresentationRow(token: string | undefined, id: string): Promise<any> {
+    const client = await this.catalogClient(token);
+    const result = await client.from('product_presentations').select('id,product_id,brand_id,description,kind,default_content,contained_presentation_id,contained_quantity,conversion_locked_at,active,brands(name)').eq('id', id).maybeSingle();
+    if (result.error) throw new ServiceUnavailableException('Database operation failed');
+    if (!result.data) throw new NotFoundException('Presentation not found');
+    return result.data;
+  }
+
+  async createBarcode(token: string | undefined, presentationId: string, body: unknown, idempotencyKey?: unknown, correlationId?: unknown) {
+    const client = await this.catalogClient(token);
+    const input = this.barcodeInput(body);
+    const id = this.presentationId(presentationId);
+    await this.getPresentationRow(token, id);
+    await this.barcodeConflict(client, input.code);
+    let data: any;
+    try {
+      data = await this.callCatalogRpc(token, 'jg_admin_create_barcode', { p_presentation_id: id, p_code: input.code, p_symbology: input.symbology, ...this.mutationIds(idempotencyKey, correlationId) });
+    } catch (error) {
+      await this.barcodeConflict(client, input.code);
+      throw error;
+    }
+    if (!data || typeof data.id !== 'string' || data.entity !== 'barcode') throw new ServiceUnavailableException('Unexpected database result');
+    return { id: data.id, entity: data.entity, code: input.code, symbology: input.symbology, active: true };
+  }
+
+  async updateBarcode(token: string | undefined, id: string, body: unknown, idempotencyKey?: unknown, correlationId?: unknown) {
+    const client = await this.catalogClient(token);
+    const barcodeId = this.catalogUuid(id);
+    const current = await client.from('presentation_barcodes').select('id,code').eq('id', barcodeId).maybeSingle();
+    if (current.error) throw new ServiceUnavailableException('Database operation failed');
+    if (!current.data) throw new NotFoundException('Barcode not found');
+    if (body && typeof body === 'object' && !Array.isArray(body) && Object.keys(body as object).length === 1 && 'active' in (body as object)) {
+      if (typeof (body as Record<string, unknown>).active !== 'boolean') throw new BadRequestException('Invalid active flag');
+      const active = (body as Record<string, unknown>).active;
+      if (active) await this.barcodeConflict(client, current.data.code, barcodeId);
+      let data: any;
+      try {
+        data = await this.callCatalogRpc(token, 'jg_admin_set_barcode_active', { p_barcode_id: barcodeId, p_active: active, ...this.mutationIds(idempotencyKey, correlationId) });
+      } catch (error) {
+        if (active) await this.barcodeConflict(client, current.data.code, barcodeId);
+        throw error;
+      }
+      if (!data || data.id !== barcodeId || data.entity !== 'barcode') throw new ServiceUnavailableException('Unexpected database result');
+      return data;
+    }
+    const input = this.barcodeInput(body);
+    await this.barcodeConflict(client, input.code, barcodeId);
+    let data: any;
+    try {
+      data = await this.callCatalogRpc(token, 'jg_admin_edit_barcode', { p_barcode_id: barcodeId, p_code: input.code, p_symbology: input.symbology, ...this.mutationIds(idempotencyKey, correlationId) });
+    } catch (error) {
+      await this.barcodeConflict(client, input.code, barcodeId);
+      throw error;
+    }
+    if (!data || data.id !== barcodeId || data.entity !== 'barcode') throw new ServiceUnavailableException('Unexpected database result');
+    return { id: barcodeId, entity: 'barcode', code: input.code, symbology: input.symbology };
+  }
+
+  async getBarcode(token: string | undefined, code: string) {
+    const client = await this.catalogClient(token);
+    const normalizedCode = code.trim();
+    if (!normalizedCode) throw new BadRequestException('Invalid barcode');
+    const result = await client.from('presentation_barcodes').select('id,code,symbology,active,presentation_id,product_presentations(id,description,kind,default_content,contained_quantity,products(id,name),brands(name))').eq('code', normalizedCode).eq('active', true).maybeSingle();
+    if (result.error) throw new ServiceUnavailableException('Database operation failed');
+    if (!result.data) throw new NotFoundException('Barcode not found');
+    const row = result.data;
+    return { code: row.code, symbology: row.symbology, active: row.active, product: { id: row.product_presentations.products.id, name: row.product_presentations.products.name }, presentation: { id: row.product_presentations.id, description: row.product_presentations.description, kind: row.product_presentations.kind } };
+  }
+
   async listProducts(token: string | undefined, query: Record<string, unknown>): Promise<{ items: Product[] }> {
     const client = await this.catalogClient(token);
     const allowed = new Set(['search', 'categoryId', 'controlMode', 'storageType', 'active', 'belowMinimum']);
@@ -177,12 +361,8 @@ export class AdminOperationsService {
       if (barcodeQuery.error || !Array.isArray(barcodeQuery.data)) throw new ServiceUnavailableException('Database operation failed');
       barcodes = barcodeQuery.data;
     }
-    return { ...this.productSummary({ ...productQuery.data, category_name: (productQuery.data as any).product_categories?.name ?? null }), presentations: presentations.data.map((row: any) => ({
-      id: row.id, productId: row.product_id, brandId: row.brand_id, brandName: row.brands?.name ?? null, description: row.description, kind: row.kind,
-      defaultContent: row.default_content === null ? null : Number(row.default_content), containedPresentationId: row.contained_presentation_id,
-      containedQuantity: row.contained_quantity, conversionLockedAt: row.conversion_locked_at, active: row.active,
-      codes: barcodes.filter(code => code.presentation_id === row.id).map(code => ({ id: code.id, code: code.code, symbology: code.symbology, active: code.active })),
-    })) };
+    const unitContents = new Map<string, number | null>(presentations.data.filter((row: any) => row.kind === 'unit').map((row: any) => [row.id, row.default_content === null ? null : Number(row.default_content)] as [string, number | null]));
+    return { ...this.productSummary({ ...productQuery.data, category_name: (productQuery.data as any).product_categories?.name ?? null }), presentations: presentations.data.map((row: any) => this.presentationView(row, barcodes, unitContents)) };
   }
 
   async createProduct(token: string | undefined, body: unknown, idempotencyKey?: unknown, correlationId?: unknown): Promise<{ id: string; entity: string }> {

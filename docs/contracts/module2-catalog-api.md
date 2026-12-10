@@ -79,3 +79,40 @@ comuns. Produto não é apagado.
 Depois que qualquer apresentação do produto tiver `conversionLockedAt`, uma
 alteração de `baseUnit` ou `controlMode` retorna `409`; os demais campos do
 produto continuam editáveis.
+
+## Apresentações e códigos
+
+As rotas abaixo exigem o mesmo administrador, `Cache-Control: no-store`,
+idempotência e auditoria descritos nas seções anteriores. O cadastro de uma
+apresentação nunca exige código de barras.
+
+| Método | Rota | Resposta |
+|---|---|---|
+| POST | `/admin/catalog/presentations` | `201 {id,entity:"presentation",hasBarcode,baseQuantity}` |
+| PATCH | `/admin/catalog/presentations/:id` | `200 {id,entity:"presentation",hasBarcode,baseQuantity[,active]}` |
+| POST | `/admin/catalog/presentations/:id/barcodes` | `201 {id,entity:"barcode",code,symbology,active}` |
+| PATCH | `/admin/catalog/barcodes/:id` | `200 {id,entity:"barcode",code,symbology}` or `{id,entity:"barcode",active}` |
+| GET | `/admin/catalog/barcodes/:code` | `200 {code,symbology,active,product,presentation}` |
+
+Uma apresentação unitária recebe `productId`, `description`, `kind: "unit"`,
+`brandId` opcional e `defaultContent` opcional. Uma coletiva recebe
+`kind: "pack"`, `containedPresentationId` e `containedQuantity` (inteiro
+maior ou igual a 2); ela não recebe `defaultContent`. `PATCH {active}` é a
+operação exclusiva de ativação/desativação. Os campos de conversão são
+recusados pela RPC após `conversionLockedAt`.
+
+`hasBarcode` indica a existência de ao menos um código ativo. `baseQuantity` é
+a quantidade inteira equivalente na unidade-base: o conteúdo padrão da
+unitária, ou esse conteúdo multiplicado pela quantidade contida na coletiva.
+Quando a conversão não pode ser calculada, o valor é `null`.
+
+Código ativo é único globalmente. Uma tentativa de vinculá-lo a outra
+apresentação retorna `409` com `current.productId`, `current.productName`,
+`current.presentationId` e `current.presentationDescription`. O tipo `other`
+aceita qualquer sequência não vazia; `ean8`, `ean13`, `upca` e `gtin14` têm o
+dígito verificador validado pela RPC. `GET /barcodes/:code` retorna o produto e
+a apresentação atualmente vinculados, para conferência antes de um vínculo;
+código desconhecido retorna `404`.
+
+`PATCH /admin/catalog/barcodes/:id {active:false|true}` desativa ou reativa o
+código sem apagá-lo; editar código/simbologia usa os dois campos juntos.
