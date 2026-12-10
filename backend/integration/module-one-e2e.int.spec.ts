@@ -89,23 +89,6 @@ test('[QA-M1-E2E-AC01] real Supabase journey creates an operator and PIN, activa
     type: 'jg_reference_check', idempotencyKey: randomUUID(),
   });
 
-  // Requests from another authenticated terminal must not consume this terminal's
-  // budget. The address is intentionally not trusted, so the server derives both
-  // fallback scopes from authenticated terminal identity.
-  const noisyTerminal = await enroll(owner.token, `E2E noisy terminal ${randomUUID()}`);
-  const noisyClient = await device();
-  expect((await api('POST', activateTerminal, noisyClient.token, { code: noisyTerminal.code })).status).toBe(200);
-  const noisyPrepared = await api('POST', `${terminalOperations}/prepare`, noisyClient.token, {
-    type: 'jg_reference_check', idempotencyKey: randomUUID(),
-  });
-  expect(noisyPrepared.status).toBe(200);
-  const unrelatedEmployeeId = randomUUID();
-  for (let attempt = 0; attempt < 9; attempt++) {
-    expect((await api('POST', `${terminalOperations}/confirm`, noisyClient.token, {
-      operationId: noisyPrepared.body.operationId, employeeId: unrelatedEmployeeId, pin: '9999',
-    })).body).toEqual({ ok: false, reason: 'denied' });
-  }
-
   const rejected = await prepare();
   expect(rejected.status).toBe(200);
   expect((await api('POST', `${terminalOperations}/confirm`, client.token, {
@@ -127,6 +110,84 @@ test('[QA-M1-E2E-AC01] real Supabase journey creates an operator and PIN, activa
         kind: 'reference_check', synthetic: true, stock_effect: false, confirmed_by: employeeId,
       }),
     })]);
+});
+
+test('[QA-M1-E2E-AC02] revoking an activated terminal invalidates its real Auth session so every terminal endpoint returns the T01 unauthenticated state', async () => {
+  const owner = await administrator();
+  const employeeId = await createOperator(owner.token, `Revoked E2E operator ${randomUUID()}`);
+  const pin = '0073';
+  expect((await api('POST', `${adminEmployees}/${employeeId}/pin`, owner.token, { pin, confirmation: pin })).body)
+    .toEqual({ ok: true, credentialVersion: 1 });
+
+  const terminal = await enroll(owner.token, `Revoked E2E terminal ${randomUUID()}`);
+  const client = await device();
+  expect((await api('POST', activateTerminal, client.token, { code: terminal.code })).status).toBe(200);
+  const prepared = await api('POST', `${terminalOperations}/prepare`, client.token, {
+    type: 'jg_reference_check', idempotencyKey: randomUUID(),
+  });
+  expect(prepared.status).toBe(200);
+
+  expect((await api('DELETE', `${adminTerminals}/${terminal.id}`, owner.token)).body).toEqual({ ok: true });
+  for (const path of ['/terminal/me', '/terminal/employees', terminalOperations]) {
+    expect((await api('GET', path, client.token)).status).toBe(401);
+  }
+  const confirmation = await api('POST', `${terminalOperations}/confirm`, client.token, {
+    operationId: prepared.body.operationId, employeeId, pin,
+  });
+  expect(confirmation.body).toEqual({ ok: false, reason: 'denied' });
+  expect(confirmation.text).not.toContain(pin);
+  expect(await sql('select revoked_at is not null as revoked from jg_private.terminal_sessions where terminal_id = $1', [terminal.id]))
+    .toEqual([{ revoked: true }]);
+  expect(await sql('select state, result from public.operation_requests where id = $1', [prepared.body.operationId]))
+    .toEqual([{ state: 'prepared', result: null }]);
+});
+
+test('[QA-M1-E2E-AC03] invalid and concurrent confirmations never authorize an operation or expose the operator PIN', async () => {
+  const owner = await administrator();
+  const employeeId = await createOperator(owner.token, `Protected E2E operator ${randomUUID()}`);
+  const pin = '0042';
+  expect((await api('POST', `${adminEmployees}/${employeeId}/pin`, owner.token, { pin, confirmation: pin })).body)
+    .toEqual({ ok: true, credentialVersion: 1 });
+  const terminal = await enroll(owner.token, `Protected E2E terminal ${randomUUID()}`);
+  const client = await device();
+  expect((await api('POST', activateTerminal, client.token, { code: terminal.code })).status).toBe(200);
+  const prepare = () => api('POST', `${terminalOperations}/prepare`, client.token, {
+    type: 'jg_reference_check', idempotencyKey: randomUUID(),
+  });
+
+  const invalid = await prepare();
+  expect(invalid.status).toBe(200);
+  const failures = await Promise.all([
+    api('POST', `${terminalOperations}/confirm`, client.token, {
+      operationId: invalid.body.operationId, employeeId, pin: '9999',
+    }),
+    api('POST', `${terminalOperations}/confirm`, client.token, {
+      operationId: invalid.body.operationId, employeeId: randomUUID(), pin,
+    }),
+  ]);
+  for (const failure of failures) {
+    expect(failure.status).toBe(200);
+    expect(failure.body).toEqual({ ok: false, reason: 'denied' });
+    expect(failure.text).not.toContain(pin);
+  }
+  expect(await sql('select state, result from public.operation_requests where id = $1', [invalid.body.operationId]))
+    .toEqual([{ state: 'prepared', result: null }]);
+
+  const contested = await prepare();
+  expect(contested.status).toBe(200);
+  const attempts = await Promise.all([0, 1].map(() => api('POST', `${terminalOperations}/confirm`, client.token, {
+    operationId: contested.body.operationId, employeeId, pin,
+  })));
+  expect(attempts.map(attempt => attempt.status)).toEqual([200, 200]);
+  expect(attempts.map(attempt => attempt.body)).toEqual(expect.arrayContaining([
+    { ok: true, operationId: contested.body.operationId },
+    { ok: false, reason: 'denied' },
+  ]));
+  for (const attempt of attempts) expect(attempt.text).not.toContain(pin);
+  expect(await sql('select state, result from public.operation_requests where id = $1', [contested.body.operationId]))
+    .toEqual([expect.objectContaining({ state: 'confirmed', result: expect.objectContaining({ confirmed_by: employeeId }) })]);
+  const audit = await sql('select details from public.audit_events where operation_id = $1', [contested.body.operationId]);
+  expect(JSON.stringify(audit)).not.toContain(pin);
 });
 
 test('[QA-M1-E2E-AC04] real Supabase flow keeps credentials and activation codes private, rejects replay, and immediately blocks a revoked terminal', async () => {

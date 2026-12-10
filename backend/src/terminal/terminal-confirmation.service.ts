@@ -61,13 +61,10 @@ export class TerminalConfirmationService {
           !operation.command || typeof operation.command !== 'object' || Array.isArray(operation.command) ||
           Object.keys(operation.command).length !== 2 || operation.command.kind !== 'reference_check' || operation.command.v !== 1)
         return { ok: false, reason: 'denied' };
-      // There is no trusted client-address adapter yet. Scope the fallback to the
-      // authenticated terminal rather than a process-wide bucket: spoofed address
-      // headers still cannot choose a bucket, while one terminal cannot exhaust
-      // the attempt budget for every other terminal.
+      // Conservative shared origin bucket until a trusted edge adapter is configured.
       const scopes = { p_employee_hash: scope(attemptKey, 'employee', employeeId.toLowerCase()),
         p_terminal_hash: scope(attemptKey, 'terminal', terminal.terminalId.toLowerCase()),
-        p_origin_hash: scope(attemptKey, 'origin', terminal.terminalId.toLowerCase()) };
+        p_origin_hash: scope(attemptKey, 'origin', 'origin:unverified') };
       const admitted = await privileged.rpc('jg_admit_pin_attempt', scopes);
       if (admitted.error || !Array.isArray(admitted.data)) return { ok: false, reason: 'unavailable' };
       if (admitted.data[0]?.admitted !== true) return { ok: false, reason: 'denied' };
