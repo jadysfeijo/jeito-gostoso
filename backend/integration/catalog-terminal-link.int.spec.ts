@@ -4,10 +4,11 @@ import { api, createUser, login, sql } from './fixture';
 const opType = 'jg_catalog_link_barcode';
 const pin = '0042';
 
+// Integration CI gives the backend PIN_PEPPER_V1=$IT_PIN_PEPPER; the test process only sees IT_PIN_PEPPER.
 async function employee(role: 'administrator' | 'stock_manager' | 'operator', active = true) {
   const id = randomUUID();
   const salt = randomBytes(16);
-  const digest = pbkdf2Sync(pin + (process.env.PIN_PEPPER_V1 || 'integration-pepper'), salt, 600000, 32, 'sha256');
+  const digest = pbkdf2Sync(pin + (process.env.PIN_PEPPER_V1 || process.env.IT_PIN_PEPPER || 'integration-pepper'), salt, 600000, 32, 'sha256');
   const encoded = `pbkdf2-sha256$600000$${salt.toString('base64')}$${digest.toString('base64')}`;
   await sql('insert into public.employees(id, display_name, active) values ($1, $2, $3)', [id, `Catalog link ${id}`, active]);
   await sql('insert into public.employee_roles(employee_id, role) values ($1, $2)', [id, role]);

@@ -71,7 +71,7 @@ CREATE OR REPLACE FUNCTION public.jg_execute_catalog_link_barcode(
  p_credential_version bigint, p_required_role public.jg_employee_role,
  p_correlation_id uuid
 ) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
-DECLARE o public.operation_requests; a uuid; e uuid; c jsonb; presentation uuid; code text; symbology text;
+DECLARE o public.operation_requests; a uuid; e uuid; c jsonb; v_presentation uuid; v_code text; v_symbology text;
 BEGIN
  IF p_correlation_id IS NULL OR p_required_role NOT IN ('stock_manager'::public.jg_employee_role, 'administrator'::public.jg_employee_role) THEN
   RAISE SQLSTATE 'PT403' USING MESSAGE = 'Operation denied';
@@ -86,10 +86,10 @@ BEGIN
   OR (o.command - ARRAY['kind', 'v', 'code', 'symbology', 'presentationId']::text[]) <> '{}'::jsonb THEN
   RAISE SQLSTATE 'PT403' USING MESSAGE = 'Operation denied';
  END IF;
- c := o.command; code := btrim(c->>'code'); symbology := c->>'symbology';
- BEGIN presentation := (c->>'presentationId')::uuid; EXCEPTION WHEN invalid_text_representation THEN RAISE SQLSTATE 'PT403' USING MESSAGE = 'Operation denied'; END;
- IF code IS NULL OR code = '' OR length(code) > 200 OR symbology NOT IN ('ean8','ean13','upca','gtin14','other')
-  OR NOT jg_private.catalog_barcode_valid(code, symbology) THEN
+ c := o.command; v_code := btrim(c->>'code'); v_symbology := c->>'symbology';
+ BEGIN v_presentation := (c->>'presentationId')::uuid; EXCEPTION WHEN invalid_text_representation THEN RAISE SQLSTATE 'PT403' USING MESSAGE = 'Operation denied'; END;
+ IF v_code IS NULL OR v_code = '' OR length(v_code) > 200 OR v_symbology NOT IN ('ean8','ean13','upca','gtin14','other')
+  OR NOT jg_private.catalog_barcode_valid(v_code, v_symbology) THEN
   RAISE SQLSTATE 'PT403' USING MESSAGE = 'Operation denied';
  END IF;
  PERFORM 1 FROM public.employees WHERE id = p_employee_id AND active AND credential_version = p_credential_version FOR UPDATE;
@@ -100,15 +100,17 @@ BEGIN
  PERFORM 1 FROM public.terminals t JOIN jg_private.terminal_sessions s ON s.terminal_id=t.id AND s.auth_user_id=t.auth_user_id
   WHERE t.id=p_terminal_id AND t.active AND t.revoked_at IS NULL AND s.session_id=p_session_id AND s.revoked_at IS NULL FOR UPDATE OF t,s;
  IF NOT FOUND THEN RAISE SQLSTATE 'PT403' USING MESSAGE = 'Operation denied'; END IF;
- PERFORM 1 FROM public.product_presentations WHERE id = presentation AND active FOR UPDATE;
+ PERFORM 1 FROM public.product_presentations WHERE id = v_presentation AND active FOR UPDATE;
  IF NOT FOUND THEN
   RAISE SQLSTATE 'PT403' USING MESSAGE = 'Operation denied';
  END IF;
  -- A partial unique index is the final correctness guard, but serializing on
  -- the normalized code means a losing confirmation observes the committed
  -- link before it can issue or consume an authorization.
- PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext(code));
- IF EXISTS (SELECT 1 FROM public.presentation_barcodes pb WHERE btrim(pb.code) = code AND pb.active) THEN
+ -- Locals are v_-prefixed: an unqualified `code` collides with presentation_barcodes.code
+ -- (PL/pgSQL raises "column reference is ambiguous").
+ PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext(v_code));
+ IF EXISTS (SELECT 1 FROM public.presentation_barcodes pb WHERE btrim(pb.code) = v_code AND pb.active) THEN
   RAISE SQLSTATE 'PT403' USING MESSAGE = 'Operation denied';
  END IF;
  a := public.jg_issue_operation_authorization(p_operation_id, p_employee_id, p_credential_version, p_required_role);
@@ -119,14 +121,14 @@ BEGIN
  END IF;
  BEGIN
   INSERT INTO public.presentation_barcodes(presentation_id, code, symbology, created_by_employee, terminal_id)
-    VALUES (presentation, code, symbology, p_employee_id, p_terminal_id);
+    VALUES (v_presentation, v_code, v_symbology, p_employee_id, p_terminal_id);
  EXCEPTION WHEN unique_violation THEN RAISE SQLSTATE 'PT403' USING MESSAGE = 'Operation denied';
  END;
  INSERT INTO public.audit_events(employee_id, terminal_id, session_id, operation_id, event_type, correlation_id, details)
    VALUES (p_employee_id, p_terminal_id, p_session_id, p_operation_id, 'catalog_barcode_linked', p_correlation_id,
-     jsonb_build_object('presentation_id', presentation, 'code', code, 'symbology', symbology));
+     jsonb_build_object('presentation_id', v_presentation, 'code', v_code, 'symbology', v_symbology));
  UPDATE public.operation_requests SET state='confirmed', confirmed_at=clock_timestamp(),
-   result=jsonb_build_object('kind','catalog_link_barcode','presentationId',presentation,'code',code,'symbology',symbology,'confirmed_by',p_employee_id,'authorization_id',a)
+   result=jsonb_build_object('kind','catalog_link_barcode','presentationId',v_presentation,'code',v_code,'symbology',v_symbology,'confirmed_by',p_employee_id,'authorization_id',a)
    WHERE id=p_operation_id AND state='prepared';
  IF NOT FOUND THEN RAISE SQLSTATE 'PT403' USING MESSAGE = 'Operation denied'; END IF;
  RETURN p_operation_id;
