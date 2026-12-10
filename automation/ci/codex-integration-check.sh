@@ -39,8 +39,8 @@ done
 psql --no-psqlrc -q -v ON_ERROR_STOP=1 "$DB_URL" -c "SELECT jg_private.bootstrap_first_admin('admin-it@example.test','IT administrator');" >/dev/null 2>&1 \
   || { echo "### FAILED: bootstrap_first_admin (schema problem)"; exit 1; }
 cd backend
-[ -d node_modules ] || npm install --no-audit --no-fund >/dev/null 2>&1
-node -e 'process.exit(require("./package.json").devDependencies?.pg?0:1)' || npm install --no-audit --no-fund --no-save pg@8.16.3 @types/pg@8 >/dev/null 2>&1
+[ -d node_modules ] || npm install --no-audit --no-fund --no-package-lock >/dev/null 2>&1
+node -e 'process.exit(require("./package.json").devDependencies?.pg?0:1)' || npm install --no-audit --no-fund --no-save --no-package-lock pg@8.16.3 @types/pg@8 >/dev/null 2>&1
 echo "### backend build"
 env -i PATH="$PATH" HOME="$HOME" npm run build 2>&1 | tail -30 || true
 [ -f dist/main.js ] || { echo "### FAILED: backend build"; exit 1; }

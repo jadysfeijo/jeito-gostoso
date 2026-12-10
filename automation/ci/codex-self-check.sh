@@ -11,7 +11,7 @@ cd "$root"
 fail=0
 changed="$( (git diff --name-only HEAD; git ls-files --others --exclude-standard) | sort -u)"
 deps() { # install dependencies outside the sandbox when the job has not done it yet
-  [ -d "$1/node_modules" ] || (cd "$1" && npm install --no-audit --no-fund >/dev/null 2>&1) || echo "### could not install $1 dependencies"
+  [ -d "$1/node_modules" ] || (cd "$1" && npm install --no-audit --no-fund --no-package-lock >/dev/null 2>&1) || echo "### could not install $1 dependencies"
 }
 step() { # step <dir> <label> <command...>
   local dir="$1" label="$2"; shift 2
