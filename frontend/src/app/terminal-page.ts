@@ -12,7 +12,7 @@ type Employee = { id: string | number; displayName?: string; name?: string; acti
 type T03Message = 'denied' | 'unavailable' | 'network';
 type T04Message = 'invalid' | 'length' | 'empty' | 'unavailable' | 'network';
 type T04Camera = 'requesting' | 'scanning' | 'denied' | 'unavailable';
-type LookupProduct = { id: string; name: string; baseUnit: 'g' | 'ml' | 'un'; controlMode?: string; storageType: 'dry' | 'refrigerated' | 'frozen' };
+type LookupProduct = { id: string; name: string; baseUnit: 'g' | 'ml' | 'un'; controlMode?: string; storageType: 'dry' | 'refrigerated' | 'frozen'; active?: boolean };
 type LookupPresentation = { id: string; kind: 'unit' | 'pack'; description: string; brand: string | null; defaultContent: number | null; containedQuantity: number | null; baseQuantity: number | null; containedPresentation?: { name: string; content: number | null } };
 type LookupResult = { status: 'found' | 'not_found'; product?: LookupProduct; presentation?: LookupPresentation };
 
@@ -64,6 +64,16 @@ export class TerminalPage implements OnInit {
   readonly t04Presentation = signal<LookupPresentation | undefined>(undefined);
   readonly t04Presentations = signal<readonly LookupPresentation[]>([]);
   readonly t05Code = signal('');
+  readonly t05Step = signal<'search' | 'presentation' | 'review' | 'identify' | 'pin' | 'success' | 'conflict'>('search');
+  readonly t05Query = signal('');
+  readonly t05Results = signal<readonly LookupProduct[]>([]);
+  readonly t05Product = signal<LookupProduct | undefined>(undefined);
+  readonly t05Presentations = signal<readonly (LookupPresentation & { active?: boolean; linkedCodeCount?: number })[]>([]);
+  readonly t05Presentation = signal<(LookupPresentation & { active?: boolean; linkedCodeCount?: number }) | undefined>(undefined);
+  readonly t05OperationId = signal('');
+  readonly t05ConflictOwner = signal('');
+  readonly t05Success = signal(false);
+  readonly t02Mode = signal<'operation' | 'link'>('operation');
   private readonly document = inject(DOCUMENT);
   private lastSubmitted = '';
 
@@ -192,7 +202,7 @@ export class TerminalPage implements OnInit {
       const response = await fetch(`${this.apiBase}/terminal/catalog/search?q=${encodeURIComponent(query)}`, { cache: 'no-store', redirect: 'error' });
       if (!response.ok) throw new Error('search');
       const data = await response.json() as { items?: readonly LookupProduct[] };
-      this.t04Results.set((data.items ?? []).filter(item => item));
+      this.t04Results.set((data.items ?? []).filter(item => item && item.active !== false));
     } catch { this.t04Results.set([]); }
   }
   async t04SelectProduct(product: LookupProduct): Promise<void> {
@@ -239,8 +249,96 @@ export class TerminalPage implements OnInit {
   t04ScannerCode(value: string): void { this.t04Query.set(value); void this.t04Submit(); }
   t04OpenCamera(): void { this.t04CameraState.set('requesting'); this.screen.set('camera'); }
   t04Again(): void { this.screen.set('t04'); this.t04Step.set('search'); this.t04Query.set(''); this.t04Code.set(''); this.t04Message.set(undefined); this.t04Product.set(undefined); this.t04Presentation.set(undefined); }
-  t04Link(): void { this.t05Code.set(this.t04Code()); this.screen.set('t05'); }
+  t04Link(): void {
+    this.t05Code.set(this.t04Code()); this.t05Step.set('search'); this.t05Query.set(''); this.t05Results.set([]);
+    this.t05Product.set(undefined); this.t05Presentations.set([]); this.t05Presentation.set(undefined);
+    this.t05OperationId.set(''); this.t05ConflictOwner.set(''); this.t05Success.set(false); this.screen.set('t05');
+  }
+  t05Text(value: string): string { return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR'); }
+  async onT05Input(value: string): Promise<void> {
+    this.t05Query.set(value);
+    if (value.trim().length < 2) { this.t05Results.set([]); return; }
+    const query = value.trim();
+    if (this.fixture()) {
+      const normalized = this.t05Text(query);
+      this.t05Results.set(fixtureProducts.filter(item => item.active && normalized.split(/\s+/).every(word => this.t05Text(item.name).includes(word))).map(item => ({ id: item.id, name: item.name, baseUnit: item.baseUnit, controlMode: item.controlMode, storageType: item.storageType })));
+      return;
+    }
+    try {
+      const response = await fetch(`${this.apiBase}/terminal/catalog/search?q=${encodeURIComponent(query)}`, { cache: 'no-store', redirect: 'error' });
+      const data = await response.json() as { items?: readonly LookupProduct[] };
+      this.t05Results.set(response.ok ? (data.items ?? []).filter(item => item && item.active !== false) : []);
+    } catch { this.t05Results.set([]); }
+  }
+  async t05SelectProduct(product: LookupProduct): Promise<void> {
+    this.t05Product.set(product); this.t05Step.set('presentation'); this.t05Presentations.set([]);
+    if (this.fixture()) {
+      this.t05Presentations.set(this.fixturePresentations(product).map((item, index) => ({ ...item, active: true, linkedCodeCount: index === 0 ? 2 : 0 })));
+      return;
+    }
+    try {
+      const response = await fetch(`${this.apiBase}/terminal/catalog/products/${encodeURIComponent(product.id)}/presentations`, { cache: 'no-store', redirect: 'error' });
+      const data = await response.json() as { items?: readonly (LookupPresentation & { active?: boolean; linkedCodeCount?: number; codeCount?: number; barcodeCount?: number })[] };
+      this.t05Presentations.set(response.ok ? (data.items ?? []).filter(item => item.active !== false).map(item => ({ ...item, linkedCodeCount: item.linkedCodeCount ?? item.codeCount ?? item.barcodeCount ?? 0 })) : []);
+    } catch { this.t05Presentations.set([]); }
+  }
+  t05SelectPresentation(presentation: LookupPresentation & { active?: boolean; linkedCodeCount?: number }): void { this.t05Presentation.set(presentation); this.t05Step.set('review'); }
+  t05Back(): void {
+    if (this.t05Step() === 'search') { this.t04Step.set('not-found'); this.screen.set('t04'); return; }
+    if (this.t05Step() === 'presentation') { this.t05Step.set('search'); return; }
+    if (this.t05Step() === 'review') { this.t05Step.set('presentation'); return; }
+    if (this.t05Step() === 'identify') { this.t05Step.set('review'); return; }
+    if (this.t05Step() === 'pin') { this.t05Step.set('review'); this.clearPin(); this.t03Employee.set(undefined); this.selectedEmployee.set(undefined); return; }
+    this.t05Step.set('review');
+  }
+  async t05Continue(): Promise<void> {
+    const product = this.t05Product(), presentation = this.t05Presentation();
+    if (!product || !presentation) return;
+    if (this.fixture()) { this.t05OperationId.set('t05-demo-operation'); this.t05Step.set('identify'); await this.loadT05Employees(); this.screen.set('t02'); return; }
+    try {
+      const response = await fetch(`${this.apiBase}/terminal/operations/prepare`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'jg_catalog_link_barcode', command: { kind: 'catalog_link_barcode', v: 1, code: this.t05Code(), symbology: this.t04Symbology(this.t05Code()).toLowerCase(), presentationId: presentation.id } }), cache: 'no-store', redirect: 'error' });
+      if (!response.ok) throw new Error('prepare');
+      const data = await response.json() as { operationId?: string; id?: string };
+      this.t05OperationId.set(data.operationId ?? data.id ?? ''); this.t05Step.set('identify'); await this.loadT05Employees(); this.screen.set('t02');
+    } catch { this.t05Step.set('review'); }
+  }
+  async loadT05Employees(): Promise<void> {
+    this.t02Mode.set('link'); this.t02State.set('loading'); this.employees.set([]); this.selectedEmployee.set(undefined); this.t03Employee.set(undefined);
+    if (this.fixture()) { this.employees.set(fixtures.employees); this.t02State.set('ready'); return; }
+    try { const response = await fetch(`${this.apiBase}/terminal/employees`, { cache: 'no-store', redirect: 'error' }); const data = await response.json() as { items?: readonly Employee[] }; this.employees.set(data.items ?? []); this.t02State.set('ready'); }
+    catch { this.t02Error.set('network'); this.t02State.set('error'); }
+  }
+  t05EligibleEmployees(): readonly Employee[] { return this.employees().filter(employee => employee.active !== false && (employee.roles?.some(role => ['operator', 'stock_manager', 'administrator'].includes(role)) ?? false)).sort((a, b) => this.employeeName(a).localeCompare(this.employeeName(b), 'pt-BR')); }
+  t05SelectEmployee(employee: Employee): void { this.pinNotice.set(undefined); if (!employee.hasPin) { this.selectedEmployee.set(undefined); this.pinNotice.set(employee); return; } this.selectedEmployee.set(this.selectedEmployee()?.id === employee.id ? undefined : employee); }
+  t05ContinueEmployee(): void { const employee = this.selectedEmployee(); if (employee) { this.t03Employee.set(employee); this.t05Step.set('pin'); this.clearPin(); this.t03Message.set(undefined); this.screen.set('t05'); } }
+  t05OperationName(): string { return 'Vincular código de barras'; }
+  t05OperationDescription(): string { return `${this.t05Code()} → ${this.t05Product()?.name ?? ''} · ${this.t05Presentation()?.description ?? ''}`; }
+  t05Done(): void { this.t04Again(); }
+  async t05Check(): Promise<void> {
+    this.screen.set('t04'); this.t04Code.set(this.t05Code());
+    if (this.fixture()) { this.t04Product.set(this.t05Product()); this.t04Presentation.set(this.t05Presentation()); this.t04Step.set('found'); return; }
+    this.t04Step.set('search'); this.t04Query.set(this.t05Code()); await this.t04Submit();
+  }
+  async t05ConfirmPin(): Promise<void> {
+    if (this.t03Confirming() || this.pin().length !== 4 || !this.t03Employee()) return;
+    const pin = this.pin(); this.clearPin(); this.t03Confirming.set(true); this.t03Message.set(undefined);
+    try {
+      let response: Response;
+      if (this.fixture()) response = new Response(JSON.stringify(pin === '1234' ? { ok: true } : { ok: false, reason: 'denied' }), { status: 200 });
+      else response = await fetch(`${this.apiBase}/terminal/operations/confirm`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ operationId: this.t05OperationId(), employeeId: String(this.t03Employee()?.id), pin }), cache: 'no-store', redirect: 'error' });
+      const data = await response.json() as { ok?: boolean; reason?: string };
+      if (response.ok && data.ok) { this.t05Success.set(true); this.t05Step.set('success'); return; }
+      await this.t05CheckAfterDenied();
+    } catch { this.online.set(false); this.t03Message.set('network'); }
+    finally { this.t03Confirming.set(false); }
+  }
+  async t05CheckAfterDenied(): Promise<void> {
+    if (this.fixture()) { this.t03Message.set('denied'); return; }
+    try { const response = await fetch(`${this.apiBase}/terminal/catalog/lookup?code=${encodeURIComponent(this.t05Code())}`, { cache: 'no-store', redirect: 'error' }); const data = await response.json() as LookupResult & { owner?: string; linkedBy?: string }; if (response.ok && data.status === 'found' && data.product && data.presentation) { this.t05ConflictOwner.set(`${data.product.name} · ${data.presentation.brand ? data.presentation.brand + ' · ' : ''}${data.presentation.description}`); this.t05Step.set('conflict'); } else this.t03Message.set('denied'); }
+    catch { this.t03Message.set('network'); }
+  }
   async openT02(): Promise<void> {
+    this.t02Mode.set('operation');
     this.screen.set('t02'); this.t02State.set('loading'); this.t02Error.set(undefined); this.employeeQuery.set('');
     this.selectedEmployee.set(undefined); this.pinNotice.set(undefined);
     if (this.fixture()) {
@@ -263,8 +361,9 @@ export class TerminalPage implements OnInit {
   employeeName(employee: Employee): string { return employee.displayName ?? employee.name ?? ''; }
   visibleEmployees(): readonly Employee[] {
     const query = this.employeeQuery().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim();
-    if (!query) return this.eligibleEmployees();
-    return this.eligibleEmployees().filter(employee => this.employeeName(employee).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').includes(query));
+    const source = this.t02Mode() === 'link' ? this.t05EligibleEmployees() : this.eligibleEmployees();
+    if (!query) return source;
+    return source.filter(employee => this.employeeName(employee).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').includes(query));
   }
   selectEmployee(employee: Employee): void {
     this.pinNotice.set(undefined);
@@ -307,10 +406,10 @@ export class TerminalPage implements OnInit {
   }
   @HostListener('document:keydown', ['$event'])
   onTerminalKey(event: KeyboardEvent): void {
-    if (this.screen() !== 't03' || this.t03Success() || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (this.screen() !== 't03' && !(this.screen() === 't05' && this.t05Step() === 'pin') || this.t03Success() || event.altKey || event.ctrlKey || event.metaKey) return;
     if (/^[0-9]$/.test(event.key)) { event.preventDefault(); this.addPinDigit(event.key); }
     else if (event.key === 'Backspace') { event.preventDefault(); this.removePinDigit(); }
-    else if (event.key === 'Enter' && this.pin().length === 4) { event.preventDefault(); void this.confirmPin(); }
+    else if (event.key === 'Enter' && this.pin().length === 4) { event.preventDefault(); void (this.screen() === 't05' ? this.t05ConfirmPin() : this.confirmPin()); }
   }
   async keySubmit(event: Event): Promise<void> { event.preventDefault(); await this.submit(); }
 }

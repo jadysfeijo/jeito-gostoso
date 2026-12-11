@@ -55,6 +55,20 @@ label { display:block; text-align:left; font-weight:700; margin-top:24px; } text
 @media (max-width:639px) { .employee-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .employee-card { min-height: 120px; } .t02-bottom { flex-direction: column; align-items: stretch; padding: 12px 16px; } .t02-bottom .tbtn { width: 100%; min-width: 0; } .app:has(.t02-bottom) { padding-bottom: 150px; } }
 @media (max-width:639px) { .app:has(.t03), .app:has(.t03-success) { padding: 16px 0; } .t03 { display: block; } .t03-context h1 { text-align: center; margin: 0 0 10px; } .t03-operation, .t03-employee { padding: 9px 12px; margin-top: 8px; } .t03-operation span, .t03-help { display: none; } .t03-operation strong, .t03-employee strong { font-size: 16px; } .t03-pin { margin-top: 10px; padding: 12px; } .t03-pin > p { margin-bottom: 8px; font-size: 15px; } .pin-dots { margin: 6px 0 10px; } .t03-message { min-height: 0; margin-bottom: 8px; padding: 8px; } .pin-pad { gap: 5px; } .pin-key { width: 64px; height: 64px; } .t03-actions { margin-top: 8px; } }
 
+.t05-flow { max-width: 720px; }
+.t05-flow h1 { margin-top: 20px; }
+.t05-search { width: 100%; min-height: 64px; margin-top: 20px; padding: 12px 16px; border: 2px solid var(--t-border); border-radius: 8px; background: var(--t-surface); color: var(--t-text); font-size: 18px; }
+.t05-product, .t05-presentation { width: 100%; display: grid; gap: 5px; min-height: 76px; padding: 14px 16px; border: 1px solid var(--t-border); border-radius: 8px; background: var(--t-surface); color: var(--t-text); text-align: left; cursor: pointer; }
+.t05-product:hover, .t05-presentation:hover { border-color: var(--t-pri); }
+.t05-presentations { display: grid; gap: 10px; margin-top: 20px; }
+.t05-presentation[data-kind="pack"] { margin-left: 28px; width: calc(100% - 28px); }
+.t05-product span, .t05-presentation span { color: var(--t-text-2); font-size: 14px; }
+.t05-summary { display: grid; gap: 12px; margin: 24px 0; padding: 18px; border: 1px solid var(--t-border); border-radius: 12px; background: var(--t-surface); text-align: left; }
+.t05-summary div { display: grid; gap: 4px; }
+.t05-summary small { margin: 0; color: var(--t-text-2); }
+.t05-summary code { color: var(--t-text); font-family: var(--mono); word-break: break-all; }
+.t05-warning { padding: 14px 16px; border: 1px solid var(--t-warn); border-radius: 8px; text-align: left; }
+
 .t04 { width: 100%; text-align: center; }
 .t04 h1 { margin-bottom: 8px; }
 .t04-options { display: grid; gap: 12px; margin-top: 28px; }
