@@ -11,6 +11,8 @@ async function fixtureT02(page) {
   await page.getByTestId('t01.code').fill(code);
   await page.getByTestId('t01.activate').click();
   await page.getByTestId('t01.continue').click();
+  await expect(page.getByTestId('t04.home')).toBeVisible();
+  await page.getByTestId('t04.reference-check').click();
   await expect(page.getByTestId('t02.screen')).toHaveAttribute('data-state', 'ready');
 }
 
@@ -20,6 +22,8 @@ async function appT02(page, status = 200, body = { items: employees }) {
   await mockApi(page, '/terminal/employees', status, body);
   await page.addInitScript(() => localStorage.setItem('jg-terminal-name', 'Câmara fria'));
   await page.goto(APP + '/terminal');
+  await expect(page.getByTestId('t04.home')).toBeVisible();
+  await page.getByTestId('t04.reference-check').click();
 }
 
 test('[T02-AC01] terminal ativado abre a identificação sem login', async ({ page }) => {
@@ -93,6 +97,8 @@ test('[T02-AC09] distingue indisponibilidade de falha de rede e permite retry', 
   await page.unroute('http://api.test/terminal/employees');
   await page.route('http://api.test/terminal/employees', route => route.abort());
   await page.reload();
+  await expect(page.getByTestId('t04.home')).toBeVisible();
+  await page.getByTestId('t04.reference-check').click();
   await expect(page.getByTestId('t02.error')).toHaveAttribute('data-kind', 'network');
   await expect(page.getByTestId('term.connection')).toHaveAttribute('data-online', 'false');
 });

@@ -13,6 +13,8 @@ async function fixtureT03(page, employee = 'Marta Lima') {
   await page.getByTestId('t01.code').fill(code);
   await page.getByTestId('t01.activate').click();
   await page.getByTestId('t01.continue').click();
+  await expect(page.getByTestId('t04.home')).toBeVisible();
+  await page.getByTestId('t04.reference-check').click();
   await page.getByTestId('t02.employee').filter({ hasText: employee }).click();
   await page.getByTestId('t02.continue').click();
   await expect(page.getByTestId('t03.screen')).toBeVisible();
@@ -25,6 +27,8 @@ async function appT03(page, confirmStatus = 200, confirmBody = { ok: true }) {
   await mockApi(page, '/terminal/operations/confirm', confirmStatus, confirmBody);
   await page.addInitScript(() => localStorage.setItem('jg-terminal-name', 'Câmara fria'));
   await page.goto(APP + '/terminal');
+  await expect(page.getByTestId('t04.home')).toBeVisible();
+  await page.getByTestId('t04.reference-check').click();
   await page.getByTestId('t02.employee').filter({ hasText: 'Marta Lima' }).click();
   await page.getByTestId('t02.continue').click();
 }
