@@ -73,6 +73,20 @@ test('[A10-AC21] edição mantém formulário de unidade disponível', async ({ 
   await page.goto(detalhe); await page.getByTestId('prod-detail.edit').click(); await page.getByTestId('prod-form.unit-ml').check(); await expect(page.getByTestId('prod-form.min-unit')).toHaveText('ml');
 });
 
-test('[A10-AC15] APP diferencia erro 503, 403 e 401 com backend isolado', async ({ page }) => {
-  await isolateBackend(page); await mockApi(page, '/admin/me', 200, {}); await mockApi(page, '/admin/catalog/products/1', 503, {}); await page.goto(`${APP}/admin/produtos/1`); await expect(page.getByText(/não foi possível|erro/i)).toBeVisible();
+async function mockAdminSession(page) {
+  await isolateBackend(page);
+  await mockApi(page, '/admin/me', 200, {});
+  await page.addInitScript(() => localStorage.setItem('sb-supabase-auth-token', JSON.stringify({
+    access_token: 'product-detail-test-token',
+    refresh_token: 'product-detail-test-refresh-token',
+    expires_at: Math.floor(Date.now() / 1000) + 3600,
+    user: { id: 'product-detail-test-user', email: 'ana@example.test', user_metadata: {} },
+  })));
+}
+
+test('[A10-AC15] APP mostra falha de carregamento com backend isolado', async ({ page }) => {
+  await mockAdminSession(page);
+  await mockApi(page, '/admin/catalog/products/1', 503, {});
+  await page.goto(`${APP}/admin/produtos/1`);
+  await expect(page.getByTestId('prod-detail.load-error')).toBeVisible();
 });
