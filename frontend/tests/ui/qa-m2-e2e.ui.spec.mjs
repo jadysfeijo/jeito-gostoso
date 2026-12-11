@@ -104,7 +104,9 @@ test('[QA-M2-E2E-AC03] operador vê a orientação para chamar o gestor e não c
   page.on('request', request => {
     if (request.method() === 'POST' && new URL(request.url()).pathname === '/terminal/operations/confirm') confirmations.push(request.postDataJSON());
   });
-  await openBarcodeLink(page, { status: 200, body: { ok: false, reason: 'denied' } }, false);
+  // The real API answers a refused PIN confirmation with HTTP 200 and { ok: false, reason: 'denied' } (see SEC-OP-CATALOG-LINK-AC02).
+  const operatorDenied = { status: 200, body: { ok: false, reason: 'denied' } };
+  await openBarcodeLink(page, operatorDenied, false);
   await expect(page.getByTestId('t04.not-found')).toContainText('Código não cadastrado — chame o gestor');
   await expect(page.getByTestId('t04.not-found')).toContainText('O gestor de estoque pode vincular agora, com PIN.');
 
