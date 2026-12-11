@@ -58,10 +58,6 @@ export class ProductReferences implements OnInit {
   async confirmToggle(): Promise<void> { const target = this.confirmation(); if (target) { this.confirmation.set(null); await this.toggle(target.kind, target); } }
   private async toggle(kind: RefKind, item: RefItem): Promise<void> {
     this.error.set(null);
-    if (!item.active && this.duplicate(kind, item.name, item.id)) {
-      this.error.set({ kind, message: this.message(kind) });
-      return;
-    }
     if (!await this.mutate(kind, item.id, 'PATCH', { active: !item.active })) return;
     this.setList(kind, this.list(kind).map(value => value.id === item.id ? { ...value, active: !value.active } : value));
   }

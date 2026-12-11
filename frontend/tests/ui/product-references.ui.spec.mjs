@@ -63,7 +63,13 @@ test('[A11-AC05] reativa inativo e recusa reativação com conflito de nome no A
   await mockApi(page, /\/admin\/catalog\/categories\/same(\?|$)/, 409, { error: 'duplicate' });
   await page.addInitScript(value => localStorage.setItem('sb-supabase-auth-token', JSON.stringify(value)), token);
   await page.goto(APP + path);
-  await page.getByTestId('cat-refs.category').filter({ hasText: 'Padaria' }).first().getByTestId('cat-refs.category-toggle').click();
+  const reactivation = page.waitForResponse(response =>
+    response.url() === 'http://api.test/admin/catalog/categories/same'
+    && response.request().method() === 'PATCH'
+    && response.status() === 409,
+  );
+  await page.locator('[data-testid="cat-refs.category"][data-id="same"]').getByTestId('cat-refs.category-toggle').click();
+  await reactivation;
   await expect(page.getByTestId('cat-refs.category-error')).toHaveText('Já existe uma categoria ativa com esse nome.');
 });
 
