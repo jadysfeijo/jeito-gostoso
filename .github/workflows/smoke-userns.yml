@@ -1,0 +1,11 @@
+name: smoke userns
+on: { push: { branches: [ci/smoke-userns] } }
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          sysctl kernel.apparmor_restrict_unprivileged_userns
+          unshare -rn sh -c 'ip addr add 127.0.0.1/8 dev lo && ip link set lo up && echo BEFORE_OK' || echo BEFORE_FAIL
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          unshare -rn sh -c 'ip addr add 127.0.0.1/8 dev lo && ip link set lo up && echo AFTER_OK' || echo AFTER_FAIL
