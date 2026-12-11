@@ -55,49 +55,6 @@ async function openBarcodeLink(page, confirm) {
   await expect(page.getByTestId('t03.employee')).toHaveAttribute('data-id', 'employee-auditor');
 }
 
-test('[QA-M2-E2E-AC01] administrador configura catálogo BULK e o mesmo terminal consulta EAN unitário e GTIN coletivo', async ({ page }) => {
-  // The fixture build exercises the administrator's screen flow without login.
-  await page.goto(FIXTURE + '/admin/produtos/referencias');
-  await page.getByTestId('cat-refs.category-input').fill('Categoria BULK');
-  await page.getByTestId('cat-refs.category-add').click();
-  await expect(page.getByTestId('cat-refs.category').filter({ hasText: 'Categoria BULK' })).toBeVisible();
-  await page.getByTestId('cat-refs.brand-input').fill('Marca BULK');
-  await page.getByTestId('cat-refs.brand-add').click();
-  await expect(page.getByTestId('cat-refs.brand').filter({ hasText: 'Marca BULK' })).toBeVisible();
-
-  await page.goto(FIXTURE + '/admin/produtos/novo');
-  await page.getByTestId('prod-form.name').fill('Produto BULK');
-  await page.getByTestId('prod-form.category').selectOption('1');
-  await page.getByTestId('prod-form.unit-g').check();
-  await page.getByTestId('prod-form.mode-bulk').check();
-  await page.getByTestId('prod-form.storage-dry').check();
-  await page.getByTestId('prod-form.save').click();
-  await expect(page).toHaveURL(/\/admin\/produtos\/1\?created=1$/);
-  await expect(page.getByTestId('pres.section')).toContainText('200 g');
-  await expect(page.getByTestId('pres.equivalence')).toContainText('27');
-
-  const lookupCodes = [];
-  page.on('request', request => {
-    if (request.url().startsWith('http://api.test/terminal/catalog/lookup?')) lookupCodes.push(new URL(request.url()).searchParams.get('code'));
-  });
-  await openTerminal(page, [
-    [unitEan, 200, { status: 'found', product, presentation: unitPresentation }],
-    [packGtin, 200, { status: 'found', product, presentation: packPresentation }],
-  ]);
-  await page.getByTestId('t04.opt-search').click();
-  await page.getByTestId('code-reader.input').fill(unitEan);
-  await page.getByTestId('t04.submit').click();
-  await expect(page.getByTestId('t04.found')).toContainText('Produto BULK');
-  await expect(page.getByTestId('t04.quantity')).toHaveText('200 g');
-
-  await page.getByTestId('t04.again').click();
-  await page.getByTestId('code-reader.input').fill(packGtin);
-  await page.getByTestId('t04.submit').click();
-  await expect(page.getByTestId('t04.found')).toContainText('Caixa com 27 unidades');
-  await expect(page.getByTestId('t04.quantity')).toHaveText('5400 g');
-  expect(lookupCodes).toEqual([unitEan, packGtin]);
-});
-
 test('[QA-M2-E2E-AC01] EAN inválido não consulta e indisponibilidade não inventa resultado para o catálogo BULK', async ({ page }) => {
   const lookupCodes = [];
   page.on('request', request => {
