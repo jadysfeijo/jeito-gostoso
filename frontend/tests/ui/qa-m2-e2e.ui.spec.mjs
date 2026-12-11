@@ -14,7 +14,10 @@ const adminSession = {
   user: { id: 'admin-auditor', email: 'admin.audit@example.test', user_metadata: { full_name: 'Admin Auditor' } },
 };
 
-const employees = [{ id: 'employee-auditor', displayName: 'Funcionária Auditora', active: true, roles: ['stock_manager'], hasPin: true }];
+const employees = [
+  { id: 'employee-auditor', displayName: 'Funcionária Auditora', active: true, roles: ['stock_manager'], hasPin: true },
+  { id: 'employee-operator', displayName: 'Operadora Auditora', active: true, roles: ['operator'], hasPin: true },
+];
 
 async function openTerminal(page, lookupResponses) {
   await isolateBackend(page);
@@ -27,7 +30,7 @@ async function openTerminal(page, lookupResponses) {
   await expect(page.getByTestId('t04.home')).toBeVisible();
 }
 
-async function openBarcodeLink(page, confirm) {
+async function openBarcodeLink(page, confirm, continueToPin = true) {
   await isolateBackend(page);
   await mockApi(page, '/terminal/me', 200, { id: 'terminal-auditor', name: 'Terminal Auditoria' });
   await mockApi(page, `/terminal/catalog/lookup?code=${unitEan}`, 200, { status: 'not_found' });
@@ -43,6 +46,7 @@ async function openBarcodeLink(page, confirm) {
   await page.getByTestId('t04.submit').click();
   await expect(page.getByTestId('t04.not-found')).toBeVisible();
   await expect(page.getByTestId('t04.not-found')).toContainText('Código não cadastrado');
+  if (!continueToPin) return;
   await page.getByTestId('t04.link').click();
   await page.getByTestId('t05.search').fill('produto bulk');
   await page.getByTestId('t05.product').click();
@@ -93,6 +97,31 @@ test('[QA-M2-E2E-AC03] código desconhecido orienta o vínculo por gestor e só 
   await page.keyboard.type('1234');
   await page.getByTestId('t05.confirm').click();
   await expect(page.getByTestId('t05.success')).toContainText('Funcionária Auditora');
+});
+
+test('[QA-M2-E2E-AC03] operador vê a orientação para chamar o gestor e não consegue confirmar o vínculo', async ({ page }) => {
+  const confirmations = [];
+  page.on('request', request => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname === '/terminal/operations/confirm') confirmations.push(request.postDataJSON());
+  });
+  await openBarcodeLink(page, { status: 200, body: { ok: false, reason: 'denied' } }, false);
+  await expect(page.getByTestId('t04.not-found')).toContainText('Código não cadastrado — chame o gestor');
+  await expect(page.getByTestId('t04.not-found')).toContainText('O gestor de estoque pode vincular agora, com PIN.');
+
+  await page.getByTestId('t04.link').click();
+  await page.getByTestId('t05.search').fill('produto bulk');
+  await page.getByTestId('t05.product').click();
+  await page.getByTestId('t05.presentation').filter({ hasText: 'Unidade 200 g' }).click();
+  await page.getByTestId('t05.continue').click();
+  await page.getByTestId('t02.employee').filter({ hasText: 'Operadora Auditora' }).click();
+  await page.getByTestId('t02.continue').click();
+  await expect(page.getByTestId('t03.employee')).toHaveAttribute('data-id', 'employee-operator');
+  await page.keyboard.type('1234');
+  await page.getByTestId('t05.confirm').click();
+
+  await expect(page.getByTestId('t03.message')).toHaveAttribute('data-kind', 'denied');
+  await expect(page.getByTestId('t05.success')).toHaveCount(0);
+  await expect.poll(() => confirmations).toEqual([{ operationId: 'operation-auditor', employeeId: 'employee-operator', pin: '1234' }]);
 });
 
 test('[QA-M2-E2E-AC04] a tela identifica conversão travada e recusa código que já pertence a outra apresentação', async ({ page }) => {
