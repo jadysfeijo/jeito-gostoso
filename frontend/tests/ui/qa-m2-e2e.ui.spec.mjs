@@ -42,12 +42,14 @@ async function openBarcodeLink(page, confirm) {
   await page.getByTestId('code-reader.input').fill(unitEan);
   await page.getByTestId('t04.submit').click();
   await expect(page.getByTestId('t04.not-found')).toBeVisible();
+  await expect(page.getByTestId('t04.not-found')).toContainText('Código não cadastrado');
   await page.getByTestId('t04.link').click();
   await page.getByTestId('t05.search').fill('produto bulk');
   await page.getByTestId('t05.product').click();
   await page.getByTestId('t05.presentation').filter({ hasText: 'Unidade 200 g' }).click();
   await page.getByTestId('t05.continue').click();
   await expect(page.getByTestId('t02.screen')).toHaveAttribute('data-state', 'ready');
+  await expect(page.getByTestId('t02.screen')).toContainText('Quem vai autorizar?');
   await page.getByTestId('t02.employee').filter({ hasText: 'Funcionária Auditora' }).click();
   await page.getByTestId('t02.continue').click();
   await expect(page.getByTestId('t03.employee')).toHaveAttribute('data-id', 'employee-auditor');
@@ -113,6 +115,36 @@ test('[QA-M2-E2E-AC01] EAN inválido não consulta e indisponibilidade não inve
   await expect(page.getByTestId('t04.message')).toHaveAttribute('data-kind', 'unavailable');
   await expect(page.getByTestId('t04.found')).toHaveCount(0);
   expect(lookupCodes).toEqual([unitEan]);
+});
+
+test('[QA-M2-E2E-AC02] apresentações BULK sem código avisam o administrador, PACKAGE não exige código e o vínculo pode ser feito depois', async ({ page }) => {
+  await page.goto(FIXTURE + '/admin/produtos/1');
+  await expect(page.getByTestId('pres.no-code-warning')).toHaveCount(2);
+  await page.getByTestId('code.add').last().click();
+  await page.getByTestId('code-reader.input').fill('4006381333931');
+  await page.getByTestId('code.save').click();
+  await expect(page.getByTestId('code.form')).toHaveCount(0);
+  await expect(page.getByTestId('pres.no-code-warning')).toHaveCount(1);
+
+  await page.goto(FIXTURE + '/admin/produtos/4');
+  await expect(page.getByTestId('pres.no-code-warning')).toHaveCount(0);
+});
+
+test('[QA-M2-E2E-AC03] código desconhecido orienta o vínculo por gestor e só mostra sucesso após a autorização', async ({ page }) => {
+  await openBarcodeLink(page, { status: 200, body: { ok: true } });
+  await expect(page.getByTestId('term.name')).toHaveText('Terminal Auditoria');
+  await page.keyboard.type('1234');
+  await page.getByTestId('t05.confirm').click();
+  await expect(page.getByTestId('t05.success')).toContainText('Funcionária Auditora');
+});
+
+test('[QA-M2-E2E-AC04] a tela identifica conversão travada e recusa código que já pertence a outra apresentação', async ({ page }) => {
+  await page.goto(FIXTURE + '/admin/produtos/1');
+  await expect(page.getByTestId('pres.locked')).toHaveCount(2);
+  await page.getByTestId('code.add').last().click();
+  await page.getByTestId('code-reader.input').fill(unitEan);
+  await page.getByTestId('code.save').click();
+  await expect(page.getByTestId('code-reader.message')).toHaveAttribute('data-kind', 'dup');
 });
 
 test('[QA-M2-E2E-AC05] escritas administrativas mantêm a identidade do administrador autenticado', async ({ page }) => {
