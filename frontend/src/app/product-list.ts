@@ -22,8 +22,10 @@ export class ProductList implements OnInit {
   private readonly auth = inject(AdminAuth);
 
   ngOnInit(): void {
-    this.query.set(this.q()); this.category.set(this.cat()); this.storage.set(this.stor());
-    if (['ativos', 'inativos', ''].includes(this.st())) this.status.set(this.st() || 'ativos');
+    // withComponentInputBinding sets absent query params to undefined, overriding the input defaults.
+    const st = this.st() ?? '';
+    this.query.set(this.q() ?? ''); this.category.set(this.cat() ?? ''); this.storage.set(this.stor() ?? '');
+    if (['ativos', 'inativos', ''].includes(st)) this.status.set(st || 'ativos');
     void this.load();
   }
   async load(retry = false): Promise<void> {
