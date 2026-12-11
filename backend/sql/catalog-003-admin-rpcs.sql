@@ -3,7 +3,7 @@
 -- grants, and every public entry point checks the caller's admin claim.
 BEGIN;
 
-CREATE TABLE jg_private.catalog_mutation_keys (
+CREATE TABLE IF NOT EXISTS jg_private.catalog_mutation_keys (
   idempotency_key uuid PRIMARY KEY,
   operation text NOT NULL,
   request jsonb NOT NULL CHECK (jsonb_typeof(request) = 'object'),
