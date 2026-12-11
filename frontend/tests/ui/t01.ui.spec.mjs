@@ -141,7 +141,7 @@ test('[T01-AC09] erro de rede indica offline e tenta o mesmo código sob ação'
   await expect.poll(() => calls).toBe(2);
 });
 
-test('[T01-AC10] sucesso permanece em ativando, mostra nome e segue para T02', async ({ page }) => {
+test('[T01-AC10] sucesso permanece em ativando, mostra nome e segue para T04', async ({ page }) => {
   await isolateBackend(page);
   let activationRoute;
   const pendingActivation = new Promise(resolve => { activationRoute = resolve; });
@@ -157,10 +157,10 @@ test('[T01-AC10] sucesso permanece em ativando, mostra nome e segue para T02', a
   await expect(page.getByTestId('t01.done-name')).toHaveText('Câmara fria');
   await expect(page.getByTestId('term.name')).toHaveText('Câmara fria');
   await page.getByTestId('t01.continue').click();
-  await expect(page.getByTestId('t02')).toBeVisible();
+  await expect(page.getByTestId('t04.home')).toBeVisible();
 });
 
-test('[T01-AC11] ativa e só então recarrega diretamente na T02', async ({ page }) => {
+test('[T01-AC11] ativa e só então recarrega diretamente na T04', async ({ page }) => {
   await isolateBackend(page);
   await mockApi(page, '/terminal/activate', 200, { name: 'Câmara fria' });
   await mockApi(page, '/terminal/me', 200, { name: 'Câmara fria' });
@@ -170,7 +170,7 @@ test('[T01-AC11] ativa e só então recarrega diretamente na T02', async ({ page
   await page.getByTestId('t01.activate').click();
   await expect(page.getByTestId('t01.done')).toBeVisible();
   await page.reload();
-  await expect(page.getByTestId('t02')).toBeVisible();
+  await expect(page.getByTestId('t04.home')).toBeVisible();
   await expect(page.getByTestId('t01.start')).toHaveCount(0);
 });
 

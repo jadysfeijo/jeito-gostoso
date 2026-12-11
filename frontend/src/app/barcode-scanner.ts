@@ -16,6 +16,7 @@ export class BarcodeScanner implements OnDestroy {
   readonly submitLabel = input('Enviar código');
   readonly codeRead = output<string>();
   readonly modeChange = output<BarcodeScannerMode>();
+  readonly cameraStateChange = output<BarcodeScannerCameraState>();
   readonly cameraState = signal<BarcodeScannerCameraState>('requesting');
   readonly code = signal('');
   readonly input = viewChild<ElementRef<HTMLTextAreaElement>>('codeInput');
@@ -46,11 +47,13 @@ export class BarcodeScanner implements OnDestroy {
   private async startCamera(): Promise<void> {
     this.stopCamera();
     this.cameraState.set('requesting');
+    this.cameraStateChange.emit('requesting');
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('camera unavailable', 'NotFoundError');
       this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
       if (this.mode() !== 'camera') return;
       this.cameraState.set('scanning');
+      this.cameraStateChange.emit('scanning');
       void this.scan();
     } catch (error) {
       this.stopCamera();

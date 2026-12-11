@@ -2,12 +2,19 @@ import { DOCUMENT } from '@angular/common';
 import { Component, HostListener, OnInit, inject, input, signal } from '@angular/core';
 import { fixtures } from './fixtures';
 import { BarcodeScanner, BarcodeScannerMode } from './barcode-scanner';
+import { fixtureProducts } from './product-list-model';
 
-type Screen = 'start' | 'camera' | 'unavailable' | 'denied' | 'manual' | 'activating' | 'error' | 'done' | 't02' | 't03';
+type Screen = 'start' | 'camera' | 'unavailable' | 'denied' | 'manual' | 'activating' | 'error' | 'done' | 't02' | 't03' | 't04' | 't05';
 type ErrorKind = 'invalid' | 'expired' | 'network' | 'unavailable';
 type T02State = 'loading' | 'ready' | 'error' | 'empty';
+type T02Error = 'unavailable' | 'network';
 type Employee = { id: string | number; displayName?: string; name?: string; active?: boolean; roles?: readonly string[]; hasPin: boolean };
 type T03Message = 'denied' | 'unavailable' | 'network';
+type T04Message = 'invalid' | 'length' | 'empty' | 'unavailable' | 'network';
+type T04Camera = 'requesting' | 'scanning' | 'denied' | 'unavailable';
+type LookupProduct = { id: string; name: string; baseUnit: 'g' | 'ml' | 'un'; controlMode?: string; storageType: 'dry' | 'refrigerated' | 'frozen' };
+type LookupPresentation = { id: string; kind: 'unit' | 'pack'; description: string; brand: string | null; defaultContent: number | null; containedQuantity: number | null; baseQuantity: number | null; containedPresentation?: { name: string; content: number | null } };
+type LookupResult = { status: 'found' | 'not_found'; product?: LookupProduct; presentation?: LookupPresentation };
 
 const terminalOperation = {
   id: '7b1e2c90-4a6d-4f3b-9c1e-2d5a8f0b3c47',
@@ -34,6 +41,7 @@ export class TerminalPage implements OnInit {
   readonly online = signal(true);
   readonly busy = signal(false);
   readonly t02State = signal<T02State>('loading');
+  readonly t02Error = signal<T02Error | undefined>(undefined);
   readonly employees = signal<readonly Employee[]>([]);
   readonly employeeQuery = signal('');
   readonly selectedEmployee = signal<Employee | undefined>(undefined);
@@ -44,6 +52,18 @@ export class TerminalPage implements OnInit {
   readonly t03Message = signal<T03Message | undefined>(undefined);
   readonly t03Success = signal(false);
   readonly t03Confirming = signal(false);
+  readonly t04Step = signal<'home' | 'search' | 'product' | 'found' | 'not-found'>('home');
+  readonly t04Query = signal('');
+  readonly t04Results = signal<readonly LookupProduct[]>([]);
+  readonly t04Message = signal<T04Message | undefined>(undefined);
+  readonly t04Busy = signal(false);
+  readonly t04CodeType = signal<'auto' | 'other'>('auto');
+  readonly t04CameraState = signal<T04Camera>('requesting');
+  readonly t04Code = signal('');
+  readonly t04Product = signal<LookupProduct | undefined>(undefined);
+  readonly t04Presentation = signal<LookupPresentation | undefined>(undefined);
+  readonly t04Presentations = signal<readonly LookupPresentation[]>([]);
+  readonly t05Code = signal('');
   private readonly document = inject(DOCUMENT);
   private lastSubmitted = '';
 
@@ -58,7 +78,7 @@ export class TerminalPage implements OnInit {
       if (response.ok) {
         const data = await response.json() as { name?: string; terminalName?: string };
         this.terminalName.set(data.name ?? data.terminalName ?? saved);
-        await this.openT02();
+        await this.openT04();
       } else if (response.status === 401) {
         localStorage.removeItem('jg-terminal-name');
       }
@@ -139,9 +159,89 @@ export class TerminalPage implements OnInit {
     this.screen.set(kind === 'invalid' && !fromQr ? 'manual' : 'error');
   }
   async retry(): Promise<void> { if (this.lastSubmitted) await this.activate(this.lastSubmitted, true); }
-  async continue(): Promise<void> { await this.openT02(); }
+  async continue(): Promise<void> { await this.openT04(); }
+  async openT04(): Promise<void> {
+    this.screen.set('t04'); this.t04Step.set('home'); this.t04Query.set(''); this.t04Results.set([]);
+    this.t04Message.set(undefined); this.t04Code.set(''); this.t04Product.set(undefined); this.t04Presentation.set(undefined);
+  }
+  openT04Search(): void { this.screen.set('t04'); this.t04Step.set('search'); this.t04Message.set(undefined); this.t04Query.set(''); this.t04Results.set([]); }
+  t04Normalize(value: string): string { return value.trim().replace(/[\s-]/g, ''); }
+  t04Text(value: string): string { return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR'); }
+  t04IsCode(value: string): boolean { return /^\S*[0-9]\S*$/.test(value.trim()); }
+  t04Symbology(value: string): string {
+    const length = this.t04Normalize(value).length;
+    return length === 8 ? 'EAN-8' : length === 12 ? 'UPC-A' : length === 13 ? 'EAN-13' : length === 14 ? 'GTIN-14' : 'Outro';
+  }
+  t04CheckDigit(value: string): boolean {
+    const code = this.t04Normalize(value);
+    if (![8, 12, 13, 14].includes(code.length) || !/^\d+$/.test(code)) return true;
+    let sum = 0;
+    for (let index = code.length - 2, weight = 3; index >= 0; index--, weight = weight === 3 ? 1 : 3) sum += Number(code[index]) * weight;
+    return (10 - (sum % 10)) % 10 === Number(code.at(-1));
+  }
+  async onT04Input(value: string): Promise<void> {
+    this.t04Query.set(value); this.t04Message.set(undefined);
+    if (this.t04IsCode(value) || value.trim().length < 2) { this.t04Results.set([]); return; }
+    const query = value.trim();
+    if (this.fixture()) {
+      const normalized = this.t04Text(query);
+      this.t04Results.set(fixtureProducts.filter(item => item.active && normalized.split(/\s+/).every(word => this.t04Text(item.name).includes(word))).map(item => ({ id: item.id, name: item.name, baseUnit: item.baseUnit, controlMode: item.controlMode, storageType: item.storageType })));
+      return;
+    }
+    try {
+      const response = await fetch(`${this.apiBase}/terminal/catalog/search?q=${encodeURIComponent(query)}`, { cache: 'no-store', redirect: 'error' });
+      if (!response.ok) throw new Error('search');
+      const data = await response.json() as { items?: readonly LookupProduct[] };
+      this.t04Results.set((data.items ?? []).filter(item => item));
+    } catch { this.t04Results.set([]); }
+  }
+  async t04SelectProduct(product: LookupProduct): Promise<void> {
+    this.t04Product.set(product); this.t04Step.set('product'); this.t04Presentations.set([]);
+    if (this.fixture()) { this.t04Presentations.set(this.fixturePresentations(product)); return; }
+    try {
+      const response = await fetch(`${this.apiBase}/terminal/catalog/products/${encodeURIComponent(product.id)}/presentations`, { cache: 'no-store', redirect: 'error' });
+      if (response.ok) this.t04Presentations.set((await response.json() as { items?: readonly LookupPresentation[] }).items ?? []);
+    } catch { /* the product remains useful even if presentation details are unavailable */ }
+  }
+  fixturePresentations(product: LookupProduct): readonly LookupPresentation[] {
+    if (product.id !== '1') return [{ id: `${product.id}-unit`, kind: 'unit', description: 'Embalagem', brand: null, defaultContent: product.baseUnit === 'un' ? null : 500, containedQuantity: null, baseQuantity: product.baseUnit === 'un' ? null : 500 }];
+    return [{ id: 'pres-creme-unit', kind: 'unit', description: 'Caixinha 200 g', brand: 'Vale Bom', defaultContent: 200, containedQuantity: null, baseQuantity: 200 }, { id: 'pres-creme-pack', kind: 'pack', description: 'Caixa com 27', brand: 'Vale Bom', defaultContent: null, containedQuantity: 27, baseQuantity: 5400, containedPresentation: { name: 'Caixinha 200 g', content: 200 } }];
+  }
+  async t04Submit(): Promise<void> {
+    if (this.t04Busy()) return;
+    const raw = this.t04Query().trim();
+    if (!raw) { this.t04Message.set('empty'); return; }
+    if (!this.t04IsCode(raw)) { if (this.t04Results().length === 1) await this.t04SelectProduct(this.t04Results()[0]); return; }
+    const code = this.t04Normalize(raw); this.t04Code.set(code);
+    const symbology = this.t04Symbology(code);
+    if (this.t04CodeType() !== 'other' && symbology !== 'Outro' && !this.t04CheckDigit(code)) { this.t04Message.set('invalid'); return; }
+    if (this.t04CodeType() !== 'other' && symbology !== 'Outro' && ![8, 12, 13, 14].includes(code.length)) { this.t04Message.set('length'); return; }
+    this.t04Busy.set(true); this.t04Message.set(undefined);
+    try {
+      let response: Response;
+      if (this.fixture()) {
+        const fixtureProduct = code === '2000001000014' ? { id: '1', name: 'Creme de leite', baseUnit: 'g' as const, controlMode: 'bulk', storageType: 'dry' as const } : code === '12000001000011' ? { id: '1', name: 'Creme de leite', baseUnit: 'g' as const, controlMode: 'bulk', storageType: 'dry' as const } : undefined;
+        const fixturePresentation = code === '2000001000014' ? this.fixturePresentations(fixtureProduct!)[0] : code === '12000001000011' ? this.fixturePresentations(fixtureProduct!)[1] : undefined;
+        response = new Response(JSON.stringify(fixtureProduct && fixturePresentation ? { status: 'found', product: fixtureProduct, presentation: fixturePresentation } : { status: 'not_found' }), { status: 200 });
+      }
+      else response = await fetch(`${this.apiBase}/terminal/catalog/lookup?code=${encodeURIComponent(code)}`, { cache: 'no-store', redirect: 'error' });
+      if (response.status === 503) { this.t04Message.set('unavailable'); return; }
+      if (!response.ok) throw new Error('lookup');
+      const result = await response.json() as LookupResult;
+      if (result.status === 'found' && result.product && result.presentation) { this.t04Product.set(result.product); this.t04Presentation.set(result.presentation); this.t04Step.set('found'); }
+      else this.t04Step.set('not-found');
+    } catch { this.t04Message.set('network'); }
+    finally { this.t04Busy.set(false); }
+  }
+  t04ScannerMode(mode: BarcodeScannerMode): void { if (mode === 'camera') this.t04CameraState.set('requesting'); else if (mode === 'denied' || mode === 'unavailable') this.t04CameraState.set(mode); }
+  t04CameraStateChange(state: 'requesting' | 'scanning'): void { this.t04CameraState.set(state); }
+  t04RetryCamera(): void { this.t04CameraState.set('requesting'); this.screen.set('camera'); }
+  t04ScannerCode(value: string): void { this.t04Query.set(value); void this.t04Submit(); }
+  t04OpenCamera(): void { this.t04CameraState.set('requesting'); this.screen.set('camera'); }
+  t04Again(): void { this.screen.set('t04'); this.t04Step.set('search'); this.t04Query.set(''); this.t04Code.set(''); this.t04Message.set(undefined); this.t04Product.set(undefined); this.t04Presentation.set(undefined); }
+  t04Link(): void { this.t05Code.set(this.t04Code()); this.screen.set('t05'); }
   async openT02(): Promise<void> {
-    this.screen.set('t02'); this.t02State.set('loading'); this.employeeQuery.set('');
+    this.screen.set('t02'); this.t02State.set('loading'); this.t02Error.set(undefined); this.employeeQuery.set('');
     this.selectedEmployee.set(undefined); this.pinNotice.set(undefined);
     if (this.fixture()) {
       this.employees.set(fixtures.employees);
@@ -150,11 +250,11 @@ export class TerminalPage implements OnInit {
     }
     try {
       const response = await fetch(`${this.apiBase}/terminal/employees`, { cache: 'no-store', redirect: 'error' });
-      if (!response.ok) { this.online.set(true); this.t02State.set('error'); return; }
+      if (!response.ok) { this.online.set(true); this.t02Error.set('unavailable'); this.t02State.set('error'); return; }
       const data = await response.json() as { items?: readonly Employee[] };
       if (!Array.isArray(data.items)) throw new Error('Invalid employee data');
       this.employees.set(data.items); this.t02State.set(this.eligibleEmployees().length ? 'ready' : 'empty');
-    } catch { this.online.set(false); this.t02State.set('error'); }
+    } catch { this.online.set(false); this.t02Error.set('network'); this.t02State.set('error'); }
   }
   eligibleEmployees(): readonly Employee[] {
     return this.employees().filter(employee => employee.active !== false && (employee.roles?.includes('operator') ?? true))
