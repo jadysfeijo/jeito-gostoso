@@ -2,6 +2,7 @@
   "name": "@jeito-gostoso/frontend",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "start": "ng serve --host 0.0.0.0",
     "build": "ng build && ng build --configuration fixture",
