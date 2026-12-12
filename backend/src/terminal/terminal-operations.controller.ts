@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Header, Headers, HttpCode, Post } from '@nestjs/common';
 import { TerminalConfirmationService } from './terminal-confirmation.service';
-import { TERMINAL_OPERATION, TerminalAuthService } from './terminal-auth.service';
+import { TERMINAL_OPERATION, STOCK_OPERATIONS, TerminalAuthService } from './terminal-auth.service';
 
 @Controller('terminal/operations')
 export class TerminalOperationsController {
@@ -13,7 +13,7 @@ export class TerminalOperationsController {
   @Header('Cache-Control', 'no-store')
   async list(@Headers('authorization') bearer?: string) {
     await this.auth.authenticate(bearer);
-    return { items: [TERMINAL_OPERATION] };
+    return { items: [TERMINAL_OPERATION, ...STOCK_OPERATIONS] };
   }
 
   @Post('prepare')

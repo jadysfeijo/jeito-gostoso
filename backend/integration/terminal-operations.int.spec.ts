@@ -29,10 +29,11 @@ test('[API-TERM-OPERATIONS-AC01] catalog exposes only the technical reference ch
   const terminal = await device();
   const result = await api('GET', path, terminal.token);
   expect(result.status).toBe(200);
-  expect(result.body).toEqual({ items: [{
+  expect(result.body.items).toEqual(expect.arrayContaining([{
     type, name: 'Verificação de referência',
     description: 'Verificação técnica da autorização do terminal, sem alteração de estoque.',
-  }] });
+  }, expect.objectContaining({ type: 'jg_stock_receipt' }), expect.objectContaining({ type: 'jg_stock_withdrawal' }),
+    expect.objectContaining({ type: 'jg_stock_transfer' }), expect.objectContaining({ type: 'jg_stock_correction' })]));
   expect((await api('GET', path)).status).toBe(401);
   expect((await api('GET', path, terminal.ownerToken)).status).toBe(401);
 });

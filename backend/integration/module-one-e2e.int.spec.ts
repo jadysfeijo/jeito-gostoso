@@ -80,10 +80,16 @@ test('[QA-M1-E2E-AC01] real Supabase journey creates an operator and PIN, activa
     { id: employeeId, displayName: employeeName, hasPin: true },
   ]));
   expect(picker.text).not.toContain(pin);
-  expect((await api('GET', terminalOperations, client.token)).body).toEqual({ items: [{
-    type: 'jg_reference_check', name: 'Verificação de referência',
-    description: 'Verificação técnica da autorização do terminal, sem alteração de estoque.',
-  }] });
+  expect((await api('GET', terminalOperations, client.token)).body).toEqual({ items: [
+    {
+      type: 'jg_reference_check', name: 'Verificação de referência',
+      description: 'Verificação técnica da autorização do terminal, sem alteração de estoque.',
+    },
+    { type: 'jg_stock_receipt', name: 'Dar entrada', description: 'Registra entrada BULK ou PACKAGE no estoque.' },
+    { type: 'jg_stock_withdrawal', name: 'Retirar do estoque', description: 'Retira lotes ou uma embalagem inteira com destino.' },
+    { type: 'jg_stock_transfer', name: 'Transferir', description: 'Transfere lotes ou uma embalagem entre locais.' },
+    { type: 'jg_stock_correction', name: 'Descarte e ajuste', description: 'Corrige estoque com autorização de gestor ou administrador.' },
+  ] });
 
   const prepare = async () => api('POST', `${terminalOperations}/prepare`, client.token, {
     type: 'jg_reference_check', idempotencyKey: randomUUID(),
