@@ -2228,6 +2228,779 @@
         "Opcional: LookupResult de coletiva inclui conteúdo e nome da unitária",
         "Resolve OQ-M2-06; depois, remover blockedBy de ANG-T05/QA-T05"
       ]
+    },
+    {
+      "id": "DB-STOCK-SCHEMA",
+      "type": "backend",
+      "title": "Tabelas de estoque, destinos, restrições, RLS e auditoria",
+      "dependsOn": [
+        "QA-M2-E2E"
+      ],
+      "source": [
+        "docs/modules/module3-stock-decisions.md",
+        "M3-R01",
+        "M3-R02",
+        "M3-R04",
+        "M3-R17",
+        "docs/backend/sql-deploy.md"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "SQL novo em backend/sql/stock-001-schema.sql (arquivo novo; nada reescreve arquivos já aplicados), conforme docs/backend/sql-deploy.md",
+        "Cria withdrawal_destinations, stock_lots, stock_packages (código JG-000001 por sequência), stock_movements e stock_movement_items conforme o modelo do documento de decisões",
+        "Checks: quantity ≥ 0 em lotes e > 0 em embalagens; lote somente para produto bulk e embalagem somente para package; unicidade de lote (product_id, location_id, expiry_date) NULLS NOT DISTINCT; requested = applied + shortfall nos itens",
+        "RLS habilitado; sem escrita direta por authenticated/anon; sem EXECUTE para anon; movimentos e itens sem UPDATE/DELETE",
+        "Testes de integração das restrições na CI"
+      ]
+    },
+    {
+      "id": "DB-STOCK-ENGINE",
+      "type": "backend",
+      "title": "Motor transacional de movimentações (lotes, embalagens, divergência)",
+      "dependsOn": [
+        "DB-STOCK-SCHEMA",
+        "LIB-UNITS"
+      ],
+      "source": [
+        "docs/modules/module3-stock-decisions.md",
+        "M3-R02",
+        "M3-R03",
+        "M3-R06",
+        "M3-R07",
+        "M3-R11",
+        "M3-R12",
+        "M3-R13",
+        "M3-R14",
+        "M3-R16",
+        "M3-R17"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "Funções jg_private.stock_* para entrada, retirada, transferência, descarte, ajuste positivo e negativo, chamadas apenas pelas confirmações de operação",
+        "Entrada BULK exige apresentação ativa com código ativo e conteúdo fixo; converte unidades/caixas para a unidade-base sem arredondar; soma no lote de mesmo produto+local+validade",
+        "Entrada PACKAGE cria uma embalagem por linha com código JG- sequencial e devolve os códigos",
+        "Consumo de lotes BULK por validade mais antiga, depois sem validade por ordem de entrada; saldo insuficiente baixa só o existente e grava shortfall_quantity, nunca saldo negativo",
+        "Embalagem fora de in_stock recusada com situação e data da última movimentação",
+        "Primeira movimentação de uma apresentação preenche conversion_locked_at",
+        "Movimento + itens + auditoria na mesma transação; testes de concorrência na mesma embalagem/lote e de replay"
+      ]
+    },
+    {
+      "id": "API-STOCK-DESTINATIONS",
+      "type": "backend",
+      "title": "Destinos de retirada no admin",
+      "dependsOn": [
+        "DB-STOCK-SCHEMA"
+      ],
+      "source": [
+        "docs/modules/module3-stock-decisions.md",
+        "Permissões"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "RPCs jg_admin_* e GET/POST/PATCH /admin/stock/destinations com ativar/desativar; nome único entre ativos sem caixa/acentos",
+        "GET /terminal/stock/destinations lista destinos ativos para terminal ativo",
+        "JWT admin para escrita; 401/403/400/409 conforme regras comuns; Cache-Control: no-store",
+        "Contrato em docs/contracts/module3-stock-api.md"
+      ]
+    },
+    {
+      "id": "SEC-OP-STOCK-RECEIPT",
+      "type": "backend",
+      "title": "Operação de terminal: entrada de mercadorias com vários itens e um PIN",
+      "dependsOn": [
+        "DB-STOCK-ENGINE",
+        "SEC-OP-CATALOG-LINK"
+      ],
+      "source": [
+        "docs/modules/module3-stock-decisions.md",
+        "M3-R06",
+        "M3-R07",
+        "M3-R08",
+        "M3-R09",
+        "M3-R15",
+        "docs/contracts/module2-catalog-terminal-operations.md"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "Tipo jg_stock_receipt em operation_requests com comando versionado {kind:'stock_receipt',v:1,items:[…]}: BULK {presentationId, unitCount, locationId, expiryDate?, purchaseValueCents?}; PACKAGE {productId, presentationId?, packages:[{quantity, expiryDate?}], locationId, purchaseValueCents?}",
+        "Confirmação pelo fluxo de PIN existente por funcionário ativo de qualquer papel; recusa neutra como no Módulo 1",
+        "Resposta de sucesso inclui o id do movimento e os códigos JG- criados",
+        "Aviso de tipo de local divergente não bloqueia; validação completa no servidor",
+        "Replay e corrida não duplicam; contrato em docs/contracts/module3-stock-operations.md"
+      ]
+    },
+    {
+      "id": "SEC-OP-STOCK-WITHDRAWAL",
+      "type": "backend",
+      "title": "Operação de terminal: retirada com destino",
+      "dependsOn": [
+        "DB-STOCK-ENGINE",
+        "API-STOCK-DESTINATIONS"
+      ],
+      "source": [
+        "docs/modules/module3-stock-decisions.md",
+        "M3-R10",
+        "M3-R11",
+        "M3-R12",
+        "M3-R15"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "Tipo jg_stock_withdrawal com {destinationId, items:[BULK {presentationId, unitCount, locationId} | PACKAGE {packageCode}]}",
+        "Saldo insuficiente de BULK registra pedido, aplica o existente e devolve a diferença por item",
+        "Embalagem fora de estoque recusa a operação inteira sem efeito parcial",
+        "Qualquer papel; replay e corrida não duplicam; contrato em docs/contracts/module3-stock-operations.md"
+      ]
+    },
+    {
+      "id": "SEC-OP-STOCK-TRANSFER",
+      "type": "backend",
+      "title": "Operação de terminal: transferência entre locais",
+      "dependsOn": [
+        "DB-STOCK-ENGINE"
+      ],
+      "source": [
+        "docs/modules/module3-stock-decisions.md",
+        "M3-R11",
+        "M3-R13",
+        "M3-R15"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "Tipo jg_stock_transfer com {toLocationId, items:[BULK {presentationId|productId, quantity, fromLocationId} | PACKAGE {packageCode}]}",
+        "BULK preserva validade dos lotes movidos; saldo insuficiente move só o existente e registra a diferença; origem igual ao destino é recusada",
+        "Não conta como consumo; qualquer papel; contrato em docs/contracts/module3-stock-operations.md"
+      ]
+    },
+    {
+      "id": "SEC-OP-STOCK-CORRECTION",
+      "type": "backend",
+      "title": "Operação de terminal: descarte e ajuste com PIN de gestor",
+      "dependsOn": [
+        "DB-STOCK-ENGINE"
+      ],
+      "source": [
+        "docs/modules/module3-stock-decisions.md",
+        "M3-R14"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "Tipo jg_stock_correction com {mode:'discard'|'adjust_in'|'adjust_out', reason, note?, items:[…]}; motivos de descarte vencido, estragado, avaria, outro",
+        "Somente stock_manager ou administrator confirmam; demais recebem a mesma recusa neutra",
+        "Ajuste positivo só para BULK (cria/soma lote); PACKAGE só baixa (adjusted_out)",
+        "Contrato em docs/contracts/module3-stock-operations.md"
+      ]
+    },
+    {
+      "id": "API-STOCK-TERMINAL-READS",
+      "type": "backend",
+      "title": "Consultas de saldo no terminal",
+      "dependsOn": [
+        "DB-STOCK-SCHEMA",
+        "API-CAT-LOOKUP"
+      ],
+      "source": [
+        "docs/modules/module3-stock-decisions.md",
+        "M3-R01",
+        "M3-R02",
+        "M3-R04"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "GET /terminal/stock/products/:id → saldo total e por local na unidade-base; lotes (validade, quantidade) para BULK; embalagens em estoque para PACKAGE",
+        "GET /terminal/stock/locations/:id → itens com saldo no local, com busca por nome",
+        "GET /terminal/stock/packages/:code → embalagem com situação, local, quantidade, validade e última movimentação (também usada para reimprimir etiqueta)",
+        "Somente terminal ativo; sem dados de auditoria; contrato em docs/contracts/module3-stock-api.md"
+      ]
+    },
+    {
+      "id": "API-STOCK-ADMIN-READS",
+      "type": "backend",
+      "title": "Estoque, abaixo do mínimo e histórico no admin",
+      "dependsOn": [
+        "DB-STOCK-ENGINE",
+        "API-CAT-ADMIN-PRODUCTS"
+      ],
+      "source": [
+        "docs/modules/module3-stock-decisions.md",
+        "M2-R11",
+        "M3-R11",
+        "M3-R17"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "GET /admin/stock com saldo total, mínimo e situação (suficiente, abaixo do mínimo, sem estoque); filtros por categoria, local, armazenamento e belowMinimum; detalhe por local, lotes e embalagens",
+        "Habilita o filtro belowMinimum hoje reservado em GET /admin/catalog/products",
+        "GET /admin/stock/movements paginado com filtros por período, tipo, produto, local, funcionário, destino e divergência; GET /admin/stock/movements/:id com itens pedido × aplicado × diferença",
+        "JWT admin; contrato em docs/contracts/module3-stock-api.md"
+      ]
+    },
+    {
+      "id": "ANG-T04-M3",
+      "type": "frontend",
+      "title": "Terminal — início e produto com saldo (alteração do Módulo 3)",
+      "dependsOn": [
+        "API-STOCK-TERMINAL-READS"
+      ],
+      "source": [
+        "docs/modules/module3-design-brief.md",
+        "design/specifications/T04-*.md",
+        "design/design-system/"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite definidos na spec aprovada da tela (copiar literalmente ao aprovar o design)"
+      ],
+      "screenId": "T04",
+      "designVersion": null,
+      "blockedBy": [
+        "DESIGN-T04-M3"
+      ],
+      "qaTaskId": "QA-T04-M3"
+    },
+    {
+      "id": "QA-T04-M3",
+      "type": "qa",
+      "title": "QA funcional, visual e responsivo — Terminal — início e produto com saldo (alteração do Módulo 3)",
+      "dependsOn": [
+        "ANG-T04-M3"
+      ],
+      "source": [
+        "design/specifications/T04-*.md",
+        "design/specifications/testids.md",
+        "design/specifications/fixtures.json"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite da spec aprovada da tela"
+      ],
+      "viewports": [
+        "desktop",
+        "mobile",
+        "tablet"
+      ],
+      "blockedBy": [
+        "DESIGN-T04-M3"
+      ]
+    },
+    {
+      "id": "ANG-T06",
+      "type": "frontend",
+      "title": "Terminal — entrada de mercadorias",
+      "dependsOn": [
+        "ANG-T04-M3",
+        "SEC-OP-STOCK-RECEIPT",
+        "ANG-T03"
+      ],
+      "source": [
+        "docs/modules/module3-design-brief.md",
+        "design/specifications/T06-*.md",
+        "design/design-system/"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite definidos na spec aprovada da tela (copiar literalmente ao aprovar o design)"
+      ],
+      "screenId": "T06",
+      "designVersion": null,
+      "blockedBy": [
+        "DESIGN-T06-M3"
+      ],
+      "qaTaskId": "QA-T06"
+    },
+    {
+      "id": "QA-T06",
+      "type": "qa",
+      "title": "QA funcional, visual e responsivo — Terminal — entrada de mercadorias",
+      "dependsOn": [
+        "ANG-T06"
+      ],
+      "source": [
+        "design/specifications/T06-*.md",
+        "design/specifications/testids.md",
+        "design/specifications/fixtures.json"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite da spec aprovada da tela"
+      ],
+      "viewports": [
+        "desktop",
+        "mobile",
+        "tablet"
+      ],
+      "blockedBy": [
+        "DESIGN-T06-M3"
+      ]
+    },
+    {
+      "id": "ANG-T07",
+      "type": "frontend",
+      "title": "Terminal — retirada",
+      "dependsOn": [
+        "ANG-T04-M3",
+        "SEC-OP-STOCK-WITHDRAWAL",
+        "ANG-T03"
+      ],
+      "source": [
+        "docs/modules/module3-design-brief.md",
+        "design/specifications/T07-*.md",
+        "design/design-system/"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite definidos na spec aprovada da tela (copiar literalmente ao aprovar o design)"
+      ],
+      "screenId": "T07",
+      "designVersion": null,
+      "blockedBy": [
+        "DESIGN-T07-M3"
+      ],
+      "qaTaskId": "QA-T07"
+    },
+    {
+      "id": "QA-T07",
+      "type": "qa",
+      "title": "QA funcional, visual e responsivo — Terminal — retirada",
+      "dependsOn": [
+        "ANG-T07"
+      ],
+      "source": [
+        "design/specifications/T07-*.md",
+        "design/specifications/testids.md",
+        "design/specifications/fixtures.json"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite da spec aprovada da tela"
+      ],
+      "viewports": [
+        "desktop",
+        "mobile",
+        "tablet"
+      ],
+      "blockedBy": [
+        "DESIGN-T07-M3"
+      ]
+    },
+    {
+      "id": "ANG-T08",
+      "type": "frontend",
+      "title": "Terminal — transferência",
+      "dependsOn": [
+        "ANG-T04-M3",
+        "SEC-OP-STOCK-TRANSFER",
+        "ANG-T03"
+      ],
+      "source": [
+        "docs/modules/module3-design-brief.md",
+        "design/specifications/T08-*.md",
+        "design/design-system/"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite definidos na spec aprovada da tela (copiar literalmente ao aprovar o design)"
+      ],
+      "screenId": "T08",
+      "designVersion": null,
+      "blockedBy": [
+        "DESIGN-T08-M3"
+      ],
+      "qaTaskId": "QA-T08"
+    },
+    {
+      "id": "QA-T08",
+      "type": "qa",
+      "title": "QA funcional, visual e responsivo — Terminal — transferência",
+      "dependsOn": [
+        "ANG-T08"
+      ],
+      "source": [
+        "design/specifications/T08-*.md",
+        "design/specifications/testids.md",
+        "design/specifications/fixtures.json"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite da spec aprovada da tela"
+      ],
+      "viewports": [
+        "desktop",
+        "mobile",
+        "tablet"
+      ],
+      "blockedBy": [
+        "DESIGN-T08-M3"
+      ]
+    },
+    {
+      "id": "ANG-T09",
+      "type": "frontend",
+      "title": "Terminal — consultar por local",
+      "dependsOn": [
+        "ANG-T04-M3",
+        "API-STOCK-TERMINAL-READS"
+      ],
+      "source": [
+        "docs/modules/module3-design-brief.md",
+        "design/specifications/T09-*.md",
+        "design/design-system/"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite definidos na spec aprovada da tela (copiar literalmente ao aprovar o design)"
+      ],
+      "screenId": "T09",
+      "designVersion": null,
+      "blockedBy": [
+        "DESIGN-T09-M3"
+      ],
+      "qaTaskId": "QA-T09"
+    },
+    {
+      "id": "QA-T09",
+      "type": "qa",
+      "title": "QA funcional, visual e responsivo — Terminal — consultar por local",
+      "dependsOn": [
+        "ANG-T09"
+      ],
+      "source": [
+        "design/specifications/T09-*.md",
+        "design/specifications/testids.md",
+        "design/specifications/fixtures.json"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite da spec aprovada da tela"
+      ],
+      "viewports": [
+        "desktop",
+        "mobile",
+        "tablet"
+      ],
+      "blockedBy": [
+        "DESIGN-T09-M3"
+      ]
+    },
+    {
+      "id": "ANG-T10",
+      "type": "frontend",
+      "title": "Terminal — descarte e ajuste (gestor)",
+      "dependsOn": [
+        "ANG-T04-M3",
+        "SEC-OP-STOCK-CORRECTION",
+        "ANG-T03"
+      ],
+      "source": [
+        "docs/modules/module3-design-brief.md",
+        "design/specifications/T10-*.md",
+        "design/design-system/"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite definidos na spec aprovada da tela (copiar literalmente ao aprovar o design)"
+      ],
+      "screenId": "T10",
+      "designVersion": null,
+      "blockedBy": [
+        "DESIGN-T10-M3"
+      ],
+      "qaTaskId": "QA-T10"
+    },
+    {
+      "id": "QA-T10",
+      "type": "qa",
+      "title": "QA funcional, visual e responsivo — Terminal — descarte e ajuste (gestor)",
+      "dependsOn": [
+        "ANG-T10"
+      ],
+      "source": [
+        "design/specifications/T10-*.md",
+        "design/specifications/testids.md",
+        "design/specifications/fixtures.json"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite da spec aprovada da tela"
+      ],
+      "viewports": [
+        "desktop",
+        "mobile",
+        "tablet"
+      ],
+      "blockedBy": [
+        "DESIGN-T10-M3"
+      ]
+    },
+    {
+      "id": "ANG-T11",
+      "type": "frontend",
+      "title": "Terminal — etiqueta mínima para impressão",
+      "dependsOn": [
+        "ANG-T06",
+        "API-STOCK-TERMINAL-READS"
+      ],
+      "source": [
+        "docs/modules/module3-design-brief.md",
+        "design/specifications/T11-*.md",
+        "design/design-system/"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite definidos na spec aprovada da tela (copiar literalmente ao aprovar o design)"
+      ],
+      "screenId": "T11",
+      "designVersion": null,
+      "blockedBy": [
+        "DESIGN-T11-M3"
+      ],
+      "qaTaskId": "QA-T11"
+    },
+    {
+      "id": "QA-T11",
+      "type": "qa",
+      "title": "QA funcional, visual e responsivo — Terminal — etiqueta mínima para impressão",
+      "dependsOn": [
+        "ANG-T11"
+      ],
+      "source": [
+        "design/specifications/T11-*.md",
+        "design/specifications/testids.md",
+        "design/specifications/fixtures.json"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite da spec aprovada da tela"
+      ],
+      "viewports": [
+        "desktop",
+        "mobile",
+        "tablet"
+      ],
+      "blockedBy": [
+        "DESIGN-T11-M3"
+      ]
+    },
+    {
+      "id": "ANG-A11-M3",
+      "type": "frontend",
+      "title": "Admin — destinos de retirada em categorias, marcas e locais (alteração)",
+      "dependsOn": [
+        "API-STOCK-DESTINATIONS"
+      ],
+      "source": [
+        "docs/modules/module3-design-brief.md",
+        "design/specifications/A11-*.md",
+        "design/design-system/"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite definidos na spec aprovada da tela (copiar literalmente ao aprovar o design)"
+      ],
+      "screenId": "A11",
+      "designVersion": null,
+      "blockedBy": [
+        "DESIGN-A11-M3"
+      ],
+      "qaTaskId": "QA-A11-M3"
+    },
+    {
+      "id": "QA-A11-M3",
+      "type": "qa",
+      "title": "QA funcional, visual e responsivo — Admin — destinos de retirada em categorias, marcas e locais (alteração)",
+      "dependsOn": [
+        "ANG-A11-M3"
+      ],
+      "source": [
+        "design/specifications/A11-*.md",
+        "design/specifications/testids.md",
+        "design/specifications/fixtures.json"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite da spec aprovada da tela"
+      ],
+      "viewports": [
+        "desktop",
+        "mobile"
+      ],
+      "blockedBy": [
+        "DESIGN-A11-M3"
+      ]
+    },
+    {
+      "id": "ANG-A12",
+      "type": "frontend",
+      "title": "Admin — estoque",
+      "dependsOn": [
+        "ANG-A02",
+        "API-STOCK-ADMIN-READS"
+      ],
+      "source": [
+        "docs/modules/module3-design-brief.md",
+        "design/specifications/A12-*.md",
+        "design/design-system/"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite definidos na spec aprovada da tela (copiar literalmente ao aprovar o design)"
+      ],
+      "screenId": "A12",
+      "designVersion": null,
+      "blockedBy": [
+        "DESIGN-A12-M3"
+      ],
+      "qaTaskId": "QA-A12"
+    },
+    {
+      "id": "QA-A12",
+      "type": "qa",
+      "title": "QA funcional, visual e responsivo — Admin — estoque",
+      "dependsOn": [
+        "ANG-A12"
+      ],
+      "source": [
+        "design/specifications/A12-*.md",
+        "design/specifications/testids.md",
+        "design/specifications/fixtures.json"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite da spec aprovada da tela"
+      ],
+      "viewports": [
+        "desktop",
+        "mobile"
+      ],
+      "blockedBy": [
+        "DESIGN-A12-M3"
+      ]
+    },
+    {
+      "id": "ANG-A13",
+      "type": "frontend",
+      "title": "Admin — movimentações",
+      "dependsOn": [
+        "ANG-A12",
+        "API-STOCK-ADMIN-READS"
+      ],
+      "source": [
+        "docs/modules/module3-design-brief.md",
+        "design/specifications/A13-*.md",
+        "design/design-system/"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite definidos na spec aprovada da tela (copiar literalmente ao aprovar o design)"
+      ],
+      "screenId": "A13",
+      "designVersion": null,
+      "blockedBy": [
+        "DESIGN-A13-M3"
+      ],
+      "qaTaskId": "QA-A13"
+    },
+    {
+      "id": "QA-A13",
+      "type": "qa",
+      "title": "QA funcional, visual e responsivo — Admin — movimentações",
+      "dependsOn": [
+        "ANG-A13"
+      ],
+      "source": [
+        "design/specifications/A13-*.md",
+        "design/specifications/testids.md",
+        "design/specifications/fixtures.json"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite da spec aprovada da tela"
+      ],
+      "viewports": [
+        "desktop",
+        "mobile"
+      ],
+      "blockedBy": [
+        "DESIGN-A13-M3"
+      ]
+    },
+    {
+      "id": "ANG-A10-M3",
+      "type": "frontend",
+      "title": "Admin — produtos com saldo real e filtro abaixo do mínimo (A09/A10, alteração)",
+      "dependsOn": [
+        "API-STOCK-ADMIN-READS"
+      ],
+      "source": [
+        "docs/modules/module3-design-brief.md",
+        "design/specifications/A10-*.md",
+        "design/design-system/"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite definidos na spec aprovada da tela (copiar literalmente ao aprovar o design)"
+      ],
+      "screenId": "A10",
+      "designVersion": null,
+      "blockedBy": [
+        "DESIGN-A10-M3"
+      ],
+      "qaTaskId": "QA-A10-M3"
+    },
+    {
+      "id": "QA-A10-M3",
+      "type": "qa",
+      "title": "QA funcional, visual e responsivo — Admin — produtos com saldo real e filtro abaixo do mínimo (A09/A10, alteração)",
+      "dependsOn": [
+        "ANG-A10-M3"
+      ],
+      "source": [
+        "design/specifications/A10-*.md",
+        "design/specifications/testids.md",
+        "design/specifications/fixtures.json"
+      ],
+      "status": "awaiting_design",
+      "acceptanceCriteria": [
+        "Critérios de aceite da spec aprovada da tela"
+      ],
+      "viewports": [
+        "desktop",
+        "mobile"
+      ],
+      "blockedBy": [
+        "DESIGN-A10-M3"
+      ]
+    },
+    {
+      "id": "QA-M3-E2E",
+      "type": "qa",
+      "title": "Homologação integrada do Módulo 3",
+      "dependsOn": [
+        "QA-T04-M3",
+        "QA-T06",
+        "QA-T07",
+        "QA-T08",
+        "QA-T09",
+        "QA-T10",
+        "QA-T11",
+        "QA-A11-M3",
+        "QA-A12",
+        "QA-A13",
+        "QA-A10-M3",
+        "SEC-OP-STOCK-CORRECTION"
+      ],
+      "source": [
+        "docs/modules/module3-stock-decisions.md"
+      ],
+      "status": "ready_after_dependencies",
+      "acceptanceCriteria": [
+        "Entrada com BULK (3 caixas × 27 de 200 g = 16.200 g, validade informada) e PACKAGE (2 embalagens de carne com pesos diferentes) num único PIN; códigos JG- gerados e etiqueta impressa",
+        "Retirada para Cozinha consome primeiro o lote que vence antes; retirada maior que o saldo registra pedido, zera o saldo e aparece como divergência no admin",
+        "Embalagem já retirada é recusada com situação e data; transferência preserva validade e não conta como consumo",
+        "Descarte e ajuste recusados para operador e aceitos para gestor; saldo e histórico do admin batem com as movimentações",
+        "Conversão da apresentação fica bloqueada após a primeira entrada"
+      ]
     }
   ]
 }
