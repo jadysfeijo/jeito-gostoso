@@ -15,14 +15,14 @@
       <a [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page"
         [routerLinkActiveOptions]="{ paths: link.exact ? 'exact' : 'subset', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' }"
         [attr.aria-label]="link.label" [attr.data-testid]="drawer ? link.testId + '.drawer' : link.testId" [title]="link.label" (click)="drawer?.close()">
-        <span class="nav-icon" aria-hidden="true">{{ link.icon }}</span><span class="link-label">{{ link.label }}</span>
+        <span class="nav-icon" aria-hidden="true"><jg-icon [name]="link.icon" [size]="18" /></span><span class="link-label">{{ link.label }}</span>
       </a>
     }
     <small class="link-label group-label">Em breve</small>
     @for (item of unavailable; track item.key) {
       <a tabindex="0" aria-disabled="true" [attr.aria-label]="item.label + ', Em breve'"
         [attr.data-testid]="'nav.' + item.key" [title]="item.label + ' · Em breve'">
-        <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span><span class="link-label">{{ item.label }}</span>
+        <span class="nav-icon" aria-hidden="true"><jg-icon [name]="item.icon" [size]="18" /></span><span class="link-label">{{ item.label }}</span>
         <span class="link-label badge b-soon">Em breve</span>
       </a>
     }
@@ -58,22 +58,22 @@
         <button jg-button type="button" variant="ghost" class="collapse" data-testid="shell.collapse"
           [attr.aria-label]="collapsed() ? 'Expandir menu' : 'Recolher menu'"
           [title]="collapsed() ? 'Expandir menu' : 'Recolher menu'" (click)="collapsed.set(!collapsed())">
-          <span class="nav-icon" aria-hidden="true">{{ collapsed() ? '»' : '«' }}</span><span class="link-label">Recolher menu</span>
+          <span class="nav-icon" aria-hidden="true"><jg-icon [name]="collapsed() ? 'panelOpen' : 'panel'" [size]="18" /></span><span class="link-label">Recolher menu</span>
         </button>
         <button jg-button type="button" variant="ghost" data-testid="shell.logout" title="Sair" aria-label="Sair" [disabled]="exiting()" (click)="exit()">
-          <span class="nav-icon" aria-hidden="true">↪</span><span class="link-label">Sair</span>
+          <span class="nav-icon" aria-hidden="true"><jg-icon name="logout" [size]="18" /></span><span class="link-label">Sair</span>
         </button>
       </footer>
     </aside>
     <div class="workspace">
       <header data-testid="shell.header">
         <button jg-button type="button" variant="ghost" class="drawer-trigger" data-testid="shell.menu-toggle"
-          aria-label="Abrir menu" aria-haspopup="dialog" (click)="openDrawer(drawer)">☰</button>
+          aria-label="Abrir menu" aria-haspopup="dialog" (click)="openDrawer(drawer)"><jg-icon name="menu" /></button>
         <a class="brand mobile-brand" routerLink="/admin"><ng-container [ngTemplateOutlet]="brand" /></a>
         <nav class="breadcrumb" data-testid="shell.breadcrumb" aria-label="Breadcrumb">
-          <a routerLink="/admin">Início</a><span aria-hidden="true">›</span>
+          <a routerLink="/admin">Início</a><span aria-hidden="true"><jg-icon name="cr" [size]="16" /></span>
           @if (detail()) {
-            <a [routerLink]="current().path">{{ current().label }}</a><span aria-hidden="true">›</span><span aria-current="page">{{ detail() }}</span>
+            <a [routerLink]="current().path">{{ current().label }}</a><span aria-hidden="true"><jg-icon name="cr" [size]="16" /></span><span aria-current="page">{{ detail() }}</span>
           } @else {
             <span aria-current="page">{{ current().label }}</span>
           }

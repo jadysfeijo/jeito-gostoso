@@ -71,7 +71,8 @@ test('[A03-AC05] mantém os nomes e as ações das duas páginas em cards a 390p
   for (const expected of [firstPage, secondPage]) {
     await expect(cards.getByRole('link')).toHaveText(expected);
     const actions = cards.getByTestId('emp-list.row-actions');
-    await expect(actions).toHaveText(expected.map(() => '⋯'));
+    // The trigger shows the design-system 'more' icon; its accessible name is checked below.
+    await expect(actions).toHaveCount(expected.length);
     for (const [index, name] of expected.entries()) {
       await expect(actions.nth(index)).toBeVisible();
       await expect(actions.nth(index)).toHaveAccessibleName('Ações para ' + name);

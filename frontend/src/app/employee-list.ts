@@ -3,13 +3,13 @@ import { Component, InjectionToken, OnInit, computed, inject, input, signal } fr
 import { RouterLink } from '@angular/router';
 import { EmployeeSummary, filterEmployees, pageSize, roleLabels } from './employee-list-model';
 import { AdminAuth } from './admin-auth';
-import { Badge } from './ui';
+import { Badge, Icon } from './ui';
 
 export const ADMIN_ACCESS_TOKEN = new InjectionToken<() => Promise<string | undefined>>('Admin access token provider');
 
 @Component({
   selector: 'jg-employee-list',
-  imports: [RouterLink, Badge, NgTemplateOutlet],
+  imports: [RouterLink, Badge, NgTemplateOutlet, Icon],
   templateUrl: './employee-list.html',
   styleUrl: './employee-list.css',
 })

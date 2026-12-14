@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, ElementRef, OnDestroy, effect, inject, input, output, signal, viewChild } from '@angular/core';
+import { Icon } from './ui';
 
 export type BarcodeScannerMode = 'camera' | 'manual' | 'unavailable' | 'denied';
 export type BarcodeScannerCameraState = 'requesting' | 'scanning';
@@ -8,6 +9,7 @@ const CAMERA_FORMATS = ['qr_code', 'ean_8', 'ean_13', 'upc_a', 'itf', 'code_128'
 
 @Component({
   selector: 'jg-barcode-scanner',
+  imports: [Icon],
   templateUrl: './barcode-scanner.html',
   styleUrl: './barcode-scanner.css',
 })

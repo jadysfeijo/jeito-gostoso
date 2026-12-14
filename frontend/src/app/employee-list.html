@@ -156,7 +156,7 @@
 <ng-template #actions let-item let-layout="layout">
   <button type="button" class="btn icon ghost" data-testid="emp-list.row-actions"
     [attr.aria-label]="'Ações para ' + item.displayName" aria-haspopup="menu" aria-expanded="false"
-    [attr.popovertarget]="'employee-actions-' + layout + '-' + item.id" #trigger>⋯</button>
+    [attr.popovertarget]="'employee-actions-' + layout + '-' + item.id" #trigger><jg-icon name="more" [size]="18" /></button>
   <div popover role="menu" class="row-menu" #menu
     [id]="'employee-actions-' + layout + '-' + item.id"
     [attr.aria-label]="'Ações para ' + item.displayName"

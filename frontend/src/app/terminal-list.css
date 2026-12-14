@@ -30,3 +30,9 @@ code { color: var(--text-2); font-family: var(--mono); font-size: 12px; }
 .cards { display: none; }
 @container (width <= 720px) { table { display: none; } .cards { display: block; } .cards ul { padding: 0; list-style: none; } .cards li { margin-block: var(--space-2); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); } .card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin-top: var(--space-2); } }
 @container (width <= 520px) { .filters { display: grid; grid-template-columns: 1fr; } }
+.modal { width: min(480px, calc(100% - 32px)); border: 0; border-radius: var(--r-lg); padding: var(--space-5); color: var(--text); background: var(--surface); box-shadow: var(--sh-lg); }
+.modal::backdrop { background: rgb(0 0 0 / 48%); }
+.modal h2 { margin: 0 0 var(--space-2); }
+.modal p { margin: 0 0 var(--space-4); color: var(--text-2); }
+.modal-actions { display: flex; justify-content: end; gap: var(--space-2); margin-top: var(--space-5); }
+@media (width <= 520px) { .modal { width: 100%; max-width: none; margin: auto 0 0; border-radius: var(--r-lg) var(--r-lg) 0 0; } .modal-actions { flex-wrap: wrap; } .modal-actions button { flex: 1 1 140px; } }

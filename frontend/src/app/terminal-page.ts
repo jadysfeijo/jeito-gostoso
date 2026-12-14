@@ -3,6 +3,7 @@ import { Component, HostListener, OnInit, inject, input, signal } from '@angular
 import { fixtures } from './fixtures';
 import { BarcodeScanner, BarcodeScannerMode } from './barcode-scanner';
 import { fixtureProducts } from './product-list-model';
+import { Icon } from './ui';
 
 type Screen = 'start' | 'camera' | 'unavailable' | 'denied' | 'manual' | 'activating' | 'error' | 'done' | 't02' | 't03' | 't04' | 't05';
 type ErrorKind = 'invalid' | 'expired' | 'network' | 'unavailable';
@@ -26,7 +27,7 @@ const fixtureCode = '4d1102be'.repeat(8);
 
 @Component({
   selector: 'jg-terminal-page',
-  imports: [BarcodeScanner],
+  imports: [BarcodeScanner, Icon],
   templateUrl: './terminal-page.html',
   styleUrl: './terminal-page.css',
 })

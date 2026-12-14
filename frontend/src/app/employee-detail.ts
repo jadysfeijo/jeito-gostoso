@@ -2,7 +2,7 @@ import { Component, effect, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AdminAuth } from './admin-auth';
 import { fixtures } from './fixtures';
-import { Badge, Button, Card, Field } from './ui';
+import { Badge, Button, Card, Field, ModalDialog, Icon } from './ui';
 import { roleLabels, type EmployeeRole } from './employee-list-model';
 
 interface Employee {
@@ -23,7 +23,7 @@ const permissionDescriptions: Record<EmployeeRole, string> = {
 
 @Component({
   selector: 'jg-employee-detail',
-  imports: [RouterLink, Badge, Button, Card, Field],
+  imports: [RouterLink, Badge, Button, Card, Field, ModalDialog, Icon],
   templateUrl: './employee-detail.html',
   styleUrl: './employee-detail.css',
 })
@@ -132,6 +132,7 @@ export class EmployeeDetail {
         if (!response.ok) throw new Error('create failed');
         id = (await response.json() as { employeeId: string }).employeeId;
       }
+      this.modal.set(undefined);
       await this.router.navigate(['/admin/funcionarios', id], { queryParams: { created: '1' } });
     } catch {
       this.modalError.set('Não foi possível criar o funcionário. Verifique a conexão e tente de novo.');
