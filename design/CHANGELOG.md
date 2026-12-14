@@ -16,7 +16,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões d
 ### Alterado (em revisão)
 - **T04 1.1.0:** menu com as novas opções e saldo real por local.
 - **A09 1.1.0:** coluna Saldo e filtro “Abaixo do mínimo”. **A10 1.2.0:** card Estoque. **A11 1.2.0:** Destinos de retirada. **A02 1.3.0:** menu Estoque e Movimentações (saem de “Em breve”).
-- As referências de A03–A08, T-telas aprovadas e da página do Design System foram regeradas só por causa do menu lateral, da nova seção do DS e dos novos saldos; essas telas não mudaram.
+- As referências de A03–A08 foram regeradas só por causa do menu lateral, e a da página do Design System (DS-FOUNDATIONS) por causa da nova seção; essas telas não mudaram. T01–T03 e T05 não mudaram.
 
 ## [0.25.1] · 2026-12-10 · OQ-20 resolvida
 
