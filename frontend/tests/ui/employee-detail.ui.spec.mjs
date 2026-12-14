@@ -131,7 +131,7 @@ test('[A04-AC08] remove checklist ao sair e não o restaura ao reabrir', async (
   await page.getByTestId('emp-new.name').fill('Joana');
   await page.getByRole('button', { name: 'Criar funcionário' }).click();
   const id = new URL(page.url()).pathname.split('/').at(-1);
-  await page.getByRole('link', { name: '‹ Funcionários' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Funcionários' }).click();
   await page.getByRole('link', { name: 'Juliana Prado' }).click();
   await expect(page.getByTestId('emp-detail.checklist')).toHaveCount(0);
   await page.goto(FIXTURE + detail(id));

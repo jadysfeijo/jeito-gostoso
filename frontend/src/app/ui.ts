@@ -1,4 +1,6 @@
-import { Component, booleanAttribute, input, model } from '@angular/core';
+import { AfterViewInit, Component, Directive, ElementRef, OnDestroy, booleanAttribute, computed, inject, input, model, output } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
+import { ICONS } from './icons';
 
 @Component({
   selector: 'button[jg-button]',
@@ -98,4 +100,33 @@ export class Selection {
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly busy = input(false, { transform: booleanAttribute });
   readonly checked = model(false);
+}
+
+/** Opens a <dialog> as a real modal (centered, backdrop, focus kept inside) instead of the non-modal `open` attribute. */
+@Directive({ selector: 'dialog[jgModal]' })
+export class ModalDialog implements AfterViewInit, OnDestroy {
+  private readonly host = inject<ElementRef<HTMLDialogElement>>(ElementRef);
+  readonly dismiss = output<void>();
+  ngAfterViewInit(): void {
+    const dialog = this.host.nativeElement;
+    dialog.addEventListener('cancel', event => { event.preventDefault(); this.dismiss.emit(); });
+    if (typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
+    else dialog.setAttribute('open', '');
+  }
+  ngOnDestroy(): void { const dialog = this.host.nativeElement; if (dialog.open) dialog.close(); }
+}
+
+/** Design-system icon (DS-ICONS): inline SVG that inherits the text color. Always decorative; pair it with text or an aria-label. */
+@Component({
+  selector: 'jg-icon',
+  host: { class: 'jg-icon', 'aria-hidden': 'true' },
+  template: `<svg [attr.width]="size()" [attr.height]="size()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" [innerHTML]="body()"></svg>`,
+  styles: [':host { display: inline-flex; flex: none; vertical-align: -0.15em; line-height: 0; }'],
+})
+export class Icon {
+  private readonly sanitizer = inject(DomSanitizer);
+  readonly name = input.required<string>();
+  readonly size = input<number>(20);
+  // Static, versioned markup from the design system; never user content.
+  readonly body = computed(() => this.sanitizer.bypassSecurityTrustHtml(ICONS[this.name()] ?? ''));
 }

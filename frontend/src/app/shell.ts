@@ -4,12 +4,12 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { AdminAuth } from './admin-auth';
-import { Button } from './ui';
+import { Button, Icon } from './ui';
 
 @Component({
   selector: 'jg-shell',
   host: { '(window:offline)': 'offline.set(true)', '(window:online)': 'offline.set(false)' },
-  imports: [NgTemplateOutlet, Button, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [NgTemplateOutlet, Button, RouterLink, RouterLinkActive, RouterOutlet, Icon],
   templateUrl: './shell.html',
   styleUrl: './shell.css',
 })
@@ -108,9 +108,9 @@ export class Shell {
   }
 
   readonly links = [
-    { path: '/admin', label: 'Painel', testId: 'nav.painel', icon: '⌂', exact: true, detail: '' },
-    { path: '/admin/funcionarios', label: 'Funcionários', testId: 'nav.funcionarios', icon: '♙', exact: false, detail: 'Funcionário' },
-    { path: '/admin/terminais', label: 'Terminais', testId: 'nav.terminais', icon: '▣', exact: false, detail: 'Terminal' },
-    { path: '/admin/produtos', label: 'Produtos', testId: 'nav.produtos', icon: '◇', exact: false, detail: 'Produto' },
+    { path: '/admin', label: 'Painel', testId: 'nav.painel', icon: 'layout', exact: true, detail: '' },
+    { path: '/admin/funcionarios', label: 'Funcionários', testId: 'nav.funcionarios', icon: 'users', exact: false, detail: 'Funcionário' },
+    { path: '/admin/terminais', label: 'Terminais', testId: 'nav.terminais', icon: 'monitor', exact: false, detail: 'Terminal' },
+    { path: '/admin/produtos', label: 'Produtos', testId: 'nav.produtos', icon: 'package', exact: false, detail: 'Produto' },
   ];
 }

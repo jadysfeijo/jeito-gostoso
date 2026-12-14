@@ -3,6 +3,7 @@ import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AdminAuth } from './admin-auth';
 import { adminDestination, authFailure, type AuthNotice, validateLogin, validateReset } from './auth-model';
+import { Icon } from './ui';
 
 const alerts: Record<AuthNotice, [string, string]> = {
   invalid: ['E-mail ou senha incorretos.', 'Confira os dados e tente de novo.'],
@@ -18,7 +19,7 @@ type View = 'login' | 'forgot' | 'reset' | 'denied' | 'sent' | 'checking' | 'inv
 
 @Component({
   selector: 'jg-auth-page',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, Icon],
   templateUrl: './auth-page.html',
   styleUrl: './auth-page.css',
 })
@@ -105,6 +106,7 @@ export class AuthPage implements OnInit {
     if (this.busy() || this.success()) return;
     this.notice.set(undefined);
     const view = this.screen();
+    this.syncFromForm(event.target);
     if (!this.validate(view)) return;
     this.busy.set(true);
     try {
@@ -124,6 +126,19 @@ export class AuthPage implements OnInit {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  // Mobile password managers and browser autofill can fill the inputs without firing `input`
+  // events, so the submitted form is the source of truth for what the user sees on screen.
+  private syncFromForm(target: EventTarget | null): void {
+    if (!(target instanceof HTMLFormElement)) return;
+    const read = (id: string) => target.querySelector<HTMLInputElement>(`#${id}`)?.value;
+    const email = read('email');
+    if (email !== undefined) this.fields.email.value = email;
+    const password = read('password') ?? read('new-password');
+    if (password !== undefined) this.fields.password.value = password;
+    const confirm = read('confirm-password');
+    if (confirm !== undefined) this.fields.confirm.value = confirm;
   }
 
   private async login(): Promise<void> {

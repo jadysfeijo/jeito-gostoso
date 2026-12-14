@@ -90,3 +90,61 @@ test('[A10-AC15] APP mostra falha de carregamento com backend isolado', async ({
   await page.goto(`${APP}/admin/produtos/1`);
   await expect(page.getByTestId('prod-detail.load-error')).toBeVisible();
 });
+
+// Real API wiring (APP build): these guard against the screen silently falling back to fixture data.
+const catId = '11111111-1111-4111-8111-111111111111';
+const prodId = '22222222-2222-4222-8222-222222222222';
+const unitId = '33333333-3333-4333-8333-333333333333';
+const brandId = '44444444-4444-4444-8444-444444444444';
+const apiProduct = { id: prodId, name: 'Creme de leite', categoryId: catId, categoryName: 'Laticínios Reais', baseUnit: 'g', controlMode: 'bulk', storageType: 'refrigerated', minStock: null, active: true,
+  presentations: [{ id: unitId, productId: prodId, brandId, brandName: 'Vale Bom', description: 'Caixinha 200 g', kind: 'unit', defaultContent: 200, containedPresentationId: null, containedQuantity: null, conversionLockedAt: null, active: true, hasBarcode: false, baseQuantity: 200, codes: [] }] };
+
+test('[A10-AC01] APP lista só as categorias cadastradas e cria o produto pela API', async ({ page }) => {
+  await mockAdminSession(page);
+  await mockApi(page, '/admin/catalog/categories', 200, { items: [{ id: catId, name: 'Laticínios Reais', active: true }, { id: '55555555-5555-4555-8555-555555555555', name: 'Inativa', active: false }] });
+  await mockApi(page, '/admin/catalog/brands', 200, { items: [{ id: brandId, name: 'Vale Bom', active: true }] });
+  await mockApi(page, `/admin/catalog/products/${prodId}`, 200, apiProduct);
+  const posts = [];
+  await page.route(/^http:\/\/api\.test\/admin\/catalog\/products$/, async route => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+    posts.push(route.request().postDataJSON());
+    await route.fulfill({ status: 201, json: { id: prodId, entity: 'product' }, headers: { 'access-control-allow-origin': '*' } });
+  });
+  await page.goto(`${APP}/admin/produtos/novo`);
+  const options = page.getByTestId('prod-form.category').locator('option');
+  await expect(options).toHaveText(['Escolha…', 'Laticínios Reais']);
+  await page.getByTestId('prod-form.name').fill('Creme de leite');
+  await page.getByTestId('prod-form.category').selectOption(catId);
+  await page.getByTestId('prod-form.unit-g').check();
+  await page.getByTestId('prod-form.mode-bulk').check();
+  await page.getByTestId('prod-form.storage-refrigerated').check();
+  await page.getByTestId('prod-form.save').click();
+  await expect(page).toHaveURL(new RegExp(`/admin/produtos/${prodId}`));
+  expect(posts).toEqual([{ name: 'Creme de leite', categoryId: catId, baseUnit: 'g', storageType: 'refrigerated', minStock: null, controlMode: 'bulk' }]);
+  await expect(page.getByTestId('prod-detail.name')).toHaveText('Creme de leite');
+  await expect(page.getByTestId('prod-detail.data')).toContainText('Laticínios Reais');
+  await expect(page.getByTestId('pres.name')).toHaveText(['Vale Bom · Caixinha 200 g']);
+});
+
+test('[A10-AC07] APP cria apresentação com a marca cadastrada pela API', async ({ page }) => {
+  await mockAdminSession(page);
+  await mockApi(page, '/admin/catalog/categories', 200, { items: [{ id: catId, name: 'Laticínios Reais', active: true }] });
+  await mockApi(page, '/admin/catalog/brands', 200, { items: [{ id: brandId, name: 'Vale Bom', active: true }] });
+  await mockApi(page, `/admin/catalog/products/${prodId}`, 200, apiProduct);
+  const posts = [];
+  await page.route(/^http:\/\/api\.test\/admin\/catalog\/presentations$/, async route => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+    posts.push(route.request().postDataJSON());
+    await route.fulfill({ status: 201, json: { id: unitId, entity: 'presentation', hasBarcode: false, baseQuantity: 5400 }, headers: { 'access-control-allow-origin': '*' } });
+  });
+  await page.goto(`${APP}/admin/produtos/${prodId}`);
+  await page.getByTestId('pres.new').click();
+  await page.getByTestId('pres.form-kind-pack').check();
+  await page.getByTestId('pres.form-brand').fill('vale bom');
+  await page.getByTestId('pres.form-description').fill('Caixa com 27');
+  await page.getByTestId('pres.form-contains').selectOption(unitId);
+  await page.getByTestId('pres.form-quantity').fill('27');
+  await page.getByTestId('pres.form-save').click();
+  await expect(page.getByTestId('pres.form')).toHaveCount(0);
+  expect(posts).toEqual([{ description: 'Caixa com 27', brandId, containedPresentationId: unitId, containedQuantity: 27, productId: prodId, kind: 'pack' }]);
+});

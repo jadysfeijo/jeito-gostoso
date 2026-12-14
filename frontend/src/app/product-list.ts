@@ -2,17 +2,20 @@ import { Component, OnInit, computed, inject, input, signal } from '@angular/cor
 import { RouterLink } from '@angular/router';
 import { AdminAuth } from './admin-auth';
 import { categories, filterProducts, fixtureProducts, productPageSize, type ProductSummary } from './product-list-model';
-import { Badge, Button } from './ui';
+import { Badge, Button, Icon } from './ui';
 
 @Component({
-  selector: 'jg-product-list', imports: [RouterLink, Badge, Button], templateUrl: './product-list.html', styleUrl: './product-list.css',
+  selector: 'jg-product-list', imports: [RouterLink, Badge, Button, Icon], templateUrl: './product-list.html', styleUrl: './product-list.css',
 })
 export class ProductList implements OnInit {
   readonly fixture = input.required<boolean>(); readonly sim = input('');
   readonly q = input(''); readonly cat = input(''); readonly stor = input(''); readonly st = input('');
   readonly query = signal(''); readonly category = signal(''); readonly mode = signal(''); readonly storage = signal(''); readonly status = signal('ativos');
   readonly items = signal<readonly ProductSummary[]>([]); readonly state = signal<'loading' | 'ready' | 'error' | 'denied'>('loading');
-  readonly canManage = signal(true); readonly page = signal(1); readonly categories = categories;
+  readonly canManage = signal(true); readonly page = signal(1);
+  // Real mode lists the categories that the loaded products actually use; fixtures keep the demo set.
+  readonly categories = computed(() => this.fixture() ? categories.map(c => ({ id: String(c.id), name: c.name as string }))
+    : [...new Map(this.items().filter(i => i.categoryId && i.categoryName).map(i => [String(i.categoryId), { id: String(i.categoryId), name: i.categoryName as string }])).values()].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')));
   readonly results = computed(() => filterProducts(this.items(), { q: this.query(), category: this.category(), mode: this.mode(), storage: this.storage(), status: this.status() }));
   readonly pages = computed(() => Math.max(1, Math.ceil(this.results().length / productPageSize)));
   readonly pageNumbers = computed(() => Array.from({ length: this.pages() }, (_, index) => index + 1));

@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AdminAuth } from './admin-auth';
-import { Badge } from './ui';
+import { Badge, Icon } from './ui';
 
 type RefKind = 'category' | 'brand' | 'location';
 type StorageType = 'dry' | 'refrigerated' | 'frozen';
@@ -21,7 +21,7 @@ const fixtureLocations: RefItem[] = [
   { id: 'loc-3', name: 'Estoque seco', active: true, storageType: 'dry', terminalCount: 1 }, { id: 'loc-4', name: 'Freezer 1', active: true, storageType: 'frozen', terminalCount: 0 }, { id: 'loc-5', name: 'Despensa antiga', active: false, storageType: 'dry', terminalCount: 0 },
 ];
 
-@Component({ selector: 'jg-product-references', imports: [RouterLink, Badge], templateUrl: './product-references.html', styleUrl: './product-references.css' })
+@Component({ selector: 'jg-product-references', imports: [RouterLink, Badge, Icon], templateUrl: './product-references.html', styleUrl: './product-references.css' })
 export class ProductReferences implements OnInit {
   readonly fixture = input(false); readonly sim = input('');
   readonly categories = signal<RefItem[]>([]); readonly brands = signal<RefItem[]>([]); readonly locations = signal<RefItem[]>([]);

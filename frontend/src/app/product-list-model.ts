@@ -4,8 +4,8 @@ export type StorageType = 'dry' | 'refrigerated' | 'frozen';
 export interface ProductSummary {
   id: string;
   name: string;
-  categoryId: number;
-  categoryName: string;
+  categoryId: number | string | null;
+  categoryName: string | null;
   baseUnit: 'g' | 'ml' | 'un';
   controlMode: ProductMode;
   storageType: StorageType;
@@ -50,7 +50,7 @@ export const fixtureProducts: readonly ProductSummary[] = [
 export function filterProducts(items: readonly ProductSummary[], filters: { q: string; category: string; mode: string; storage: string; status: string }) {
   const query = normalize(filters.q.trim());
   return items.filter(item => normalize(item.name).includes(query)
-    && (!filters.category || item.categoryId === Number(filters.category))
+    && (!filters.category || String(item.categoryId) === filters.category)
     && (!filters.mode || item.controlMode === filters.mode)
     && (!filters.storage || item.storageType === filters.storage)
     && (!filters.status || item.active === (filters.status === 'ativos')))
