@@ -133,7 +133,7 @@
 .stk-mrow:hover{background:var(--surface-2,#F6F4EF)}.stk-mrow:focus-visible{outline:none;box-shadow:var(--ring)}
 /* A13 */
 .toolbar.t6{grid-template-columns:repeat(6,minmax(0,1fr)) auto}
-.mov-k .badge,td .badge.b-warn{margin-left:6px}
+#movRes td .badge.b-warn{margin-left:6px}
 @container main (max-width:1100px){.toolbar.t5{grid-template-columns:repeat(4,minmax(0,1fr))}.toolbar.t5 .q{grid-column:1/-1}.toolbar.t6{grid-template-columns:repeat(3,minmax(0,1fr))}.toolbar.t4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @container main (max-width:720px){.toolbar.t5,.toolbar.t6{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar .chk.mov-div,.toolbar .chk.prod-low{grid-column:1/-1;min-height:32px}}
 .tbl th.num{text-align:right}
