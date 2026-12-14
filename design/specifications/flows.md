@@ -61,6 +61,23 @@ Falhas: em `saveFail`, a criação e o PIN mostram `modal.error` sem fechar o mo
 5. **T02** em modo vínculo (“Quem vai autorizar?”) → **T03** com a operação “Vincular código de barras”.
 6. Gestor ou administrador com PIN certo → `t05.success` → `t05.check` mostra o produto na T04. Outro funcionário → recusa genérica da T03. Recusa neutra com o código já vinculado (consulta após `denied`) → `t05.conflict`.
 
+## F09 · Movimentar estoque no terminal · em revisão (14/12/2026)
+```
+T04 menu ─ Dar entrada ─► T06 lista ─ itens (código, nome) ─► Revisar ─► T02 ─► T03 PIN ─► Entrada registrada ─► T11 etiquetas
+T04 menu ─ Retirar ─► T07 destino ─► lista (código, QR JG) ─► Revisar ─► T02 ─► T03 ─► Retirada registrada
+T04 menu ─ Transferir ─► T08 local de destino ─► lista ─► Revisar ─► T02 ─► T03 ─► Transferência registrada
+T04 menu ─ Descarte e ajuste ─► T10 tipo e motivo ─► lista ─► Revisar ─► T02 “Quem vai autorizar?” ─► T03 (só gestor/admin)
+T04 menu ─ Consultar por local ─► T09 (local do terminal) ─► embalagem ─► Reimprimir ─► T11
+```
+Uma operação = vários itens = um PIN. Saldo insuficiente avisa e não bloqueia; embalagem fora de estoque é recusada; tipo de local diferente só avisa.
+
+## F10 · Acompanhar o estoque no painel · em revisão (14/12/2026)
+```
+Menu Estoque (A12) ─ resumo / filtros ─► detalhe do produto ─ Ver todas ─► Movimentações (A13) ─► detalhe da movimentação
+Produtos (A09) ─ Abaixo do mínimo ─► produto (A10) ─ card Estoque ─► A12 / A13
+Categorias, marcas e locais (A11) ─ Destinos de retirada ─► aparecem na T07
+```
+
 ## F06 · Responsividade · aprovado
 
 Ver `design-system/responsive.md`. Para verificar no mobile (390px): `shell.menu-toggle` abre a gaveta; `emp-list.cards` no lugar de `emp-list.table`; modais em bottom sheet; nenhuma ação do desktop pode faltar.

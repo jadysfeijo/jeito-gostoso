@@ -1,6 +1,7 @@
 /* ---------- A11 · Categorias, marcas e locais ----------
    Três listas simples (locais de armazenamento desde 10/12/2026, com tipo seco/refrigerado/congelado): cadastrar na própria lista, renomear, desativar e reativar.
-   Nome único entre os ativos, sem diferenciar maiúsculas e acentos. Nada é apagado (M2-R13). */
+   Nome único entre os ativos, sem diferenciar maiúsculas e acentos. Nada é apagado (M2-R13).
+   Módulo 3 (1.2.0): quarta lista, Destinos de retirada (withdrawal_destinations): para onde vão os itens retirados nos terminais (T07). */
 const RS={add:{cat:'',brand:'',loc:''},addType:'',err:{cat:null,brand:null,loc:null},ren:null,busy:null};
 const LOCS=(CATF.locations||[]).map(x=>({...x}));const LDB=()=>S.sim==='empty'?E0:LOCS;
 const REF={
@@ -13,14 +14,18 @@ const REF={
  loc:{g:'o',Cap:'Local',typed:true,list:()=>LDB(),one:'local',title:'Locais de armazenamento',newL:'Novo local',ph:'Ex.: Freezer 1',ex:'Onde os produtos ficam: freezer, câmara, prateleira.',
   dup:'Já existe um local ativo com esse nome.',use:x=>TRM.filter(t=>t.loc===x.id&&t.st!=='revogado').length,useL:n=>`padrão de ${pl(n,'terminal','terminais')}`,
   t:{box:'cat-refs.locations',input:'cat-refs.location-input',add:'cat-refs.location-add',item:'cat-refs.location',rename:'cat-refs.location-rename',renInput:'cat-refs.location-rename-input',renSave:'cat-refs.location-rename-save',toggle:'cat-refs.location-toggle',err:'cat-refs.location-error',type:'cat-refs.location-type',renType:'cat-refs.location-rename-type'}},
+dest:{g:'o',Cap:'Destino',list:()=>S.sim==='empty'?E0:DESTS,one:'destino',title:'Destinos de retirada',newL:'Novo destino',ph:'Ex.: Cozinha',ex:'Para onde vão os itens retirados: cozinha, produção, buffet.',
+  dup:'Já existe um destino ativo com esse nome.',use:x=>MOVS.filter(m=>m.destinationId===x.id).length,useL:n=>pl(n,'retirada','retiradas'),
+  hint:'Nome único entre os destinos ativos. Aparece para escolher na retirada, no terminal.',deact:'Ele deixa de aparecer na retirada dos terminais. As retiradas já registradas continuam com este destino.',
+  t:{box:'cat-refs.destinations',input:'cat-refs.destination-input',add:'cat-refs.destination-add',item:'cat-refs.destination',rename:'cat-refs.destination-rename',renInput:'cat-refs.destination-rename-input',renSave:'cat-refs.destination-rename-save',toggle:'cat-refs.destination-toggle',err:'cat-refs.destination-error'}},
 };
 const locTypeSel=(id,tid,v,dis)=>`<label class="sr" for="${id}">Tipo de armazenamento</label><select class="inp loctype" id="${id}" data-testid="${tid}" ${dis?'disabled':''}><option value="">Tipo…</option>${Object.entries(STOR).map(([k,[l]])=>`<option value="${k}" ${k===v?'selected':''}>${l}</option>`).join('')}</select>`;
 const refDup=(k,name,self)=>REF[k].list().some(x=>x.active&&x.id!==self&&norm(x.name)===norm(name));
 function refsHTML(){
- const head=`<button type="button" class="btn link back" data-nav="produtos">${ic('cl',16)}Produtos</button><div class="ph"><div><h1>Categorias, marcas e locais</h1><p>Organizam o cadastro de produtos e dos terminais. ${dep('Depende da API do catálogo (backlog); locais: API a definir')}</p></div></div>`;
+ const head=`<button type="button" class="btn link back" data-nav="produtos">${ic('cl',16)}Produtos</button><div class="ph"><div><h1>Categorias, marcas e locais</h1><p>Organizam o cadastro de produtos, dos terminais e das retiradas. ${dep('Depende da API do catálogo (backlog); destinos: API-STOCK-DESTINATIONS')}</p></div></div>`;
  if(S.sim==='listError')return head+errCard('Não foi possível carregar categorias, marcas e locais');
- if(S.sim==='loadingPage')return head+`<div class="g-three">${skRows(4)}${skRows(4)}${skRows(4)}</div>`;
- return head+roAlert('Seu perfil não permite alterar categorias, marcas e locais.')+`<div class="g-three">${refCard('cat')}${refCard('brand')}${refCard('loc')}</div>`;
+ if(S.sim==='loadingPage')return head+`<div class="g-three">${skRows(4)}${skRows(4)}${skRows(4)}</div><div class="g-three ref-row2">${skRows(3)}</div>`;
+ return head+roAlert('Seu perfil não permite alterar categorias, marcas e locais.')+`<div class="g-three">${refCard('cat')}${refCard('brand')}${refCard('loc')}</div><div class="g-three ref-row2">${refCard('dest')}</div>`;
 }
 function refCard(k){
  const R=REF[k],T=R.t,np=noPerm(),L=[...R.list()].sort((a,b)=>(b.active-a.active)||a.name.localeCompare(b.name,'pt-BR')),act=L.filter(x=>x.active).length,err=RS.err[k],busy=RS.busy===k;
@@ -29,7 +34,7 @@ function refCard(k){
   return `<li class="ref ${x.active?'':'off'}" data-testid="${T.item}" data-id="${x.id}"><div class="ref-n"><b>${esc(x.name)}</b><span>${R.typed?`${storT(x.storageType)} · `:''}${n?R.useL(n):'Sem uso'}</span></div>${x.active?'':`<span class="badge b-off"><span class="dot"></span>Inativ${R.g}</span>`}
    ${np?'':`<div class="ref-a"><button type="button" class="btn ghost sm icon" data-ref-ren="${k}" data-id="${x.id}" data-testid="${T.rename}" aria-label="${R.typed?'Editar':'Renomear'} ${esc(x.name)}">${ic('edit',16)}</button><button type="button" class="btn ghost sm" data-ref-toggle="${k}" data-id="${x.id}" data-testid="${T.toggle}">${x.active?'Desativar':'Reativar'}</button></div>`}</li>`};
  return `<section class="card refcard" data-testid="${T.box}" aria-labelledby="rh-${k}"><div class="card-h"><div><h3 id="rh-${k}">${R.title}</h3><p class="sub2">${L.length?pl(act,'ativ'+R.g,'ativ'+R.g+'s'):R.ex}</p></div></div>
-  ${np?'':`<form class="card-b refadd" data-refadd="${k}" novalidate><label for="add-${k}">${R.newL}</label><div class="refrow"><input class="inp" id="add-${k}" data-testid="${T.input}" value="${esc(RS.add[k])}" placeholder="${R.ph}" autocomplete="off" ${err?'aria-invalid="true"':''} aria-describedby="addm-${k}" ${busy?'disabled':''}>${R.typed?locTypeSel('addt-'+k,T.type,RS.addType,busy):''}<button type="submit" class="btn pri ${busy?'loading':''}" data-testid="${T.add}" ${busy?'disabled':''}>${ic('plus',16)}Adicionar</button></div>${err?`<div class="errmsg" id="addm-${k}" data-testid="${T.err}">${ic('alert',15)}${err}</div>`:`<div class="hint" id="addm-${k}">${R.typed?'Nome único entre os locais ativos. O tipo ajuda a conferir os produtos no Módulo 3.':`O nome precisa ser único entre ${R.one==='marca'?'as marcas':'as categorias'} ativas.`}</div>`}</form>`}
+  ${np?'':`<form class="card-b refadd" data-refadd="${k}" novalidate><label for="add-${k}">${R.newL}</label><div class="refrow"><input class="inp" id="add-${k}" data-testid="${T.input}" value="${esc(RS.add[k])}" placeholder="${R.ph}" autocomplete="off" ${err?'aria-invalid="true"':''} aria-describedby="addm-${k}" ${busy?'disabled':''}>${R.typed?locTypeSel('addt-'+k,T.type,RS.addType,busy):''}<button type="submit" class="btn pri ${busy?'loading':''}" data-testid="${T.add}" ${busy?'disabled':''}>${ic('plus',16)}Adicionar</button></div>${err?`<div class="errmsg" id="addm-${k}" data-testid="${T.err}">${ic('alert',15)}${err}</div>`:`<div class="hint" id="addm-${k}">${R.hint?R.hint:R.typed?'Nome único entre os locais ativos. O tipo ajuda a conferir os produtos no Módulo 3.':`O nome precisa ser único entre ${R.one==='marca'?'as marcas':'as categorias'} ativas.`}</div>`}</form>`}
   ${L.length?`<ul class="reflist">${L.map(row).join('')}</ul>`:`<div class="card-b"><p class="tx3" data-testid="cat-refs.empty">${R.g==='a'?'Nenhuma':'Nenhum'} ${R.one} ainda. ${R.ex}</p></div>`}
  </section>`;
 }
@@ -39,7 +44,7 @@ function refAdd(k,hold){
  RS.err[k]=!v?`Informe o nome d${R.g} ${R.one}.`:refDup(k,v)?R.dup:R.typed&&!ty?'Escolha o tipo de armazenamento.':null;
  if(RS.err[k]){renderApp();focusSel('#add-'+k);return}
  RS.busy=k;renderApp();if(hold)return;
- save(()=>{const arr=k==='cat'?CATS:k==='brand'?BRANDS:LOCS;arr.push({id:Math.max(0,...arr.map(x=>x.id))+1,name:v,active:true,...(R.typed?{storageType:ty}:{})});RS.busy=null;RS.add[k]='';if(R.typed)RS.addType='';renderApp();focusSel('#add-'+k);toast('ok',`${R.Cap} adicionad${R.g}`,v)},
+ save(()=>{const arr=k==='cat'?CATS:k==='brand'?BRANDS:k==='dest'?DESTS:LOCS;arr.push({id:Math.max(0,...arr.map(x=>x.id))+1,name:v,active:true,...(R.typed?{storageType:ty}:{})});RS.busy=null;RS.add[k]='';if(R.typed)RS.addType='';renderApp();focusSel('#add-'+k);toast('ok',`${R.Cap} adicionad${R.g}`,v)},
   ()=>{RS.busy=null;RS.err[k]='Não foi possível salvar. Verifique a conexão e tente de novo.';renderApp()});
 }
 function refRename(hold){
@@ -54,8 +59,8 @@ function refToggle(k,id){
  const R=REF[k],x=R.list().find(z=>z.id===id),n=R.use(x);
  if(!x.active){if(refDup(k,x.name,x.id)){toast('warn','Não foi possível reativar',`${R.dup} Renomeie antes de reativar.`);return}
   save(()=>{x.active=true;renderApp();toast('ok',`${R.Cap} reativad${R.g}`,x.name)},()=>toast('err','Não foi possível reativar','Verifique a conexão e tente de novo.'));return}
- modal({icon:'alert',tone:'warn',title:`Desativar ${R.g} ${R.one} “${esc(x.name)}”?`,text:R.typed?'Ele deixa de aparecer como opção de local padrão dos terminais. Você pode reativá-lo quando quiser.':`Ela deixa de aparecer no cadastro de produtos. Você pode reativá-la quando quiser.`,ok:`Desativar ${R.one}`,okCls:'dan',
-  body:n?`<div class="alert al-info">${ic('info',20)}<div><b>${R.typed?`${pl(n,'terminal usa','terminais usam')} este local como padrão.`:`${R.useL(n)} ${n===1?'usa':'usam'} esta ${R.one}.`}</b>${n===1?'Ele continua':'Eles continuam'} como ${n===1?'está':'estão'}.</div></div>`:'',
+ modal({icon:'alert',tone:'warn',title:`Desativar ${R.g} ${R.one} “${esc(x.name)}”?`,text:R.deact?R.deact:R.typed?'Ele deixa de aparecer como opção de local padrão dos terminais. Você pode reativá-lo quando quiser.':`Ela deixa de aparecer no cadastro de produtos. Você pode reativá-la quando quiser.`,ok:`Desativar ${R.one}`,okCls:'dan',
+  body:n&&!R.deact?`<div class="alert al-info">${ic('info',20)}<div><b>${R.typed?`${pl(n,'terminal usa','terminais usam')} este local como padrão.`:`${R.useL(n)} ${n===1?'usa':'usam'} esta ${R.one}.`}</b>${n===1?'Ele continua':'Eles continuam'} como ${n===1?'está':'estão'}.</div></div>`:'',
   onSubmit:m=>{m.error('');m.busy(true);save(()=>{x.active=false;m.close();renderApp();toast('ok',`${R.Cap} desativad${R.g}`,x.name)},()=>{m.busy(false);m.error('Não foi possível desativar. Tente de novo.')})}});
 }
 function refClick(t){

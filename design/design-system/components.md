@@ -1,9 +1,8 @@
 ---
 id: DS-COMPONENTS
 name: Componentes reutilizáveis
-version: 1.2.0
-status: approved
-approved_at: 2026-12-09
+version: 1.3.0
+status: in_review
 ---
 
 # Componentes
@@ -131,3 +130,20 @@ Tema escuro (`tokens.terminal`, escopo `.term`) e alvos de 64px. As telas T01–
 - **Teclado numérico** (`.pad`): 3 colunas, teclas de 64px de altura, dígitos de 30px e tecla apagar com `aria-label="Apagar"`.
 - **Botões do terminal** (`.tbtn`): 64px; primário verde com texto escuro.
 - **Regras (T03):** depois de um PIN incorreto, o campo é limpo e a mensagem “PIN incorreto. Digite de novo.” aparece. **Nunca há nova tentativa automática.**
+
+
+## Lista de itens da operação (Módulo 3, 1.3.0 em revisão)
+
+Usada nas operações de estoque do terminal (T06 Entrada, T07 Retirada, T08 Transferência, T10 Descarte e ajuste), na revisão e no sucesso. Tema do terminal. Referência: `prototypes/js/screen-stock-ops.js` (`opItemsHTML`), CSS em `prototypes/styles/stock.css` (`.oplist`). Angular sugerido: `jg-operation-items`.
+
+| Parte | testid | Regra |
+|---|---|---|
+| Lista | `oplist` | `<ul>` com `aria-label="Itens da operação"`; um item por linha |
+| Linha | `oplist.item` (`data-id`, `data-type`: `bulk`, `newpkg`, `pkg`) | Ícone: caixa (unitária), camadas (coletiva), etiqueta (embalagem JG) |
+| Produto | `oplist.name` | Nome do produto; abaixo, a apresentação (“Vale Bom · Caixinha 200 g”) ou o código JG em mono |
+| Quantidade | `oplist.quantity` + `oplist.base` | Contagem com equivalência e total na unidade-base em negrito: “3 caixas × 27 = 81 un **16.200 g**”, “10 un × 200 g **2.000 g**”, “2 embalagens: 1.980 g · 2.040 g **4.020 g**”, “Embalagem inteira **1.240 g**” |
+| Local e dados | — | Ícone de local + nome (“Estoque seco → Prateleira da cozinha” na transferência); validade e valor da compra quando houver |
+| Avisos | `oplist.warning` (`data-kind`: `shortfall`, `location-type`) | Dentro da linha, não bloqueiam. Saldo insuficiente em amarelo: “Saldo insuficiente: há 9.000 ml. Será registrada a saída de 12.000 ml e o saldo ficará em zero.” Tipo de local em azul: “Creme de leite é seco; Freezer 1 é congelado.” |
+| Remover | `oplist.remove` | Botão de 56 px com `aria-label="Remover <produto>"`. Ausente na lista do sucesso |
+
+Regras: a quantidade sempre aparece na unidade-base do produto (OQ-M3-02); o saldo insuficiente é calculado somando os itens do mesmo produto e local já na lista (OQ-M3-06); lista vazia não é renderizada (a tela mostra o estado vazio dela).

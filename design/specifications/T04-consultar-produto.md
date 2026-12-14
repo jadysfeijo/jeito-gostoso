@@ -1,15 +1,22 @@
 ---
 id: T04
 name: Terminal — consultar produto pelo código
-version: 1.0.0
-status: approved
-approved_at: 2026-12-10
+version: 1.1.0
+status: in_review
 route: { view: terminal, screen: t04 }
 references: screens/T04/
 briefing: "docs/modules/module2-design-brief.md (T04); permissões e M2-R08 em docs/modules/module2-catalog-decisions.md"
 ---
 
-# T04 · Terminal: consultar produto · APROVADO (10/12/2026)
+# T04 · Terminal: início e consultar produto · 1.1.0 EM REVISÃO (Módulo 3)
+
+> **1.1.0 (14/12/2026, Módulo 3), em revisão.** Só muda o que o Módulo 3 exige; busca, câmera, encontrado e não cadastrado continuam como na 1.0.0 aprovada.
+> - **Menu** (`t04.home`): grupo **Consultar** com Buscar produto (`t04.opt-search`) e **Consultar por local de armazenamento** (`t04.opt-location` → T09; texto “Começa por Câmara fria, o local deste terminal”), e grupo **Movimentar estoque** com **Dar entrada** (`t04.opt-receipt` → T06), **Retirar do estoque** (`t04.opt-withdraw` → T07), **Transferir** (`t04.opt-transfer` → T08) e **Descarte e ajuste** (`t04.opt-correction` → T10, “Só gestor ou administrador”, ícone amarelo). Nada mais aparece como “Em breve”. Texto de apoio: “Consultas não pedem PIN. Movimentações são confirmadas com PIN no final.”
+> - **Saldo real** no produto encontrado e na visão do produto (`t04.stock`, `data-total`): total na unidade-base, selo “Sem estoque” ou “Abaixo do mínimo” quando for o caso, e a lista por local (`t04.stock-locations`, `t04.stock-location`) com a quantidade e o número de embalagens. Falha da leitura do saldo: “Não foi possível carregar o saldo agora.” (`data-state="error"`), sem impedir a consulta do produto.
+> - Novos estados: `product-package` (`t04:product-package`, Filé de frango em 3 locais) e `product-no-stock` (`t04:product-no-stock`).
+> - **T04-AC13** O menu mostra as seis opções e cada uma abre a tela correspondente (T04 busca, T09, T06, T07, T08, T10).
+> - **T04-AC14** O produto mostra o saldo total e o saldo por local, iguais aos da A12; sem saldo mostra 0 e “Sem estoque”.
+
 
 > Design aprovado. Implementação bloqueada até OQ-18 (`blockedBy` no manifesto).
 
