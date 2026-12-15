@@ -5,7 +5,7 @@ import { BarcodeScanner, BarcodeScannerMode } from './barcode-scanner';
 import { fixtureProducts } from './product-list-model';
 import { Icon } from './ui';
 
-type Screen = 'start' | 'camera' | 'unavailable' | 'denied' | 'manual' | 'activating' | 'error' | 'done' | 't02' | 't03' | 't04' | 't05';
+type Screen = 'start' | 'camera' | 'unavailable' | 'denied' | 'manual' | 'activating' | 'error' | 'done' | 't02' | 't03' | 't04' | 't05' | 't07';
 type ErrorKind = 'invalid' | 'expired' | 'network' | 'unavailable';
 type T02State = 'loading' | 'ready' | 'error' | 'empty';
 type T02Error = 'unavailable' | 'network';
@@ -74,6 +74,9 @@ export class TerminalPage implements OnInit {
   readonly t05OperationId = signal('');
   readonly t05ConflictOwner = signal('');
   readonly t05Success = signal(false);
+  readonly t07Destinations = signal<readonly { id: string | number; name: string }[]>([]);
+  readonly t07State = signal<'loading' | 'ready' | 'error'>('loading');
+  readonly t07SelectedDestination = signal<{ id: string | number; name: string } | undefined>(undefined);
   readonly t02Mode = signal<'operation' | 'link'>('operation');
   private readonly document = inject(DOCUMENT);
   private lastSubmitted = '';
@@ -175,6 +178,20 @@ export class TerminalPage implements OnInit {
     this.screen.set('t04'); this.t04Step.set('home'); this.t04Query.set(''); this.t04Results.set([]);
     this.t04Message.set(undefined); this.t04Code.set(''); this.t04Product.set(undefined); this.t04Presentation.set(undefined);
   }
+  async openT07(): Promise<void> {
+    this.screen.set('t07'); this.t07State.set('loading'); this.t07SelectedDestination.set(undefined);
+    if (this.fixture()) {
+      this.t07Destinations.set([{ id: 3, name: 'Buffet do dia' }, { id: 1, name: 'Cozinha' }, { id: 4, name: 'Delivery' }, { id: 5, name: 'Eventos' }].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')));
+      this.t07State.set('ready'); return;
+    }
+    try {
+      const response = await fetch(`${this.apiBase}/terminal/stock/destinations`, { cache: 'no-store', redirect: 'error' });
+      if (!response.ok) throw new Error('destinations');
+      const data = await response.json() as { items?: readonly { id: string | number; name: string }[] };
+      this.t07Destinations.set((data.items ?? []).slice().sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))); this.t07State.set('ready');
+    } catch { this.t07State.set('error'); }
+  }
+  t07SelectDestination(destination: { id: string | number; name: string }): void { this.t07SelectedDestination.set(destination); }
   openT04Search(): void { this.screen.set('t04'); this.t04Step.set('search'); this.t04Message.set(undefined); this.t04Query.set(''); this.t04Results.set([]); }
   t04Normalize(value: string): string { return value.trim().replace(/[\s-]/g, ''); }
   t04Text(value: string): string { return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR'); }

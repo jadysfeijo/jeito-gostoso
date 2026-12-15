@@ -145,6 +145,7 @@ test('[QA-M2-E2E-AC05] escritas administrativas mantêm a identidade do administ
   await mockApi(page, '/admin/catalog/categories', 200, { items: [] });
   await mockApi(page, '/admin/catalog/brands', 200, { items: [] });
   await mockApi(page, '/admin/catalog/locations', 200, { items: [] });
+  await mockApi(page, '/admin/stock/destinations', 200, { items: [] });
   await page.addInitScript(session => localStorage.setItem('sb-supabase-auth-token', JSON.stringify(session)), adminSession);
   await page.goto(APP + '/admin/produtos/referencias');
   await expect(page.getByTestId('cat-refs.categories')).toBeVisible();
