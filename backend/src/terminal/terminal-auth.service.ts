@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
-  BadRequestException, ConflictException, ForbiddenException, Injectable, ServiceUnavailableException, UnauthorizedException,
+  BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException, UnauthorizedException,
 } from '@nestjs/common';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
@@ -205,6 +205,43 @@ export class TerminalAuthService {
       if (!item || typeof item.id !== 'string' || !UUID.test(item.id) || typeof item.name !== 'string') throw new ServiceUnavailableException('Terminal destinations unavailable');
       return { id: item.id, name: item.name };
     }) };
+  }
+
+  private async stockRpc(bearer: string | undefined, fn: string, args: Record<string, unknown>) {
+    const { client } = await this.verifyDevice(bearer);
+    const { data, error, status } = await client.rpc(fn, args);
+    if (status === 401 || error?.code === 'PT401') throw new UnauthorizedException();
+    if (status === 403 || error?.code === 'PT403' || error?.code === '42501') throw new ForbiddenException();
+    if (error?.code === 'PT400') throw new BadRequestException('Invalid terminal stock request');
+    if (error) throw new ServiceUnavailableException('Terminal stock unavailable');
+    return data;
+  }
+
+  async stockProduct(bearer: string | undefined, productId: string) {
+    const data = await this.stockRpc(bearer, 'jg_terminal_stock_product', { p_product_id: productId });
+    if (!UUID.test(productId)) throw new BadRequestException('Invalid product id');
+    if (data === null) throw new NotFoundException('Product not found');
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new ServiceUnavailableException('Terminal stock unavailable');
+    return data;
+  }
+
+  async stockLocation(bearer: string | undefined, locationId: string, query?: unknown) {
+    const q = query === undefined ? '' : String(query).trim();
+    const data = await this.stockRpc(bearer, 'jg_terminal_stock_locations', { p_location_id: locationId, p_search: q });
+    if (!UUID.test(locationId)) throw new BadRequestException('Invalid location id');
+    if (q.length > 160) throw new BadRequestException('Invalid stock search');
+    if (!Array.isArray(data)) throw new ServiceUnavailableException('Terminal stock unavailable');
+    if (data.length === 0) throw new NotFoundException('Location not found');
+    const location = data[0];
+    return { location: location?.location ?? { id: locationId }, items: location?.items ?? [] };
+  }
+
+  async stockPackage(bearer: string | undefined, code: string) {
+    const data = await this.stockRpc(bearer, 'jg_terminal_stock_package', { p_code: code });
+    if (!/^JG-[0-9]{6}$/.test(code)) throw new BadRequestException('Invalid package code');
+    if (data === null) throw new NotFoundException('Package not found');
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new ServiceUnavailableException('Terminal stock unavailable');
+    return data;
   }
 
   async catalogPresentations(bearer: string | undefined, productId: string) {

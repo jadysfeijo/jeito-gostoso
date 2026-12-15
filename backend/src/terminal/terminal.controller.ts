@@ -49,4 +49,22 @@ export class TerminalController {
   @Get('stock/destinations')
   @Header('Cache-Control', 'no-store')
   stockDestinations(@Headers('authorization') bearer?: string) { return this.auth.listStockDestinations(bearer); }
+
+  @Get('stock/products/:productId')
+  @Header('Cache-Control', 'no-store')
+  stockProduct(@Headers('authorization') bearer: string | undefined, @Param('productId') productId: string) {
+    return this.auth.stockProduct(bearer, productId);
+  }
+
+  @Get('stock/locations/:locationId')
+  @Header('Cache-Control', 'no-store')
+  stockLocation(@Headers('authorization') bearer: string | undefined, @Param('locationId') locationId: string, @Query('q') query?: unknown) {
+    return this.auth.stockLocation(bearer, locationId, query);
+  }
+
+  @Get('stock/packages/:code')
+  @Header('Cache-Control', 'no-store')
+  stockPackage(@Headers('authorization') bearer: string | undefined, @Param('code') code: string) {
+    return this.auth.stockPackage(bearer, code);
+  }
 }
