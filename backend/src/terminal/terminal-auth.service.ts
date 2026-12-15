@@ -20,6 +20,15 @@ export const CATALOG_LINK_OPERATION = {
   name: 'Vincular código à apresentação',
   description: 'Vincula um código novo a uma apresentação existente, com PIN.',
 } as const;
+export const STOCK_OPERATION_TYPES = new Set([
+  'jg_stock_receipt', 'jg_stock_withdrawal', 'jg_stock_transfer', 'jg_stock_correction',
+]);
+export const STOCK_OPERATIONS = [
+  { type: 'jg_stock_receipt', name: 'Dar entrada', description: 'Registra entrada BULK ou PACKAGE no estoque.' },
+  { type: 'jg_stock_withdrawal', name: 'Retirar do estoque', description: 'Retira lotes ou uma embalagem inteira com destino.' },
+  { type: 'jg_stock_transfer', name: 'Transferir', description: 'Transfere lotes ou uma embalagem entre locais.' },
+  { type: 'jg_stock_correction', name: 'Descarte e ajuste', description: 'Corrige estoque com autorização de gestor ou administrador.' },
+] as const;
 
 @Injectable()
 export class TerminalAuthService {
@@ -209,11 +218,12 @@ export class TerminalAuthService {
 
   async prepareOperation(bearer: string | undefined, type: unknown, idempotencyKey: unknown, command?: unknown) {
     const { client } = await this.verifyDevice(bearer);
-    if ((type !== TERMINAL_OPERATION.type && type !== CATALOG_LINK_OPERATION.type) || typeof idempotencyKey !== 'string' || !UUID.test(idempotencyKey)) {
+    if ((!STOCK_OPERATION_TYPES.has(String(type)) && type !== TERMINAL_OPERATION.type && type !== CATALOG_LINK_OPERATION.type) || typeof idempotencyKey !== 'string' || !UUID.test(idempotencyKey)) {
       throw new BadRequestException('Invalid operation type or idempotency key');
     }
     const pCommand = type === TERMINAL_OPERATION.type ? { kind: 'reference_check', v: 1 } : command;
     if (type === CATALOG_LINK_OPERATION.type && !this.validCatalogLinkCommand(pCommand)) throw new BadRequestException('Invalid catalog link command');
+    if (STOCK_OPERATION_TYPES.has(String(type)) && !this.validStockCommand(pCommand)) throw new BadRequestException('Invalid stock command');
     const { data, error, status } = await client.rpc('jg_prepare_operation', {
       p_operation_type: type,
       p_idempotency_key: idempotencyKey,
@@ -235,6 +245,15 @@ export class TerminalAuthService {
       typeof command.code === 'string' && command.code.trim().length > 0 && command.code.trim().length <= 200 &&
       ['ean8', 'ean13', 'upca', 'gtin14', 'other'].includes(String(command.symbology)) &&
       typeof command.presentationId === 'string' && UUID.test(command.presentationId);
+  }
+
+  private validStockCommand(value: unknown): boolean {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    const command = value as Record<string, unknown>;
+    if (command.v !== 1 || typeof command.kind !== 'string' || !Array.isArray(command.items) || command.items.length < 1 || command.items.length > 500) return false;
+    if (!['stock_receipt', 'stock_withdrawal', 'stock_transfer', 'stock_correction'].includes(command.kind as string)) return false;
+    if (command.kind === 'stock_correction' && !['discard', 'adjust_in', 'adjust_out'].includes(String(command.mode))) return false;
+    return command.items.every(item => item && typeof item === 'object' && !Array.isArray(item));
   }
 
   async activate(bearer: string | undefined, code: unknown): Promise<{ terminalId: string; name: string }> {

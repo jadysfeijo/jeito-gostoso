@@ -19,13 +19,22 @@ describe('DB-STOCK-SCHEMA', () => {
   });
 
   test('[DB-STOCK-SCHEMA-AC02] creates sequential JG package codes and append-only movement guards', async () => {
-    const [sequence] = await sql<{ last_value: string }>(`select last_value::text from public.stock_package_code_seq`);
-    expect(sequence.last_value).toBe('1');
+    const [sequence] = await sql<{ last_value: string; is_called: boolean }>(
+      `select last_value::text, is_called from public.stock_package_code_seq`,
+    );
     const [product] = await sql<{ id: string }>(`insert into products(name, base_unit, control_mode, storage_type) values ($1, 'un', 'package', 'dry') returning id`, [`Stock code ${randomUUID()}`]);
     const [location] = await sql<{ id: string }>(`insert into storage_locations(name, storage_type) values ($1, 'dry') returning id`, [`Stock code location ${randomUUID()}`]);
     const [employee] = await sql<{ id: string }>(`insert into employees(display_name) values ($1) returning id`, [`Stock code employee ${randomUUID()}`]);
-    const [pkg] = await sql<{ code: string }>(`insert into stock_packages(product_id, location_id, quantity, received_by_employee) values ($1, $2, 1, $3) returning code`, [product.id, location.id, employee.id]);
-    expect(pkg.code).toBe('JG-000001');
+    const packages = await sql<{ code: string }>(`with inserted as (
+        insert into stock_packages(product_id, location_id, quantity, received_by_employee)
+        values ($1, $2, 1, $3), ($1, $2, 1, $3)
+        returning code
+      ) select code from inserted order by code`, [product.id, location.id, employee.id]);
+    const first = BigInt(sequence.last_value) + (sequence.is_called ? 1n : 0n);
+    expect(packages).toEqual([
+      { code: `JG-${first.toString().padStart(6, '0')}` },
+      { code: `JG-${(first + 1n).toString().padStart(6, '0')}` },
+    ]);
     const triggers = await sql<{ table_name: string }>(`
       select c.relname as table_name
       from pg_trigger t join pg_class c on c.oid = t.tgrelid

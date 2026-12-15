@@ -10,13 +10,17 @@ DECLARE
  reference_type CONSTANT text := 'jg_reference_check';
  reference_command CONSTANT jsonb := '{"kind":"reference_check","v":1}';
  catalog_type CONSTANT text := 'jg_catalog_link_barcode';
+ stock_types CONSTANT text[] := ARRAY[
+  'jg_stock_receipt', 'jg_stock_withdrawal', 'jg_stock_transfer', 'jg_stock_correction'
+ ];
  command_hash text;
 BEGIN
  IF tid IS NULL THEN
   RAISE SQLSTATE 'PT401' USING MESSAGE = 'Terminal session required';
  END IF;
  sid := (auth.jwt() ->> 'session_id')::uuid;
- IF (p_operation_type IS DISTINCT FROM reference_type AND p_operation_type IS DISTINCT FROM catalog_type)
+ IF (p_operation_type IS DISTINCT FROM reference_type AND p_operation_type IS DISTINCT FROM catalog_type
+     AND p_operation_type <> ALL(stock_types))
   OR (p_operation_type = reference_type AND p_command IS DISTINCT FROM reference_command)
   OR (p_operation_type = catalog_type AND (
     p_command IS NULL OR jsonb_typeof(p_command) <> 'object' OR coalesce(p_command->>'kind', '') <> 'catalog_link_barcode'
@@ -29,6 +33,15 @@ BEGIN
     OR nullif(btrim(p_command->>'code'), '') IS NULL OR length(btrim(p_command->>'code')) > 200
     OR coalesce(p_command->>'symbology', '') NOT IN ('ean8','ean13','upca','gtin14','other')
     OR coalesce(p_command->>'presentationId', '') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'))
+  OR (p_operation_type = ANY(stock_types) AND (
+    p_command IS NULL OR jsonb_typeof(p_command) <> 'object'
+    OR p_command->>'v' IS DISTINCT FROM '1'
+    OR p_command->>'kind' IS DISTINCT FROM replace(p_operation_type, 'jg_', '')
+    OR jsonb_typeof(p_command->'items') <> 'array'
+    OR jsonb_array_length(p_command->'items') < 1
+    OR jsonb_array_length(p_command->'items') > 500
+    OR (p_operation_type = 'jg_stock_correction'
+      AND coalesce(p_command->>'mode', '') NOT IN ('discard', 'adjust_in', 'adjust_out'))))
   OR p_idempotency_key IS NULL OR p_correlation_id IS NULL THEN
   RAISE SQLSTATE 'PT400' USING MESSAGE = 'Invalid reference operation';
  END IF;

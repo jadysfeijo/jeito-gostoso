@@ -9,7 +9,7 @@ const pbkdf2 = promisify(pbkdf2Callback);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DUMMY_HASH = 'pbkdf2-sha256$600000$aaCnbHfqem/XSCM5XEMyQA==$IkCABhq++22dlT68WWmFo2GKazl27nNdh1VLfjvlO6I=';
 const hashPattern = /^pbkdf2-sha256\$([0-9]{6,7})\$([A-Za-z0-9+/]{22}==)\$([A-Za-z0-9+/]{43}=)$/;
-type Result = { ok: true; operationId: string } | { ok: false; reason: 'denied' | 'unavailable' };
+type Result = { ok: true; operationId: string; packageCodes?: string[] } | { ok: false; reason: 'denied' | 'unavailable' };
 function scope(key: string, type: string, value: string) {
   return createHmac('sha256', key).update(type + ':' + value).digest('hex');
 }
@@ -56,7 +56,8 @@ export class TerminalConfirmationService {
       if (opError) return { ok: false, reason: 'unavailable' };
       const referenceCommand = operation?.operation_type === 'jg_reference_check';
       const catalogLinkCommand = operation?.operation_type === 'jg_catalog_link_barcode';
-      if (!operation || operation.id !== operationId || (!referenceCommand && !catalogLinkCommand) ||
+      const stockCommand = ['jg_stock_receipt', 'jg_stock_withdrawal', 'jg_stock_transfer', 'jg_stock_correction'].includes(operation?.operation_type);
+      if (!operation || operation.id !== operationId || (!referenceCommand && !catalogLinkCommand && !stockCommand) ||
           operation.state !== 'prepared' || operation.terminal_id !== terminal.terminalId ||
           operation.session_id !== terminal.sessionId || !Number.isSafeInteger(operation.version) || operation.version < 1 ||
           typeof operation.command_hash !== 'string' || !/^[0-9a-f]{64}$/.test(operation.command_hash) ||
@@ -66,7 +67,8 @@ export class TerminalConfirmationService {
             typeof operation.command.code !== 'string' || operation.command.code.trim().length === 0 ||
             operation.command.code.trim().length > 200 ||
             !['ean8', 'ean13', 'upca', 'gtin14', 'other'].includes(operation.command.symbology) ||
-            typeof operation.command.presentationId !== 'string' || !uuid.test(operation.command.presentationId)))
+            typeof operation.command.presentationId !== 'string' || !uuid.test(operation.command.presentationId))) ||
+          (stockCommand && (operation.command.v !== 1 || typeof operation.command.kind !== 'string' || !Array.isArray(operation.command.items) || operation.command.items.length < 1))
         )
         return { ok: false, reason: 'denied' };
       // Until a trusted edge adapter supplies a verified client address, the origin bucket is per
@@ -84,7 +86,13 @@ export class TerminalConfirmationService {
       const row = credential.data[0];
       const { data: roles, error: rolesError } = await privileged.from('employee_roles').select('role').eq('employee_id', employeeId);
       if (rolesError || !Array.isArray(roles)) return { ok: false, reason: 'unavailable' };
-      const requiredRole = referenceCommand ? 'operator' :
+      const requiredRole = referenceCommand ? 'operator' : stockCommand ?
+        (operation.operation_type === 'jg_stock_correction' ?
+          (roles.some((r: { role: string }) => r.role === 'stock_manager') ? 'stock_manager' :
+            (roles.some((r: { role: string }) => r.role === 'administrator') ? 'administrator' : null)) :
+          (roles.some((r: { role: string }) => r.role === 'operator') ? 'operator' :
+            (roles.some((r: { role: string }) => r.role === 'stock_manager') ? 'stock_manager' :
+              (roles.some((r: { role: string }) => r.role === 'administrator') ? 'administrator' : null)))) :
         (roles.some((r: { role: string }) => r.role === 'stock_manager') ? 'stock_manager' :
           (roles.some((r: { role: string }) => r.role === 'administrator') ? 'administrator' : null));
       const credentialVersion = Number(row?.credential_version);
@@ -98,13 +106,23 @@ export class TerminalConfirmationService {
       }
       // One SECURITY DEFINER domain RPC performs authorization issuance, single-use consumption,
       // effect and audit in one database transaction. No separate consume call and no automatic retries.
-      const committed = await privileged.rpc(referenceCommand ? 'jg_execute_reference_check' : 'jg_execute_catalog_link_barcode', {
+      const committed = await privileged.rpc(referenceCommand ? 'jg_execute_reference_check' : catalogLinkCommand ? 'jg_execute_catalog_link_barcode' : 'jg_execute_stock_operation', {
         p_operation_id: operationId, p_operation_version: operation.version, p_command_hash: operation.command_hash,
         p_terminal_id: terminal.terminalId, p_session_id: terminal.sessionId, p_employee_id: employeeId,
         p_credential_version: credentialVersion, p_required_role: requiredRole, p_correlation_id: randomUUID(),
       });
       if (committed.error?.code === 'PT403') return { ok: false, reason: 'denied' };
       if (committed.error || committed.data !== operationId) return { ok: false, reason: 'unavailable' };
+      if (stockCommand) {
+        const { data: completed, error: resultError } = await privileged.from('operation_requests')
+          .select('result').eq('id', operationId).maybeSingle();
+        const packageCodes = completed?.result?.packageCodes;
+        if (resultError || !completed || (packageCodes !== undefined &&
+          (!Array.isArray(packageCodes) || packageCodes.some(code => typeof code !== 'string' || !/^JG-[0-9]{6}$/.test(code))))) {
+          return { ok: false, reason: 'unavailable' };
+        }
+        return packageCodes === undefined ? { ok: true, operationId } : { ok: true, operationId, packageCodes };
+      }
       return { ok: true, operationId };
     } catch (error) {
       return { ok: false, reason: error instanceof UnauthorizedException ? 'denied' : 'unavailable' };
