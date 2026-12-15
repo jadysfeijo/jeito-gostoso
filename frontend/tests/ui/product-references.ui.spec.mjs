@@ -60,6 +60,7 @@ test('[A11-AC05] reativa inativo e recusa reativação com conflito de nome no A
   await mockApi(page, '/admin/catalog/categories', 200, { items: [{ id: 'same', name: 'Padaria', active: false }, { id: 'other', name: 'Padaria', active: true }] });
   await mockApi(page, '/admin/catalog/brands', 200, { items: [] });
   await mockApi(page, '/admin/catalog/locations', 200, { items: [] });
+  await mockApi(page, '/admin/stock/destinations', 200, { items: [] });
   await mockApi(page, /\/admin\/catalog\/categories\/same(\?|$)/, 409, { error: 'duplicate' });
   await page.addInitScript(value => localStorage.setItem('sb-supabase-auth-token', JSON.stringify(value)), token);
   await page.goto(APP + path);
@@ -92,7 +93,7 @@ test('[A11-AC08] em 390px empilha os três cards e mantém ações acessíveis',
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(FIXTURE + path);
   const cards = page.locator('.ref-card');
-  await expect(cards).toHaveCount(3);
+  await expect(cards).toHaveCount(4);
   const boxes = await cards.evaluateAll(items => items.map(item => { const r = item.getBoundingClientRect(); return { top: r.top, left: r.left, right: r.right }; }));
   expect(boxes[1].top).toBeGreaterThan(boxes[0].top);
   expect(boxes[2].top).toBeGreaterThan(boxes[1].top);
@@ -130,4 +131,39 @@ test('[A11-AC10] local mostra tipo e terminais e confirma desativação sem alte
   await page.getByTestId('modal.confirm').click();
   await expect(row).toContainText('Inativa');
   await expect(row).toContainText('padrão de 1 terminais');
+});
+
+test('[A11-AC11] destinos ativos aparecem na T07 em ordem alfabética e inativos ficam ocultos', async ({ page }) => {
+  await page.goto(FIXTURE + path);
+  const destinationNames = await page.getByTestId('cat-refs.destination').evaluateAll(rows => rows.map(row => row.querySelector('strong')?.textContent?.trim()));
+  expect(destinationNames).toEqual(['Buffet do dia', 'Cozinha', 'Delivery', 'Eventos', 'Produção']);
+  await expect(page.getByTestId('cat-refs.destination').filter({ hasText: 'Produção' })).toContainText('Inativa');
+
+  await isolateBackend(page);
+  await mockApi(page, '/terminal/me', 200, { name: 'Câmara fria' });
+  await mockApi(page, '/terminal/stock/destinations', 200, { items: [{ id: 'z', name: 'Zebra' }, { id: 'a', name: 'Almoxarifado' }] });
+  await page.addInitScript(() => localStorage.setItem('jg-terminal-name', 'Câmara fria'));
+  await page.goto(APP + '/terminal');
+  await page.getByTestId('t04.opt-withdraw').click();
+  await expect(page.getByTestId('t07.destination-option')).toHaveText(['Almoxarifado', 'Zebra']);
+  await expect(page.getByTestId('t07.destination-option')).not.toHaveText(['Produção']);
+});
+
+test('[A11-AC12] recusa destino duplicado entre ativos com cat-refs.destination-error', async ({ page }) => {
+  await page.goto(FIXTURE + path);
+  await page.getByTestId('cat-refs.destination-input').fill(' cOzInHa ');
+  await page.getByTestId('cat-refs.destination-add').click();
+  await expect(page.getByTestId('cat-refs.destination-error')).toHaveText('Já existe um destino ativo com esse nome.');
+  await expect(page.getByTestId('cat-refs.destination').filter({ hasText: 'Cozinha' })).toHaveCount(1);
+});
+
+test('[A11-AC13] desativar destino mantém o histórico de retiradas exibido', async ({ page }) => {
+  await page.goto(FIXTURE + path);
+  const row = page.getByTestId('cat-refs.destination').filter({ hasText: 'Cozinha' });
+  await expect(row).toContainText('3 retiradas');
+  await row.getByTestId('cat-refs.destination-toggle').click();
+  await expect(page.getByTestId('modal')).toContainText('As retiradas já registradas continuam com este destino.');
+  await page.getByTestId('modal.confirm').click();
+  await expect(row).toContainText('Inativa');
+  await expect(row).toContainText('3 retiradas');
 });
