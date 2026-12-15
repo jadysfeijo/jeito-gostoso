@@ -336,7 +336,7 @@ export class AdminOperationsService {
     const client = await this.catalogClient(token);
     const allowed = new Set(['search', 'categoryId', 'controlMode', 'storageType', 'active', 'belowMinimum']);
     if (Object.keys(query).some(key => !allowed.has(key))) throw new BadRequestException('Invalid product filter');
-    if (query.belowMinimum !== undefined) throw new BadRequestException('Below-minimum filter is reserved for M3');
+    if (query.belowMinimum !== undefined && query.belowMinimum !== 'true' && query.belowMinimum !== 'false') throw new BadRequestException('Invalid below-minimum filter');
     if (query.search !== undefined && typeof query.search !== 'string') throw new BadRequestException('Invalid product search');
     if (query.categoryId !== undefined) {
       if (typeof query.categoryId !== 'string') throw new BadRequestException('Invalid category filter');
@@ -353,7 +353,81 @@ export class AdminOperationsService {
     if (query.active !== undefined) request = request.eq('active', query.active === 'true');
     const { data, error } = await request;
     if (error || !Array.isArray(data)) throw new ServiceUnavailableException('Database operation failed');
-    return { items: data.map((row: any) => this.productSummary({ ...row, category_name: row.product_categories?.name ?? null })) };
+    let items = data.map((row: any) => this.productSummary({ ...row, category_name: row.product_categories?.name ?? null }));
+    if (query.belowMinimum !== undefined) {
+      const stock = await this.callAsCaller(token, 'jg_admin_stock', { p_category_id: null, p_location_id: null, p_storage_type: null, p_below_minimum: null }) as any;
+      const below = new Set((stock?.items ?? []).filter((item: any) => item.status === 'below_minimum').map((item: any) => item.id));
+      items = items.filter(item => (query.belowMinimum === 'true') === below.has(item.id));
+    }
+    return { items };
+  }
+
+  private queryText(query: Record<string, unknown>, key: string): string | undefined {
+    const value = query[key];
+    if (value === undefined) return undefined;
+    if (typeof value !== 'string' || !value.trim()) throw new BadRequestException(`Invalid ${key}`);
+    return value.trim();
+  }
+
+  private queryUuid(query: Record<string, unknown>, key: string): string | undefined {
+    const value = this.queryText(query, key);
+    return value === undefined ? undefined : this.catalogUuid(value);
+  }
+
+  private queryBoolean(query: Record<string, unknown>, key: string): boolean | undefined {
+    const value = query[key];
+    if (value === undefined) return undefined;
+    if (value !== 'true' && value !== 'false') throw new BadRequestException(`Invalid ${key}`);
+    return value === 'true';
+  }
+
+  private queryDate(query: Record<string, unknown>, key: string): string | undefined {
+    const value = this.queryText(query, key);
+    if (value === undefined) return undefined;
+    if (Number.isNaN(Date.parse(value))) throw new BadRequestException(`Invalid ${key}`);
+    return value;
+  }
+
+  async listStock(token: string | undefined, query: Record<string, unknown>) {
+    await this.authorization.requireAdmin(token);
+    const allowed = new Set(['categoryId', 'locationId', 'storageType', 'belowMinimum']);
+    if (Object.keys(query).some(key => !allowed.has(key))) throw new BadRequestException('Invalid stock filter');
+    const categoryId = this.queryUuid(query, 'categoryId');
+    const locationId = this.queryUuid(query, 'locationId');
+    const storageType = this.queryText(query, 'storageType');
+    if (storageType !== undefined) this.enumValue(storageType, STORAGE_TYPES, 'Invalid storage type');
+    const belowMinimum = this.queryBoolean(query, 'belowMinimum');
+    return this.callAsCaller(token, 'jg_admin_stock', { p_category_id: categoryId ?? null, p_location_id: locationId ?? null, p_storage_type: storageType ?? null, p_below_minimum: belowMinimum ?? null });
+  }
+
+  async listStockMovements(token: string | undefined, query: Record<string, unknown>) {
+    await this.authorization.requireAdmin(token);
+    const allowed = new Set(['from', 'to', 'type', 'productId', 'locationId', 'employeeId', 'destinationId', 'divergence', 'page', 'pageSize']);
+    if (Object.keys(query).some(key => !allowed.has(key))) throw new BadRequestException('Invalid movement filter');
+    const from = this.queryDate(query, 'from');
+    const to = this.queryDate(query, 'to');
+    if (from !== undefined && to !== undefined && Date.parse(from) >= Date.parse(to)) throw new BadRequestException('Invalid period');
+    const type = this.queryText(query, 'type');
+    if (type !== undefined) this.enumValue(type, ['receipt', 'withdrawal', 'transfer', 'discard', 'adjust_in', 'adjust_out'] as const, 'Invalid movement type');
+    const pageText = this.queryText(query, 'page');
+    const pageSizeText = this.queryText(query, 'pageSize');
+    const page = pageText === undefined ? 1 : Number(pageText);
+    const pageSize = pageSizeText === undefined ? 25 : Number(pageSizeText);
+    if (!Number.isSafeInteger(page) || page < 1 || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 100) throw new BadRequestException('Invalid pagination');
+    return this.callAsCaller(token, 'jg_admin_stock_movements', {
+      p_from: from ?? null, p_to: to ?? null, p_kind: type ?? null, p_product_id: this.queryUuid(query, 'productId') ?? null,
+      p_location_id: this.queryUuid(query, 'locationId') ?? null, p_employee_id: this.queryUuid(query, 'employeeId') ?? null,
+      p_destination_id: this.queryUuid(query, 'destinationId') ?? null, p_divergence: this.queryBoolean(query, 'divergence') ?? null,
+      p_page: page, p_page_size: pageSize,
+    });
+  }
+
+  async getStockMovement(token: string | undefined, id: string) {
+    await this.authorization.requireAdmin(token);
+    const movementId = this.catalogUuid(id);
+    const result = await this.callAsCaller(token, 'jg_admin_stock_movement', { p_id: movementId });
+    if (!result) throw new NotFoundException('Stock movement not found');
+    return result;
   }
 
   async getProduct(token: string | undefined, id: string): Promise<any> {
