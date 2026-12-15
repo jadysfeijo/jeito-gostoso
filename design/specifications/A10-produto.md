@@ -48,7 +48,7 @@ Página (não modal), em 5 blocos numerados:
 | 1 Identificação | Nome* (placeholder “Creme de leite”, dica “Nome genérico, sem marca nem tamanho.”) · Categoria* (categorias ativas) | `prod-form.name`, `prod-form.category` | “Informe o nome do produto.” · “Já existe um produto ativo com esse nome.” (sem diferenciar maiúsculas e acentos) · “Escolha uma categoria.” |
 | 2 Unidade-base* | Cartões de opção: Gramas (g), Mililitros (ml), Unidades (un), com exemplos | `prod-form.unit-g`, `-ml`, `-un` | “Escolha a unidade-base.” |
 | 3 Como o produto é identificado no estoque?* | Dois cartões grandes, sem padrão marcado: **Código de barras da embalagem** (`BULK`) e **Etiqueta individual** (`PACKAGE`), cada um com explicação e exemplos (texto abaixo). Dica: “Se o produto nunca vai ter código de barras de fábrica, escolha Etiqueta individual.” | `prod-form.mode-bulk`, `prod-form.mode-package` | “Escolha como o produto é identificado.” |
-| 4 Conservação recomendada (opcional) | Não informar · Seco · Refrigerado · Congelado | `prod-form.storage-none`, `-dry`, `-refrigerated`, `-frozen` | — |
+| 4 Conservação recomendada (opcional) | Não informar · Seco · Refrigerado · Congelado (padrão: Não informar) | `prod-form.storage-dry`, `-refrigerated`, `-frozen` | — |
 | 5 Estoque mínimo | Inteiro opcional, com a unidade escolhida ao lado (`prod-form.min-unit`) | `prod-form.min-stock` | “Use um número inteiro, sem vírgula nem ponto.” |
 
 Textos do bloco 3 (a escolha mais importante, em linguagem simples):
