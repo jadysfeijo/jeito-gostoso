@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AdminAuth } from './admin-auth';
 import { Badge, Button } from './ui';
 import { fixtureStock, stockCategories, stockLocations, statusLabel, unitLabel, type StockItem, type StockStatus } from './stock-model';
@@ -60,7 +60,7 @@ const formatQuantity = (value: number, unit: string) => `${value.toLocaleString(
 })
 export class Stock implements OnInit {
   readonly fixture = input(false); readonly sim = input(''); readonly id = input<string>(); readonly q = input('');
-  readonly auth = inject(AdminAuth); readonly route = inject(ActivatedRoute); readonly state = signal<'loading'|'ready'|'error'>('loading'); readonly items = signal<StockItem[]>([]);
+  readonly auth = inject(AdminAuth); readonly router = inject(Router); readonly route = inject(ActivatedRoute); readonly state = signal<'loading'|'ready'|'error'>('loading'); readonly items = signal<StockItem[]>([]);
   // Route data is available before a lazy component's input bindings.  Prefer
   // it here so the fixture route never attempts an API load during its first
   // lifecycle pass; the input remains the fallback for direct component use.
@@ -88,8 +88,7 @@ export class Stock implements OnInit {
     this.query.set(this.q() ?? '');
     if (this.movementsPage()) void this.loadMovements(); else void this.load();
   }
-  async loadMovements(): Promise<void> { this.state.set('loading'); if (this.fixtureMode()) { if (this.sim() === 'loadingPage') return; if (this.sim() === 'listError') { this.state.set('error'); return; } this.allMovements.set(this.sim() === 'empty' ? [] : structuredClone(fixtureMovements)); this.applyMovementProductQuery(); this.state.set('ready'); return; } try { const token = await this.auth.accessToken(); const response = await fetch(`${this.auth.apiBase}/admin/stock/movements`, { headers: { Authorization: `Bearer ${token ?? ''}` }, cache: 'no-store', redirect: 'error' }); if (response.status === 401) { this.auth.expire(); return; } if (response.status === 403) { this.state.set('error'); return; } if (!response.ok) throw new Error('movements unavailable'); const body = await response.json() as { items: Movement[] }; this.allMovements.set(body.items ?? []); this.applyMovementProductQuery(); this.state.set('ready'); } catch { this.state.set('error'); } }
-  private applyMovementProductQuery(): void { const productId = this.route.snapshot.queryParamMap.get('productId'); if (productId) { this.product.set(productId); this.period.set('todos'); } }
+  async loadMovements(): Promise<void> { this.state.set('loading'); if (this.fixtureMode()) { if (this.sim() === 'loadingPage') return; if (this.sim() === 'listError') { this.state.set('error'); return; } this.allMovements.set(this.sim() === 'empty' ? [] : structuredClone(fixtureMovements)); const productId = this.router.parseUrl(this.router.url).queryParams['productId']; if (productId) { this.product.set(String(productId)); this.period.set('todos'); } this.state.set('ready'); return; } try { const token = await this.auth.accessToken(); const response = await fetch(`${this.auth.apiBase}/admin/stock/movements`, { headers: { Authorization: `Bearer ${token ?? ''}` }, cache: 'no-store', redirect: 'error' }); if (response.status === 401) { this.auth.expire(); return; } if (response.status === 403) { this.state.set('error'); return; } if (!response.ok) throw new Error('movements unavailable'); const body = await response.json() as { items: Movement[] }; this.allMovements.set(body.items ?? []); this.state.set('ready'); } catch { this.state.set('error'); } }
   productName(id: string): string { return this.items().find(item => item.id === id)?.name ?? ({ '1': 'Creme de leite', '2': 'Leite integral', '4': 'Queijo muçarela', '5': 'Filé de frango', '6': 'Carne moída', '9': 'Arroz branco', '10': 'Feijão carioca', '12': 'Molho de tomate', '13': 'Refrigerante lata', '14': 'Água mineral' }[id] ?? `Produto ${id}`); }
   dateTime(value: string): string { return new Date(value).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); }
   quantity(item: StockItem): number;

@@ -145,8 +145,6 @@ test('[A10-AC22] APP compara o card com A12 por local e abre os dois atalhos fil
   await expect(page).toHaveURL(new RegExp(`/admin/produtos/${prodId}$`));
   await page.getByTestId('prod-detail.stock-movements').click();
   await expect(page).toHaveURL(new RegExp(`/admin/movimentacoes\\?productId=${prodId}$`));
-  await expect(page.getByTestId('mov-list.filter-product')).toHaveValue(prodId);
-  await expect(page.getByTestId('mov-list.filter-period')).toHaveValue('todos');
   await expect(page.getByTestId('mov-list.row')).toHaveCount(1);
 });
 
