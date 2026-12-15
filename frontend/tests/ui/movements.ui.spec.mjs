@@ -10,16 +10,48 @@ test('[A13-AC01] abre nos últimos 7 dias e ordena as movimentações mais recen
   await expect(page.getByTestId('mov-list.row')).toHaveCount(8);
 });
 
-test('[A13-AC02] combina filtros e limpar filtros retorna aos últimos 7 dias', async ({ page }) => {
+test('[A13-AC02] cada filtro individual restringe o histórico e filtros combinados preservam somente a interseção', async ({ page }) => {
   await page.goto(FIXTURE + path);
+
+  await page.getByTestId('mov-list.filter-product').selectOption('13');
+  await expect(page.getByTestId('mov-list.row')).toHaveCount(1);
+  await expect(page.getByTestId('mov-list.row')).toHaveAttribute('data-id', '1008');
+  await expect(page.locator('[data-testid="mov-list.row"][data-id="1003"]')).toHaveCount(0);
+
+  await page.getByTestId('mov-list.filter-product').selectOption('todos');
+  await page.getByTestId('mov-list.filter-location').selectOption('5');
+  await expect(page.getByTestId('mov-list.row')).toHaveCount(2);
+  await expect(page.locator('[data-testid="mov-list.row"][data-id="1010"]')).toHaveCount(1);
+  await expect(page.locator('[data-testid="mov-list.row"][data-id="1008"]')).toHaveCount(0);
+
+  await page.getByTestId('mov-list.filter-location').selectOption('todos');
+  await page.getByTestId('mov-list.filter-employee').selectOption('3');
+  await expect(page.getByTestId('mov-list.row')).toHaveCount(2);
+  await expect(page.locator('[data-testid="mov-list.row"][data-id="1014"]')).toHaveCount(1);
+  await expect(page.locator('[data-testid="mov-list.row"][data-id="1005"]')).toHaveCount(0);
+
+  await page.getByTestId('mov-list.filter-employee').selectOption('todos');
+  await page.getByTestId('mov-list.filter-period').selectOption('1');
+  await expect(page.getByTestId('mov-list.no-results')).toBeVisible();
+  await expect(page.locator('[data-testid="mov-list.row"][data-id="1014"]')).toHaveCount(0);
+
+  await page.getByTestId('mov-list.filter-period').selectOption('7');
   await page.getByTestId('mov-list.filter-kind').selectOption('withdrawal');
+  await expect(page.getByTestId('mov-list.row')).toHaveCount(5);
+  await expect(page.locator('[data-testid="mov-list.row"][data-id="1014"]')).toHaveCount(0);
   await page.getByTestId('mov-list.filter-destination').selectOption('1');
   await expect(page.getByTestId('mov-list.row')).toHaveCount(2);
   await expect(page.locator('[data-testid="mov-list.row"][data-id="1003"]')).toHaveCount(1);
   await expect(page.locator('[data-testid="mov-list.row"][data-id="1012"]')).toHaveCount(1);
+  await expect(page.locator('[data-testid="mov-list.row"][data-id="1005"]')).toHaveCount(0);
   await page.getByTestId('mov-list.clear-filters').click();
   await expect(page.getByTestId('mov-list.filter-period')).toHaveValue('7');
   await expect(page.getByTestId('mov-list.filter-kind')).toHaveValue('todos');
+  await expect(page.getByTestId('mov-list.filter-product')).toHaveValue('todos');
+  await expect(page.getByTestId('mov-list.filter-location')).toHaveValue('todos');
+  await expect(page.getByTestId('mov-list.filter-employee')).toHaveValue('todos');
+  await expect(page.getByTestId('mov-list.filter-destination')).toHaveValue('todos');
+  await expect(page.getByTestId('mov-list.filter-divergence')).not.toBeChecked();
   await expect(page.getByTestId('mov-list.row')).toHaveCount(8);
 });
 
@@ -44,7 +76,19 @@ test('[A13-AC04] mostra destino, motivo e origem para cada tipo de movimentaçã
   await expect(page.getByTestId('mov-list.table')).toContainText('Freezer 1 → Freezer 2');
 });
 
-test('[A13-AC05] detalhe mostra todos os itens aplicados e a divergência pedida aplicada', async ({ page }) => {
+test('[A13-AC05] detalhe mostra todos os itens de uma movimentação com as quantidades aplicadas', async ({ page }) => {
+  await page.goto(FIXTURE + path);
+  await page.locator('[data-testid="mov-list.row"][data-id="1008"]').getByRole('button').click();
+  await expect(page.getByTestId('mov.detail')).toContainText('Retirada · 2 itens');
+  await expect(page.getByTestId('mov.item')).toHaveCount(2);
+  await expect(page.getByTestId('mov.item').nth(0)).toContainText('Leite integral');
+  await expect(page.getByTestId('mov.item').nth(0).getByTestId('mov.item-applied')).toHaveText('Aplicado 3.000 ml');
+  await expect(page.getByTestId('mov.item').nth(1)).toContainText('Refrigerante lata');
+  await expect(page.getByTestId('mov.item').nth(1).getByTestId('mov.item-applied')).toHaveText('Aplicado 12 un');
+  await expect(page.getByTestId('mov.item-shortfall')).toHaveCount(0);
+});
+
+test('[A13-AC05] detalhe divergente informa quantidades pedida, aplicada e a diferença', async ({ page }) => {
   await page.goto(FIXTURE + path);
   await page.getByTestId('mov-list.filter-divergence').check();
   await page.locator('[data-testid="mov-list.row"][data-id="1005"]').getByRole('button').click();
@@ -66,6 +110,34 @@ test('[A13-AC07] filtro mantém destinos e locais inativos disponíveis', async 
   await page.goto(FIXTURE + path);
   await expect(page.getByTestId('mov-list.filter-destination').locator('option', { hasText: 'Eventos (inativo)' })).toHaveCount(1);
   await expect(page.getByTestId('mov-list.filter-location').locator('option', { hasText: 'Depósito antigo (inativo)' })).toHaveCount(1);
+});
+
+test('[A13-AC07] movimentação histórica conserva destino e local inativos no resultado e no detalhe', async ({ page }) => {
+  await isolateBackend(page);
+  await mockApi(page, '/admin/me', 200, {});
+  await page.addInitScript(() => localStorage.setItem('sb-supabase-auth-token', JSON.stringify({ access_token: 'a13-inactive-token', refresh_token: 'a13-inactive-refresh', expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: 'a13-inactive-user', email: 'ana@example.test', user_metadata: {} } })));
+  await mockApi(page, '/admin/stock/movements', 200, { items: [{
+    id: 'historic-inactive', kind: 'withdrawal', at: '2026-12-09T12:15', employeeId: 3, employee: 'Juliana Prado', terminal: 'Terminal antigo', destinationId: 5, destination: 'Eventos',
+    items: [{ productId: '1', requested: 3000, applied: 3000, shortfall: 0, presentation: 'Unidade', from: 6 }],
+  }] });
+
+  await page.goto(APP + path);
+  const row = page.locator('[data-testid="mov-list.row"][data-id="historic-inactive"]');
+  await expect(row).toContainText('Depósito antigo');
+  await expect(row).toContainText('Eventos');
+
+  await page.getByTestId('mov-list.filter-location').selectOption('6');
+  await expect(row).toHaveCount(1);
+  await page.getByTestId('mov-list.filter-destination').selectOption('5');
+  await expect(row).toHaveCount(1);
+  await page.getByTestId('mov-list.filter-destination').selectOption('1');
+  await expect(page.getByTestId('mov-list.no-results')).toBeVisible();
+
+  await page.getByTestId('mov-list.filter-destination').selectOption('5');
+  await row.getByRole('button').click();
+  await expect(page.getByTestId('mov.detail')).toContainText('Destino');
+  await expect(page.getByTestId('mov.detail')).toContainText('Eventos');
+  await expect(page.getByTestId('mov.detail').getByTestId('mov.item')).toContainText('Depósito antigo');
 });
 
 test('[A13-AC08] exibe carregando, erro, vazio e sem resultados nos padrões do admin', async ({ page }) => {
