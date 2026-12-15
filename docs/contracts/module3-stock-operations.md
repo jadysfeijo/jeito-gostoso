@@ -1,4 +1,41 @@
-# Contrato — operação de entrada de estoque v0.15.0
+# Contrato — operações de estoque v0.15.0
+
+## `jg_stock_withdrawal`
+
+`POST /terminal/operations/prepare` aceita uma retirada versionada com destino
+obrigatório. O comando é fechado; cada item é exatamente uma das formas abaixo
+(sem `productId` no item BULK):
+
+```json
+{
+  "kind": "stock_withdrawal",
+  "v": 1,
+  "destinationId": "uuid",
+  "items": [
+    { "presentationId": "uuid", "unitCount": 4, "locationId": "uuid" },
+    { "packageCode": "JG-000001" }
+  ]
+}
+```
+
+O servidor exige que o destino esteja ativo. BULK é baixado por unidade-base,
+na ordem FIFO dos lotes do local; quando o saldo é menor que o pedido, baixa o
+saldo existente, nunca fica negativo, e grava `requested_quantity`,
+`applied_quantity` e `shortfall_quantity` por item. PACKAGE sempre sai inteiro.
+Se qualquer embalagem não estiver em `in_stock`, a confirmação inteira é
+recusada e nenhuma movimentação, baixa ou item parcial permanece.
+
+Qualquer funcionário ativo com papel `operator`, `stock_manager` ou
+`administrator` pode confirmar. A operação preparada é vinculada à sessão e à
+chave de idempotência do terminal; locks transacionais fazem replay e
+confirmações concorrentes produzirem no máximo um efeito por operação/embalagem.
+O resultado usa `{ok:true, operationId, movementId}`. Recusa de destino
+inativo, embalagem indisponível ou outra indisponibilidade de estoque usa a
+resposta neutra `{ok:false, reason:"unavailable"}` no fluxo de confirmação.
+
+As escritas são feitas somente pela RPC `SECURITY DEFINER`
+`public.jg_execute_stock_operation`, concedida apenas a `service_role`, e
+seguem `SECURITY_IMPLEMENTATION_GUARDED`.
 
 ## `jg_stock_receipt`
 
