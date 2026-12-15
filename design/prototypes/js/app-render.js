@@ -9,7 +9,7 @@ function renderApp(){
  if(S.page==='trmDet'&&!curT()&&S.sim!=='loadingPage'&&S.sim!=='listError')S.page='terminais';
  if(S.page==='prodDet'&&!curP()&&S.sim!=='loadingPage'&&S.sim!=='listError')S.page='produtos';
  if(S.page==='prodForm'&&!PS.form)S.page='produtos';
- const body={painel:dashHTML,funcionarios:listHTML,funcDet:detailHTML,terminais:trmListHTML,trmDet:trmDetHTML,produtos:prodListHTML,prodDet:prodDetHTML,prodForm:prodFormHTML,catalogo:refsHTML}[S.page]();
+ const body={painel:dashHTML,funcionarios:listHTML,funcDet:detailHTML,terminais:trmListHTML,trmDet:trmDetHTML,produtos:prodListHTML,prodDet:prodDetHTML,prodForm:prodFormHTML,catalogo:refsHTML,estoque:stockListHTML,estDet:stockDetHTML,movimentacoes:movListHTML}[S.page]();
  const keep=dev.querySelector('#content')?.scrollTop||0,samePage=root.dataset.page===S.page+':'+S.empId+':'+S.trmId+':'+PS.prodId;
  root.innerHTML=`<div class="shell">${bp==='m'?'':sbHTML(rail)}<div class="main">${hdrHTML()}
   ${S.sim==='offline'?`<div class="banner" role="alert" data-testid="shell.offline-banner">${ic('wifiOff',20)}<span><b>Sem conexão com o servidor.</b> As informações podem estar desatualizadas e as alterações não serão salvas.</span><button type="button" class="btn sec sm" data-act="retry">${ic('refresh',14)}Tentar de novo</button></div>`:''}
@@ -26,6 +26,7 @@ dev.addEventListener('click',e=>{
  if(S.newCode&&!S.newCode.ack&&!t.closest('#codecard')){const nav=t.closest('[data-nav],[data-emp],[data-trm],[data-filter],[data-tfilter],[data-act=logout],[data-act=newTrm],.nv');
   if(nav&&!(nav.dataset.trm&&+nav.dataset.trm===S.newCode.k&&S.page==='trmDet')){e.stopPropagation();modal({icon:'alert',tone:'warn',title:'Sair sem anotar o código?',text:'O código de ativação deste terminal não será exibido de novo. Sem ele, o dispositivo não pode ser ativado.',ok:'Sair mesmo assim',cancel:'Voltar ao código',onSubmit:c=>{c.close();S.newCode=null;nav.click()}});return}}
  if(!t.closest('[data-rm],[data-rt]'))closeRM();
+ if(stkClick(t))return;
  if(catClick(t))return;
  const rm=t.closest('[data-rm]');if(rm){openRM(rm,+rm.dataset.rm);return}
  const rtb=t.closest('[data-rt]');if(rtb){openRT(rtb,+rtb.dataset.rt);return}
@@ -64,11 +65,12 @@ dev.addEventListener('click',e=>{
 });
 dev.addEventListener('change',e=>{const t=e.target;
  if(t.matches('[data-role]'))return roleChange(t);
+ if(stkChange(t))return;
  if(catChange(t))return;
  if(t.id==='tst'){TF.st=t.value;refreshTRes();return}
  const key={fst:'st',frole:'role',fpin:'pin'}[t.id];if(key){F[key]=t.value;F.pg=1;refreshRes()}
 });
-dev.addEventListener('input',e=>{if(catInput(e.target))return;if(e.target.id==='fq'){F.q=e.target.value;F.pg=1;refreshRes()}if(e.target.id==='tq'){TF.q=e.target.value;refreshTRes()}});
+dev.addEventListener('input',e=>{if(stkInput(e.target))return;if(catInput(e.target))return;if(e.target.id==='fq'){F.q=e.target.value;F.pg=1;refreshRes()}if(e.target.id==='tq'){TF.q=e.target.value;refreshTRes()}});
 dev.addEventListener('scroll',closeRM,true);
 const simSel=document.getElementById('simSel');
 const sync=()=>{simSel.value=S.sim};

@@ -235,6 +235,68 @@ Convenção: `<área>.<elemento>`, em minúsculas e com hífen. Atributos auxili
 | `cat-refs.locations` `cat-refs.location-input` `cat-refs.location-type` `cat-refs.location-add` `cat-refs.location` `cat-refs.location-rename` `cat-refs.location-rename-input` `cat-refs.location-rename-type` `cat-refs.location-rename-save` `cat-refs.location-toggle` `cat-refs.location-error` | Locais de armazenamento (1.1.0) |
 | `trm-list.location` / `trm-new.location` / `trm-detail.location` / `trm-detail.change-location` / `trm-detail.location-dialog` / `trm-detail.location-select` | Local padrão do terminal (A07 1.1.0, A08 1.2.0) |
 
+## Estoque no terminal (Módulo 3: T04 1.1.0, T06–T11)
+
+| testid | Elemento |
+|---|---|
+| `t04.opt-receipt` / `t04.opt-withdraw` / `t04.opt-transfer` / `t04.opt-correction` / `t04.opt-location` | Opções do menu (T04 1.1.0) |
+| `t04.stock` (`data-total`, `data-state`) / `t04.stock-locations` / `t04.stock-location` (`data-id`) | Saldo real no produto |
+| `t06.screen` / `t07.screen` / `t08.screen` / `t10.screen` (`data-state`: `empty`, `list`; `data-op`) | Lista de itens da operação |
+| `t06.review` / `t07.review` / `t08.review` / `t10.review` | Revisão |
+| `t06.success` / `t07.success` / `t08.success` / `t10.success` | Sucesso |
+| `op.back` / `op.camera` / `op.results` / `op.result` / `op.no-results` / `op.empty` | Lista: voltar, câmera, busca por nome (T06) e vazio |
+| `op.message` (`data-kind`: `unknown`, `invalid`, `pkg-out`, `pkg-unknown`, `pkg-dup`, `pkg-here`, `pkg-receipt`, `pkg-adjust-in`, `package-name`, `network`, `unavailable`, `added`) | Mensagem do campo de leitura |
+| `op.context` / `op.change-context` | Destino (T07), local de destino (T08) ou motivo (T10) no topo |
+| `op.bottom` / `op.go-review` | Barra inferior e “Revisar” |
+| `op.item` (`data-type`: `bulk`, `newpkg`) / `op.item-name` / `op.item-cancel` / `op.item-add` | Formulário do item |
+| `op.qty-minus` / `op.qty` / `op.qty-plus` / `op.equivalence` / `op.error-qty` | Quantidade contada e equivalência |
+| `op.expiry` / `op.location` / `op.error-location` / `op.location-warning` / `op.shortfall` | Validade, local, aviso de tipo e saldo insuficiente |
+| `op.value` / `op.error-value` / `op.presentation` | Valor da compra e apresentação (PACKAGE) |
+| `op.package-row` / `op.package-qty` / `op.package-expiry` / `op.package-remove` / `op.package-add` / `op.error-package-qty` | Embalagens novas (PACKAGE) |
+| `op.review-shortfall` / `op.review-labels` / `op.confirm` / `op.add-more` | Revisão |
+| `op.success-shortfall` / `op.again` / `op.home` | Sucesso |
+| `t06.choose` / `t06.presentation` / `t06.no-content` / `t06.no-content-back` / `t06.codes` / `t06.print-labels` | Entrada: escolher embalagem, sem conteúdo, códigos gerados |
+| `t07.destination` / `t07.destination-option` / `t07.no-destinations` | Retirada: destino |
+| `t08.destination` / `t08.location-option` | Transferência: local de destino |
+| `t10.start` / `t10.mode-discard` / `t10.mode-adjust-out` / `t10.mode-adjust-in` | Descarte e ajuste: tipo |
+| `t10.reason-expired` / `t10.reason-spoiled` / `t10.reason-damaged` / `t10.reason-other` / `t10.note` / `t10.error-reason` / `t10.error-note` / `t10.continue` | Motivo |
+| `t09.screen` (`data-state`) / `t09.back` / `t09.location` / `t09.change-location` / `t09.search` / `t09.clear-search` / `t09.count` | Consultar por local |
+| `t09.list` / `t09.product` / `t09.product-total` / `t09.lot` / `t09.package` (`data-code`) | Conteúdo do local |
+| `t09.empty` / `t09.no-results` / `t09.loading` / `t09.error` / `t09.retry` | Estados |
+| `t09.pick` / `t09.location-option` | Escolher local |
+| `t09.package-view` / `t09.package-name` / `t09.package-code` / `t09.package-quantity` / `t09.reprint` / `t09.package-back` | Embalagem |
+| `t11.screen` (`data-state`: `ready`, `printing`, `sent`) / `t11.back` / `t11.preview` / `t11.print` / `t11.pdf` / `t11.sent` | Etiquetas |
+| `t11.label` (`data-code`) / `t11.qr` / `t11.label-name` / `t11.label-quantity` / `t11.label-code` | Etiqueta 60 × 40 mm |
+| `t03.operation` (`data-operation-type`: `jg_stock_receipt`, `jg_stock_withdrawal`, `jg_stock_transfer`, `jg_stock_correction`) | Cartão da operação na T03 |
+
+## Lista de itens da operação (DS-COMPONENTS 1.3.0)
+
+| testid | Elemento |
+|---|---|
+| `oplist` | Lista |
+| `oplist.item` (`data-id`, `data-type`: `bulk`, `newpkg`, `pkg`) / `oplist.name` / `oplist.quantity` / `oplist.base` | Linha |
+| `oplist.warning` (`data-kind`: `shortfall`, `location-type`) / `oplist.remove` | Aviso e remover |
+| `ds.oplist` | Exemplo na página do Design System |
+
+## Estoque e movimentações no painel (A12, A13; A09 1.1.0, A10 1.2.0, A11 1.2.0)
+
+| testid | Elemento |
+|---|---|
+| `nav.estoque` / `nav.movimentacoes` | Menu lateral (A02 1.3.0) |
+| `stock-list.movements` / `stock-list.summary` / `stock-list.summary-low` / `stock-list.summary-none` | A12: cabeçalho e resumo |
+| `stock-list.search` / `stock-list.filter-category` / `stock-list.filter-location` / `stock-list.filter-storage` / `stock-list.filter-situation` / `stock-list.clear-filters` / `stock-list.count` | A12: filtros |
+| `stock-list.table` / `stock-list.row` (`data-id`, `data-sit`: `ok`, `low`, `none`) / `stock-list.total` / `stock-list.cards` / `stock-list.card` / `stock-list.pagination` | A12: lista |
+| `stock-list.empty` / `stock-list.no-results` | A12: vazio e sem resultados |
+| `stock-detail.name` / `stock-detail.product` / `stock-detail.low` / `stock-detail.none` / `stock-detail.total` | A12: detalhe |
+| `stock-detail.locations` / `stock-detail.location` / `stock-detail.lot` / `stock-detail.package` / `stock-detail.empty` | A12: onde está |
+| `stock-detail.movements` / `stock-detail.movement` / `stock-detail.all-movements` | A12: últimas movimentações |
+| `mov-list.stock` / `mov-list.filter-period` / `mov-list.filter-kind` / `mov-list.filter-product` / `mov-list.filter-location` / `mov-list.filter-employee` / `mov-list.filter-destination` / `mov-list.filter-divergence` / `mov-list.clear-filters` / `mov-list.count` | A13: filtros |
+| `mov-list.table` / `mov-list.row` (`data-id`, `data-kind`, `data-divergence`) / `mov-list.cards` / `mov-list.card` / `mov-list.pagination` / `mov-list.empty` / `mov-list.no-results` | A13: lista |
+| `mov.divergence` / `mov.detail` / `mov.item` / `mov.item-applied` / `mov.item-shortfall` | A13: selo e detalhe |
+| `prod-list.stock` / `prod-list.filter-low` | A09 1.1.0 |
+| `prod-detail.stock` / `prod-detail.stock-total` / `prod-detail.stock-location` / `prod-detail.stock-open` / `prod-detail.stock-movements` | A10 1.2.0 |
+| `cat-refs.destinations` `cat-refs.destination-input` `cat-refs.destination-add` `cat-refs.destination` `cat-refs.destination-rename` `cat-refs.destination-rename-input` `cat-refs.destination-rename-save` `cat-refs.destination-toggle` `cat-refs.destination-error` | A11 1.2.0: destinos de retirada |
+
 ## Genéricos
 
 | testid | Elemento |

@@ -1,15 +1,26 @@
 ---
 id: A11
 name: Categorias, marcas e locais
-version: 1.1.0
+version: 1.2.0
 status: approved
-approved_at: 2026-12-10
+approved_at: 2026-12-14
 route: { page: catalogo }
 references: screens/A11/
 briefing: "docs/modules/module2-design-brief.md (A11); padrões adotados em docs/modules/module2-catalog-decisions.md"
 ---
 
-# A11 · Categorias, marcas e locais · 1.0.1 APROVADO (10/12/2026)
+# A11 · Categorias, marcas e locais · 1.2.0 APROVADO (14/12/2026)
+
+> **1.2.0 (14/12/2026, Módulo 3), aprovado.** Nova seção **Destinos de retirada** (`withdrawal_destinations`), abaixo das três listas. As outras listas continuam como na 1.1.0 aprovada; o texto do cabeçalho passa a “Organizam o cadastro de produtos, dos terminais e das retiradas.”
+> - Mesmo padrão das outras listas: adicionar na própria lista (`cat-refs.destination-input`, `cat-refs.destination-add`), renomear (`cat-refs.destination-rename`, `cat-refs.destination-rename-input`, `cat-refs.destination-rename-save`), desativar e reativar (`cat-refs.destination-toggle`), erros (`cat-refs.destination-error`). Card `cat-refs.destinations`, linhas `cat-refs.destination`.
+> - Exemplo: “Ex.: Cozinha”. Ajuda: “Nome único entre os destinos ativos. Aparece para escolher na retirada, no terminal.” Duplicado: “Já existe um destino ativo com esse nome.”
+> - Uso exibido: “N retiradas” (ou “Sem uso”).
+> - Desativar: “Desativar o destino “Cozinha”?” · “Ele deixa de aparecer na retirada dos terminais. As retiradas já registradas continuam com este destino.” (OQ-M3-12).
+> - Novos estados: `destination-add-duplicate` (ação `dest-add-duplicate`) e `destination-deactivate-confirm` (ação `dest-deactivate:1`).
+> - **A11-AC11** Destinos ativos aparecem na T07 na mesma ordem alfabética; desativados não aparecem.
+> - **A11-AC12** Destino duplicado entre os ativos é recusado com `cat-refs.destination-error`.
+> - **A11-AC13** Desativar um destino não altera as retiradas já registradas.
+
 
 > **1.1.0 (aprovada em 10/12/2026):** terceira lista, **Locais de armazenamento** (decisão de 10/12/2026), e a tela passa a se chamar **“Categorias, marcas e locais”**. Categorias e marcas iguais à 1.0.1 aprovada.
 

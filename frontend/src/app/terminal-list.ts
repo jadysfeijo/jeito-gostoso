@@ -3,7 +3,7 @@ import { Component, InjectionToken, OnInit, computed, inject, input, signal } fr
 import { Router, RouterLink } from '@angular/router';
 import { AdminAuth } from './admin-auth';
 import { fixtures } from './fixtures';
-import { Badge } from './ui';
+import { Badge, ModalDialog, Icon } from './ui';
 import { Button, Field } from './ui';
 import { TerminalSession } from './terminal-session';
 import { filterTerminals, terminalStatusLabels, type TerminalStatus, type TerminalSummary } from './terminal-list-model';
@@ -12,7 +12,7 @@ export const TERMINAL_ACCESS_TOKEN = new InjectionToken<() => Promise<string | u
 
 @Component({
   selector: 'jg-terminal-list',
-  imports: [RouterLink, Badge, Button, Field, NgTemplateOutlet],
+  imports: [RouterLink, Badge, Button, Field, NgTemplateOutlet, ModalDialog, Icon],
   templateUrl: './terminal-list.html',
   styleUrl: './terminal-list.css',
 })

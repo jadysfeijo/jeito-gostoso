@@ -111,7 +111,7 @@
         }
         @case ('done') {
           <div class="auth-status" data-testid="auth.reset-done">
-            <span class="ico-tile lg ok" aria-hidden="true">✓</span>
+            <span class="ico-tile lg ok" aria-hidden="true"><jg-icon name="check" [size]="24" /></span>
             <h1>Senha alterada</h1>
             <p>Sua senha foi atualizada. Entre com a nova senha para acessar o painel.</p>
             <ng-container *ngTemplateOutlet="alert; context: { $implicit: 'auth.reset-alert' }" />
@@ -136,7 +136,7 @@
 
 <ng-template #back>
   <a class="btn link back" href="/login" data-testid="auth.back-to-login"
-    (click)="$event.preventDefault(); !busy() && go('login')">‹ Voltar para o login</a>
+    (click)="$event.preventDefault(); !busy() && go('login')"><jg-icon name="cl" [size]="16" /> Voltar para o login</a>
 </ng-template>
 
 <ng-template #alert let-testid>
@@ -156,7 +156,7 @@
     <input id="email" name="email" type="email" inputmode="email" autocomplete="username" class="inp"
       placeholder="nome@empresa.com" required [attr.data-testid]="testid" [value]="fields.email.value"
       [disabled]="busy() || success()" [attr.aria-invalid]="!!fields.email.error"
-      [attr.aria-describedby]="fields.email.error ? 'email-error' : null" (input)="edit(fields.email, $event)" />
+      [attr.aria-describedby]="fields.email.error ? 'email-error' : null" (input)="edit(fields.email, $event)" (change)="edit(fields.email, $event)" />
     @if (fields.email.error) { <span class="errmsg" id="email-error">{{ fields.email.error }}</span> }
   </div>
 </ng-template>
@@ -169,7 +169,7 @@
         class="inp has-act" required [attr.data-testid]="'auth.' + id" [value]="field.value"
         [disabled]="busy() || success()" [attr.aria-invalid]="!!field.error"
         [attr.aria-describedby]="field.error ? id + '-error' : id === 'new-password' ? 'new-password-help' : null"
-        (input)="edit(field, $event)" />
+        (input)="edit(field, $event)" (change)="edit(field, $event)" />
       <button type="button" class="act" [attr.data-testid]="'auth.' + id + '-toggle'"
         [attr.aria-pressed]="field.visible" [attr.aria-label]="field.visible ? 'Ocultar senha' : 'Mostrar senha'"
         [disabled]="busy() || success()" (click)="field.visible = !field.visible">

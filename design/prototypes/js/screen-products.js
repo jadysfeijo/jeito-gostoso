@@ -6,7 +6,7 @@ const PRODS=CATF.products.map(x=>({...x}));
 const PRES=CATF.presentations.map(x=>({...x,barcodes:x.barcodes.map(c=>({...c}))}));
 const E0=[];
 const CDB=()=>S.sim==='empty'?E0:CATS,BDB=()=>S.sim==='empty'?E0:BRANDS,PDB=()=>S.sim==='empty'?E0:PRODS;
-const PF={q:'',cat:'todas',mode:'todos',stor:'todos',st:'ativos',pg:1};
+const PF={q:'',cat:'todas',mode:'todos',stor:'todos',st:'ativos',low:false,pg:1};
 const PS={prodId:null,form:null,created:null,code:null};
 const curP=()=>PDB().find(p=>p.id===PS.prodId);
 const presOf=pid=>PRES.filter(x=>x.productId===pid);
@@ -33,7 +33,7 @@ function goProd(id){S.page='prodDet';PS.prodId=id;PS.code=null;if(PS.created!==i
 
 /* ---------- A09 · Produtos (lista) ---------- */
 function prodFiltered(){const q=norm(PF.q.trim());
- return PDB().filter(p=>(!q||norm(p.name).includes(q))&&(PF.cat==='todas'||p.categoryId===+PF.cat)&&(PF.mode==='todos'||p.controlMode===PF.mode)&&(PF.stor==='todos'||p.storageType===PF.stor)&&(PF.st==='todos'||(PF.st==='ativos')===p.active))
+ return PDB().filter(p=>(!q||norm(p.name).includes(q))&&(PF.cat==='todas'||p.categoryId===+PF.cat)&&(PF.mode==='todos'||p.controlMode===PF.mode)&&(PF.stor==='todos'||p.storageType===PF.stor)&&(PF.st==='todos'||(PF.st==='ativos')===p.active)&&(!PF.low||(p.active&&stockSit(p)!=='ok')))
   .sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'))}
 const selP=(id,tid,lab,val,opts)=>`<div class="field"><label for="${id}">${lab}</label><select class="inp" id="${id}" data-testid="${tid}">${opts.map(([v,t])=>`<option value="${v}" ${String(v)===String(val)?'selected':''}>${t}</option>`).join('')}</select></div>`;
 function prodListHTML(){
@@ -48,21 +48,24 @@ function prodListHTML(){
   ${selP('pcat','prod-list.filter-category','Categoria',PF.cat,[['todas','Todas'],...cats.map(c=>[c.id,esc(c.name)])])}
   ${selP('pmode','prod-list.filter-mode','Identificação',PF.mode,[['todos','Todas'],['bulk','Código de barras'],['package','Etiqueta individual']])}
   ${selP('pstor','prod-list.filter-storage','Armazenamento',PF.stor,[['todos','Todos'],['dry','Seco'],['refrigerated','Refrigerado'],['frozen','Congelado']])}
-  ${selP('pst','prod-list.filter-status','Situação',PF.st,[['ativos','Ativos'],['inativos','Inativos'],['todos','Todos']])}</div>`;
+  ${selP('pst','prod-list.filter-status','Situação',PF.st,[['ativos','Ativos'],['inativos','Inativos'],['todos','Todos']])}
+  <label class="chk prod-low"><input type="checkbox" id="plow" data-testid="prod-list.filter-low" ${PF.low?'checked':''}> Abaixo do mínimo</label></div>`;
  return head+ro+tb+`<div id="prodRes" style="display:flex;flex-direction:column;gap:16px">${prodResHTML()}</div>`;
 }
 function prodResHTML(){
  const L=prodFiltered(),tot=PDB().length,pages=Math.max(1,Math.ceil(L.length/PER));if(PF.pg>pages)PF.pg=pages;
- const sl=L.slice((PF.pg-1)*PER,PF.pg*PER),any=PF.q.trim()||PF.cat!=='todas'||PF.mode!=='todos'||PF.stor!=='todos'||PF.st!=='ativos';
+ const sl=L.slice((PF.pg-1)*PER,PF.pg*PER),any=PF.q.trim()||PF.cat!=='todas'||PF.mode!=='todos'||PF.stor!=='todos'||PF.st!=='ativos'||PF.low;
  const bar=`<div class="resbar"><span aria-live="polite" data-testid="prod-list.count">${any?`${pl(L.length,'resultado','resultados')} de ${tot}`:pl(L.length,'produto ativo','produtos ativos')}</span>${any?`<button type="button" class="btn ghost sm" data-act="pclear" data-testid="prod-list.clear-filters">${ic('x',14)}Limpar filtros</button>`:''}</div>`;
  if(!L.length)return bar+`<div class="card" data-testid="prod-list.no-results"><div class="empty"><span class="ico-tile">${ic('search',26)}</span><h3>Nenhum produto encontrado</h3><p>${PF.q.trim()?`Nada corresponde a “${esc(PF.q.trim())}” com os filtros atuais.`:'Nenhum produto com esses filtros.'}</p><button type="button" class="btn sec" data-act="pclear">Limpar filtros</button></div></div>`;
  const npres=p=>{const a=presOf(p.id).filter(x=>x.active).length,nc=noCode(p);return `<span class="npres"><b>${a}</b>${nc?`<span class="badge b-warn" title="Apresentações sem código de barras">${ic('alert',13)}${nc} sem código</span>`:''}</span>`};
- const table=`<div class="tblwrap only-wide" data-testid="prod-list.table"><table class="tbl"><thead><tr><th>Nome</th><th>Categoria</th><th>Unidade</th><th>Identificação</th><th>Armazenamento</th><th>Apresentações</th><th>Situação</th></tr></thead><tbody>
-  ${sl.map(p=>`<tr class="${p.active?'':'off'}" data-testid="prod-list.row" data-id="${p.id}"><td><button type="button" class="nmbtn" data-prod="${p.id}">${esc(p.name)}</button></td><td>${esc(catN(p.categoryId))}</td><td><span class="mono">${UNIT[p.baseUnit][0]}</span></td><td>${modeB(p.controlMode)}</td><td>${storT(p.storageType)}</td><td>${npres(p)}</td><td>${stB(p.active)}</td></tr>`).join('')}</tbody></table></div>`;
- const cards=`<div class="mcards only-narrow" data-testid="prod-list.cards">${sl.map(p=>`<div class="mcard" data-testid="prod-list.card" data-id="${p.id}"><div class="top"><button type="button" class="nmbtn" data-prod="${p.id}">${esc(p.name)}</button>${stB(p.active)}</div><div class="meta"><span class="badge b-role">${esc(catN(p.categoryId))}</span><span class="badge b-role mono">${UNIT[p.baseUnit][0]}</span>${modeB(p.controlMode)}${storT(p.storageType)}</div><div class="meta">${pl(presOf(p.id).filter(x=>x.active).length,'apresentação','apresentações')}${noCode(p)?`<span class="badge b-warn">${ic('alert',13)}${noCode(p)} sem código</span>`:''}</div></div>`).join('')}</div>`;
+ const table=`<div class="tblwrap only-wide" data-testid="prod-list.table"><table class="tbl"><thead><tr><th>Nome</th><th>Categoria</th><th>Unidade</th><th>Identificação</th><th>Armazenamento</th><th>Apresentações</th><th class="num">Saldo</th><th>Situação</th></tr></thead><tbody>
+  ${sl.map(p=>`<tr class="${p.active?'':'off'}" data-testid="prod-list.row" data-id="${p.id}"><td><button type="button" class="nmbtn" data-prod="${p.id}">${esc(p.name)}</button></td><td>${esc(catN(p.categoryId))}</td><td><span class="mono">${UNIT[p.baseUnit][0]}</span></td><td>${modeB(p.controlMode)}</td><td>${storT(p.storageType)}</td><td>${npres(p)}</td><td class="num">${stockCell(p)}</td><td>${stB(p.active)}</td></tr>`).join('')}</tbody></table></div>`;
+ const cards=`<div class="mcards only-narrow" data-testid="prod-list.cards">${sl.map(p=>`<div class="mcard" data-testid="prod-list.card" data-id="${p.id}"><div class="top"><button type="button" class="nmbtn" data-prod="${p.id}">${esc(p.name)}</button>${stB(p.active)}</div><div class="meta"><span class="badge b-role">${esc(catN(p.categoryId))}</span><span class="badge b-role mono">${UNIT[p.baseUnit][0]}</span>${modeB(p.controlMode)}${storT(p.storageType)}</div><div class="meta">${pl(presOf(p.id).filter(x=>x.active).length,'apresentação','apresentações')}${noCode(p)?`<span class="badge b-warn">${ic('alert',13)}${noCode(p)} sem código</span>`:''}</div><div class="meta">${stockCell(p)}</div></div>`).join('')}</div>`;
  const pag=pages>1?`<div class="pg" data-testid="prod-list.pagination"><span>Mostrando ${(PF.pg-1)*PER+1}–${Math.min(PF.pg*PER,L.length)} de ${L.length}</span><nav aria-label="Paginação"><button type="button" data-pp="${PF.pg-1}" ${PF.pg===1?'disabled':''} aria-label="Página anterior">${ic('cl',16)}</button>${Array.from({length:pages},(_,i)=>`<button type="button" data-pp="${i+1}" ${i+1===PF.pg?'aria-current="page"':''}>${i+1}</button>`).join('')}<button type="button" data-pp="${PF.pg+1}" ${PF.pg===pages?'disabled':''} aria-label="Próxima página">${ic('cr',16)}</button></nav></div>`:'';
  return bar+table+cards+pag;
 }
+/* Módulo 3: saldo real e situação (A09 1.1.0) */
+const stockCell=p=>{const t=stockTotal(p.id),s=stockSit(p);return `<span class="stk-cell" data-testid="prod-list.stock"><span class="stk-total">${fq(t,UNIT[p.baseUnit][0])}</span>${p.active&&s!=='ok'?sitB(s):''}</span>`};
 function refreshProd(){const r=document.getElementById('prodRes');if(r)r.innerHTML=prodResHTML()}
 
 /* ---------- A10 · Produto: detalhe, apresentações e códigos ---------- */
@@ -83,17 +86,23 @@ function prodDetHTML(){
  const presBody=units.length||orph.length?units.map(x=>presBlock(x,p,ed,packsOf(x))).join('')+orphHTML(orph,p,ed):!p.active?`<p class="tx3" data-testid="pres.empty">Nenhuma apresentação ativa.</p>`:`<div class="empty" data-testid="pres.empty" style="padding:28px 16px"><span class="ico-tile">${ic('box',24)}</span><h3>Nenhuma apresentação ainda</h3><p>Cadastre a marca e o tamanho da embalagem que você compra, como “Vale Bom · Caixinha 200 g”.</p>${ed?`<button type="button" class="btn pri" data-act="newPres">${ic('plus',18)}Nova apresentação</button>`:''}</div>`;
  const offB=off.length?`<details class="pres-off" data-testid="pres.inactive"><summary>${pl(off.length,'apresentação inativa','apresentações inativas')}</summary>${off.map(x=>`<div class="pres-offi" data-testid="pres.inactive-item" data-id="${x.id}"><span>${esc(presFull(x))}</span><span class="pres-offa"><span class="badge b-off"><span class="dot"></span>Inativa</span>${ed?`<button type="button" class="btn ghost sm" data-act="reactPres" data-id="${x.id}" data-testid="pres.reactivate">Reativar</button>`:''}</span></div>`).join('')}</details>`:'';
  const kv=`<dl class="kv"><dt>Categoria</dt><dd>${esc(catN(p.categoryId))}</dd><dt>Unidade-base</dt><dd>${UNIT[p.baseUnit][1]} <span class="mono">(${u})</span></dd><dt>Identificação</dt><dd>${MODE[p.controlMode][0]}</dd><dt>Armazenamento</dt><dd>${STOR[p.storageType][0]}</dd><dt>Estoque mínimo</dt><dd>${p.minStock!=null?fq(p.minStock,u):'Não definido'}</dd></dl>`;
- const how=p.controlMode==='bulk'?`Cada apresentação é reconhecida pelo <b>código de barras de fábrica</b>. Para dar entrada, a embalagem precisa ter um código vinculado.`:`Cada embalagem recebe uma <b>etiqueta com QR Code</b> na entrada do estoque. Códigos de barras são opcionais. ${dep('Etiquetas: Módulos 4 e 6')}`;
+ const how=p.controlMode==='bulk'?`Cada apresentação é reconhecida pelo <b>código de barras de fábrica</b>. Para dar entrada, a embalagem precisa ter um código vinculado.`:`Cada embalagem recebe uma <b>etiqueta com QR Code</b> na entrada do estoque. Códigos de barras são opcionais. ${dep('Etiqueta JG com QR: T11 (Módulo 3)')}`;
  return `<button type="button" class="btn link back" data-nav="produtos">${ic('cl',16)}Produtos</button>${alerts}
  <div class="dh pdh"><span class="ico-tile lg ${p.active?'':'off'}">${ic('package',26)}</span><div><h1 data-testid="prod-detail.name">${esc(p.name)}</h1><div class="meta" data-testid="prod-detail.badges">${stB(p.active)}${modeB(p.controlMode)}${storT(p.storageType)}</div></div>
   ${ed?`<div class="acts"><button type="button" class="btn sec" data-act="editProd" data-testid="prod-detail.edit">${ic('edit',18)}Editar dados</button><button type="button" class="btn dan-o" data-act="deactProd" data-testid="prod-detail.deactivate">Desativar</button></div>`:''}</div>
  <div class="g-det g-prod">
   <div class="card" data-testid="pres.section"><div class="card-h"><div><h3>Apresentações</h3><p class="sub2">Marcas e tamanhos deste produto. Todas somam no mesmo estoque, em <b>${u}</b>.</p></div>${ed&&units.length?`<button type="button" class="btn sec sm" data-act="newPres" data-testid="pres.new">${ic('plus',16)}Nova apresentação</button>`:''}</div>
    <div class="card-b pres-list">${presBody}${offB}</div></div>
-  <div class="vstack"><div class="card" data-testid="prod-detail.data"><div class="card-h"><h3>Dados do produto</h3></div><div class="card-b">${kv}</div></div>
+  <div class="vstack">${prodStockCard(p)}<div class="card" data-testid="prod-detail.data"><div class="card-h"><h3>Dados do produto</h3></div><div class="card-b">${kv}</div></div>
    <div class="card" data-testid="prod-detail.mode-help"><div class="card-h"><h3>Como é identificado</h3><span class="badge b-mode mono">${p.controlMode.toUpperCase()}</span></div><div class="card-b"><p class="howp">${how}</p></div></div></div>
  </div>`;
 }
+/* Módulo 3 (A10 1.2.0): saldo real por local, com atalho para o Estoque (A12) */
+function prodStockCard(p){const u=UNIT[p.baseUnit][0],t=stockTotal(p.id),s=stockSit(p),B=stockByLoc(p.id);
+ return `<div class="card" data-testid="prod-detail.stock"><div class="card-h"><h3>Estoque</h3>${p.active?sitB(s):''}</div><div class="card-b">
+  <p class="stk-big" data-testid="prod-detail.stock-total">${fq(t,u)}</p><p class="tx3">${p.minStock!=null?`Mínimo ${fq(p.minStock,u)}`:'Sem estoque mínimo definido'}</p>
+  ${B.length?`<ul class="stk-bylocs">${B.map(x=>`<li data-testid="prod-detail.stock-location"><span>${esc(locLabel(x.loc))}</span><b>${fq(x.q,u)}</b></li>`).join('')}</ul>`:''}
+  <div class="row" style="margin-top:12px"><button type="button" class="btn sec sm" data-kprod="${p.id}" data-testid="prod-detail.stock-open">${ic('archive',16)}Ver no estoque</button><button type="button" class="btn ghost sm" data-kmovs="${p.id}" data-testid="prod-detail.stock-movements">Movimentações</button></div></div></div>`}
 function orphHTML(L,p,ed){if(!L.length)return '';
  return `<div class="pres-orph" data-testid="pres.orphans"><p class="codes-l">Coletivas de unitárias inativas</p>${L.map(k=>`<div class="pres pack solo" data-testid="pres.item" data-id="${k.id}" data-kind="pack"><div class="pres-h"><span class="ico-tile sm">${ic('layers',16)}</span><div class="pres-t"><b data-testid="pres.name">${esc(presName(k))}</b><span>Coletiva · <span data-testid="pres.equivalence">${equiv(k,p)}</span> · formada por ${esc(presName(PRES.find(u=>u.id===k.containedPresentationId)))} (inativa)</span></div>${ed?`<div class="pres-a"><button type="button" class="btn ghost sm" data-act="deactPres" data-id="${k.id}" data-testid="pres.deactivate">Desativar</button></div>`:''}</div>${codesHTML(k,p,ed)}</div>`).join('')}</div>`}
 function presBlock(x,p,ed,packs){
@@ -260,15 +269,15 @@ function prodFormHTML(){
    Movimentações já registradas continuam na unidade em que foram feitas (OQ-M2-03). */
 function convPlan(f){const p=PRODS.find(x=>x.id===f.id),o=UNIT[f.orig][0],n=UNIT[f.unit][0];
  const A=/^\d+$/.test(f.cA)&&+f.cA>0?+f.cA:null,B=/^\d+$/.test(f.cB)&&+f.cB>0?+f.cB:null;
- const mv=String(f.min).trim(),rows=[['Saldo em estoque',p.stockOnHand]];if(/^\d+$/.test(mv))rows.push(['Estoque mínimo',+mv]);
+ const mv=String(f.min).trim(),rows=[['Saldo em estoque',stockTotal(p.id)]];if(/^\d+$/.test(mv))rows.push(['Estoque mínimo',+mv]);
  presOf(p.id).filter(x=>x.kind==='unit'&&x.defaultContent&&f.orig!=='un').forEach(x=>rows.push([`Conteúdo de ${presName(x)}${x.active?'':' (inativa)'}`,x.defaultContent]));
  return {p,o,n,A,B,rows:rows.map(([l,v])=>({l,v,c:A&&B?v*B/A:null}))}}
 function unitChangeHTML(f){
  if(f.unit===f.orig)return `<p class="lockn" data-testid="prod-form.unit-change-note">${ic('info',15)}Trocar a unidade muda como o estoque deste produto é contado.</p>`;
  const P=convPlan(f),E=f.errs;
- if(!P.p.stockOnHand)return `<div class="alert al-info" data-testid="prod-form.unit-change-note">${ic('info',20)}<div><b>Sem itens em estoque: a unidade muda direto</b>De ${P.o} para ${P.n}. O estoque mínimo e o conteúdo padrão das apresentações não são convertidos; revise-os depois de salvar.</div></div>`;
+ if(!stockTotal(P.p.id))return `<div class="alert al-info" data-testid="prod-form.unit-change-note">${ic('info',20)}<div><b>Sem itens em estoque: a unidade muda direto</b>De ${P.o} para ${P.n}. O estoque mínimo e o conteúdo padrão das apresentações não são convertidos; revise-os depois de salvar.</div></div>`;
  const bad=P.rows.filter(r=>r.c!=null&&!Number.isInteger(r.c));
- return `<div class="convbox" data-testid="prod-form.conversion"><div class="cv-h">${ic('refresh',18)}<div><b>Há ${fq(P.p.stockOnHand,P.o)} em estoque. Informe a conversão.</b><span>O saldo, o mínimo e o conteúdo das apresentações passam para ${P.n}. As movimentações já registradas continuam em ${P.o}. As descrições das apresentações não mudam.</span></div></div>
+ return `<div class="convbox" data-testid="prod-form.conversion"><div class="cv-h">${ic('refresh',18)}<div><b>Há ${fq(stockTotal(P.p.id),P.o)} em estoque. Informe a conversão.</b><span>O saldo, o mínimo e o conteúdo das apresentações passam para ${P.n}. As movimentações já registradas continuam em ${P.o}. As descrições das apresentações não mudam.</span></div></div>
   <div class="cv-row"><div class="ctrl sfx"><label class="sr" for="cvA">Quantidade em ${P.o}</label><input class="inp" id="cvA" data-testid="prod-form.conversion-from" inputmode="numeric" value="${esc(f.cA)}" ${E.conv?'aria-invalid="true"':''} aria-describedby="e-conv"><span class="sfx-u">${P.o}</span></div><span class="cv-eq">=</span><div class="ctrl sfx"><label class="sr" for="cvB">Quantidade em ${P.n}</label><input class="inp" id="cvB" data-testid="prod-form.conversion-to" inputmode="numeric" value="${esc(f.cB)}" placeholder="?" ${E.conv?'aria-invalid="true"':''} aria-describedby="e-conv"><span class="sfx-u">${P.n}</span></div></div>
   ${E.conv?`<div class="errmsg" id="e-conv" data-testid="prod-form.conversion-error">${ic('alert',15)}${E.conv}</div>`:`<div class="hint" id="e-conv">Números inteiros. Ex.: 1 ${P.o} = 1 ${P.n}${P.o==='un'?' ou 1 un = 395 g':''}.</div>`}
   <table class="cvtab" data-testid="prod-form.conversion-preview"><thead><tr><th>Item</th><th>Hoje</th><th>Depois</th></tr></thead><tbody>${P.rows.map(r=>`<tr class="${r.c!=null&&!Number.isInteger(r.c)?'bad':''}"><td>${esc(r.l)}</td><td>${fq(r.v,P.o)}</td><td>${r.c==null?'—':Number.isInteger(r.c)?fq(r.c,P.n):`${nf(Math.round(r.c*100)/100)} ${P.n}<small class="cv-frac">gera fração</small>`}</td></tr>`).join('')}</tbody></table>
@@ -287,12 +296,12 @@ function submitProd(hold){
  if(!f.ctl)E.ctl='Escolha como o produto é identificado.';
  if(!f.stor)E.stor='Escolha o armazenamento padrão.';
  const mv=String(f.min).trim();if(mv&&!/^\d+$/.test(mv))E.min='Use um número inteiro, sem vírgula nem ponto.';
- if(f.mode==='edit'&&f.unit!==f.orig){const P=convPlan(f);if(P.p.stockOnHand){if(!P.A||!P.B)E.conv='Informe a conversão com números inteiros maiores que zero.';else if(P.rows.some(r=>!Number.isInteger(r.c)))E.conv='Com esse fator, algum valor ficaria com fração. Ajuste o fator ou os valores.'}}
+ if(f.mode==='edit'&&f.unit!==f.orig){const P=convPlan(f);if(stockTotal(P.p.id)){if(!P.A||!P.B)E.conv='Informe a conversão com números inteiros maiores que zero.';else if(P.rows.some(r=>!Number.isInteger(r.c)))E.conv='Com esse fator, algum valor ficaria com fração. Ajuste o fator ou os valores.'}}
  f.errs=E;f.alert=null;
  if(Object.keys(E).length){renderApp();const k=['name','cat','unit','ctl','stor','min','conv'].find(x=>E[x]);focusSel({name:'#pfName',cat:'#pfCat',unit:'[name=unit]',ctl:'[name=ctl]',stor:'[name=stor]',min:'#pfMin',conv:'#cvB'}[k]);return}
  f.busy=true;renderApp();if(hold)return;
  save(()=>{const data={name:nm,categoryId:+f.cat,storageType:f.stor,minStock:mv?+mv:null,baseUnit:f.unit};
-  if(f.mode==='edit'){const pr=PRODS.find(p=>p.id===f.id);if(f.unit!==f.orig&&pr.stockOnHand){const P=convPlan(f),k=P.B/P.A;pr.stockOnHand*=k;if(data.minStock!=null)data.minStock*=k;presOf(pr.id).forEach(x=>{if(x.kind==='unit'&&x.defaultContent&&f.orig!=='un')x.defaultContent*=k})}
+  if(f.mode==='edit'){const pr=PRODS.find(p=>p.id===f.id);if(f.unit!==f.orig&&stockTotal(pr.id)){const P=convPlan(f),k=P.B/P.A;LOTS.forEach(l=>{if(l.productId===pr.id)l.quantity*=k});PKGS.forEach(x=>{if(x.productId===pr.id)x.quantity*=k});if(data.minStock!=null)data.minStock*=k;presOf(pr.id).forEach(x=>{if(x.kind==='unit'&&x.defaultContent&&f.orig!=='un')x.defaultContent*=k})}
    if(f.unit==='un')presOf(pr.id).forEach(x=>{if(x.kind==='unit')x.defaultContent=1});
    Object.assign(pr,data);PS.form=null;goProd(f.id);toast('ok','Produto atualizado',nm)}
   else{const id=Math.max(...PRODS.map(p=>p.id))+1;PRODS.push({id,...data,baseUnit:f.unit,controlMode:f.ctl,active:true});PS.form=null;PS.created=id;goProd(id);toast('ok','Produto criado',nm)}},
@@ -307,7 +316,7 @@ function catClick(t){
  const k=a.dataset.act,p=curP(),id=+a.dataset.id;
  const M={
   newProd:()=>openProdForm(false),editProd:()=>openProdForm(true),deactProd:()=>p&&askProdDeact(p),
-  pclear:()=>{Object.assign(PF,{q:'',cat:'todas',mode:'todos',stor:'todos',st:'ativos',pg:1});renderApp();focusSel('#pq')},
+  pclear:()=>{Object.assign(PF,{q:'',cat:'todas',mode:'todos',stor:'todos',st:'ativos',low:false,pg:1});renderApp();focusSel('#pq')},
   newPres:()=>p&&presModal(p),reactProd:()=>p&&reactProd(p),reactPres:()=>reactPres(PRES.find(x=>x.id===id)),editPres:()=>presModal(p,{edit:PRES.find(x=>x.id===id)}),deactPres:()=>askPresDeact(PRES.find(x=>x.id===id)),
   addCode:()=>{PS.code={presId:id,value:'',sym:'ean13',msg:null,busy:false};renderApp();focusSel('#acode')},
   codeCancel:()=>{PS.code=null;renderApp()},codeSave:()=>codeSave(),deactCode:()=>askCodeDeact(id),
@@ -316,6 +325,7 @@ function catClick(t){
  return refClick(t);
 }
 function catChange(t){
+ if(t.id==='plow'){PF.low=t.checked;PF.pg=1;refreshProd();return true}
  const key={pcat:'cat',pmode:'mode',pstor:'stor',pst:'st'}[t.id];if(key){PF[key]=t.value;PF.pg=1;refreshProd();return true}
  if(t.closest('#prodForm')&&t.name==='unit'){if(PS.form.mode==='edit'){readProdForm();renderApp();focusSel(`[name=unit][value=${t.value}]`);return true}const s=dev.querySelector('[data-testid="prod-form.min-unit"]');if(s)s.textContent=UNIT[t.value][0];return true}
  return false;

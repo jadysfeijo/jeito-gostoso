@@ -6,3 +6,7 @@
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }.grid ol { padding-inline-start: 24px; }.grid li { padding: var(--space-2); }.card-content p { margin-block: var(--space-2); }.modal { width: min(520px, calc(100% - 32px)); border: 0; border-radius: var(--r-lg); padding: var(--space-5); color: var(--text); background: var(--surface); box-shadow: var(--sh-lg); }.modal::backdrop { background: rgb(0 0 0 / 48%); }.modal-actions { display: flex; justify-content: end; gap: var(--space-2); margin-top: var(--space-5); }.revoke-modal { border-top: 4px solid var(--err); }
 @media (width <= 900px) { .code-content { grid-template-columns: 1fr; }.qr-wrap { justify-items: center; }.code-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (width <= 520px) { .detail-heading, .grid { grid-template-columns: 1fr; display: grid; align-items: start; }.code-content { grid-template-columns: 1fr; }.qr-wrap { justify-self: center; }.code-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }.modal, .revoke-modal { width: 100%; margin: auto 0 0; border-radius: var(--r-lg) var(--r-lg) 0 0; }.modal-actions { flex-wrap: wrap; }.modal-actions button { flex: 1 1 140px; } }
+
+.app-link { font-family: var(--mono); font-size: 13px; word-break: break-all; }
+/* showModal() applies the UA max size; the mobile bottom sheet must span the full width. */
+@media (width <= 520px) { .modal, .revoke-modal { max-width: none; max-height: none; } }

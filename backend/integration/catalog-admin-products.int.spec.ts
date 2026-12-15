@@ -71,3 +71,15 @@ test('[API-CAT-ADMIN-PRODUCTS-AC04] protects product routes and reserves below-m
   expect((await api('GET', '/admin/catalog/products?active=maybe', token)).status).toBe(400);
   expect((await api('GET', '/admin/catalog/products/not-a-uuid', token)).status).toBe(400);
 });
+
+test('[API-CAT-ADMIN-PRODUCTS-AC01] product conservation is optional: created, read, cleared and set again', async () => {
+  const token = await admin();
+  const created = await api('POST', '/admin/catalog/products', token, { name: unique('Optional storage'), baseUnit: 'g', controlMode: 'bulk' });
+  expect(created.status).toBe(201);
+  expect((await api('GET', `/admin/catalog/products/${created.body.id}`, token)).body).toMatchObject({ storageType: null });
+  expect((await api('PATCH', `/admin/catalog/products/${created.body.id}`, token, { storageType: 'frozen' })).status).toBe(200);
+  expect((await api('GET', `/admin/catalog/products/${created.body.id}`, token)).body).toMatchObject({ storageType: 'frozen' });
+  expect((await api('PATCH', `/admin/catalog/products/${created.body.id}`, token, { storageType: null })).status).toBe(200);
+  expect((await api('GET', `/admin/catalog/products/${created.body.id}`, token)).body).toMatchObject({ storageType: null });
+  expect((await api('POST', '/admin/catalog/products', token, { name: unique('Bad storage'), baseUnit: 'g', controlMode: 'bulk', storageType: 'warm' })).status).toBe(400);
+});

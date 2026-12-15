@@ -2,6 +2,28 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.26.1] · 2026-12-14 · Módulo 3 aprovado
+
+### Aprovado
+- T06, T07, T08, T09, T10, T11, A12, A13 (1.0.0); T04 1.1.0; A09 1.1.0; A10 1.2.0; A11 1.2.0; A02 1.3.0; DS-COMPONENTS 1.3.0; DS-ICONS 1.1.0; fluxos F09 e F10.
+- Bloqueios de implementação (`blockedBy`): OQ-18 em todas as telas do terminal; OQ-M3-01 em T06, T07, T08 e T10. As demais OQ-M3 têm recomendação e não bloqueiam.
+
+## [0.26.0] · 2026-12-14 · Módulo 3: estoque e recebimentos (em revisão)
+
+### Adicionado (em revisão)
+- **Terminal:** T06 Entrada, T07 Retirada, T08 Transferência, T09 Consultar por local, T10 Descarte e ajuste (gestor) e T11 Etiqueta 60 × 40 mm. Uma operação junta vários itens e é confirmada com um único PIN (reuso de T02 e T03, como na T05): `jg_stock_receipt`, `jg_stock_withdrawal`, `jg_stock_transfer`, `jg_stock_correction`.
+- **Painel:** A12 Estoque (saldo por produto e local, situação, lotes e embalagens) e A13 Movimentações (histórico imutável com pedida, aplicada e diferença).
+- **DS-COMPONENTS 1.3.0:** Lista de itens da operação (produto, quantidade com equivalência, local, avisos e remover), com seção na página do Design System.
+- **DS-ICONS 1.1.0:** ícone `download` (Baixar PDF da etiqueta).
+- **Fixtures 2.0.0:** `stock` (lotes, embalagens JG-000115…123, destinos, 14 movimentações com uma divergência), `demo.stock`, apresentação “Galão” sem conteúdo (Óleo de soja) para o estado “sem conteúdo”. Saiu `catalog.products[].stockOnHand`: o saldo passa a ser calculado de lotes e embalagens (Creme de leite continua com 5.400 g).
+- **OQ-M3-01…14** em `open-questions.md`, cada uma com tela afetada e recomendação.
+- Fluxos F09 e F10.
+
+### Alterado (em revisão)
+- **T04 1.1.0:** menu com as novas opções e saldo real por local.
+- **A09 1.1.0:** coluna Saldo e filtro “Abaixo do mínimo”. **A10 1.2.0:** card Estoque. **A11 1.2.0:** Destinos de retirada. **A02 1.3.0:** menu Estoque e Movimentações (saem de “Em breve”).
+- As referências de A03–A08 foram regeradas só por causa do menu lateral, e a da página do Design System (DS-FOUNDATIONS) por causa da nova seção; essas telas não mudaram. T01–T03 e T05 não mudaram.
+
 ## [0.25.1] · 2026-12-10 · OQ-20 resolvida
 
 ### Alterado

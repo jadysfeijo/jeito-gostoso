@@ -6,7 +6,8 @@
    O dígito verificador é conferido no aparelho (Leitor de código, M2-R08) antes de consultar.
    Revisão de 10/12/2026: a tela inicial é um menu (Buscar produto · Ver um local · Retirar do estoque);
    a busca aceita NOME (GET /terminal/catalog/search, lista enquanto digita) ou CÓDIGO (Enter/leitor/câmera → lookup).
-   Locais e saldo de estoque não existem ainda (Módulo 3, OQ-M2-07): aparecem como “Em breve”. */
+   Módulo 3 (v1.1.0): o menu ganha Consultar por local (T09), Dar entrada (T06), Retirar (T07), Transferir (T08) e
+   Descarte e ajuste (T10); o produto mostra o saldo real por local (GET de saldo, API-STOCK-TERMINAL-READS). */
 const TL=FIXTURES.demo.terminalLookup;
 const T4={value:'',sym:'ean13',manual:false,step:'home',cam:'requesting',err:null,res:null,code:null,prodId:null};
 /* step: home | ready (busca) | camera | looking | found | notfound | product */
@@ -56,17 +57,32 @@ function t04HTML(){
   </section>`;
 }
 function t04Home(){
-  const tile=(t,i,h,d,tid,soon)=>`<button type="button" class="t4-opt ${soon?'soon':''}" ${soon?'aria-disabled="true"':`data-t="${t}"`} data-testid="${tid}"><span class="tico">${ic(i,30)}</span><span class="t5-it"><b>${h}</b><small>${d}</small></span>${soon?`<span class="t4-soon">Em breve</span>`:ic('cr',24)}</button>`;
+  const tile=(t,i,h,d,tid,cls='')=>`<button type="button" class="t4-opt ${cls}" data-t="${t}" data-testid="${tid}"><span class="tico">${ic(i,30)}</span><span class="t5-it"><b>${h}</b><small>${d}</small></span>${ic('cr',24)}</button>`;
+  const loc=termLoc();
   return `<section class="tscreen t4" data-testid="t04.home">
-    <div><h1>O que você quer fazer?</h1><p class="tlead">Consultas não pedem PIN.</p></div>
+    <div><h1>O que você quer fazer?</h1><p class="tlead">Consultas não pedem PIN. Movimentações são confirmadas com PIN no final.</p></div>
+    <h2 class="t4-h2">Consultar</h2>
     <div class="t4-opts">
-      ${tile('t4search','search','Buscar produto','Pelo nome ou pelo código de barras','t04.opt-search',false)}
-      ${tile('','archive','Consultar por local de armazenamento','Veja o que tem no freezer, na câmara ou na prateleira, começando pelo local deste terminal','t04.opt-location',true)}
-      ${tile('','logout','Retirar do estoque','Dar saída de um item','t04.opt-withdraw',true)}
+      ${tile('t4search','search','Buscar produto','Pelo nome ou pelo código de barras. Mostra o saldo por local','t04.opt-search')}
+      ${tile('t4loc','archive','Consultar por local de armazenamento',loc!=null?`Começa por ${esc(locLabel(loc))}, o local deste terminal`:'Veja o que tem no freezer, na câmara ou na prateleira','t04.opt-location')}
     </div>
-    ${S.deps?`<div>${dep('Consulta por local e saldo: Módulo 3 (locais já cadastrados no admin)')}</div>`:''}
+    <h2 class="t4-h2">Movimentar estoque</h2>
+    <div class="t4-opts grid2">
+      ${tile('t4op:receipt','package','Dar entrada','Mercadoria que chegou','t04.opt-receipt')}
+      ${tile('t4op:withdrawal','logout','Retirar do estoque','Saída para cozinha, produção ou outro destino','t04.opt-withdraw')}
+      ${tile('t4op:transfer','refresh','Transferir','Mudar itens de local','t04.opt-transfer')}
+      ${tile('t4op:correction','alert','Descarte e ajuste','Só gestor ou administrador','t04.opt-correction','mgr')}
+    </div>
+    ${S.deps?`<div>${dep('Movimentações: jg_stock_receipt · jg_stock_withdrawal · jg_stock_transfer · jg_stock_correction (M3)')}</div>`:''}
     <div class="t4-more"><span class="tmuted">Outras operações</span><button type="button" class="tlink" data-t="t4ops" data-testid="t04.reference-check">${ic('shield',20)}Conferência de acesso (teste)</button></div>
   </section>`;
+}
+/* saldo real por local (M3) */
+function t4Stock(p){
+  const L=stockByLoc(p.id),t=stockTotal(p.id),bu=UNIT[p.baseUnit][0],low=p.minStock!=null&&t<p.minStock;
+  if(T.sim==='lookupDown')return `<div class="wide"><dt>Saldo em estoque</dt><dd data-testid="t04.stock" data-state="error" class="tmuted">Não foi possível carregar o saldo agora.</dd></div>`;
+  return `<div class="wide"><dt>Saldo em estoque</dt><dd data-testid="t04.stock" data-total="${t}"><b class="t4-total">${fq(t,bu)}</b>${t<=0?' <span class="tbadge err">Sem estoque</span>':low?' <span class="tbadge warn">Abaixo do mínimo</span>':''}</dd>
+    ${L.length?`<ul class="t4-locs" data-testid="t04.stock-locations">${L.map(x=>{const n=pkgsOf(p.id,x.loc).length;return `<li data-testid="t04.stock-location" data-id="${x.loc}"><span>${ic(STOR[locById(x.loc).storageType][1],18)}${esc(locLabel(x.loc))}</span><b>${fq(x.q,bu)}</b>${n?`<small>${pl(n,'embalagem','embalagens')}</small>`:''}</li>`}).join('')}</ul>`:''}</div>`;
 }
 function t04Product(){
   const p=PRODS.find(x=>x.id===T4.prodId),L=presOf(p.id).filter(x=>x.active);
@@ -77,12 +93,12 @@ function t04Product(){
       <dl class="t4-facts">
         <div><dt>Armazenamento</dt><dd data-testid="t04.storage">${ic(STOR[p.storageType][1],20)}${STOR[p.storageType][0]}</dd></div>
         <div><dt>Estoque em</dt><dd>${UNIT[p.baseUnit][1]}</dd></div>
-        <div class="wide"><dt>Saldo em estoque</dt><dd data-testid="t04.stock" class="tmuted">Disponível com o Módulo 3</dd></div>
+        ${t4Stock(p)}
       </dl>
     </div>
     <h2 class="t4-h2">Embalagens</h2>
     ${L.length?`<div class="t5-list" data-testid="t04.presentations">${L.map(x=>`<div class="t5-item static ${x.kind==='pack'?'pack':''}" data-testid="t04.presentation-item" data-id="${x.id}"><span class="tico sm">${ic(x.kind==='pack'?'layers':'box',24)}</span><span class="t5-it"><b>${esc(presName(x))}</b><small>${x.kind==='pack'?`Coletiva · ${equiv(x,p)}`:`Unitária · ${x.defaultContent?(p.baseUnit==='un'?'1 unidade':fq(x.defaultContent,p.baseUnit)):'sem conteúdo padrão'}`}</small></span></div>`).join('')}</div>`:`<p class="thelp">Nenhuma embalagem ativa.</p>`}
-    ${S.deps?`<div>${dep('Embalagens no terminal: endpoint a definir (OQ-M2-06) · Saldo: Módulo 3')}</div>`:''}
+    ${S.deps?`<div>${dep('Embalagens no terminal: endpoint a definir (OQ-M2-06) · Saldo: API-STOCK-TERMINAL-READS')}</div>`:''}
     <div class="tacts"><button type="button" class="tbtn p" data-t="t4again" data-testid="t04.again">${ic('search',22)}Buscar outro</button></div>
   </section>`;
 }
@@ -122,7 +138,7 @@ function t04Found(){
         <div class="wide"><dt>${x.kind==='pack'?'Equivalência':'Conteúdo'}</dt><dd data-testid="t04.quantity">${qty}</dd></div>
         <div><dt>Armazenamento</dt><dd data-testid="t04.storage">${ic(STOR[p.storageType][1],20)}${STOR[p.storageType][0]}</dd></div>
         <div><dt>Estoque em</dt><dd>${UNIT[p.baseUnit][1]}</dd></div>
-        <div class="wide"><dt>Saldo em estoque</dt><dd data-testid="t04.stock" class="tmuted">Disponível com o Módulo 3</dd></div>
+        ${t4Stock(p)}
       </dl>
     </div>
     <div class="tacts"><button type="button" class="tbtn p" data-t="t4again" data-testid="t04.again">${ic('search',22)}Buscar outro</button><button type="button" class="tbtn s" data-t="t4home" data-testid="t04.home-link">Início</button></div>
@@ -171,6 +187,8 @@ function t4Click(k,v){
   if(k==='t4fill'){const c=t4Sample(v);Object.assign(T4,{value:c,sym:detectSym(c),manual:false,err:null});renderTerminal();tFocus(v==='name'?'[data-testid="t04.product"]':'[data-testid="t04.submit"]');return true}
   if(k==='t4again'){t4Reset('ready');renderTerminal();tFocus('#t4c');return true}
   if(k==='t4link'){t5Start(T4.code);return true}
+  if(k==='t4op'){opStartKind(v);return true}
+  if(k==='t4loc'){t9Start();return true}
   if(k==='t4ops'){T.screen='t02';T.op=null;Object.assign(T2,{q:'',sel:null,notice:null});renderTerminal();tFocus('.t2-head h1');return true}
   return false;
 }
@@ -193,6 +211,8 @@ function t04State(st){
     'search-name':()=>fill('name'),
     'search-name-empty':()=>{T4.value='requeijão'},
     'product':()=>{T4.prodId=1;T4.step='product'},
+    'product-package':()=>{T4.prodId=5;T4.step='product'},
+    'product-no-stock':()=>{T4.prodId=10;T4.step='product'},
     'typing':()=>fill('unit'),
     'invalid-code':()=>{fill('bad');T4.err={kind:'invalid'}},
     'looking-up':()=>{fill('unit');T4.code={value:T4.value,sym:T4.sym};T4.step='looking'},

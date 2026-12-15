@@ -108,7 +108,8 @@ export class TerminalAuthService {
     const product = value as Record<string, unknown>;
     if (typeof product.id !== 'string' || !UUID.test(product.id) ||
         typeof product.name !== 'string' || !CATALOG_UNITS.has(String(product.baseUnit)) ||
-        !CONTROL_MODES.has(String(product.controlMode)) || !STORAGE_TYPES.has(String(product.storageType))) {
+        !CONTROL_MODES.has(String(product.controlMode)) ||
+        (product.storageType !== null && !STORAGE_TYPES.has(String(product.storageType)))) {
       throw new ServiceUnavailableException('Terminal catalog unavailable');
     }
     return {
@@ -116,7 +117,7 @@ export class TerminalAuthService {
       name: product.name,
       baseUnit: product.baseUnit as 'g' | 'ml' | 'un',
       controlMode: product.controlMode as 'bulk' | 'package',
-      storageType: product.storageType as 'dry' | 'refrigerated' | 'frozen',
+      storageType: product.storageType as 'dry' | 'refrigerated' | 'frozen' | null,
     };
   }
 

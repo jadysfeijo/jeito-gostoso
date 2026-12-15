@@ -1,6 +1,6 @@
 {
   "$description": "Dados fictícios fixos. Fonte única para o protótipo (gera prototypes/js/fixtures.js), para as capturas de referência e para mocks dos testes da implementação. Não contém dados reais.",
-  "version": "1.11.0",
+  "version": "2.0.0",
   "seed": 20261204,
   "session": {
     "employeeId": 1,
@@ -225,6 +225,19 @@
       "type": "jg_catalog_link_barcode",
       "label": "Vincular código de barras",
       "$comment": "Contrato: docs/contracts/module2-catalog-terminal-operations.md (POST /terminal/operations/prepare + confirm)."
+    },
+    "stock": {
+      "$comment": "Valores para estados do Módulo 3.",
+      "withdrawnCode": "JG-000117",
+      "discardedCode": "JG-000116",
+      "inStockCode": "JG-000120",
+      "unknownJgCode": "JG-009999",
+      "bulkUnitCode": "2000001000014",
+      "bulkPackCode": "12000001000011",
+      "leiteUnitCode": "2000002000013",
+      "leiteBoxCode": "12000002000010",
+      "noContentCode": "2000006100016",
+      "noContentPresentationId": 23
     }
   },
   "expected": {
@@ -252,7 +265,7 @@
     }
   },
   "catalog": {
-    "$comment": "Catálogo fictício do Módulo 2. Códigos com prefixo GS1 2xx (circulação restrita), dígito verificador válido. Quantidades inteiras na unidade-base. stockOnHand: saldo fictício na unidade-base, só para demonstrar a troca de unidade (o estoque é do Módulo 3).",
+    "$comment": "Catálogo fictício do Módulo 2. Códigos com prefixo GS1 2xx (circulação restrita), dígito verificador válido. Quantidades inteiras na unidade-base.",
     "categories": [
       {
         "id": 1,
@@ -326,8 +339,7 @@
         "controlMode": "bulk",
         "storageType": "dry",
         "minStock": 2000,
-        "active": true,
-        "stockOnHand": 5400
+        "active": true
       },
       {
         "id": 2,
@@ -337,8 +349,7 @@
         "controlMode": "bulk",
         "storageType": "refrigerated",
         "minStock": 12000,
-        "active": true,
-        "stockOnHand": 24000
+        "active": true
       },
       {
         "id": 3,
@@ -348,8 +359,7 @@
         "controlMode": "bulk",
         "storageType": "dry",
         "minStock": 1185,
-        "active": true,
-        "stockOnHand": 1975
+        "active": true
       },
       {
         "id": 4,
@@ -359,8 +369,7 @@
         "controlMode": "package",
         "storageType": "refrigerated",
         "minStock": 3000,
-        "active": true,
-        "stockOnHand": 0
+        "active": true
       },
       {
         "id": 5,
@@ -370,8 +379,7 @@
         "controlMode": "package",
         "storageType": "frozen",
         "minStock": 5000,
-        "active": true,
-        "stockOnHand": 0
+        "active": true
       },
       {
         "id": 6,
@@ -381,8 +389,7 @@
         "controlMode": "package",
         "storageType": "frozen",
         "minStock": null,
-        "active": true,
-        "stockOnHand": 0
+        "active": true
       },
       {
         "id": 7,
@@ -392,8 +399,7 @@
         "controlMode": "package",
         "storageType": "refrigerated",
         "minStock": 2000,
-        "active": true,
-        "stockOnHand": 0
+        "active": true
       },
       {
         "id": 8,
@@ -403,8 +409,7 @@
         "controlMode": "package",
         "storageType": "dry",
         "minStock": null,
-        "active": true,
-        "stockOnHand": 0
+        "active": true
       },
       {
         "id": 9,
@@ -414,8 +419,7 @@
         "controlMode": "bulk",
         "storageType": "dry",
         "minStock": 10000,
-        "active": true,
-        "stockOnHand": 30000
+        "active": true
       },
       {
         "id": 10,
@@ -425,8 +429,7 @@
         "controlMode": "bulk",
         "storageType": "dry",
         "minStock": 5000,
-        "active": true,
-        "stockOnHand": 0
+        "active": true
       },
       {
         "id": 11,
@@ -436,8 +439,7 @@
         "controlMode": "bulk",
         "storageType": "dry",
         "minStock": null,
-        "active": true,
-        "stockOnHand": 0
+        "active": true
       },
       {
         "id": 12,
@@ -447,8 +449,7 @@
         "controlMode": "bulk",
         "storageType": "dry",
         "minStock": null,
-        "active": true,
-        "stockOnHand": 0
+        "active": true
       },
       {
         "id": 13,
@@ -458,8 +459,7 @@
         "controlMode": "bulk",
         "storageType": "refrigerated",
         "minStock": 24,
-        "active": true,
-        "stockOnHand": 48
+        "active": true
       },
       {
         "id": 14,
@@ -469,8 +469,7 @@
         "controlMode": "bulk",
         "storageType": "dry",
         "minStock": 24,
-        "active": true,
-        "stockOnHand": 0
+        "active": true
       },
       {
         "id": 15,
@@ -480,8 +479,7 @@
         "controlMode": "bulk",
         "storageType": "dry",
         "minStock": null,
-        "active": false,
-        "stockOnHand": 0
+        "active": false
       }
     ],
     "presentations": [
@@ -874,6 +872,26 @@
             "active": false
           }
         ]
+      },
+      {
+        "id": 23,
+        "productId": 11,
+        "kind": "unit",
+        "brandId": 1,
+        "description": "Galão",
+        "defaultContent": null,
+        "containedPresentationId": null,
+        "containedQuantity": null,
+        "conversionLockedAt": null,
+        "active": true,
+        "barcodes": [
+          {
+            "id": 16,
+            "code": "2000006100016",
+            "symbology": "ean13",
+            "active": true
+          }
+        ]
       }
     ],
     "locations": [
@@ -914,5 +932,564 @@
         "active": false
       }
     ]
+  },
+  "stock": {
+    "$comment": "Estoque fictício do Módulo 3 (M3-R01…R18). Saldos inteiros na unidade-base. lots = BULK (produto+local+validade); packages = PACKAGE (JG-000001…); movements = histórico imutável com pedida/aplicada/diferença.",
+    "lots": [
+      {
+        "id": 1,
+        "productId": 1,
+        "locationId": 4,
+        "expiry": "2027-01-20",
+        "quantity": 2700,
+        "receivedAt": "2026-11-28"
+      },
+      {
+        "id": 2,
+        "productId": 1,
+        "locationId": 4,
+        "expiry": "2027-03-10",
+        "quantity": 2300,
+        "receivedAt": "2026-12-09"
+      },
+      {
+        "id": 3,
+        "productId": 1,
+        "locationId": 5,
+        "expiry": null,
+        "quantity": 400,
+        "receivedAt": "2026-12-01"
+      },
+      {
+        "id": 4,
+        "productId": 2,
+        "locationId": 1,
+        "expiry": "2026-12-20",
+        "quantity": 9000,
+        "receivedAt": "2026-12-10"
+      },
+      {
+        "id": 5,
+        "productId": 3,
+        "locationId": 4,
+        "expiry": "2027-06-01",
+        "quantity": 1975,
+        "receivedAt": "2026-12-03"
+      },
+      {
+        "id": 6,
+        "productId": 9,
+        "locationId": 4,
+        "expiry": null,
+        "quantity": 15000,
+        "receivedAt": "2026-11-20"
+      },
+      {
+        "id": 7,
+        "productId": 9,
+        "locationId": 4,
+        "expiry": "2027-08-01",
+        "quantity": 15000,
+        "receivedAt": "2026-12-09"
+      },
+      {
+        "id": 8,
+        "productId": 11,
+        "locationId": 4,
+        "expiry": null,
+        "quantity": 9000,
+        "receivedAt": "2026-12-04"
+      },
+      {
+        "id": 9,
+        "productId": 12,
+        "locationId": 5,
+        "expiry": "2027-02-15",
+        "quantity": 3400,
+        "receivedAt": "2026-12-06"
+      },
+      {
+        "id": 10,
+        "productId": 13,
+        "locationId": 1,
+        "expiry": "2027-05-30",
+        "quantity": 48,
+        "receivedAt": "2026-12-07"
+      },
+      {
+        "id": 11,
+        "productId": 14,
+        "locationId": 4,
+        "expiry": null,
+        "quantity": 12,
+        "receivedAt": "2026-12-01"
+      }
+    ],
+    "packages": [
+      {
+        "id": 115,
+        "code": "JG-000115",
+        "productId": 7,
+        "presentationId": 11,
+        "locationId": 4,
+        "quantity": 3000,
+        "expiry": null,
+        "status": "in_stock",
+        "receivedAt": "2026-12-05T08:10",
+        "receivedBy": 3,
+        "lastMovementAt": "2026-12-05T08:10"
+      },
+      {
+        "id": 116,
+        "code": "JG-000116",
+        "productId": 6,
+        "presentationId": 10,
+        "locationId": 3,
+        "quantity": 1000,
+        "expiry": "2026-12-04",
+        "status": "discarded",
+        "receivedAt": "2026-11-28T10:00",
+        "receivedBy": 6,
+        "lastMovementAt": "2026-12-05T16:40"
+      },
+      {
+        "id": 117,
+        "code": "JG-000117",
+        "productId": 5,
+        "presentationId": 9,
+        "locationId": 2,
+        "quantity": 1900,
+        "expiry": "2027-01-10",
+        "status": "withdrawn",
+        "receivedAt": "2026-12-02T09:00",
+        "receivedBy": 6,
+        "lastMovementAt": "2026-12-08T14:10"
+      },
+      {
+        "id": 118,
+        "code": "JG-000118",
+        "productId": 4,
+        "presentationId": 8,
+        "locationId": 1,
+        "quantity": 1240,
+        "expiry": "2026-12-18",
+        "status": "in_stock",
+        "receivedAt": "2026-12-06T11:30",
+        "receivedBy": 2,
+        "lastMovementAt": "2026-12-06T11:30"
+      },
+      {
+        "id": 119,
+        "code": "JG-000119",
+        "productId": 4,
+        "presentationId": 8,
+        "locationId": 1,
+        "quantity": 1185,
+        "expiry": "2026-12-21",
+        "status": "in_stock",
+        "receivedAt": "2026-12-09T11:30",
+        "receivedBy": 2,
+        "lastMovementAt": "2026-12-09T11:30"
+      },
+      {
+        "id": 120,
+        "code": "JG-000120",
+        "productId": 5,
+        "presentationId": 9,
+        "locationId": 2,
+        "quantity": 2000,
+        "expiry": "2027-01-15",
+        "status": "in_stock",
+        "receivedAt": "2026-12-09T09:05",
+        "receivedBy": 6,
+        "lastMovementAt": "2026-12-09T09:05"
+      },
+      {
+        "id": 121,
+        "code": "JG-000121",
+        "productId": 5,
+        "presentationId": 9,
+        "locationId": 2,
+        "quantity": 1850,
+        "expiry": "2027-01-15",
+        "status": "in_stock",
+        "receivedAt": "2026-12-09T09:05",
+        "receivedBy": 6,
+        "lastMovementAt": "2026-12-09T09:05"
+      },
+      {
+        "id": 122,
+        "code": "JG-000122",
+        "productId": 5,
+        "presentationId": 9,
+        "locationId": 3,
+        "quantity": 2100,
+        "expiry": "2027-01-22",
+        "status": "in_stock",
+        "receivedAt": "2026-12-10T08:40",
+        "receivedBy": 4,
+        "lastMovementAt": "2026-12-10T08:40"
+      },
+      {
+        "id": 123,
+        "code": "JG-000123",
+        "productId": 6,
+        "presentationId": 10,
+        "locationId": 3,
+        "quantity": 1000,
+        "expiry": "2027-01-05",
+        "status": "in_stock",
+        "receivedAt": "2026-12-10T08:40",
+        "receivedBy": 4,
+        "lastMovementAt": "2026-12-10T08:40"
+      }
+    ],
+    "destinations": [
+      {
+        "id": 1,
+        "name": "Cozinha",
+        "active": true
+      },
+      {
+        "id": 2,
+        "name": "Produção",
+        "active": true
+      },
+      {
+        "id": 3,
+        "name": "Buffet do dia",
+        "active": true
+      },
+      {
+        "id": 4,
+        "name": "Delivery",
+        "active": true
+      },
+      {
+        "id": 5,
+        "name": "Eventos",
+        "active": false
+      }
+    ],
+    "movements": [
+      {
+        "id": 1001,
+        "kind": "receipt",
+        "at": "2026-12-09T09:05",
+        "employeeId": 6,
+        "terminalKey": 3,
+        "items": [
+          {
+            "productId": 5,
+            "presentationId": 9,
+            "packageCode": "JG-000120",
+            "to": 2,
+            "requested": 2000,
+            "applied": 2000,
+            "shortfall": 0,
+            "valueCents": 5980
+          },
+          {
+            "productId": 5,
+            "presentationId": 9,
+            "packageCode": "JG-000121",
+            "to": 2,
+            "requested": 1850,
+            "applied": 1850,
+            "shortfall": 0,
+            "valueCents": 5530
+          },
+          {
+            "productId": 1,
+            "presentationId": 2,
+            "unitCount": 1,
+            "expiry": "2027-03-10",
+            "to": 4,
+            "requested": 5400,
+            "applied": 5400,
+            "shortfall": 0,
+            "valueCents": 18900
+          }
+        ]
+      },
+      {
+        "id": 1002,
+        "kind": "receipt",
+        "at": "2026-12-09T11:30",
+        "employeeId": 2,
+        "terminalKey": 4,
+        "items": [
+          {
+            "productId": 4,
+            "presentationId": 8,
+            "packageCode": "JG-000119",
+            "to": 1,
+            "requested": 1185,
+            "applied": 1185,
+            "shortfall": 0,
+            "valueCents": 5390
+          }
+        ]
+      },
+      {
+        "id": 1003,
+        "kind": "withdrawal",
+        "at": "2026-12-09T12:15",
+        "employeeId": 3,
+        "terminalKey": 1,
+        "destinationId": 1,
+        "items": [
+          {
+            "productId": 1,
+            "presentationId": 1,
+            "unitCount": 15,
+            "from": 4,
+            "requested": 3000,
+            "applied": 3000,
+            "shortfall": 0
+          }
+        ]
+      },
+      {
+        "id": 1004,
+        "kind": "transfer",
+        "at": "2026-12-09T15:20",
+        "employeeId": 4,
+        "terminalKey": 3,
+        "items": [
+          {
+            "productId": 5,
+            "presentationId": 9,
+            "packageCode": "JG-000122",
+            "from": 2,
+            "to": 3,
+            "requested": 2100,
+            "applied": 2100,
+            "shortfall": 0
+          }
+        ]
+      },
+      {
+        "id": 1005,
+        "kind": "withdrawal",
+        "at": "2026-12-10T07:50",
+        "employeeId": 7,
+        "terminalKey": 4,
+        "destinationId": 2,
+        "items": [
+          {
+            "productId": 2,
+            "presentationId": 6,
+            "unitCount": 1,
+            "from": 1,
+            "requested": 12000,
+            "applied": 3000,
+            "shortfall": 9000
+          }
+        ]
+      },
+      {
+        "id": 1006,
+        "kind": "receipt",
+        "at": "2026-12-10T08:40",
+        "employeeId": 4,
+        "terminalKey": 3,
+        "items": [
+          {
+            "productId": 5,
+            "presentationId": 9,
+            "packageCode": "JG-000122",
+            "to": 3,
+            "requested": 2100,
+            "applied": 2100,
+            "shortfall": 0
+          },
+          {
+            "productId": 6,
+            "presentationId": 10,
+            "packageCode": "JG-000123",
+            "to": 3,
+            "requested": 1000,
+            "applied": 1000,
+            "shortfall": 0
+          },
+          {
+            "productId": 9,
+            "presentationId": 13,
+            "unitCount": 3,
+            "expiry": "2027-08-01",
+            "to": 4,
+            "requested": 15000,
+            "applied": 15000,
+            "shortfall": 0,
+            "valueCents": 10470
+          }
+        ]
+      },
+      {
+        "id": 1007,
+        "kind": "receipt",
+        "at": "2026-12-10T10:10",
+        "employeeId": 2,
+        "terminalKey": 4,
+        "items": [
+          {
+            "productId": 2,
+            "presentationId": 6,
+            "unitCount": 1,
+            "expiry": "2026-12-20",
+            "to": 1,
+            "requested": 12000,
+            "applied": 12000,
+            "shortfall": 0,
+            "valueCents": 5880
+          }
+        ]
+      },
+      {
+        "id": 1008,
+        "kind": "withdrawal",
+        "at": "2026-12-10T11:45",
+        "employeeId": 6,
+        "terminalKey": 4,
+        "destinationId": 3,
+        "items": [
+          {
+            "productId": 2,
+            "presentationId": 5,
+            "unitCount": 3,
+            "from": 1,
+            "requested": 3000,
+            "applied": 3000,
+            "shortfall": 0
+          },
+          {
+            "productId": 13,
+            "presentationId": 20,
+            "unitCount": 1,
+            "from": 1,
+            "requested": 12,
+            "applied": 12,
+            "shortfall": 0
+          }
+        ]
+      },
+      {
+        "id": 1009,
+        "kind": "discard",
+        "at": "2026-12-05T16:40",
+        "employeeId": 8,
+        "terminalKey": 3,
+        "reason": "expired",
+        "note": "",
+        "items": [
+          {
+            "productId": 6,
+            "presentationId": 10,
+            "packageCode": "JG-000116",
+            "from": 3,
+            "requested": 1000,
+            "applied": 1000,
+            "shortfall": 0
+          }
+        ]
+      },
+      {
+        "id": 1010,
+        "kind": "adjust_out",
+        "at": "2026-12-11T17:05",
+        "employeeId": 8,
+        "terminalKey": 3,
+        "reason": "Contagem: pacote rasgado não encontrado",
+        "items": [
+          {
+            "productId": 12,
+            "presentationId": 18,
+            "unitCount": 2,
+            "from": 5,
+            "requested": 680,
+            "applied": 680,
+            "shortfall": 0
+          }
+        ]
+      },
+      {
+        "id": 1011,
+        "kind": "adjust_in",
+        "at": "2026-12-11T17:10",
+        "employeeId": 8,
+        "terminalKey": 3,
+        "reason": "Caixa encontrada no estoque seco",
+        "items": [
+          {
+            "productId": 14,
+            "presentationId": 21,
+            "unitCount": 12,
+            "to": 4,
+            "requested": 12,
+            "applied": 12,
+            "shortfall": 0
+          }
+        ]
+      },
+      {
+        "id": 1012,
+        "kind": "withdrawal",
+        "at": "2026-12-08T14:10",
+        "employeeId": 6,
+        "terminalKey": 1,
+        "destinationId": 1,
+        "items": [
+          {
+            "productId": 5,
+            "presentationId": 9,
+            "packageCode": "JG-000117",
+            "from": 2,
+            "requested": 1900,
+            "applied": 1900,
+            "shortfall": 0
+          }
+        ]
+      },
+      {
+        "id": 1013,
+        "kind": "withdrawal",
+        "at": "2026-12-12T08:30",
+        "employeeId": 9,
+        "terminalKey": 3,
+        "destinationId": 4,
+        "items": [
+          {
+            "productId": 10,
+            "presentationId": 15,
+            "unitCount": 4,
+            "from": 4,
+            "requested": 4000,
+            "applied": 0,
+            "shortfall": 4000
+          }
+        ]
+      },
+      {
+        "id": 1014,
+        "kind": "transfer",
+        "at": "2026-12-12T09:15",
+        "employeeId": 3,
+        "terminalKey": 3,
+        "items": [
+          {
+            "productId": 1,
+            "presentationId": 1,
+            "unitCount": 2,
+            "from": 4,
+            "to": 5,
+            "requested": 400,
+            "applied": 400,
+            "shortfall": 0
+          }
+        ]
+      }
+    ],
+    "nextPackageNumber": 124
   }
 }

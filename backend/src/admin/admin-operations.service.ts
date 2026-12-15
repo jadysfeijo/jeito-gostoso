@@ -37,14 +37,15 @@ const BARCODE_SYMBOLOGIES = ['ean8', 'ean13', 'upca', 'gtin14', 'other'] as cons
 type Product = {
   id: string; name: string; categoryId: string | null; categoryName: string | null;
   baseUnit: typeof BASE_UNITS[number]; controlMode: typeof CONTROL_MODES[number];
-  storageType: typeof STORAGE_TYPES[number]; minStock: number | null; active: boolean;
+  // Recommended conservation; optional (decision 2026-12-14). Where an item is stored is chosen at stock entry.
+  storageType: typeof STORAGE_TYPES[number] | null; minStock: number | null; active: boolean;
 };
 type ProductInput = {
   name?: string;
   categoryId?: string | null;
   baseUnit?: typeof BASE_UNITS[number];
   controlMode?: typeof CONTROL_MODES[number];
-  storageType?: typeof STORAGE_TYPES[number];
+  storageType?: typeof STORAGE_TYPES[number] | null;
   minStock?: number | null;
   active?: boolean;
 };
@@ -113,7 +114,7 @@ export class AdminOperationsService {
     if ('categoryId' in input) result.categoryId = this.productCategory(input.categoryId);
     if ('baseUnit' in input) result.baseUnit = this.enumValue(input.baseUnit, BASE_UNITS, 'Invalid base unit');
     if ('controlMode' in input) result.controlMode = this.enumValue(input.controlMode, CONTROL_MODES, 'Invalid control mode');
-    if ('storageType' in input) result.storageType = this.enumValue(input.storageType, STORAGE_TYPES, 'Invalid storage type');
+    if ('storageType' in input) result.storageType = input.storageType === null ? null : this.enumValue(input.storageType, STORAGE_TYPES, 'Invalid storage type');
     if ('minStock' in input) result.minStock = this.minStock(input.minStock);
     if ('active' in input) {
       if (typeof input.active !== 'boolean') throw new BadRequestException('Invalid active flag');
@@ -125,7 +126,7 @@ export class AdminOperationsService {
   private productSummary(row: any): Product {
     if (!row || typeof row.id !== 'string' || !UUID.test(row.id) || typeof row.name !== 'string' ||
       (row.category_id !== null && typeof row.category_id !== 'string') ||
-      !BASE_UNITS.includes(row.base_unit) || !CONTROL_MODES.includes(row.control_mode) || !STORAGE_TYPES.includes(row.storage_type) ||
+      !BASE_UNITS.includes(row.base_unit) || !CONTROL_MODES.includes(row.control_mode) || (row.storage_type !== null && !STORAGE_TYPES.includes(row.storage_type)) ||
       (row.category_name !== null && typeof row.category_name !== 'string') ||
       (row.min_stock !== null && (!/^\d+$/.test(String(row.min_stock)) || !Number.isSafeInteger(Number(row.min_stock)))) ||
       typeof row.active !== 'boolean') {
@@ -376,9 +377,9 @@ export class AdminOperationsService {
   async createProduct(token: string | undefined, body: unknown, idempotencyKey?: unknown, correlationId?: unknown): Promise<{ id: string; entity: string }> {
     await this.authorization.requireAdmin(token);
     const input = this.productInput(body);
-    for (const key of ['name', 'baseUnit', 'controlMode', 'storageType'] as const) if (input[key] === undefined) throw new BadRequestException('Missing product field');
+    for (const key of ['name', 'baseUnit', 'controlMode'] as const) if (input[key] === undefined) throw new BadRequestException('Missing product field');
     const ids = this.mutationIds(idempotencyKey, correlationId);
-    const data = await this.callCatalogRpc(token, 'jg_admin_create_product', { p_name: input.name, p_category_id: input.categoryId ?? null, p_base_unit: input.baseUnit, p_control_mode: input.controlMode, p_storage_type: input.storageType, p_min_stock: input.minStock ?? null, ...ids });
+    const data = await this.callCatalogRpc(token, 'jg_admin_create_product', { p_name: input.name, p_category_id: input.categoryId ?? null, p_base_unit: input.baseUnit, p_control_mode: input.controlMode, p_storage_type: input.storageType ?? null, p_min_stock: input.minStock ?? null, ...ids });
     if (!data || typeof data.id !== 'string' || data.entity !== 'product') throw new ServiceUnavailableException('Unexpected database result');
     return { id: data.id, entity: data.entity };
   }
@@ -397,7 +398,7 @@ export class AdminOperationsService {
     const current = await this.getProduct(token, productId) as Product;
     const merged = { ...current, ...input };
     const ids = this.mutationIds(idempotencyKey, correlationId);
-    const data = await this.callCatalogRpc(token, 'jg_admin_edit_product', { p_product_id: productId, p_name: this.productName(merged.name), p_category_id: merged.categoryId ?? null, p_base_unit: merged.baseUnit, p_control_mode: merged.controlMode, p_storage_type: merged.storageType, p_min_stock: merged.minStock ?? null, ...ids });
+    const data = await this.callCatalogRpc(token, 'jg_admin_edit_product', { p_product_id: productId, p_name: this.productName(merged.name), p_category_id: merged.categoryId ?? null, p_base_unit: merged.baseUnit, p_control_mode: merged.controlMode, p_storage_type: merged.storageType ?? null, p_min_stock: merged.minStock ?? null, ...ids });
     if (!data || data.id !== productId || data.entity !== 'product') throw new ServiceUnavailableException('Unexpected database result');
     return data;
   }

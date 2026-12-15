@@ -1,4 +1,4 @@
-<header class="heading"><div><a routerLink="/admin/produtos">‹ Produtos</a><h1>Categorias, marcas e locais</h1><p>Referências usadas no cadastro de produtos e terminais.</p></div></header>
+<header class="heading"><div><a routerLink="/admin/produtos"><jg-icon name="cl" [size]="16" /> Produtos</a><h1>Categorias, marcas e locais</h1><p>Referências usadas no cadastro de produtos e terminais.</p></div></header>
 @if (readOnly()) { <aside class="notice" data-testid="state.read-only"><strong>Somente consulta</strong><p>Seu perfil não permite cadastrar, renomear ou desativar referências.</p></aside> }
 @if (state() === 'loading') { <div role="status" aria-label="Carregando referências"><div class="skeleton"></div><div class="skeleton"></div></div> }
 @else if (state() === 'error') { <p role="alert" data-testid="state.load-error">Não foi possível carregar as referências.</p><button class="btn sec" (click)="load()">Tentar de novo</button> }

@@ -1,14 +1,14 @@
 @if (state() === 'loading') { <p role="status">Carregando funcionário…</p> }
 @else if (state() === 'error') { <p role="alert">Não foi possível carregar o funcionário</p> }
 @else if (employee(); as person) {
-  <a class="back" routerLink="/admin/funcionarios">‹ Funcionários</a>
+  <a class="back" routerLink="/admin/funcionarios"><jg-icon name="cl" [size]="16" /> Funcionários</a>
   <header class="detail-heading">
     <div class="identity"><span class="avatar" aria-hidden="true">{{ person.displayName.slice(0, 2).toUpperCase() }}</span><div><h1 data-testid="emp-detail.name">{{ person.displayName }}</h1><div class="badges" data-testid="emp-detail.badges"><jg-badge [tone]="person.active ? 'ok' : 'off'">{{ person.active ? 'Ativo' : 'Inativo' }}</jg-badge><jg-badge [tone]="person.hasPin ? 'info' : 'warn'">{{ person.hasPin ? 'PIN configurado' : 'Sem PIN' }}</jg-badge></div></div></div>
     @if (person.active) { <button jg-button variant="dan-o" data-testid="emp-detail.deactivate" (click)="askDeactivate()">Desativar</button> }
     @else { <button jg-button variant="sec" data-testid="emp-detail.reactivate" (click)="setActive(true)">Reativar</button> }
   </header>
   @if (checklist()) {
-    <aside class="checklist" data-testid="emp-detail.checklist"><strong>{{ person.roles.length && person.hasPin ? 'Cadastro completo' : 'Funcionário criado. Faltam dois passos' }}</strong><span [class.done]="true">✓ Cadastro</span><span [class.done]="person.roles.length > 0">{{ person.roles.length ? '✓' : '○' }} Perfil atribuído</span><span [class.done]="person.hasPin">{{ person.hasPin ? '✓' : '○' }} PIN configurado</span></aside>
+    <aside class="checklist" data-testid="emp-detail.checklist"><strong>{{ person.roles.length && person.hasPin ? 'Cadastro completo' : 'Funcionário criado. Faltam dois passos' }}</strong><span [class.done]="true"><jg-icon name="check" [size]="16" /> Cadastro</span><span [class.done]="person.roles.length > 0">@if (person.roles.length) {<jg-icon name="check" [size]="16" />} @else {○} Perfil atribuído</span><span [class.done]="person.hasPin">@if (person.hasPin) {<jg-icon name="check" [size]="16" />} @else {○} PIN configurado</span></aside>
   }
   @if (!person.active) { <aside class="inactive-alert" data-testid="emp-detail.inactive-alert"><strong>Funcionário inativo</strong><span>Não consegue operar os terminais até ser reativado.</span></aside> }
   <div class="grid">
@@ -28,7 +28,7 @@
 }
 
 @if (modal(); as open) {
-  <dialog open class="modal" data-testid="emp-detail.modal" (click)="$event.target === $event.currentTarget ? closeModal() : null">
+  <dialog jgModal class="modal" data-testid="emp-detail.modal" (dismiss)="closeModal()" (click)="$event.target === $event.currentTarget ? closeModal() : null">
     @if (open === 'new') { <form novalidate (submit)="$event.preventDefault(); create()"><h2>Novo funcionário</h2><p>Só o nome é necessário agora. Perfis e PIN vêm na tela seguinte.</p><jg-field controlId="emp-new.name" label="Nome" hint="Como vai aparecer no terminal." [required]="true" [error]="nameError()" [(value)]="name" />@if (modalError()) { <p class="errmsg" role="alert" data-testid="modal.error">{{ modalError() }}</p> }<div class="modal-actions"><button jg-button type="button" variant="ghost" (click)="router.navigate(['/admin/funcionarios'])">Cancelar</button><button jg-button type="submit" [busy]="busy()">Criar funcionário</button></div></form> }
     @if (open === 'deactivate') { <h2>Desativar {{ employee()?.displayName }}?</h2><p>Essa pessoa deixa de operar os terminais na hora. Dá para reativar quando quiser.</p>@if (modalError()) { <p class="errmsg" role="alert" data-testid="modal.error">{{ modalError() }}</p> }<div class="modal-actions"><button jg-button type="button" variant="ghost" (click)="closeModal()">Cancelar</button><button jg-button type="button" variant="dan" [busy]="busy()" (click)="setActive(false)">Desativar funcionário</button></div> }
     @if (open === 'role-confirm') { <h2>{{ employee()?.id === '1' ? 'Remover seu perfil de Administrador?' : 'Remover o perfil de Administrador de ' + employee()?.displayName + '?' }}</h2><p>{{ employee()?.id === '1' ? 'Você perde o acesso ao painel administrativo assim que a alteração for salva.' : 'Essa pessoa perde o acesso ao painel administrativo.' }}</p><div class="modal-actions"><button jg-button type="button" variant="ghost" (click)="closeModal()">Cancelar</button><button jg-button type="button" variant="dan" data-testid="emp-detail.confirm-role-removal" (click)="confirmRoleRemoval()">Remover perfil</button></div> }
