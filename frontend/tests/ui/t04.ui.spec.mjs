@@ -35,12 +35,43 @@ test('[T04-AC02] leitor USB envia ao pressionar Enter sem toque adicional', asyn
   await expect(page.getByTestId('t04.not-found')).toBeVisible();
 });
 
-test('[T04-AC10] menu mostra busca e retirada ativas e local em breve sem ação', async ({ page }) => {
+test('[T04-AC10] menu mostra as opções de estoque ativas', async ({ page }) => {
   await fixtureT04(page);
   await expect(page.getByTestId('t04.opt-search')).not.toHaveAttribute('aria-disabled', 'true');
-  await expect(page.getByTestId('t04.opt-location')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.getByTestId('t04.opt-location')).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(page.getByTestId('t04.opt-receipt')).not.toHaveAttribute('aria-disabled', 'true');
   await expect(page.getByTestId('t04.opt-withdraw')).not.toHaveAttribute('aria-disabled', 'true');
-  await expect(page.getByTestId('t04.home')).toContainText('Em breve');
+});
+
+test('[T04-AC13] menu apresenta seis opções e cada uma abre sua tela', async ({ page }) => {
+  await fixtureT04(page);
+  const options = [
+    ['t04.opt-search', 't04.screen'], ['t04.opt-location', 't09.screen'],
+    ['t04.opt-receipt', 't06.screen'], ['t04.opt-withdraw', 't07.destination'],
+    ['t04.opt-transfer', 't08.screen'], ['t04.opt-correction', 't10.screen'],
+  ];
+  await expect(page.locator('[data-testid^="t04.opt-"]')).toHaveCount(6);
+  for (const [option, screen] of options) {
+    await page.getByTestId(option).click();
+    await expect(page.getByTestId(screen)).toBeVisible();
+    if (screen !== 't04.screen') await page.getByRole('button', { name: 'Início' }).click();
+    else await page.getByTestId('t04.back').click();
+    await expect(page.getByTestId('t04.home')).toBeVisible();
+  }
+});
+
+test('[T04-AC14] produto mostra saldo total, locais e Sem estoque quando zerado', async ({ page }) => {
+  await fixtureT04(page);
+  await page.getByTestId('t04.opt-search').click();
+  await page.getByTestId('code-reader.input').fill('creme');
+  await page.getByTestId('t04.product').click();
+  await expect(page.getByTestId('t04.stock-total')).toContainText('1200 g');
+  await expect(page.getByTestId('t04.stock-location')).toHaveCount(2);
+  await page.getByTestId('t04.back').click();
+  await page.getByTestId('code-reader.input').fill('file');
+  await page.getByTestId('t04.product').click();
+  await expect(page.getByTestId('t04.stock-total')).toContainText('0 g');
+  await expect(page.getByText('Sem estoque')).toBeVisible();
 });
 
 test('[T04-AC11] busca por nome mostra apenas ativos e abre embalagens e saldo', async ({ page }) => {
@@ -50,7 +81,7 @@ test('[T04-AC11] busca por nome mostra apenas ativos e abre embalagens e saldo',
   await expect(page.getByTestId('t04.product')).toHaveCount(1);
   await page.getByTestId('t04.product').click();
   await expect(page.getByTestId('t04.presentations')).toBeVisible();
-  await expect(page.getByTestId('t04.stock')).toContainText('Disponível com o Módulo 3');
+  await expect(page.getByTestId('t04.stock-total')).toContainText('1200 g');
 });
 
 test('[T04-AC12] texto numérico consulta como código por Enter ou botão', async ({ page }) => {

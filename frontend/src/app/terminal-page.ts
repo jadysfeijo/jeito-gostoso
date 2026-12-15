@@ -5,7 +5,7 @@ import { BarcodeScanner, BarcodeScannerMode } from './barcode-scanner';
 import { fixtureProducts } from './product-list-model';
 import { Icon } from './ui';
 
-type Screen = 'start' | 'camera' | 'unavailable' | 'denied' | 'manual' | 'activating' | 'error' | 'done' | 't02' | 't03' | 't04' | 't05' | 't07';
+type Screen = 'start' | 'camera' | 'unavailable' | 'denied' | 'manual' | 'activating' | 'error' | 'done' | 't02' | 't03' | 't04' | 't05' | 't06' | 't07' | 't08' | 't09' | 't10';
 type ErrorKind = 'invalid' | 'expired' | 'network' | 'unavailable';
 type T02State = 'loading' | 'ready' | 'error' | 'empty';
 type T02Error = 'unavailable' | 'network';
@@ -16,6 +16,8 @@ type T04Camera = 'requesting' | 'scanning' | 'denied' | 'unavailable';
 type LookupProduct = { id: string; name: string; baseUnit: 'g' | 'ml' | 'un'; controlMode?: string; storageType: 'dry' | 'refrigerated' | 'frozen' | null; active?: boolean };
 type LookupPresentation = { id: string; kind: 'unit' | 'pack'; description: string; brand: string | null; defaultContent: number | null; containedQuantity: number | null; baseQuantity: number | null; containedPresentation?: { name: string; content: number | null } };
 type LookupResult = { status: 'found' | 'not_found'; product?: LookupProduct; presentation?: LookupPresentation };
+type StockLocation = { id?: string | number; name: string; quantity: number };
+type ProductStock = { totalQuantity: number; locations: readonly StockLocation[] };
 
 const terminalOperation = {
   id: '7b1e2c90-4a6d-4f3b-9c1e-2d5a8f0b3c47',
@@ -64,6 +66,7 @@ export class TerminalPage implements OnInit {
   readonly t04Product = signal<LookupProduct | undefined>(undefined);
   readonly t04Presentation = signal<LookupPresentation | undefined>(undefined);
   readonly t04Presentations = signal<readonly LookupPresentation[]>([]);
+  readonly t04Stock = signal<ProductStock | undefined>(undefined);
   readonly t05Code = signal('');
   readonly t05Step = signal<'search' | 'presentation' | 'review' | 'identify' | 'pin' | 'success' | 'conflict'>('search');
   readonly t05Query = signal('');
@@ -176,8 +179,9 @@ export class TerminalPage implements OnInit {
   async continue(): Promise<void> { await this.openT04(); }
   async openT04(): Promise<void> {
     this.screen.set('t04'); this.t04Step.set('home'); this.t04Query.set(''); this.t04Results.set([]);
-    this.t04Message.set(undefined); this.t04Code.set(''); this.t04Product.set(undefined); this.t04Presentation.set(undefined);
+    this.t04Message.set(undefined); this.t04Code.set(''); this.t04Product.set(undefined); this.t04Presentation.set(undefined); this.t04Stock.set(undefined);
   }
+  openT04Operation(screen: 't06' | 't07' | 't08' | 't09' | 't10'): void { this.screen.set(screen); }
   async openT07(): Promise<void> {
     this.screen.set('t07'); this.t07State.set('loading'); this.t07SelectedDestination.set(undefined);
     if (this.fixture()) {
@@ -224,12 +228,26 @@ export class TerminalPage implements OnInit {
     } catch { this.t04Results.set([]); }
   }
   async t04SelectProduct(product: LookupProduct): Promise<void> {
-    this.t04Product.set(product); this.t04Step.set('product'); this.t04Presentations.set([]);
-    if (this.fixture()) { this.t04Presentations.set(this.fixturePresentations(product)); return; }
+    this.t04Product.set(product); this.t04Step.set('product'); this.t04Presentations.set([]); this.t04Stock.set(undefined);
+    if (this.fixture()) { this.t04Presentations.set(this.fixturePresentations(product)); this.t04Stock.set(this.fixtureStock(product)); return; }
     try {
       const response = await fetch(`${this.apiBase}/terminal/catalog/products/${encodeURIComponent(product.id)}/presentations`, { cache: 'no-store', redirect: 'error' });
       if (response.ok) this.t04Presentations.set((await response.json() as { items?: readonly LookupPresentation[] }).items ?? []);
     } catch { /* the product remains useful even if presentation details are unavailable */ }
+    await this.loadT04Stock(product.id);
+  }
+  fixtureStock(product: LookupProduct): ProductStock {
+    if (product.id === '5') return { totalQuantity: 0, locations: [] };
+    if (product.id === '1') return { totalQuantity: 1200, locations: [{ id: 'cold', name: 'Câmara fria', quantity: 800 }, { id: 'dry', name: 'Estoque seco', quantity: 400 }] };
+    return { totalQuantity: 0, locations: [] };
+  }
+  async loadT04Stock(productId: string): Promise<void> {
+    try {
+      const response = await fetch(`${this.apiBase}/terminal/stock/products/${encodeURIComponent(productId)}`, { cache: 'no-store', redirect: 'error' });
+      if (!response.ok) return;
+      const data = await response.json() as { totalQuantity?: number; locations?: readonly StockLocation[] };
+      this.t04Stock.set({ totalQuantity: Number(data.totalQuantity ?? 0), locations: (data.locations ?? []).map(location => ({ ...location, quantity: Number(location.quantity ?? 0) })) });
+    } catch { /* stock remains empty while the catalog result stays usable */ }
   }
   fixturePresentations(product: LookupProduct): readonly LookupPresentation[] {
     if (product.id !== '1') return [{ id: `${product.id}-unit`, kind: 'unit', description: 'Embalagem', brand: null, defaultContent: product.baseUnit === 'un' ? null : 500, containedQuantity: null, baseQuantity: product.baseUnit === 'un' ? null : 500 }];
@@ -256,7 +274,7 @@ export class TerminalPage implements OnInit {
       if (response.status === 503) { this.t04Message.set('unavailable'); return; }
       if (!response.ok) throw new Error('lookup');
       const result = await response.json() as LookupResult;
-      if (result.status === 'found' && result.product && result.presentation) { this.t04Product.set(result.product); this.t04Presentation.set(result.presentation); this.t04Step.set('found'); }
+      if (result.status === 'found' && result.product && result.presentation) { this.t04Product.set(result.product); this.t04Presentation.set(result.presentation); this.t04Step.set('found'); if (this.fixture()) this.t04Stock.set(this.fixtureStock(result.product)); else await this.loadT04Stock(result.product.id); }
       else this.t04Step.set('not-found');
     } catch { this.t04Message.set('network'); }
     finally { this.t04Busy.set(false); }
@@ -266,7 +284,7 @@ export class TerminalPage implements OnInit {
   t04RetryCamera(): void { this.t04CameraState.set('requesting'); this.screen.set('camera'); }
   t04ScannerCode(value: string): void { this.t04Query.set(value); void this.t04Submit(); }
   t04OpenCamera(): void { this.t04CameraState.set('requesting'); this.screen.set('camera'); }
-  t04Again(): void { this.screen.set('t04'); this.t04Step.set('search'); this.t04Query.set(''); this.t04Code.set(''); this.t04Message.set(undefined); this.t04Product.set(undefined); this.t04Presentation.set(undefined); }
+  t04Again(): void { this.screen.set('t04'); this.t04Step.set('search'); this.t04Query.set(''); this.t04Code.set(''); this.t04Message.set(undefined); this.t04Product.set(undefined); this.t04Presentation.set(undefined); this.t04Stock.set(undefined); }
   t04Link(): void {
     this.t05Code.set(this.t04Code()); this.t05Step.set('search'); this.t05Query.set(''); this.t05Results.set([]);
     this.t05Product.set(undefined); this.t05Presentations.set([]); this.t05Presentation.set(undefined);
