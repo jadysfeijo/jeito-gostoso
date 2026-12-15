@@ -15,8 +15,8 @@ const formatQuantity = (value: number, unit: string) => `${value.toLocaleString(
     @else if (movementsPage()) {
       <header class="heading"><div><h1>Movimentações</h1><p>Histórico de entradas, retiradas, transferências, descartes e ajustes feitos nos terminais. Registros não podem ser editados.</p></div><a class="btn sec" data-testid="mov-list.stock" routerLink="/admin/estoque">Estoque</a></header>
       @switch (state()) {
-        @case ('loading') { <div data-testid="state.loading" role="status" aria-busy="true"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div> }
-        @case ('error') { <div class="state-card" data-testid="state.load-error" role="alert"><h2>Não foi possível carregar as movimentações</h2><button jg-button variant="sec" (click)="loadMovements()">Tentar de novo</button></div> }
+        @case ('loading') { <div data-testid="mov-list.loading" role="status" aria-busy="true"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div> }
+        @case ('error') { <div class="state-card" data-testid="mov-list.load-error" role="alert"><h2>Não foi possível carregar as movimentações</h2><button jg-button variant="sec" (click)="loadMovements()">Tentar de novo</button></div> }
         @case ('ready') {
           @if (!allMovements().length) { <section class="state-card" data-testid="mov-list.empty"><h2>Nenhuma movimentação ainda</h2><p>Entradas, retiradas e ajustes aparecem aqui assim que forem confirmados com PIN em um terminal.</p></section> }
           @else {
@@ -38,6 +38,7 @@ const formatQuantity = (value: number, unit: string) => `${value.toLocaleString(
       }
       @if (selectedMovement(); as movement) { <dialog open class="movement-dialog" data-testid="mov.detail" (click)="$event.target === $event.currentTarget && closeMovement()"><div class="detail-heading"><h2>{{ movementKindLabel(movement.kind) }} · {{ movement.items.length }} {{ movement.items.length === 1 ? 'item' : 'itens' }}</h2><button type="button" class="link-button" aria-label="Fechar" (click)="closeMovement()">Fechar</button></div><p>{{ movementHasDivergence(movement) ? 'Saldo insuficiente em parte dos itens: a saída pedida foi registrada, o saldo ficou em zero e a diferença está abaixo.' : 'Registro imutável. Para corrigir, faça um ajuste no terminal.' }}</p><dl><dt>Data</dt><dd>{{ dateTime(movement.at) }}</dd><dt>Funcionário</dt><dd>{{ movement.employee }}</dd><dt>Terminal</dt><dd>{{ movement.terminal }}</dd>@if (movement.destination) { <dt>Destino</dt><dd>{{ movement.destination }}</dd> } @if (movement.reason) { <dt>Motivo</dt><dd>{{ movement.reason }}{{ movement.note ? ' · ' + movement.note : '' }}</dd> }</dl><ul class="movement-items">@for (row of movement.items; track $index) { <li data-testid="mov.item"><div><b>{{ productName(row.productId) }}</b><small>{{ row.presentation }} · {{ itemLocation(row, movement) }}{{ row.packageCode ? ' · ' + row.packageCode : '' }}</small></div><b data-testid="mov.item-applied">Aplicado {{ quantity(row.applied, row.productId) }}</b>@if (row.shortfall > 0) { <span data-testid="mov.item-shortfall">Pedido {{ quantity(row.requested, row.productId) }} · aplicado {{ quantity(row.applied, row.productId) }} · diferença {{ quantity(row.shortfall, row.productId) }}</span> }</li> }</ul></dialog>
     }
+    }
     @else {
       <header class="heading"><div><h1>Estoque</h1><p>Saldo atual por produto e local. Entradas, retiradas e ajustes são feitos nos terminais, com PIN.</p></div><a class="btn sec" data-testid="stock-list.movements" [routerLink]="['/admin/movimentacoes']">Movimentações</a></header>
       @switch (state()) {
@@ -55,15 +56,15 @@ const formatQuantity = (value: number, unit: string) => `${value.toLocaleString(
         }
       }
     }
-    }
   `,
 })
 export class Stock implements OnInit {
-  readonly fixture = input.required<boolean>(); readonly sim = input(''); readonly id = input<string>(); readonly q = input('');
+  readonly fixture = input(false); readonly sim = input(''); readonly id = input<string>(); readonly q = input('');
   readonly auth = inject(AdminAuth); readonly router = inject(Router); readonly route = inject(ActivatedRoute); readonly state = signal<'loading'|'ready'|'error'>('loading'); readonly items = signal<StockItem[]>([]);
-  // Read the route data as a fallback as well as the bound input. This keeps
-  // lazy components in fixture mode during their first lifecycle pass.
-  readonly fixtureMode = computed(() => this.fixture() || this.route.snapshot.data['fixture'] === true);
+  // Route data is available before a lazy component's input bindings.  Prefer
+  // it here so the fixture route never attempts an API load during its first
+  // lifecycle pass; the input remains the fallback for direct component use.
+  readonly fixtureMode = computed(() => this.route.snapshot.data['fixture'] === true || this.fixture());
   readonly movementsPage = computed(() => this.route.snapshot.data['movements'] === true || this.route.snapshot.routeConfig?.path === 'movimentacoes');
   readonly allMovements = signal<Movement[]>([]); readonly period = signal('7'); readonly kind = signal<MovementKind|'todos'|'adjust'>('todos'); readonly product = signal('todos'); readonly movementLocationFilter = signal('todos'); readonly employee = signal('todos'); readonly destination = signal('todos'); readonly divergence = signal(false); readonly movementPage = signal(1); readonly movementPageSize = 8;
   readonly movementLocations = movementLocations; readonly movementDestinations = movementDestinations; readonly movementHasDivergence = movementHasDivergence; readonly movementKindLabel = movementKindLabel; readonly selectedMovement = signal<Movement | null>(null);
@@ -80,7 +81,7 @@ export class Stock implements OnInit {
   readonly hasFilters = computed(() => !!(this.query().trim() || this.category() || this.location() || this.storage() || this.situation()));
   readonly movementProductIds = computed(() => [...new Set(this.allMovements().flatMap(m => m.items.map(i => i.productId)))].sort((a,b) => Number(a)-Number(b)));
   readonly movementEmployees = computed(() => [...new Map(this.allMovements().map(m => [m.employeeId, { id: m.employeeId, name: m.employee }])).values()].sort((a,b) => a.name.localeCompare(b.name, 'pt-BR')));
-  readonly filteredMovements = computed(() => { const days = this.period() === 'todos' ? 0 : Number(this.period()); const cutoff = days ? new Date('2026-12-15T23:59:59').getTime() - days * 86400000 : 0; return this.allMovements().filter(m => (!cutoff || new Date(m.at).getTime() >= cutoff) && (this.kind() === 'todos' || (this.kind() === 'adjust' ? movementIsAdjustment(m.kind) : m.kind === this.kind())) && (this.product() === 'todos' || m.items.some(i => i.productId === this.product())) && (this.movementLocationFilter() === 'todos' || m.items.some(i => i.from === Number(this.movementLocationFilter()) || i.to === Number(this.movementLocationFilter()))) && (this.employee() === 'todos' || m.employeeId === Number(this.employee())) && (this.destination() === 'todos' || m.destinationId === Number(this.destination())) && (!this.divergence() || movementHasDivergence(m))).sort((a,b) => b.at.localeCompare(a.at)); });
+  readonly filteredMovements = computed(() => { const days = this.period() === 'todos' ? 0 : Number(this.period()); const cutoff = days ? new Date('2026-12-15T00:00:00').getTime() - days * 86400000 : 0; return this.allMovements().filter(m => (!cutoff || new Date(m.at).getTime() >= cutoff) && (this.kind() === 'todos' || (this.kind() === 'adjust' ? movementIsAdjustment(m.kind) : m.kind === this.kind())) && (this.product() === 'todos' || m.items.some(i => i.productId === this.product())) && (this.movementLocationFilter() === 'todos' || m.items.some(i => i.from === Number(this.movementLocationFilter()) || i.to === Number(this.movementLocationFilter()))) && (this.employee() === 'todos' || m.employeeId === Number(this.employee())) && (this.destination() === 'todos' || m.destinationId === Number(this.destination())) && (!this.divergence() || movementHasDivergence(m))).sort((a,b) => b.at.localeCompare(a.at)); });
   readonly visibleMovements = computed(() => this.filteredMovements().slice((this.movementPage()-1)*this.movementPageSize, this.movementPage()*this.movementPageSize));
   readonly hasMovementFilters = computed(() => this.period() !== '7' || this.kind() !== 'todos' || this.product() !== 'todos' || this.movementLocationFilter() !== 'todos' || this.employee() !== 'todos' || this.destination() !== 'todos' || this.divergence());
   ngOnInit(): void {
