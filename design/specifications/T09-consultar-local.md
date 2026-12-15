@@ -2,13 +2,14 @@
 id: T09
 name: Terminal — consultar por local de armazenamento
 version: 1.0.0
-status: in_review
+status: approved
+approved_at: 2026-12-14
 route: { view: terminal, screen: t09 }
 references: screens/T09/
 briefing: "docs/modules/module3-design-brief.md (T09); decisão OQ-M2-07 (local padrão do terminal)"
 ---
 
-# T09 · Terminal: consultar por local · EM REVISÃO
+# T09 · Terminal: consultar por local · APROVADO (14/12/2026)
 
 ## Objetivo
 Ver o que está guardado em um local (freezer, câmara, prateleira). **Sem PIN.** Começa pelo local padrão do terminal (OQ-M2-07).

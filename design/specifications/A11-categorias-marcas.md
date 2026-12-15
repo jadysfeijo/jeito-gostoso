@@ -2,15 +2,16 @@
 id: A11
 name: Categorias, marcas e locais
 version: 1.2.0
-status: in_review
+status: approved
+approved_at: 2026-12-14
 route: { page: catalogo }
 references: screens/A11/
 briefing: "docs/modules/module2-design-brief.md (A11); padrões adotados em docs/modules/module2-catalog-decisions.md"
 ---
 
-# A11 · Categorias, marcas e locais · 1.2.0 EM REVISÃO (Módulo 3)
+# A11 · Categorias, marcas e locais · 1.2.0 APROVADO (14/12/2026)
 
-> **1.2.0 (14/12/2026, Módulo 3), em revisão.** Nova seção **Destinos de retirada** (`withdrawal_destinations`), abaixo das três listas. As outras listas continuam como na 1.1.0 aprovada; o texto do cabeçalho passa a “Organizam o cadastro de produtos, dos terminais e das retiradas.”
+> **1.2.0 (14/12/2026, Módulo 3), aprovado.** Nova seção **Destinos de retirada** (`withdrawal_destinations`), abaixo das três listas. As outras listas continuam como na 1.1.0 aprovada; o texto do cabeçalho passa a “Organizam o cadastro de produtos, dos terminais e das retiradas.”
 > - Mesmo padrão das outras listas: adicionar na própria lista (`cat-refs.destination-input`, `cat-refs.destination-add`), renomear (`cat-refs.destination-rename`, `cat-refs.destination-rename-input`, `cat-refs.destination-rename-save`), desativar e reativar (`cat-refs.destination-toggle`), erros (`cat-refs.destination-error`). Card `cat-refs.destinations`, linhas `cat-refs.destination`.
 > - Exemplo: “Ex.: Cozinha”. Ajuda: “Nome único entre os destinos ativos. Aparece para escolher na retirada, no terminal.” Duplicado: “Já existe um destino ativo com esse nome.”
 > - Uso exibido: “N retiradas” (ou “Sem uso”).

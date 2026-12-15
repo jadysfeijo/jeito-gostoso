@@ -2,13 +2,14 @@
 id: A12
 name: Estoque (saldo por produto e local)
 version: 1.0.0
-status: in_review
+status: approved
+approved_at: 2026-12-14
 route: { page: estoque }
 references: screens/A12/
 briefing: "docs/modules/module3-design-brief.md (A12); regras M3-R01…R05"
 ---
 
-# A12 · Estoque · EM REVISÃO
+# A12 · Estoque · APROVADO (14/12/2026)
 
 ## Objetivo
 O administrador vê o saldo atual de cada produto ativo, onde ele está e o que está abaixo do mínimo. **Somente leitura**: movimentar estoque é feito nos terminais, com PIN.

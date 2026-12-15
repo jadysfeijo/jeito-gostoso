@@ -2,7 +2,8 @@
 id: DS-ICONS
 name: Ícones
 version: 1.1.0
-status: in_review
+status: approved
+approved_at: 2026-12-14
 ---
 
 # Ícones · pacote para o frontend
@@ -39,4 +40,4 @@ Um componente `jg-icon` que lê `icons.json` e desenha o SVG inline (para herdar
 Os nomes são os mesmos do protótipo (ex.: `cameraOff` → arquivo `camera-off.svg`). Alguns são curtos: `cl`/`cr`/`cd` = chevron esquerda/direita/baixo, `ok` = check em círculo, `xc` = x em círculo, `del` = apagar (teclado), `snow` = congelado, `thermo` = refrigerado, `box` = seco/unitária, `layers` = coletiva.
 
 
-> **1.1.0 (14/12/2026, Módulo 3), em revisão:** novo ícone `download` (Baixar PDF da etiqueta, T11).
+> **1.1.0 (14/12/2026, Módulo 3), aprovado:** novo ícone `download` (Baixar PDF da etiqueta, T11).

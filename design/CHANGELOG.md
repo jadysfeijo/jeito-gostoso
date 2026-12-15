@@ -2,6 +2,12 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versões do repositório em semver; a versão de cada tela está no `manifest.json`.
 
+## [0.26.1] · 2026-12-14 · Módulo 3 aprovado
+
+### Aprovado
+- T06, T07, T08, T09, T10, T11, A12, A13 (1.0.0); T04 1.1.0; A09 1.1.0; A10 1.2.0; A11 1.2.0; A02 1.3.0; DS-COMPONENTS 1.3.0; DS-ICONS 1.1.0; fluxos F09 e F10.
+- Bloqueios de implementação (`blockedBy`): OQ-18 em todas as telas do terminal; OQ-M3-01 em T06, T07, T08 e T10. As demais OQ-M3 têm recomendação e não bloqueiam.
+
 ## [0.26.0] · 2026-12-14 · Módulo 3: estoque e recebimentos (em revisão)
 
 ### Adicionado (em revisão)

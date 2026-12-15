@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.26.0",
+  "designVersion": "0.26.1",
   "updatedAt": "2026-12-14",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
@@ -72,11 +72,12 @@
       "id": "DS-COMPONENTS",
       "name": "Componentes reutilizáveis do admin",
       "version": "1.3.0",
-      "status": "in_review",
+      "status": "approved",
       "stage": "Etapa 1",
       "spec": "design-system/components.md",
       "states": [],
-      "notes": "1.3.0 em revisão (14/12/2026): Lista de itens da operação (Módulo 3). 1.2.0 aprovada em 09/12/2026: Leitor de código (Módulo 2)."
+      "notes": "1.3.0 aprovado (14/12/2026): Lista de itens da operação (Módulo 3). 1.2.0 aprovada em 09/12/2026: Leitor de código (Módulo 2).",
+      "approvedAt": "2026-12-14"
     },
     {
       "id": "T-COMPONENTS",
@@ -93,11 +94,12 @@
       "id": "DS-ICONS",
       "name": "Ícones (pacote para o frontend)",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "spec": "design-system/icons.md",
-      "notes": "1.1.0 em revisão (14/12/2026): ícone download (T11). SVGs e icons.json gerados de prototypes/js/icons.js por npm run build.",
+      "notes": "1.1.0 aprovado (14/12/2026): ícone download (T11). SVGs e icons.json gerados de prototypes/js/icons.js por npm run build.",
       "stage": "Módulo 2",
-      "states": []
+      "states": [],
+      "approvedAt": "2026-12-14"
     }
   ],
   "screens": [
@@ -360,7 +362,7 @@
       "id": "A02",
       "name": "Shell administrativo e Painel",
       "version": "1.3.0",
-      "status": "in_review",
+      "status": "approved",
       "stage": "Etapa 1",
       "spec": "specifications/A02-painel.md",
       "briefingRef": "§6 A02; fluxos F01, F06",
@@ -497,7 +499,8 @@
           ]
         }
       ],
-      "notes": "1.3.0 em revisão (14/12/2026, Módulo 3): menu com Estoque e Movimentações. 1.2.0 aprovada em 09/12/2026: item “Produtos” no menu (Módulo 2). Painel inalterado."
+      "notes": "1.3.0 aprovado (14/12/2026, Módulo 3): menu com Estoque e Movimentações. 1.2.0 aprovada em 09/12/2026: item “Produtos” no menu (Módulo 2). Painel inalterado.",
+      "approvedAt": "2026-12-14"
     },
     {
       "id": "A03",
@@ -1039,14 +1042,14 @@
       "id": "A09",
       "name": "Produtos — listagem",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "stage": "Módulo 2",
       "spec": "specifications/A09-produtos-lista.md",
       "briefingRef": "docs/modules/module2-design-brief.md (A09)",
       "route": {
         "page": "produtos"
       },
-      "notes": "1.1.0 em revisão (14/12/2026, Módulo 3): coluna Saldo e filtro Abaixo do mínimo. Aprovada em 10/12/2026: botão “Categorias, marcas e locais”. 1.0.0 aprovada em 09/12/2026.",
+      "notes": "1.1.0 aprovado (14/12/2026, Módulo 3): coluna Saldo e filtro Abaixo do mínimo. Aprovada em 10/12/2026: botão “Categorias, marcas e locais”. 1.0.0 aprovada em 09/12/2026.",
       "states": [
         {
           "id": "default",
@@ -1163,20 +1166,21 @@
             "mobile"
           ]
         }
-      ]
+      ],
+      "approvedAt": "2026-12-14"
     },
     {
       "id": "A10",
       "name": "Produto — cadastro, detalhe, apresentações e códigos",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "stage": "Módulo 2",
       "spec": "specifications/A10-produto.md",
       "briefingRef": "docs/modules/module2-design-brief.md (A10)",
       "route": {
         "page": "prodDet"
       },
-      "notes": "1.2.0 em revisão (14/12/2026, Módulo 3): card Estoque com saldo por local e atalhos para A12/A13. 1.1.0 aprovada em 10/12/2026: cascata ao desativar produto; demais desativações não alteram o registrado; unidade-base editável com fator de conversão quando há estoque (identificação travada); reativação; descrição mantida. Depende das APIs do catálogo (backlog) e do saldo do Módulo 3 para a conversão.",
+      "notes": "1.2.0 aprovado (14/12/2026, Módulo 3): card Estoque com saldo por local e atalhos para A12/A13. 1.1.0 aprovada em 10/12/2026: cascata ao desativar produto; demais desativações não alteram o registrado; unidade-base editável com fator de conversão quando há estoque (identificação travada); reativação; descrição mantida. Depende das APIs do catálogo (backlog) e do saldo do Módulo 3 para a conversão.",
       "states": [
         {
           "id": "new",
@@ -1505,20 +1509,21 @@
             "mobile"
           ]
         }
-      ]
+      ],
+      "approvedAt": "2026-12-14"
     },
     {
       "id": "A11",
       "name": "Categorias, marcas e locais",
       "version": "1.2.0",
-      "status": "in_review",
+      "status": "approved",
       "stage": "Módulo 2",
       "spec": "specifications/A11-categorias-marcas.md",
       "briefingRef": "docs/modules/module2-design-brief.md (A11)",
       "route": {
         "page": "catalogo"
       },
-      "notes": "1.2.0 em revisão (14/12/2026, Módulo 3): Destinos de retirada. Aprovada em 10/12/2026: lista de locais de armazenamento. 1.0.1 aprovada em 10/12/2026.",
+      "notes": "1.2.0 aprovado (14/12/2026, Módulo 3): Destinos de retirada. Aprovada em 10/12/2026: lista de locais de armazenamento. 1.0.1 aprovada em 10/12/2026.",
       "states": [
         {
           "id": "default",
@@ -1675,7 +1680,8 @@
             "mobile"
           ]
         }
-      ]
+      ],
+      "approvedAt": "2026-12-14"
     },
     {
       "id": "T01",
@@ -2160,7 +2166,7 @@
       "id": "T04",
       "name": "Terminal — início, buscar produto e saldo",
       "version": "1.1.0",
-      "status": "in_review",
+      "status": "approved",
       "stage": "Módulo 2",
       "spec": "specifications/T04-consultar-produto.md",
       "briefingRef": "docs/modules/module2-design-brief.md (T04)",
@@ -2168,7 +2174,7 @@
         "view": "terminal",
         "screen": "t04"
       },
-      "notes": "1.1.0 em revisão (14/12/2026, Módulo 3): menu com entrada, retirada, transferência, consulta por local e descarte/ajuste; saldo real por local. Aprovada em 10/12/2026. Tela inicial do terminal: menu (Buscar produto; Consultar por local e Retirar: Módulo 3). Busca por nome (search) ou código (lookup), contratos existentes. Depende de OQ-18.",
+      "notes": "1.1.0 aprovado (14/12/2026, Módulo 3): menu com entrada, retirada, transferência, consulta por local e descarte/ajuste; saldo real por local. Aprovada em 10/12/2026. Tela inicial do terminal: menu (Buscar produto; Consultar por local e Retirar: Módulo 3). Busca por nome (search) ou código (lookup), contratos existentes. Depende de OQ-18.",
       "states": [
         {
           "id": "home",
@@ -2420,7 +2426,8 @@
       ],
       "blockedBy": [
         "OQ-18"
-      ]
+      ],
+      "approvedAt": "2026-12-14"
     },
     {
       "id": "T05",
@@ -2629,7 +2636,7 @@
       "id": "T06",
       "name": "Terminal — entrada de mercadorias",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "stage": "Módulo 3",
       "spec": "specifications/T06-entrada.md",
       "briefingRef": "docs/modules/module3-design-brief.md (T06)",
@@ -2847,13 +2854,18 @@
             "mobile"
           ]
         }
+      ],
+      "approvedAt": "2026-12-14",
+      "blockedBy": [
+        "OQ-M3-01",
+        "OQ-18"
       ]
     },
     {
       "id": "T07",
       "name": "Terminal — retirada",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "stage": "Módulo 3",
       "spec": "specifications/T07-retirada.md",
       "briefingRef": "docs/modules/module3-design-brief.md (T07)",
@@ -3006,13 +3018,18 @@
             "mobile"
           ]
         }
+      ],
+      "approvedAt": "2026-12-14",
+      "blockedBy": [
+        "OQ-M3-01",
+        "OQ-18"
       ]
     },
     {
       "id": "T08",
       "name": "Terminal — transferência",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "stage": "Módulo 3",
       "spec": "specifications/T08-transferencia.md",
       "briefingRef": "docs/modules/module3-design-brief.md (T08)",
@@ -3165,13 +3182,18 @@
             "mobile"
           ]
         }
+      ],
+      "approvedAt": "2026-12-14",
+      "blockedBy": [
+        "OQ-M3-01",
+        "OQ-18"
       ]
     },
     {
       "id": "T09",
       "name": "Terminal — consultar por local",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "stage": "Módulo 3",
       "spec": "specifications/T09-consultar-local.md",
       "briefingRef": "docs/modules/module3-design-brief.md (T09)",
@@ -3324,13 +3346,17 @@
             "mobile"
           ]
         }
+      ],
+      "approvedAt": "2026-12-14",
+      "blockedBy": [
+        "OQ-18"
       ]
     },
     {
       "id": "T10",
       "name": "Terminal — descarte e ajuste (gestor)",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "stage": "Módulo 3",
       "spec": "specifications/T10-descarte-ajuste.md",
       "briefingRef": "docs/modules/module3-design-brief.md (T10)",
@@ -3483,13 +3509,18 @@
             "mobile"
           ]
         }
+      ],
+      "approvedAt": "2026-12-14",
+      "blockedBy": [
+        "OQ-M3-01",
+        "OQ-18"
       ]
     },
     {
       "id": "T11",
       "name": "Terminal — etiqueta mínima 60×40 mm",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "stage": "Módulo 3",
       "spec": "specifications/T11-etiqueta.md",
       "briefingRef": "docs/modules/module3-design-brief.md (T11)",
@@ -3551,13 +3582,17 @@
             "mobile"
           ]
         }
+      ],
+      "approvedAt": "2026-12-14",
+      "blockedBy": [
+        "OQ-18"
       ]
     },
     {
       "id": "A12",
       "name": "Estoque (saldo por produto e local)",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "stage": "Módulo 3",
       "spec": "specifications/A12-estoque.md",
       "briefingRef": "docs/modules/module3-design-brief.md (A12)",
@@ -3691,13 +3726,14 @@
           ],
           "action": "stock-detail:10"
         }
-      ]
+      ],
+      "approvedAt": "2026-12-14"
     },
     {
       "id": "A13",
       "name": "Movimentações (histórico de estoque)",
       "version": "1.0.0",
-      "status": "in_review",
+      "status": "approved",
       "stage": "Módulo 3",
       "spec": "specifications/A13-movimentacoes.md",
       "briefingRef": "docs/modules/module3-design-brief.md (A13)",
@@ -3822,7 +3858,8 @@
             "mobile"
           ]
         }
-      ]
+      ],
+      "approvedAt": "2026-12-14"
     }
   ],
   "flows": [
@@ -3920,7 +3957,7 @@
     {
       "id": "F09",
       "name": "Movimentar estoque no terminal",
-      "status": "in_review",
+      "status": "approved",
       "screens": [
         "T04",
         "T06",
@@ -3937,7 +3974,7 @@
     {
       "id": "F10",
       "name": "Acompanhar o estoque no painel",
-      "status": "in_review",
+      "status": "approved",
       "screens": [
         "A12",
         "A13",

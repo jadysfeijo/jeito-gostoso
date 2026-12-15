@@ -2,13 +2,14 @@
 id: T08
 name: Terminal — transferência entre locais
 version: 1.0.0
-status: in_review
+status: approved
+approved_at: 2026-12-14
 route: { view: terminal, screen: t08 }
 references: screens/T08/
 briefing: "docs/modules/module3-design-brief.md (T08); regras M3-R09, R10, R11, R13, R15"
 ---
 
-# T08 · Terminal: transferência · EM REVISÃO
+# T08 · Terminal: transferência · APROVADO (14/12/2026)
 
 ## Objetivo
 Mudar itens de local (ex.: do estoque seco para a prateleira da cozinha). Uma transferência tem **um local de destino**, vários itens e **um único PIN**. A validade dos lotes é preservada (M3-R13).

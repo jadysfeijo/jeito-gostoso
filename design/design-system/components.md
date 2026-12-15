@@ -2,7 +2,8 @@
 id: DS-COMPONENTS
 name: Componentes reutilizáveis
 version: 1.3.0
-status: in_review
+status: approved
+approved_at: 2026-12-14
 ---
 
 # Componentes
@@ -132,7 +133,7 @@ Tema escuro (`tokens.terminal`, escopo `.term`) e alvos de 64px. As telas T01–
 - **Regras (T03):** depois de um PIN incorreto, o campo é limpo e a mensagem “PIN incorreto. Digite de novo.” aparece. **Nunca há nova tentativa automática.**
 
 
-## Lista de itens da operação (Módulo 3, 1.3.0 em revisão)
+## Lista de itens da operação (Módulo 3, 1.3.0, aprovado)
 
 Usada nas operações de estoque do terminal (T06 Entrada, T07 Retirada, T08 Transferência, T10 Descarte e ajuste), na revisão e no sucesso. Tema do terminal. Referência: `prototypes/js/screen-stock-ops.js` (`opItemsHTML`), CSS em `prototypes/styles/stock.css` (`.oplist`). Angular sugerido: `jg-operation-items`.
 

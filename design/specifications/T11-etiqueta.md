@@ -2,13 +2,14 @@
 id: T11
 name: Terminal — etiqueta mínima 60×40 mm
 version: 1.0.0
-status: in_review
+status: approved
+approved_at: 2026-12-14
 route: { view: terminal, screen: t11 }
 references: screens/T11/
 briefing: "docs/modules/module3-design-brief.md (T11); regras M3-R04, R07"
 ---
 
-# T11 · Terminal: etiqueta mínima 60 × 40 mm · EM REVISÃO
+# T11 · Terminal: etiqueta mínima 60 × 40 mm · APROVADO (14/12/2026)
 
 ## Objetivo
 Imprimir a etiqueta das embalagens PACKAGE: **em lote** logo depois da entrada (T06) e **reimpressão** a partir da embalagem (T09). Sem PIN.

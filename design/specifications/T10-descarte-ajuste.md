@@ -2,13 +2,14 @@
 id: T10
 name: Terminal — descarte e ajuste (gestor)
 version: 1.0.0
-status: in_review
+status: approved
+approved_at: 2026-12-14
 route: { view: terminal, screen: t10 }
 references: screens/T10/
 briefing: "docs/modules/module3-design-brief.md (T10); regras M3-R11, R14, R17"
 ---
 
-# T10 · Terminal: descarte e ajuste · EM REVISÃO
+# T10 · Terminal: descarte e ajuste · APROVADO (14/12/2026)
 
 ## Objetivo
 Registrar perdas e correções de saldo. **Só gestor de estoque ou administrador confirma**, com PIN (M3-R14). Qualquer outro funcionário recebe a **mesma recusa genérica da T03/T05** (“PIN não confirmado…”), sem dizer que falta o papel.

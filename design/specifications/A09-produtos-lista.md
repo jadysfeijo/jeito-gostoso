@@ -2,15 +2,16 @@
 id: A09
 name: Produtos — listagem
 version: 1.1.0
-status: in_review
+status: approved
+approved_at: 2026-12-14
 route: { page: produtos }
 references: screens/A09/
 briefing: "docs/modules/module2-design-brief.md (A09); regras M2-R01…R13 em docs/modules/module2-catalog-decisions.md"
 ---
 
-# A09 · Produtos: listagem · 1.1.0 EM REVISÃO (Módulo 3)
+# A09 · Produtos: listagem · 1.1.0 APROVADO (14/12/2026)
 
-> **1.1.0 (14/12/2026, Módulo 3), em revisão.** O resto é igual à 1.0.1 aprovada.
+> **1.1.0 (14/12/2026, Módulo 3), aprovado.** O resto é igual à 1.0.1 aprovada.
 > - Coluna **Saldo** na tabela (e linha no card do celular): saldo total na unidade-base (`prod-list.stock`), com o selo “Abaixo do mínimo” ou “Sem estoque” para produtos ativos fora do normal (mesma regra da A12).
 > - Filtro **Abaixo do mínimo** (`prod-list.filter-low`, caixa de seleção ao lado dos filtros): mostra só produtos ativos abaixo do mínimo ou sem estoque. Entra em “Limpar filtros”.
 > - Novo estado `filter-low` (`{page:'produtos', pfilters:{low:true}}`).

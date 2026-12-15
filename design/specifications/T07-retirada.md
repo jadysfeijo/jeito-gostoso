@@ -2,13 +2,14 @@
 id: T07
 name: Terminal — retirada
 version: 1.0.0
-status: in_review
+status: approved
+approved_at: 2026-12-14
 route: { view: terminal, screen: t07 }
 references: screens/T07/
 briefing: "docs/modules/module3-design-brief.md (T07); regras M3-R03, R10–R12, R15, R17"
 ---
 
-# T07 · Terminal: retirada · EM REVISÃO
+# T07 · Terminal: retirada · APROVADO (14/12/2026)
 
 ## Objetivo
 Dar saída de itens do estoque para um **destino** (cozinha, produção…). Uma retirada junta vários itens e é confirmada com **um único PIN**. Qualquer funcionário ativo pode confirmar (M3-R15).

@@ -2,13 +2,14 @@
 id: A13
 name: Movimentações (histórico de estoque)
 version: 1.0.0
-status: in_review
+status: approved
+approved_at: 2026-12-14
 route: { page: movimentacoes }
 references: screens/A13/
 briefing: "docs/modules/module3-design-brief.md (A13); regras M3-R11, R17"
 ---
 
-# A13 · Movimentações · EM REVISÃO
+# A13 · Movimentações · APROVADO (14/12/2026)
 
 ## Objetivo
 Histórico de entradas, retiradas, transferências, descartes e ajustes feitos nos terminais. Movimentações são **imutáveis** (M3-R17): não há editar nem excluir; correção é um ajuste no terminal (T10).

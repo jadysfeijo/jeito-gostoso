@@ -2,13 +2,14 @@
 id: T06
 name: Terminal — entrada de mercadorias
 version: 1.0.0
-status: in_review
+status: approved
+approved_at: 2026-12-14
 route: { view: terminal, screen: t06 }
 references: screens/T06/
 briefing: "docs/modules/module3-design-brief.md (T06); regras M3-R01…R09, R15–R17 em docs/modules/module3-stock-decisions.md"
 ---
 
-# T06 · Terminal: entrada de mercadorias · EM REVISÃO
+# T06 · Terminal: entrada de mercadorias · APROVADO (14/12/2026)
 
 ## Objetivo
 Registrar a mercadoria que chegou. Uma entrada junta **vários itens** e é confirmada com **um único PIN** (M3-R08). Qualquer funcionário ativo pode confirmar (M3-R15).
