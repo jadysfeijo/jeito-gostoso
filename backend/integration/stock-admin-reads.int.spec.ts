@@ -66,6 +66,40 @@ test('[API-STOCK-ADMIN-READS-AC02] protects stock reads', async () => {
   expect((await api('GET', '/admin/stock', await login(outsider.email))).status).toBe(403);
 });
 
+test('[API-STOCK-ADMIN-READS-AC02] filters catalog products by whether their current stock is below the configured minimum', async () => {
+  const token = await admin();
+  const below = await api('POST', '/admin/catalog/products', token, {
+    name: unique('Catalog below minimum'), baseUnit: 'g', controlMode: 'bulk', storageType: 'dry', minStock: 10,
+  });
+  const sufficient = await api('POST', '/admin/catalog/products', token, {
+    name: unique('Catalog sufficient stock'), baseUnit: 'g', controlMode: 'bulk', storageType: 'dry', minStock: 10,
+  });
+  const withoutMinimum = await api('POST', '/admin/catalog/products', token, {
+    name: unique('Catalog without minimum'), baseUnit: 'g', controlMode: 'bulk', storageType: 'dry', minStock: null,
+  });
+  expect([below.status, sufficient.status, withoutMinimum.status]).toEqual([201, 201, 201]);
+
+  const [location] = await sql<{ id: string }>(`insert into public.storage_locations(name, storage_type)
+    values ($1, 'dry') returning id`, [unique('Catalog filter location')]);
+  await sql(`insert into public.stock_lots(product_id, location_id, expiry_date, quantity)
+    values ($1, $3, '2032-01-01', 4), ($2, $3, '2032-01-01', 10)`, [
+    below.body.id, sufficient.body.id, location.id,
+  ]);
+
+  const ids = (response: any) => response.body.items.map((item: { id: string }) => item.id);
+  const belowMinimum = await api('GET', '/admin/catalog/products?belowMinimum=true', token);
+  expect(belowMinimum.status).toBe(200);
+  expect(ids(belowMinimum)).toContain(below.body.id);
+  expect(ids(belowMinimum)).not.toContain(sufficient.body.id);
+  expect(ids(belowMinimum)).not.toContain(withoutMinimum.body.id);
+
+  const notBelowMinimum = await api('GET', '/admin/catalog/products?belowMinimum=false', token);
+  expect(notBelowMinimum.status).toBe(200);
+  expect(ids(notBelowMinimum)).toContain(sufficient.body.id);
+  expect(ids(notBelowMinimum)).toContain(withoutMinimum.body.id);
+  expect(ids(notBelowMinimum)).not.toContain(below.body.id);
+});
+
 test('[API-STOCK-ADMIN-READS-AC03] applies every movement filter across pages and exposes requested, applied and difference', async () => {
   const token = await admin();
   const [employee] = await sql<{ id: string }>(`insert into public.employees(display_name) values ($1) returning id`, [unique('Movement employee')]);
