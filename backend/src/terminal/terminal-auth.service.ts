@@ -264,8 +264,24 @@ export class TerminalAuthService {
     const command = value as Record<string, unknown>;
     if (command.v !== 1 || typeof command.kind !== 'string' || !Array.isArray(command.items) || command.items.length < 1 || command.items.length > 500) return false;
     if (!['stock_receipt', 'stock_withdrawal', 'stock_transfer', 'stock_correction'].includes(command.kind as string)) return false;
+    if (command.kind === 'stock_withdrawal' && !this.validWithdrawalCommand(command)) return false;
     if (command.kind === 'stock_correction' && !['discard', 'adjust_in', 'adjust_out'].includes(String(command.mode))) return false;
     return command.items.every(item => item && typeof item === 'object' && !Array.isArray(item));
+  }
+
+  private validWithdrawalCommand(command: Record<string, unknown>): boolean {
+    const destinationId = command.destinationId;
+    if (Object.keys(command).length !== 4 || typeof destinationId !== 'string' || !UUID.test(destinationId)) return false;
+    return (command.items as unknown[]).every(item => {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+      const value = item as Record<string, unknown>;
+      if (typeof value.packageCode === 'string') {
+        return Object.keys(value).length === 1 && /^JG-[0-9]{6}$/.test(value.packageCode);
+      }
+      return Object.keys(value).length === 3 && typeof value.presentationId === 'string' && UUID.test(value.presentationId) &&
+        typeof value.locationId === 'string' && UUID.test(value.locationId) && typeof value.unitCount === 'number' &&
+        Number.isSafeInteger(value.unitCount) && value.unitCount > 0;
+    });
   }
 
   async activate(bearer: string | undefined, code: unknown): Promise<{ terminalId: string; name: string }> {

@@ -3,6 +3,7 @@ import { api, createUser, login, sql } from './fixture';
 
 const pin = '0042';
 const operations = '/terminal/operations';
+let withdrawalDestinationId: string;
 type StockReceiptRole = 'operator' | 'stock_manager' | 'administrator';
 
 async function receiptEmployee(role?: StockReceiptRole) {
@@ -64,9 +65,14 @@ async function confirm(terminal: Awaited<ReturnType<typeof actor>>, operationId:
 }
 
 const receipt = (items: object[]) => ({ kind: 'stock_receipt', v: 1, items });
-const withdrawal = (items: object[]) => ({ kind: 'stock_withdrawal', v: 1, items });
+const withdrawal = (items: object[]) => ({ kind: 'stock_withdrawal', v: 1, destinationId: withdrawalDestinationId, items });
 
 describe('DB-STOCK-ENGINE', () => {
+  beforeAll(async () => {
+    withdrawalDestinationId = randomUUID();
+    await sql('insert into public.withdrawal_destinations(id,name,active) values ($1,$2,true)', [withdrawalDestinationId, `Withdrawal destination ${withdrawalDestinationId}`]);
+  });
+
   test('[DB-STOCK-ENGINE-AC01] exposes only the guarded stock confirmation RPC and private domain entry points', async () => {
     const functions = await sql<{ name: string; anon: boolean; authenticated: boolean; service_role: boolean }>(`
       select p.proname as name,
@@ -167,6 +173,34 @@ describe('DB-STOCK-ENGINE', () => {
     expect(await sql('select id from public.stock_movements where operation_id=$1', [unavailableLocationOperation])).toEqual([]);
   });
 
+  test('[SEC-OP-STOCK-WITHDRAWAL-AC01] requires an active destination and permits every active employee role', async () => {
+    const catalog = await stockCatalog('bulk');
+    const stockLocation = await location();
+    await sql('insert into public.stock_lots(product_id,location_id,quantity) values ($1,$2,3)', [catalog.productId, stockLocation]);
+    for (const role of ['operator', 'stock_manager', 'administrator'] as const) {
+      const terminal = await actor(role);
+      const operationId = await prepare(terminal.token, 'jg_stock_withdrawal', withdrawal([{ presentationId: catalog.presentationId, unitCount: 1, locationId: stockLocation }]));
+      expect((await confirm(terminal, operationId)).body).toMatchObject({ ok: true, operationId, movementId: expect.any(String) });
+      expect(await sql('select destination_id from public.stock_movements where operation_id=$1', [operationId]))
+        .toEqual([{ destination_id: withdrawalDestinationId }]);
+    }
+
+    const terminal = await actor();
+    const missingDestination = await api('POST', operations + '/prepare', terminal.token, {
+      type: 'jg_stock_withdrawal', idempotencyKey: randomUUID(), command: { kind: 'stock_withdrawal', v: 1, items: [] },
+    });
+    expect(missingDestination.status).toBe(400);
+    const inactive = randomUUID();
+    await sql('insert into public.withdrawal_destinations(id,name,active) values ($1,$2,false)', [inactive, `Inactive destination ${inactive}`]);
+    const invalidDestination = await api('POST', operations + '/prepare', terminal.token, {
+      type: 'jg_stock_withdrawal', idempotencyKey: randomUUID(), command: { ...withdrawal([{ presentationId: catalog.presentationId, unitCount: 1, locationId: stockLocation }]), destinationId: inactive },
+    });
+    expect(invalidDestination.status).toBe(200);
+    const denied = await confirm(terminal, invalidDestination.body.operationId);
+    expect(denied.body).toEqual({ ok: false, reason: 'unavailable' });
+    expect(await sql('select id from public.stock_movements where operation_id=$1', [invalidDestination.body.operationId])).toEqual([]);
+  });
+
   test('[DB-STOCK-ENGINE-AC02] BULK receipt requires an active barcode, converts its fixed content exactly, and consolidates by product, location and expiry', async () => {
     const terminal = await actor();
     const withoutBarcode = await stockCatalog('bulk', 3, false);
@@ -207,20 +241,20 @@ describe('DB-STOCK-ENGINE', () => {
       .toEqual(expect.arrayContaining(confirmed.body.packageCodes.map((code: string) => expect.objectContaining({ code }))));
   });
 
-  test('[DB-STOCK-ENGINE-AC04] BULK withdrawal is FIFO, records a shortfall without negative stock, and serializes concurrent claims on one lot', async () => {
+  test('[SEC-OP-STOCK-WITHDRAWAL-AC02] BULK withdrawal is FIFO, records a shortfall without negative stock, and serializes concurrent claims on one lot', async () => {
     const terminal = await actor();
     const catalog = await stockCatalog('bulk');
     const stockLocation = await location();
     const lots = await sql<{ id: string }>(`insert into public.stock_lots(product_id,location_id,expiry_date,quantity,received_at)
       values ($1,$2,'2031-01-01',5,'2030-01-01'),($1,$2,'2031-02-01',5,'2030-02-01'),($1,$2,null,4,'2029-01-01') returning id`, [catalog.productId, stockLocation]);
     const first = await prepare(terminal.token, 'jg_stock_withdrawal', withdrawal([{
-      productId: catalog.productId, presentationId: catalog.presentationId, unitCount: 7, locationId: stockLocation,
+      presentationId: catalog.presentationId, unitCount: 7, locationId: stockLocation,
     }]));
     expect((await confirm(terminal, first)).body).toMatchObject({ ok: true, operationId: first, movementId: expect.any(String) });
     expect(await sql(`select expiry_date::text as expiry_date,quantity from public.stock_lots where id=any($1::uuid[]) order by expiry_date nulls last`, [lots.map(lot => lot.id)]))
       .toEqual([{ expiry_date: '2031-01-01', quantity: '0' }, { expiry_date: '2031-02-01', quantity: '3' }, { expiry_date: null, quantity: '4' }]);
     const insufficient = await prepare(terminal.token, 'jg_stock_withdrawal', withdrawal([{
-      productId: catalog.productId, presentationId: catalog.presentationId, unitCount: 10, locationId: stockLocation,
+      presentationId: catalog.presentationId, unitCount: 10, locationId: stockLocation,
     }]));
     expect((await confirm(terminal, insufficient)).body).toMatchObject({ ok: true, operationId: insufficient, movementId: expect.any(String) });
     expect(await sql(`select requested_quantity,applied_quantity,shortfall_quantity from public.stock_movement_items
@@ -232,7 +266,7 @@ describe('DB-STOCK-ENGINE', () => {
       ]);
     await sql('update public.stock_lots set quantity=10 where id=$1', [lots[0].id]);
     const commands = await Promise.all([0, 1].map(() => prepare(terminal.token, 'jg_stock_withdrawal', withdrawal([{
-      productId: catalog.productId, presentationId: catalog.presentationId, unitCount: 7, locationId: stockLocation,
+      presentationId: catalog.presentationId, unitCount: 7, locationId: stockLocation,
     }]))));
     const responses = await Promise.all(commands.map(operationId => confirm(terminal, operationId)));
     expect(responses.map(response => response.body)).toEqual(commands.map(operationId => expect.objectContaining({ ok: true, operationId, movementId: expect.any(String) })));
@@ -242,7 +276,22 @@ describe('DB-STOCK-ENGINE', () => {
       .toEqual([{ applied: '10', shortfall: '4' }]);
   });
 
-  test('[DB-STOCK-ENGINE-AC05] missing and unavailable PACKAGE codes are rejected with their status and last movement; [DB-STOCK-ENGINE-AC06] first package movement locks its presentation', async () => {
+  test('[SEC-OP-STOCK-WITHDRAWAL-AC03] an unavailable PACKAGE rejects a mixed withdrawal without partially consuming another package', async () => {
+    const terminal = await actor();
+    const catalog = await stockCatalog('package');
+    const stockLocation = await location();
+    const [available] = await sql<{ code: string }>(`insert into public.stock_packages(product_id,presentation_id,location_id,quantity,received_by_employee)
+      values ($1,$2,$3,8,$4) returning code`, [catalog.productId, catalog.presentationId, stockLocation, terminal.employeeId]);
+    const unavailable = 'JG-999999';
+    const operationId = await prepare(terminal.token, 'jg_stock_withdrawal', withdrawal([{ packageCode: available.code }, { packageCode: unavailable }]));
+    expect((await confirm(terminal, operationId)).body).toEqual({ ok: false, reason: 'unavailable' });
+    expect(await sql('select status from public.stock_packages where code=$1', [available.code])).toEqual([{ status: 'in_stock' }]);
+    expect(await sql('select id from public.stock_movements where operation_id=$1', [operationId])).toEqual([]);
+    expect(await sql('select state,result from public.operation_requests where id=$1', [operationId]))
+      .toEqual([{ state: 'prepared', result: null }]);
+  });
+
+  test('[SEC-OP-STOCK-WITHDRAWAL-AC03] missing and unavailable PACKAGE codes are rejected with their status and last movement; first package movement locks its presentation', async () => {
     const terminal = await actor();
     const catalog = await stockCatalog('package');
     const stockLocation = await location();
@@ -277,7 +326,7 @@ describe('DB-STOCK-ENGINE', () => {
       .toEqual([{ conversion_locked_at: firstLock }]);
   });
 
-  test('[DB-STOCK-ENGINE-AC07] failures roll back movement, items and audit; concurrent PACKAGE claims and replays create one effect', async () => {
+  test('[SEC-OP-STOCK-WITHDRAWAL-AC04] failures roll back movement, items and audit; concurrent PACKAGE claims and replays create one effect', async () => {
     const terminal = await actor();
     const bulk = await stockCatalog('bulk');
     const stockLocation = await location();
@@ -306,10 +355,12 @@ describe('DB-STOCK-ENGINE', () => {
     expect(await sql(`select status from public.stock_packages where code=$1`, [pkg.code])).toEqual([{ status: 'withdrawn' }]);
     expect(await sql(`select count(*)::int as count from public.stock_movement_items where package_id=(select id from public.stock_packages where code=$1)`, [pkg.code]))
       .toEqual([{ count: 1 }]);
+    const [replayPackage] = await sql<{ code: string }>(`insert into public.stock_packages(product_id,presentation_id,location_id,quantity,received_by_employee)
+      values ($1,$2,$3,4,$4) returning code`, [packaged.productId, packaged.presentationId, stockLocation, terminal.employeeId]);
     const replayKey = randomUUID();
-    const replayCommand = receipt([{ presentationId: bulk.presentationId, unitCount: 1, locationId: stockLocation }]);
-    const replay = await prepare(terminal.token, 'jg_stock_receipt', replayCommand, replayKey);
-    expect(await prepare(terminal.token, 'jg_stock_receipt', replayCommand, replayKey)).toBe(replay);
+    const replayCommand = withdrawal([{ packageCode: replayPackage.code }]);
+    const replay = await prepare(terminal.token, 'jg_stock_withdrawal', replayCommand, replayKey);
+    expect(await prepare(terminal.token, 'jg_stock_withdrawal', replayCommand, replayKey)).toBe(replay);
     expect((await confirm(terminal, replay)).body).toMatchObject({ ok: true, operationId: replay, movementId: expect.any(String) });
     expect((await confirm(terminal, replay)).body).toEqual({ ok: false, reason: 'denied' });
     expect(await sql(`select count(*)::int as count from public.stock_movements where operation_id=$1`, [replay])).toEqual([{ count: 1 }]);
