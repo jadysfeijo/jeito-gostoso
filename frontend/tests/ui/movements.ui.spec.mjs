@@ -3,11 +3,24 @@ import { APP, FIXTURE, isolateBackend, mockApi } from './helpers.mjs';
 
 const path = '/admin/movimentacoes';
 
+test.beforeEach(async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-15T12:00:00') });
+});
+
 test('[A13-AC01] abre nos últimos 7 dias e ordena as movimentações mais recentes primeiro', async ({ page }) => {
   await page.goto(FIXTURE + path);
   await expect(page.getByTestId('mov-list.filter-period')).toHaveValue('7');
   await expect(page.getByTestId('mov-list.row').first()).toHaveAttribute('data-id', '1014');
   await expect(page.getByTestId('mov-list.row')).toHaveCount(8);
+});
+
+test('[A13-AC01] período padrão acompanha a data corrente', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-20T12:00:00'));
+  await page.goto(FIXTURE + path);
+
+  await expect(page.getByTestId('mov-list.filter-period')).toHaveValue('7');
+  await expect(page.getByTestId('mov-list.no-results')).toBeVisible();
+  await expect(page.getByTestId('mov-list.row')).toHaveCount(0);
 });
 
 test('[A13-AC02] cada filtro individual restringe o histórico e filtros combinados preservam somente a interseção', async ({ page }) => {
