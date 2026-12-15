@@ -68,6 +68,20 @@ label { display:block; text-align:left; font-weight:700; margin-top:24px; } text
 .t05-summary small { margin: 0; color: var(--t-text-2); }
 .t05-summary code { color: var(--t-text); font-family: var(--mono); word-break: break-all; }
 .t05-warning { padding: 14px 16px; border: 1px solid var(--t-warn); border-radius: 8px; text-align: left; }
+.t06-flow { max-width: 720px; }
+.t06-flow h1 { margin-top: 20px; }
+.t06-reader { display: grid; gap: 8px; margin: 24px 0; text-align: left; font-weight: 700; }
+.t06-reader input, .t06-flow input, .t06-flow select { width: 100%; min-height: 52px; margin-top: 4px; padding: 12px; border: 1px solid var(--t-border); border-radius: 8px; background: var(--t-surface); color: var(--t-text); font-size: 17px; }
+.t06-reader button { width: max-content; padding: 8px 12px; }
+.t06-equivalence { padding: 14px; border-radius: 8px; background: var(--t-surface-2, var(--t-surface)); font-weight: 700; }
+.t06-warning { padding: 14px; border: 1px solid var(--t-warn); border-radius: 8px; }
+.t06-package-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+.t06-package-row button, .t06-presentation { padding: 12px; border: 1px solid var(--t-border); border-radius: 8px; background: var(--t-surface); color: var(--t-text); }
+.field-error, .t04-message { color: var(--t-danger, #a51d2d); }
+.t06-success-list, [data-testid="oplist"] { display: grid; gap: 10px; margin: 20px 0; }
+[data-testid="oplist.item"], [data-testid="t06.success-item"] { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 14px; border: 1px solid var(--t-border); border-radius: 8px; background: var(--t-surface); }
+[data-testid="oplist.item"] button { padding: 8px 10px; }
+[data-testid="t06.codes"] { display: grid; gap: 10px; margin: 20px 0; padding: 16px; border: 1px solid var(--t-border); border-radius: 8px; }
 .t07-flow { max-width: 720px; }
 .t07-destinations { display: grid; gap: 12px; margin-top: 24px; }
 .t07-destination { min-height: 68px; padding: 16px; border: 1px solid var(--t-border); border-radius: 10px; background: var(--t-surface); color: var(--t-text); text-align: left; cursor: pointer; font-size: 18px; }
