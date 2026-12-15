@@ -95,17 +95,17 @@ describe('DB-STOCK-ENGINE', () => {
     const withoutBarcode = await stockCatalog('bulk', 3, false);
     const stockLocation = await location();
     const rejected = await prepare(terminal.token, 'jg_stock_receipt', receipt([{
-      productId: withoutBarcode.productId, presentationId: withoutBarcode.presentationId, unitCount: 1, locationId: stockLocation,
+      presentationId: withoutBarcode.presentationId, unitCount: 1, locationId: stockLocation,
     }]));
     expect((await confirm(terminal, rejected)).body).toEqual({ ok: false, reason: 'unavailable' });
     expect(await sql(`select id from public.stock_movements where operation_id=$1`, [rejected])).toEqual([]);
 
     const catalog = await stockCatalog('bulk', 3);
-    const item = { productId: catalog.productId, presentationId: catalog.presentationId, unitCount: 7, locationId: stockLocation, expiryDate: '2032-04-05' };
+    const item = { presentationId: catalog.presentationId, unitCount: 7, locationId: stockLocation, expiryDate: '2032-04-05' };
     const first = await prepare(terminal.token, 'jg_stock_receipt', receipt([item]));
-    expect((await confirm(terminal, first)).body).toEqual({ ok: true, operationId: first });
+    expect((await confirm(terminal, first)).body).toMatchObject({ ok: true, operationId: first, movementId: expect.any(String) });
     const second = await prepare(terminal.token, 'jg_stock_receipt', receipt([{ ...item, unitCount: 2 }]));
-    expect((await confirm(terminal, second)).body).toEqual({ ok: true, operationId: second });
+    expect((await confirm(terminal, second)).body).toMatchObject({ ok: true, operationId: second, movementId: expect.any(String) });
     expect(await sql(`select quantity,expiry_date::text as expiry_date from public.stock_lots where product_id=$1 and location_id=$2`,
       [catalog.productId, stockLocation])).toEqual([{ quantity: '27', expiry_date: '2032-04-05' }]);
     expect(await sql(`select requested_quantity,applied_quantity,shortfall_quantity from public.stock_movement_items
@@ -119,10 +119,10 @@ describe('DB-STOCK-ENGINE', () => {
     const stockLocation = await location();
     const operationId = await prepare(terminal.token, 'jg_stock_receipt', receipt([{
       productId: catalog.productId, presentationId: catalog.presentationId, locationId: stockLocation,
-      packageQuantities: [{ quantity: 350, expiryDate: '2032-05-06' }, { quantity: 475 }],
+      packages: [{ quantity: 350, expiryDate: '2032-05-06' }, { quantity: 475 }],
     }]));
     const confirmed = await confirm(terminal, operationId);
-    expect(confirmed.body).toMatchObject({ ok: true, operationId, packageCodes: [expect.stringMatching(/^JG-[0-9]{6}$/), expect.stringMatching(/^JG-[0-9]{6}$/)] });
+    expect(confirmed.body).toMatchObject({ ok: true, operationId, movementId: expect.any(String), packageCodes: [expect.stringMatching(/^JG-[0-9]{6}$/), expect.stringMatching(/^JG-[0-9]{6}$/)] });
     expect(new Set(confirmed.body.packageCodes).size).toBe(2);
     expect(await sql(`select result->'packageCodes' as codes from public.operation_requests where id=$1`, [operationId]))
       .toEqual([{ codes: confirmed.body.packageCodes }]);
@@ -139,13 +139,13 @@ describe('DB-STOCK-ENGINE', () => {
     const first = await prepare(terminal.token, 'jg_stock_withdrawal', withdrawal([{
       productId: catalog.productId, presentationId: catalog.presentationId, unitCount: 7, locationId: stockLocation,
     }]));
-    expect((await confirm(terminal, first)).body).toEqual({ ok: true, operationId: first });
+    expect((await confirm(terminal, first)).body).toMatchObject({ ok: true, operationId: first, movementId: expect.any(String) });
     expect(await sql(`select expiry_date::text as expiry_date,quantity from public.stock_lots where id=any($1::uuid[]) order by expiry_date nulls last`, [lots.map(lot => lot.id)]))
       .toEqual([{ expiry_date: '2031-01-01', quantity: '0' }, { expiry_date: '2031-02-01', quantity: '3' }, { expiry_date: null, quantity: '4' }]);
     const insufficient = await prepare(terminal.token, 'jg_stock_withdrawal', withdrawal([{
       productId: catalog.productId, presentationId: catalog.presentationId, unitCount: 10, locationId: stockLocation,
     }]));
-    expect((await confirm(terminal, insufficient)).body).toEqual({ ok: true, operationId: insufficient });
+    expect((await confirm(terminal, insufficient)).body).toMatchObject({ ok: true, operationId: insufficient, movementId: expect.any(String) });
     expect(await sql(`select requested_quantity,applied_quantity,shortfall_quantity from public.stock_movement_items
       where movement_id=(select id from public.stock_movements where operation_id=$1) order by shortfall_quantity`, [insufficient]))
       .toEqual([
@@ -158,7 +158,7 @@ describe('DB-STOCK-ENGINE', () => {
       productId: catalog.productId, presentationId: catalog.presentationId, unitCount: 7, locationId: stockLocation,
     }]))));
     const responses = await Promise.all(commands.map(operationId => confirm(terminal, operationId)));
-    expect(responses.map(response => response.body)).toEqual(commands.map(operationId => ({ ok: true, operationId })));
+    expect(responses.map(response => response.body)).toEqual(commands.map(operationId => expect.objectContaining({ ok: true, operationId, movementId: expect.any(String) })));
     expect(await sql(`select quantity from public.stock_lots where id=$1`, [lots[0].id])).toEqual([{ quantity: '0' }]);
     expect(await sql(`select sum(applied_quantity)::text as applied,sum(shortfall_quantity)::text as shortfall
       from public.stock_movement_items where movement_id in (select id from public.stock_movements where operation_id=any($1::uuid[]))`, [commands]))
@@ -186,7 +186,7 @@ describe('DB-STOCK-ENGINE', () => {
     const [available] = await sql<{ code: string }>(`insert into public.stock_packages(product_id,presentation_id,location_id,quantity,received_by_employee)
       values ($1,$2,$3,8,$4) returning code`, [catalog.productId, catalog.presentationId, stockLocation, terminal.employeeId]);
     const lockOperation = await prepare(terminal.token, 'jg_stock_withdrawal', withdrawal([{ packageCode: available.code }]));
-    expect((await confirm(terminal, lockOperation)).body).toEqual({ ok: true, operationId: lockOperation });
+    expect((await confirm(terminal, lockOperation)).body).toMatchObject({ ok: true, operationId: lockOperation, movementId: expect.any(String) });
     expect(await sql(`select status from public.stock_packages where code=$1`, [available.code])).toEqual([{ status: 'withdrawn' }]);
     expect(await sql(`select conversion_locked_at is not null as locked from public.product_presentations where id=$1`, [catalog.presentationId]))
       .toEqual([{ locked: true }]);
@@ -195,7 +195,7 @@ describe('DB-STOCK-ENGINE', () => {
     const [again] = await sql<{ code: string }>(`insert into public.stock_packages(product_id,presentation_id,location_id,quantity,received_by_employee)
       values ($1,$2,$3,9,$4) returning code`, [catalog.productId, catalog.presentationId, stockLocation, terminal.employeeId]);
     const preserved = await prepare(terminal.token, 'jg_stock_withdrawal', withdrawal([{ packageCode: again.code }]));
-    expect((await confirm(terminal, preserved)).body).toEqual({ ok: true, operationId: preserved });
+    expect((await confirm(terminal, preserved)).body).toMatchObject({ ok: true, operationId: preserved, movementId: expect.any(String) });
     expect(await sql(`select conversion_locked_at from public.product_presentations where id=$1`, [catalog.presentationId]))
       .toEqual([{ conversion_locked_at: firstLock }]);
   });
@@ -205,7 +205,7 @@ describe('DB-STOCK-ENGINE', () => {
     const bulk = await stockCatalog('bulk');
     const stockLocation = await location();
     const failing = await prepare(terminal.token, 'jg_stock_receipt', receipt([{
-      productId: bulk.productId, presentationId: bulk.presentationId, unitCount: 2, locationId: stockLocation,
+      presentationId: bulk.presentationId, unitCount: 2, locationId: stockLocation,
     }]));
     const constraint = `stock_atomic_${failing.replaceAll('-', '')}`;
     await sql(`alter table public.audit_events add constraint ${constraint}
@@ -230,10 +230,10 @@ describe('DB-STOCK-ENGINE', () => {
     expect(await sql(`select count(*)::int as count from public.stock_movement_items where package_id=(select id from public.stock_packages where code=$1)`, [pkg.code]))
       .toEqual([{ count: 1 }]);
     const replayKey = randomUUID();
-    const replayCommand = receipt([{ productId: bulk.productId, presentationId: bulk.presentationId, unitCount: 1, locationId: stockLocation }]);
+    const replayCommand = receipt([{ presentationId: bulk.presentationId, unitCount: 1, locationId: stockLocation }]);
     const replay = await prepare(terminal.token, 'jg_stock_receipt', replayCommand, replayKey);
     expect(await prepare(terminal.token, 'jg_stock_receipt', replayCommand, replayKey)).toBe(replay);
-    expect((await confirm(terminal, replay)).body).toEqual({ ok: true, operationId: replay });
+    expect((await confirm(terminal, replay)).body).toMatchObject({ ok: true, operationId: replay, movementId: expect.any(String) });
     expect((await confirm(terminal, replay)).body).toEqual({ ok: false, reason: 'denied' });
     expect(await sql(`select count(*)::int as count from public.stock_movements where operation_id=$1`, [replay])).toEqual([{ count: 1 }]);
   });
