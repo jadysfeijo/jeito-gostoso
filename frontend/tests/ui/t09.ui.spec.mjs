@@ -36,7 +36,15 @@ test('[T09-AC01] abre no local padrão e sem padrão oferece a escolha', async (
 });
 
 test('[T09-AC02] Trocar local mostra somente locais ativos e identifica o padrão', async ({ page }) => {
-  await fixtureT09(page);
+  await appT09(page, {
+    name: 'Câmara fria',
+    defaultLocationId: 'cold',
+    locations: [
+      location,
+      { id: 'dry', name: 'Estoque seco', storageType: 'dry', active: true },
+      { id: 'retired', name: 'Local desativado', storageType: 'dry', active: false },
+    ],
+  });
   await page.getByTestId('t09.change-location').click();
   await expect(page.getByTestId('t09.location-option')).toHaveCount(2);
   await expect(page.getByTestId('t09.location-option').filter({ hasText: 'Local desativado' })).toHaveCount(0);
