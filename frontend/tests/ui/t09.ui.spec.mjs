@@ -4,8 +4,8 @@ import { APP, FIXTURE, isolateBackend, mockApi } from './helpers.mjs';
 const code = '4d1102be'.repeat(8);
 const location = { id: 'cold', name: 'Câmara fria', storageType: 'refrigerated', isDefault: true, active: true };
 const stock = { location, items: [
-  { productId: 'p1', productName: 'Creme de leite', baseUnit: 'g', controlMode: 'bulk', quantity: 4200, lots: [{ expiryDate: '2027-01-20', quantity: 2700 }, { expiryDate: null, quantity: 1500 }] },
-  { productId: 'p2', productName: 'Filé de frango', baseUnit: 'g', controlMode: 'package', quantity: 1200, packages: [{ code: 'JG-000117', quantity: 800, expiryDate: '2020-01-01', presentation: 'Porção 800 g' }] },
+  { productId: 'p1', productName: 'Creme de leite', baseUnit: 'g', controlMode: 'bulk', quantity: 4300, lots: [{ expiryDate: '2027-01-20', quantity: 2700 }, { expiryDate: '2026-01-20', quantity: 100 }, { expiryDate: null, quantity: 1500 }] },
+  { productId: 'p2', productName: 'Filé de frango', baseUnit: 'g', controlMode: 'package', quantity: 1200, packages: [{ code: 'JG-000117', quantity: 800, expiryDate: '2026-12-01', presentation: 'Porção 800 g' }, { code: 'JG-000118', quantity: 400, expiryDate: null, presentation: 'Porção 400 g' }] },
 ] };
 
 async function fixtureT09(page) {
@@ -54,10 +54,26 @@ test('[T09-AC02] Trocar local mostra somente locais ativos e identifica o padrã
 test('[T09-AC03] mostra total, lotes com validade ou sem validade e embalagens', async ({ page }) => {
   await fixtureT09(page);
   await expect(page.getByTestId('t09.product')).toHaveCount(2);
-  await expect(page.getByTestId('t09.product-total').first()).toContainText('4300 g');
-  await expect(page.getByTestId('t09.lot').filter({ hasText: 'Validade 20/01/2027' })).toBeVisible();
-  await expect(page.getByTestId('t09.lot').filter({ hasText: 'Sem validade' })).toBeVisible();
-  await expect(page.getByTestId('t09.package')).toHaveAttribute('data-code', 'JG-000117');
+  const cream = page.getByTestId('t09.product').filter({ has: page.getByRole('heading', { name: 'Creme de leite' }) });
+  const chicken = page.getByTestId('t09.product').filter({ has: page.getByRole('heading', { name: 'Filé de frango' }) });
+
+  // The design fixture has 2,700 + 100 + 1,500 g, so the local total must be
+  // 4,300 g as well. Keep this explicit to catch divergent fixture data.
+  await expect(cream.getByTestId('t09.product-total')).toHaveText('Total no local: 4300 g');
+  await expect(cream.getByTestId('t09.lot')).toHaveCount(3);
+  await expect(cream.getByTestId('t09.lot').filter({ hasText: 'Validade 20/01/2027 · 2700 g' })).toBeVisible();
+  await expect(cream.getByTestId('t09.lot').filter({ hasText: 'Validade 20/01/2026 · 100 g' })).toBeVisible();
+  const noExpiryLot = cream.getByTestId('t09.lot').filter({ hasText: 'Sem validade · 1500 g' });
+  await expect(noExpiryLot).toBeVisible();
+  await expect(noExpiryLot).not.toContainText('Vencido');
+  await expect(cream.getByTestId('t09.package')).toHaveCount(0);
+
+  await expect(chicken.getByTestId('t09.product-total')).toHaveText('Total no local: 1200 g');
+  await expect(chicken.getByTestId('t09.lot')).toHaveCount(0);
+  const packageItem = chicken.getByTestId('t09.package');
+  await expect(packageItem).toHaveCount(1);
+  await expect(packageItem).toHaveAttribute('data-code', 'JG-000117');
+  await expect(packageItem).toContainText('JG-000117 · 01/12/2026 · 800 g');
 });
 
 const expiredStock = { location, items: [
