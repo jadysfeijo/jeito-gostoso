@@ -53,8 +53,9 @@ test('[T09-AC03] mostra total, lotes com validade ou sem validade e embalagens',
 });
 
 test('[T09-AC04] sela lotes e embalagens vencidos', async ({ page }) => {
+  await page.clock.install({ time: new Date('2030-01-01T12:00:00Z') });
   await fixtureT09(page);
-  await expect(page.getByText('Vencido')).toHaveCount(2);
+  await expect(page.getByText('Vencido')).toHaveCount(3);
 });
 
 test('[T09-AC05] busca por nome e código ignora acentos', async ({ page }) => {
@@ -73,13 +74,24 @@ test('[T09-AC06] mostra vazio e nenhum resultado', async ({ page }) => {
   await expect(page.getByTestId('t09.empty')).toBeVisible();
 });
 
-test('[T09-AC07] erro de servidor e falta de conexão oferecem Tentar de novo', async ({ page }) => {
+test('[T09-AC07] erro de servidor oferece Tentar de novo', async ({ page }) => {
   await isolateBackend(page);
   await mockApi(page, '/terminal/me', 200, { name: 'Câmara fria', defaultLocationId: 'cold', locations: [location] });
   await mockApi(page, /\/terminal\/stock\/locations\/[^?]+/, 503, { error: 'down' });
   await page.addInitScript(() => localStorage.setItem('jg-terminal-name', 'Câmara fria'));
   await page.goto(APP + '/terminal'); await page.getByTestId('t04.opt-location').click();
   await expect(page.getByTestId('t09.error')).toContainText('Tentar de novo');
+  await expect(page.getByTestId('t09.retry')).toBeVisible();
+});
+
+test('[T09-AC07] falta de conexão oferece Tentar de novo', async ({ page }) => {
+  await isolateBackend(page);
+  await mockApi(page, '/terminal/me', 200, { name: 'Câmara fria', defaultLocationId: 'cold', locations: [location] });
+  await page.route(/\/terminal\/stock\/locations\/[^?]+/, route => route.abort('failed'));
+  await page.addInitScript(() => localStorage.setItem('jg-terminal-name', 'Câmara fria'));
+  await page.goto(APP + '/terminal'); await page.getByTestId('t04.opt-location').click();
+  await expect(page.getByTestId('t09.error')).toHaveAttribute('data-kind', 'network');
+  await expect(page.getByTestId('t09.error')).toContainText('Sem conexão');
   await expect(page.getByTestId('t09.retry')).toBeVisible();
 });
 

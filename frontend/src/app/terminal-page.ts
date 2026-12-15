@@ -223,6 +223,12 @@ export class TerminalPage implements OnInit {
     catch (error) { this.t09Error.set(error instanceof Error && error.message === 'unavailable' ? 'unavailable' : 'network'); this.t09State.set(this.t09Error()!); this.online.set(this.t09Error() !== 'network'); }
   }
   t09Text(value: string): string { return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim(); }
+  t09IsExpired(expiryDate: string | null | undefined): boolean {
+    if (!expiryDate) return false;
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    return expiryDate < today;
+  }
   t09Search(value: string): void { this.t09Query.set(value); void this.loadT09Stock(this.t09Location()!, value); }
   t09ChooseLocation(location: T09Location): void { this.t09Picking.set(false); void this.loadT09Stock(location); }
   async t09OpenPackage(pkg: T09Package): Promise<void> { if (this.fixture()) { const product = this.t09Products().find(item => item.packages?.some(itemPackage => itemPackage.code === pkg.code)); this.t09Package.set({ ...pkg, product: { name: product?.productName, baseUnit: product?.baseUnit }, location: { name: this.t09Location()?.name }, lastMovementAt: pkg.receivedAt }); this.screen.set('t09'); return; } try { const response = await fetch(`${this.apiBase}/terminal/stock/packages/${encodeURIComponent(pkg.code)}`, { cache: 'no-store', redirect: 'error' }); if (!response.ok) throw new Error(); this.t09Package.set(await response.json() as T09PackageDetail); } catch { this.t09Error.set('network'); return; } }
