@@ -3,9 +3,9 @@ import { RouterLink } from '@angular/router';
 import { AdminAuth } from './admin-auth';
 import { Badge, Icon } from './ui';
 
-type RefKind = 'category' | 'brand' | 'location';
+type RefKind = 'category' | 'brand' | 'location' | 'destination';
 type StorageType = 'dry' | 'refrigerated' | 'frozen';
-interface RefItem { id: string; name: string; active: boolean; productCount?: number; presentationCount?: number; storageType?: StorageType; terminalCount?: number; }
+interface RefItem { id: string; name: string; active: boolean; productCount?: number; presentationCount?: number; withdrawalCount?: number; storageType?: StorageType; terminalCount?: number; }
 const storageLabels: Record<StorageType, string> = { dry: 'Seco', refrigerated: 'Refrigerado', frozen: 'Congelado' };
 const normalize = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('pt-BR');
 const fixtureCategories: RefItem[] = [
@@ -20,26 +20,31 @@ const fixtureLocations: RefItem[] = [
   { id: 'loc-1', name: 'Câmara fria', active: true, storageType: 'refrigerated', terminalCount: 0 }, { id: 'loc-2', name: 'Congelador', active: true, storageType: 'frozen', terminalCount: 0 },
   { id: 'loc-3', name: 'Estoque seco', active: true, storageType: 'dry', terminalCount: 1 }, { id: 'loc-4', name: 'Freezer 1', active: true, storageType: 'frozen', terminalCount: 0 }, { id: 'loc-5', name: 'Despensa antiga', active: false, storageType: 'dry', terminalCount: 0 },
 ];
+const fixtureDestinations: RefItem[] = [
+  { id: 'destination-1', name: 'Buffet do dia', active: true, withdrawalCount: 1 }, { id: 'destination-2', name: 'Cozinha', active: true, withdrawalCount: 3 },
+  { id: 'destination-3', name: 'Delivery', active: true, withdrawalCount: 0 }, { id: 'destination-4', name: 'Eventos', active: true, withdrawalCount: 0 },
+  { id: 'destination-5', name: 'Produção', active: false, withdrawalCount: 2 },
+];
 
 @Component({ selector: 'jg-product-references', imports: [RouterLink, Badge, Icon], templateUrl: './product-references.html', styleUrl: './product-references.css' })
 export class ProductReferences implements OnInit {
   readonly fixture = input(false); readonly sim = input('');
-  readonly categories = signal<RefItem[]>([]); readonly brands = signal<RefItem[]>([]); readonly locations = signal<RefItem[]>([]);
-  readonly configs = [{ kind: 'category', title: 'Categorias', plural: 'ativas' }, { kind: 'brand', title: 'Marcas', plural: 'ativas' }, { kind: 'location', title: 'Locais de armazenamento', plural: 'ativos' }] as const;
+  readonly categories = signal<RefItem[]>([]); readonly brands = signal<RefItem[]>([]); readonly locations = signal<RefItem[]>([]); readonly destinations = signal<RefItem[]>([]);
+  readonly configs = [{ kind: 'category', title: 'Categorias', plural: 'ativas' }, { kind: 'brand', title: 'Marcas', plural: 'ativas' }, { kind: 'location', title: 'Locais de armazenamento', plural: 'ativos' }, { kind: 'destination', title: 'Destinos de retirada', plural: 'ativos' }] as const;
   readonly state = signal<'loading' | 'ready' | 'error'>('loading'); readonly readOnly = signal(false); readonly editing = signal<string | null>(null);
   readonly error = signal<{ kind: RefKind; message: string } | null>(null); readonly confirmation = signal<(RefItem & { kind: RefKind }) | null>(null);
-  readonly newNames = signal<Record<RefKind, string>>({ category: '', brand: '', location: '' }); readonly newLocationType = signal<StorageType | ''>('');
+  readonly newNames = signal<Record<RefKind, string>>({ category: '', brand: '', location: '', destination: '' }); readonly newLocationType = signal<StorageType | ''>('');
   readonly drafts = signal<Record<string, { name: string; storageType?: StorageType }>>({}); private readonly auth = inject(AdminAuth);
   ngOnInit(): void { void this.load(); }
-  private list(kind: RefKind): RefItem[] { return kind === 'category' ? this.categories() : kind === 'brand' ? this.brands() : this.locations(); }
-  private setList(kind: RefKind, items: RefItem[]): void { (kind === 'category' ? this.categories : kind === 'brand' ? this.brands : this.locations).set(this.sort(items)); }
+  private list(kind: RefKind): RefItem[] { return kind === 'category' ? this.categories() : kind === 'brand' ? this.brands() : kind === 'location' ? this.locations() : this.destinations(); }
+  private setList(kind: RefKind, items: RefItem[]): void { (kind === 'category' ? this.categories : kind === 'brand' ? this.brands : kind === 'location' ? this.locations : this.destinations).set(this.sort(items)); }
   private sort(items: RefItem[]): RefItem[] { return [...items].sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name, 'pt-BR')); }
-  private endpoint(kind: RefKind): string { return `/admin/catalog/${kind === 'category' ? 'categories' : kind === 'brand' ? 'brands' : 'locations'}`; }
+  private endpoint(kind: RefKind): string { return kind === 'destination' ? '/admin/stock/destinations' : `/admin/catalog/${kind === 'category' ? 'categories' : kind === 'brand' ? 'brands' : 'locations'}`; }
   async load(): Promise<void> {
     this.state.set('loading');
-    if (this.fixture()) { const empty = this.sim() === 'empty'; this.setList('category', empty ? [] : fixtureCategories); this.setList('brand', empty ? [] : fixtureBrands); this.setList('location', empty ? [] : fixtureLocations); this.readOnly.set(this.sim() === 'noPerm'); this.state.set('ready'); return; }
+    if (this.fixture()) { const empty = this.sim() === 'empty'; this.setList('category', empty ? [] : fixtureCategories); this.setList('brand', empty ? [] : fixtureBrands); this.setList('location', empty ? [] : fixtureLocations); this.setList('destination', empty ? [] : fixtureDestinations); this.readOnly.set(this.sim() === 'noPerm'); this.state.set('ready'); return; }
     try { const token = await this.auth.accessToken(); if (!token) throw new Error('session');
-      const kinds: RefKind[] = ['category', 'brand', 'location']; const results = await Promise.all(kinds.map(async kind => { const response = await fetch(this.auth.apiBase + this.endpoint(kind), { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store', redirect: 'error' }); if (response.status === 401) this.auth.expire(); if (response.status === 403) { this.readOnly.set(true); return []; } if (!response.ok) throw new Error('load'); const body = await response.json() as { items: RefItem[]; canManage?: boolean }; if (body.canManage === false) this.readOnly.set(true); return body.items; }));
+      const kinds: RefKind[] = ['category', 'brand', 'location', 'destination']; const results = await Promise.all(kinds.map(async kind => { const response = await fetch(this.auth.apiBase + this.endpoint(kind), { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store', redirect: 'error' }); if (response.status === 401) this.auth.expire(); if (response.status === 403) { this.readOnly.set(true); return []; } if (!response.ok) throw new Error('load'); const body = await response.json() as { items: RefItem[]; canManage?: boolean }; if (body.canManage === false) this.readOnly.set(true); return body.items; }));
       results.forEach((items, index) => this.setList(kinds[index], items)); this.state.set('ready');
     } catch { this.state.set('error'); }
   }
@@ -48,8 +53,8 @@ export class ProductReferences implements OnInit {
   updateName(kind: RefKind, value: string): void { this.newNames.update(names => ({ ...names, [kind]: value })); }
   storageLabel(value?: StorageType): string { return value ? storageLabels[value] : ''; }
   private duplicate(kind: RefKind, name: string, except?: string): boolean { const value = normalize(name); return this.list(kind).some(item => item.active && item.id !== except && normalize(item.name) === value); }
-  private message(kind: RefKind): string { return kind === 'category' ? 'Já existe uma categoria ativa com esse nome.' : kind === 'brand' ? 'Já existe uma marca ativa com esse nome.' : 'Já existe um local ativo com esse nome.'; }
-  async add(kind: RefKind): Promise<void> { const name = this.nameFor(kind).replace(/\s+/g, ' ').trim(); this.error.set(null); if (!name) { this.error.set({ kind, message: 'Informe um nome.' }); return; } if (this.duplicate(kind, name)) { this.error.set({ kind, message: this.message(kind) }); return; } const storageType = kind === 'location' ? this.newLocationType() : undefined; if (kind === 'location' && !storageType) { this.error.set({ kind, message: 'Escolha o tipo de armazenamento.' }); return; } const item: RefItem = { id: `fixture-${kind}-${Date.now()}`, name, active: true, storageType: storageType || undefined, terminalCount: 0, productCount: 0, presentationCount: 0 }; if (!await this.mutate(kind, item.id, 'POST', { name, ...(storageType ? { storageType } : {}) })) return; this.setList(kind, [...this.list(kind), item]); this.updateName(kind, ''); document.querySelector<HTMLInputElement>(`[data-testid="cat-refs.${kind}-input"]`)?.focus(); }
+  private message(kind: RefKind): string { return kind === 'category' ? 'Já existe uma categoria ativa com esse nome.' : kind === 'brand' ? 'Já existe uma marca ativa com esse nome.' : kind === 'location' ? 'Já existe um local ativo com esse nome.' : 'Já existe um destino ativo com esse nome.'; }
+  async add(kind: RefKind): Promise<void> { const name = this.nameFor(kind).replace(/\s+/g, ' ').trim(); this.error.set(null); if (!name) { this.error.set({ kind, message: 'Informe um nome.' }); return; } if (this.duplicate(kind, name)) { this.error.set({ kind, message: this.message(kind) }); return; } const storageType = kind === 'location' ? this.newLocationType() : undefined; if (kind === 'location' && !storageType) { this.error.set({ kind, message: 'Escolha o tipo de armazenamento.' }); return; } const item: RefItem = { id: `fixture-${kind}-${Date.now()}`, name, active: true, storageType: storageType || undefined, terminalCount: 0, productCount: 0, presentationCount: 0, withdrawalCount: 0 }; if (!await this.mutate(kind, item.id, 'POST', { name, ...(storageType ? { storageType } : {}) })) return; this.setList(kind, [...this.list(kind), item]); this.updateName(kind, ''); document.querySelector<HTMLInputElement>(`[data-testid="cat-refs.${kind}-input"]`)?.focus(); }
   beginEdit(kind: RefKind, item: RefItem): void { this.editing.set(`${kind}:${item.id}`); this.drafts.update(d => ({ ...d, [`${kind}:${item.id}`]: { name: item.name, storageType: item.storageType } })); }
   draft(kind: RefKind, item: RefItem): { name: string; storageType?: StorageType } { return this.drafts()[`${kind}:${item.id}`] ?? { name: item.name, storageType: item.storageType }; }
   updateDraft(kind: RefKind, item: RefItem, patch: Partial<{ name: string; storageType: StorageType }>): void { const key = `${kind}:${item.id}`; this.drafts.update(d => ({ ...d, [key]: { ...this.draft(kind, item), ...patch } })); }

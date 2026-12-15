@@ -35,11 +35,11 @@ test('[T04-AC02] leitor USB envia ao pressionar Enter sem toque adicional', asyn
   await expect(page.getByTestId('t04.not-found')).toBeVisible();
 });
 
-test('[T04-AC10] menu mostra busca ativa e duas opções em breve sem ação', async ({ page }) => {
+test('[T04-AC10] menu mostra busca e retirada ativas e local em breve sem ação', async ({ page }) => {
   await fixtureT04(page);
   await expect(page.getByTestId('t04.opt-search')).not.toHaveAttribute('aria-disabled', 'true');
   await expect(page.getByTestId('t04.opt-location')).toHaveAttribute('aria-disabled', 'true');
-  await expect(page.getByTestId('t04.opt-withdraw')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.getByTestId('t04.opt-withdraw')).not.toHaveAttribute('aria-disabled', 'true');
   await expect(page.getByTestId('t04.home')).toContainText('Em breve');
 });
 
