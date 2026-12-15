@@ -104,6 +104,14 @@ label { display:block; text-align:left; font-weight:700; margin-top:24px; } text
 .t04-product-view { text-align: left; }
 .t04-product-view > h1, .t04-product-view > h2, .t04-product-view > p { text-align: center; }
 .t04-product-view h2 { margin-top: 30px; }
+.t04-stock-card { display: grid; gap: 10px; margin: 20px 0; padding: 18px; border: 1px solid var(--t-border); border-radius: 12px; background: var(--t-surface); text-align: center; }
+.t04-stock-card h2 { margin: 0; font-size: 18px; }
+.t04-stock-card > strong { font-size: 30px; }
+.stock-badge { justify-self: center; padding: 5px 10px; border-radius: 999px; background: var(--t-warn); color: var(--t-bg); font-size: 13px; font-weight: 800; }
+.t04-stock-locations { display: grid; gap: 8px; margin-top: 6px; text-align: left; }
+.t04-stock-location { display: flex; justify-content: space-between; gap: 16px; padding-top: 8px; border-top: 1px solid var(--t-border); color: var(--t-text-2); font-size: 14px; }
+.t04-stock-location strong { color: var(--t-text); }
+.t04-operation { max-width: 560px; }
 .t04-presentations, .t04-presentations > article { display: grid; gap: 5px; }
 .t04-presentations { margin: 16px 0; }
 .t04-presentations > article { padding: 16px; border: 1px solid var(--t-border); border-radius: 8px; background: var(--t-surface); }
