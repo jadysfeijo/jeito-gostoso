@@ -54,8 +54,9 @@ test('[T09-AC03] mostra total, lotes com validade ou sem validade e embalagens',
 
 test('[T09-AC04] sela lotes e embalagens vencidos', async ({ page }) => {
   await page.clock.install({ time: new Date('2030-01-01T12:00:00Z') });
-  await fixtureT09(page);
-  await expect(page.getByText('Vencido')).toHaveCount(3);
+  await appT09(page);
+  await expect(page.getByTestId('t09.lot').filter({ hasText: 'Vencido' })).toHaveCount(1);
+  await expect(page.getByTestId('t09.package').filter({ hasText: 'Vencido' })).toHaveCount(1);
 });
 
 test('[T09-AC05] busca por nome e código ignora acentos', async ({ page }) => {
