@@ -62,12 +62,14 @@ test('[API-CAT-ADMIN-PRODUCTS-AC03] rejects base-unit and control-mode changes a
   expect((await api('PATCH', `/admin/catalog/products/${productId}`, token, { name: unique('Renamed locked product') })).status).toBe(200);
 });
 
-test('[API-CAT-ADMIN-PRODUCTS-AC04] protects product routes and reserves below-minimum filtering for M3', async () => {
+test('[API-CAT-ADMIN-PRODUCTS-AC04] protects product routes and supports below-minimum filtering', async () => {
   expect((await api('GET', '/admin/catalog/products')).status).toBe(401);
   const outsider = await createUser();
   expect((await api('GET', '/admin/catalog/products', await login(outsider.email))).status).toBe(403);
   const token = await admin();
-  expect((await api('GET', '/admin/catalog/products?belowMinimum=true', token)).status).toBe(400);
+  const belowMinimum = await api('GET', '/admin/catalog/products?belowMinimum=true', token);
+  expect(belowMinimum.status).toBe(200);
+  expect(Array.isArray(belowMinimum.body.items)).toBe(true);
   expect((await api('GET', '/admin/catalog/products?active=maybe', token)).status).toBe(400);
   expect((await api('GET', '/admin/catalog/products/not-a-uuid', token)).status).toBe(400);
 });
