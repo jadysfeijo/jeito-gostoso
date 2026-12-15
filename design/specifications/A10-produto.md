@@ -1,15 +1,23 @@
 ---
 id: A10
 name: Produto — cadastro, detalhe, apresentações e códigos
-version: 1.1.0
+version: 1.2.0
 status: approved
-approved_at: 2026-12-10
+approved_at: 2026-12-14
 route: { page: prodDet, prod: <id> }
 references: screens/A10/
 briefing: "docs/modules/module2-design-brief.md (A10); regras M2-R01…R13 em docs/modules/module2-catalog-decisions.md"
 ---
 
-# A10 · Produto: cadastro, detalhe, apresentações e códigos · 1.1.0 APROVADO (10/12/2026)
+# A10 · Produto: cadastro, detalhe, apresentações e códigos · 1.2.0 APROVADO (14/12/2026)
+
+> **1.2.0 (14/12/2026, Módulo 3), aprovado.** O resto é igual à 1.1.0 aprovada.
+> - Card **Estoque** no topo da coluna lateral (`prod-detail.stock`): selo da situação, saldo total (`prod-detail.stock-total`), mínimo, saldo por local (`prod-detail.stock-location`) e os atalhos **Ver no estoque** (`prod-detail.stock-open` → detalhe da A12) e **Movimentações** (`prod-detail.stock-movements` → A13 filtrada pelo produto).
+> - O saldo usado na troca de unidade-base (OQ-M2-05) passa a ser o saldo real (lotes + embalagens em estoque). A conversão multiplica lotes e embalagens pelo fator.
+> - A primeira movimentação de uma apresentação trava a conversão (M3-R16), mostrando o selo “Conversão travada” já existente.
+> - Pendência técnica do card “Como é identificado” atualizada para “Etiqueta JG com QR: T11 (Módulo 3)”.
+> - **A10-AC22** O card Estoque mostra o mesmo saldo da A12, por local, e os atalhos abrem a A12 e a A13 filtrada.
+
 
 > **1.1.0 (09/12/2026), decisões de produto do mesmo dia:**
 > - Desativar o produto desativa em cascata as apresentações e os códigos (OQ-M2-03, parte do produto).

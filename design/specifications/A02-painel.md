@@ -1,15 +1,18 @@
 ---
 id: A02
 name: Shell administrativo e Painel
-version: 1.2.0
+version: 1.3.0
 status: approved
-approved_at: 2026-12-09
+approved_at: 2026-12-14
 route: { page: painel }
 references: screens/A02/
 briefing: "§6 A02, F01, F06"
 ---
 
-# A02 · Shell administrativo e Painel
+# A02 · Shell administrativo e Painel · 1.3.0 APROVADO (14/12/2026)
+
+> **1.3.0 (14/12/2026, Módulo 3), aprovado:** só o menu lateral muda. “Estoque” sai de “Em breve” e entra como item ativo (`nav.estoque` → A12), seguido de **Movimentações** (`nav.movimentacoes` → A13). “Em breve” fica só com Validades e Relatórios. O Painel e o resto do shell continuam como na 1.2.0 aprovada.
+
 
 > **1.2.0 (aprovada em 09/12/2026):** só o menu lateral muda: “Produtos” sai de “Em breve” e vira item ativo (Módulo 2). O Painel e o resto do shell continuam como na 1.1.0 aprovada.
 

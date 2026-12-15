@@ -80,6 +80,9 @@ const JG={
     if(o.trm!=null)S.trmId=+o.trm;
     if(o.prod!=null)PS.prodId=+o.prod;
     if(o.pfilters)Object.assign(PF,o.pfilters,{pg:o.pfilters.pg||1});
+    if(o.kfilters)Object.assign(KF,o.kfilters,{pg:o.kfilters.pg||1});
+    if(o.mfilters)Object.assign(MF,o.mfilters,{pg:o.mfilters.pg||1});
+    if(o.kprod!=null)KS.prodId=+o.kprod;
     if(o.view==='terminal'){if(o.tsim){T.sim=o.tsim;document.getElementById('tsimSel').value=o.tsim}if(document.body.dataset.view!=='terminal')setView('terminal');else{bpNow();renderTerminal()}return JG.ready()}
     if(o.page)S.page=o.page;
     if(o.auth===false){S.auth=false;A.view='login'}
@@ -105,7 +108,15 @@ const JG={
     't01':st=>t01State(st),
     't02':st=>t02State(st),
     't03':st=>t03State(st),'t04':st=>t04State(st),'t05':st=>t05State(st),
+    /* Módulo 3 · estoque no terminal */
+    't06':st=>opState('receipt',st),'t07':st=>opState('withdrawal',st),'t08':st=>opState('transfer',st),'t10':st=>opState('correction',st),
+    't09':st=>t09State(st),'t11':st=>t11State(st),
     'new-terminal':()=>newTrm(),
+    /* Módulo 3 · estoque no painel (A12, A13, A11) */
+    'stock-detail':id=>goStock(+id),
+    'mov-detail':id=>movDetail(+id),
+    'dest-deactivate':id=>refToggle('dest',+id),
+    'dest-add-duplicate':()=>{S.page='catalogo';renderApp();dev.querySelector('#add-dest').value='cozinha';refAdd('dest')},
     /* Módulo 2 · catálogo (A09–A11) */
     'prod-new':()=>openProdForm(false),
     'prod-new-invalid':()=>{openProdForm(false);submitProd()},

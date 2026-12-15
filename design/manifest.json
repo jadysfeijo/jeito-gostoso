@@ -1,8 +1,8 @@
 {
   "$schema": "./schemas/design-manifest.schema.json",
   "project": "Jeito Gostoso — Estoque · Módulo 1 (acesso, funcionários, terminais)",
-  "designVersion": "0.25.1",
-  "updatedAt": "2026-12-10",
+  "designVersion": "0.26.1",
+  "updatedAt": "2026-12-14",
   "briefing": {
     "title": "Briefing de design — Módulo 1",
     "version": "1.1",
@@ -71,13 +71,13 @@
     {
       "id": "DS-COMPONENTS",
       "name": "Componentes reutilizáveis do admin",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "status": "approved",
-      "approvedAt": "2026-12-09",
       "stage": "Etapa 1",
       "spec": "design-system/components.md",
       "states": [],
-      "notes": "1.2.0 aprovada em 09/12/2026: Leitor de código (Módulo 2)."
+      "notes": "1.3.0 aprovado (14/12/2026): Lista de itens da operação (Módulo 3). 1.2.0 aprovada em 09/12/2026: Leitor de código (Módulo 2).",
+      "approvedAt": "2026-12-14"
     },
     {
       "id": "T-COMPONENTS",
@@ -93,13 +93,13 @@
     {
       "id": "DS-ICONS",
       "name": "Ícones (pacote para o frontend)",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "approved",
-      "approvedAt": "2026-12-10",
       "spec": "design-system/icons.md",
-      "notes": "SVGs e icons.json gerados de prototypes/js/icons.js por npm run build.",
+      "notes": "1.1.0 aprovado (14/12/2026): ícone download (T11). SVGs e icons.json gerados de prototypes/js/icons.js por npm run build.",
       "stage": "Módulo 2",
-      "states": []
+      "states": [],
+      "approvedAt": "2026-12-14"
     }
   ],
   "screens": [
@@ -361,9 +361,8 @@
     {
       "id": "A02",
       "name": "Shell administrativo e Painel",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "status": "approved",
-      "approvedAt": "2026-12-09",
       "stage": "Etapa 1",
       "spec": "specifications/A02-painel.md",
       "briefingRef": "§6 A02; fluxos F01, F06",
@@ -500,7 +499,8 @@
           ]
         }
       ],
-      "notes": "1.2.0 aprovada em 09/12/2026: item “Produtos” no menu (Módulo 2). Painel inalterado."
+      "notes": "1.3.0 aprovado (14/12/2026, Módulo 3): menu com Estoque e Movimentações. 1.2.0 aprovada em 09/12/2026: item “Produtos” no menu (Módulo 2). Painel inalterado.",
+      "approvedAt": "2026-12-14"
     },
     {
       "id": "A03",
@@ -1041,16 +1041,15 @@
     {
       "id": "A09",
       "name": "Produtos — listagem",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "status": "approved",
-      "approvedAt": "2026-12-10",
       "stage": "Módulo 2",
       "spec": "specifications/A09-produtos-lista.md",
       "briefingRef": "docs/modules/module2-design-brief.md (A09)",
       "route": {
         "page": "produtos"
       },
-      "notes": "Aprovada em 10/12/2026: botão “Categorias, marcas e locais”. 1.0.0 aprovada em 09/12/2026.",
+      "notes": "1.1.0 aprovado (14/12/2026, Módulo 3): coluna Saldo e filtro Abaixo do mínimo. Aprovada em 10/12/2026: botão “Categorias, marcas e locais”. 1.0.0 aprovada em 09/12/2026.",
       "states": [
         {
           "id": "default",
@@ -1152,22 +1151,36 @@
             "desktop",
             "mobile"
           ]
+        },
+        {
+          "id": "filter-low",
+          "description": "Abaixo do mínimo",
+          "params": {
+            "page": "produtos",
+            "pfilters": {
+              "low": true
+            }
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
         }
-      ]
+      ],
+      "approvedAt": "2026-12-14"
     },
     {
       "id": "A10",
       "name": "Produto — cadastro, detalhe, apresentações e códigos",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "approved",
-      "approvedAt": "2026-12-10",
       "stage": "Módulo 2",
       "spec": "specifications/A10-produto.md",
       "briefingRef": "docs/modules/module2-design-brief.md (A10)",
       "route": {
         "page": "prodDet"
       },
-      "notes": "1.1.0 aprovada em 10/12/2026: cascata ao desativar produto; demais desativações não alteram o registrado; unidade-base editável com fator de conversão quando há estoque (identificação travada); reativação; descrição mantida. Depende das APIs do catálogo (backlog) e do saldo do Módulo 3 para a conversão.",
+      "notes": "1.2.0 aprovado (14/12/2026, Módulo 3): card Estoque com saldo por local e atalhos para A12/A13. 1.1.0 aprovada em 10/12/2026: cascata ao desativar produto; demais desativações não alteram o registrado; unidade-base editável com fator de conversão quando há estoque (identificação travada); reativação; descrição mantida. Depende das APIs do catálogo (backlog) e do saldo do Módulo 3 para a conversão.",
       "states": [
         {
           "id": "new",
@@ -1496,21 +1509,21 @@
             "mobile"
           ]
         }
-      ]
+      ],
+      "approvedAt": "2026-12-14"
     },
     {
       "id": "A11",
       "name": "Categorias, marcas e locais",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "approved",
-      "approvedAt": "2026-12-10",
       "stage": "Módulo 2",
       "spec": "specifications/A11-categorias-marcas.md",
       "briefingRef": "docs/modules/module2-design-brief.md (A11)",
       "route": {
         "page": "catalogo"
       },
-      "notes": "Aprovada em 10/12/2026: lista de locais de armazenamento. 1.0.1 aprovada em 10/12/2026.",
+      "notes": "1.2.0 aprovado (14/12/2026, Módulo 3): Destinos de retirada. Aprovada em 10/12/2026: lista de locais de armazenamento. 1.0.1 aprovada em 10/12/2026.",
       "states": [
         {
           "id": "default",
@@ -1642,8 +1655,33 @@
             "desktop",
             "mobile"
           ]
+        },
+        {
+          "id": "destination-add-duplicate",
+          "description": "Destino duplicado recusado",
+          "params": {
+            "page": "catalogo"
+          },
+          "action": "dest-add-duplicate",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "destination-deactivate-confirm",
+          "description": "Desativar destino",
+          "params": {
+            "page": "catalogo"
+          },
+          "action": "dest-deactivate:1",
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
         }
-      ]
+      ],
+      "approvedAt": "2026-12-14"
     },
     {
       "id": "T01",
@@ -2126,10 +2164,9 @@
     },
     {
       "id": "T04",
-      "name": "Terminal — início e buscar produto (nome ou código)",
-      "version": "1.0.0",
+      "name": "Terminal — início, buscar produto e saldo",
+      "version": "1.1.0",
       "status": "approved",
-      "approvedAt": "2026-12-10",
       "stage": "Módulo 2",
       "spec": "specifications/T04-consultar-produto.md",
       "briefingRef": "docs/modules/module2-design-brief.md (T04)",
@@ -2137,7 +2174,7 @@
         "view": "terminal",
         "screen": "t04"
       },
-      "notes": "Aprovada em 10/12/2026. Tela inicial do terminal: menu (Buscar produto; Consultar por local e Retirar: Módulo 3). Busca por nome (search) ou código (lookup), contratos existentes. Depende de OQ-18.",
+      "notes": "1.1.0 aprovado (14/12/2026, Módulo 3): menu com entrada, retirada, transferência, consulta por local e descarte/ajuste; saldo real por local. Aprovada em 10/12/2026. Tela inicial do terminal: menu (Buscar produto; Consultar por local e Retirar: Módulo 3). Busca por nome (search) ou código (lookup), contratos existentes. Depende de OQ-18.",
       "states": [
         {
           "id": "home",
@@ -2359,11 +2396,38 @@
             "tablet",
             "mobile"
           ]
+        },
+        {
+          "id": "product-package",
+          "description": "Produto com embalagens em 3 locais",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t04:product-package",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "product-no-stock",
+          "description": "Produto sem estoque",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t04:product-no-stock",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
         }
       ],
       "blockedBy": [
         "OQ-18"
-      ]
+      ],
+      "approvedAt": "2026-12-14"
     },
     {
       "id": "T05",
@@ -2567,6 +2631,1235 @@
         "OQ-M2-06",
         "OQ-18"
       ]
+    },
+    {
+      "id": "T06",
+      "name": "Terminal — entrada de mercadorias",
+      "version": "1.0.0",
+      "status": "approved",
+      "stage": "Módulo 3",
+      "spec": "specifications/T06-entrada.md",
+      "briefingRef": "docs/modules/module3-design-brief.md (T06)",
+      "route": {
+        "view": "terminal",
+        "screen": "t06"
+      },
+      "notes": "Vários itens, um PIN (jg_stock_receipt). BULK por código com equivalência; PACKAGE com quantidade por embalagem e código JG.",
+      "states": [
+        {
+          "id": "empty",
+          "description": "Lista vazia",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t06:empty",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "list",
+          "description": "Lista com BULK e PACKAGE",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t06:list",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "item-bulk",
+          "description": "Item BULK: 3 caixas × 27",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t06:item-bulk",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "item-location-warning",
+          "description": "Local de tipo diferente (aviso)",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t06:item-location-warning",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "item-package",
+          "description": "Item PACKAGE com 2 embalagens",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t06:item-package",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "item-package-invalid",
+          "description": "Embalagem sem quantidade",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t06:item-package-invalid",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "choose-presentation",
+          "description": "Escolher embalagem pelo nome",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t06:choose-presentation",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "no-content",
+          "description": "Apresentação sem conteúdo",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t06:no-content",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "unknown-code",
+          "description": "Código não cadastrado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t06:unknown-code",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "name-search",
+          "description": "Busca por nome",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t06:name-search",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "review",
+          "description": "Revisão",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t06:review",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "identify",
+          "description": "Quem está recebendo?",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t06:identify",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "pin",
+          "description": "PIN",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t06:pin",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "denied",
+          "description": "PIN recusado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t06:denied",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "offline",
+          "description": "Sem conexão",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t06:offline",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "success",
+          "description": "Entrada registrada",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t06:success",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        }
+      ],
+      "approvedAt": "2026-12-14",
+      "blockedBy": [
+        "OQ-M3-01",
+        "OQ-18"
+      ]
+    },
+    {
+      "id": "T07",
+      "name": "Terminal — retirada",
+      "version": "1.0.0",
+      "status": "approved",
+      "stage": "Módulo 3",
+      "spec": "specifications/T07-retirada.md",
+      "briefingRef": "docs/modules/module3-design-brief.md (T07)",
+      "route": {
+        "view": "terminal",
+        "screen": "t07"
+      },
+      "notes": "Destino primeiro; BULK por código com saldo por local; PACKAGE por QR. Saldo insuficiente avisa sem bloquear; embalagem fora de estoque recusada.",
+      "states": [
+        {
+          "id": "destination",
+          "description": "Escolher destino",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t07:destination",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "empty",
+          "description": "Lista vazia",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t07:empty",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "list",
+          "description": "Lista",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t07:list",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "item-bulk",
+          "description": "Item BULK",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t07:item-bulk",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "shortfall",
+          "description": "Saldo insuficiente no item",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t07:shortfall",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "package-out",
+          "description": "Embalagem já retirada",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t07:package-out",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "review-shortfall",
+          "description": "Revisão com saldo insuficiente",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t07:review-shortfall",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "pin",
+          "description": "PIN",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t07:pin",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "denied",
+          "description": "PIN recusado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t07:denied",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "offline",
+          "description": "Sem conexão",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t07:offline",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "success",
+          "description": "Retirada registrada com divergência",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t07:success",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        }
+      ],
+      "approvedAt": "2026-12-14",
+      "blockedBy": [
+        "OQ-M3-01",
+        "OQ-18"
+      ]
+    },
+    {
+      "id": "T08",
+      "name": "Terminal — transferência",
+      "version": "1.0.0",
+      "status": "approved",
+      "stage": "Módulo 3",
+      "spec": "specifications/T08-transferencia.md",
+      "briefingRef": "docs/modules/module3-design-brief.md (T08)",
+      "route": {
+        "view": "terminal",
+        "screen": "t08"
+      },
+      "notes": "Local de destino primeiro; origem → destino por linha; validade preservada.",
+      "states": [
+        {
+          "id": "destination",
+          "description": "Escolher local de destino",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t08:destination",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "empty",
+          "description": "Lista vazia",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t08:empty",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "list",
+          "description": "Lista",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t08:list",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "item-bulk",
+          "description": "Item BULK",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t08:item-bulk",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "location-warning",
+          "description": "Destino de tipo diferente",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t08:location-warning",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "shortfall",
+          "description": "Saldo insuficiente",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t08:shortfall",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "package-here",
+          "description": "Embalagem já no destino",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t08:package-here",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "review",
+          "description": "Revisão",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t08:review",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "pin",
+          "description": "PIN",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t08:pin",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "denied",
+          "description": "PIN recusado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t08:denied",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "success",
+          "description": "Transferência registrada",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t08:success",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        }
+      ],
+      "approvedAt": "2026-12-14",
+      "blockedBy": [
+        "OQ-M3-01",
+        "OQ-18"
+      ]
+    },
+    {
+      "id": "T09",
+      "name": "Terminal — consultar por local",
+      "version": "1.0.0",
+      "status": "approved",
+      "stage": "Módulo 3",
+      "spec": "specifications/T09-consultar-local.md",
+      "briefingRef": "docs/modules/module3-design-brief.md (T09)",
+      "route": {
+        "view": "terminal",
+        "screen": "t09"
+      },
+      "notes": "Sem PIN. Começa no local padrão do terminal; lotes e embalagens; reimpressão.",
+      "states": [
+        {
+          "id": "default",
+          "description": "Local do terminal",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t09:default",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "other-location",
+          "description": "Outro local",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t09:other-location",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "pick",
+          "description": "Trocar local",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t09:pick",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "no-default",
+          "description": "Terminal sem local padrão",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t09:no-default",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "search",
+          "description": "Busca",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t09:search",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "no-results",
+          "description": "Busca sem resultado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t09:no-results",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "empty",
+          "description": "Local vazio",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t09:empty",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "loading",
+          "description": "Carregando",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t09:loading",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "error",
+          "description": "Erro",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t09:error",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "offline",
+          "description": "Sem conexão",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t09:offline",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "package",
+          "description": "Embalagem",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t09:package",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        }
+      ],
+      "approvedAt": "2026-12-14",
+      "blockedBy": [
+        "OQ-18"
+      ]
+    },
+    {
+      "id": "T10",
+      "name": "Terminal — descarte e ajuste (gestor)",
+      "version": "1.0.0",
+      "status": "approved",
+      "stage": "Módulo 3",
+      "spec": "specifications/T10-descarte-ajuste.md",
+      "briefingRef": "docs/modules/module3-design-brief.md (T10)",
+      "route": {
+        "view": "terminal",
+        "screen": "t10"
+      },
+      "notes": "Só gestor ou administrador (jg_stock_correction); recusa genérica da T03.",
+      "states": [
+        {
+          "id": "start",
+          "description": "Escolher tipo",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t10:start",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "discard-reason",
+          "description": "Descarte: motivo",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t10:discard-reason",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "discard-other-invalid",
+          "description": "Outro sem observação",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t10:discard-other-invalid",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "adjust-in",
+          "description": "Ajuste positivo: item",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t10:adjust-in",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "list",
+          "description": "Lista",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t10:list",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "package-out",
+          "description": "Embalagem já descartada",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t10:package-out",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "review",
+          "description": "Revisão",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t10:review",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "identify",
+          "description": "Quem vai autorizar?",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t10:identify",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "pin",
+          "description": "PIN do gestor",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t10:pin",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "denied",
+          "description": "Operador recebe recusa genérica",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t10:denied",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "success",
+          "description": "Correção registrada",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t10:success",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        }
+      ],
+      "approvedAt": "2026-12-14",
+      "blockedBy": [
+        "OQ-M3-01",
+        "OQ-18"
+      ]
+    },
+    {
+      "id": "T11",
+      "name": "Terminal — etiqueta mínima 60×40 mm",
+      "version": "1.0.0",
+      "status": "approved",
+      "stage": "Módulo 3",
+      "spec": "specifications/T11-etiqueta.md",
+      "briefingRef": "docs/modules/module3-design-brief.md (T11)",
+      "route": {
+        "view": "terminal",
+        "screen": "t11"
+      },
+      "notes": "Impressão em lote após a entrada e reimpressão pela T09. QR com o código JG.",
+      "states": [
+        {
+          "id": "single",
+          "description": "Reimpressão",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t11:single",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "batch",
+          "description": "Lote de 3",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t11:batch",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "printing",
+          "description": "Abrindo impressão",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t11:printing",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        {
+          "id": "sent",
+          "description": "Enviado",
+          "params": {
+            "view": "terminal"
+          },
+          "action": "t11:sent",
+          "viewports": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        }
+      ],
+      "approvedAt": "2026-12-14",
+      "blockedBy": [
+        "OQ-18"
+      ]
+    },
+    {
+      "id": "A12",
+      "name": "Estoque (saldo por produto e local)",
+      "version": "1.0.0",
+      "status": "approved",
+      "stage": "Módulo 3",
+      "spec": "specifications/A12-estoque.md",
+      "briefingRef": "docs/modules/module3-design-brief.md (A12)",
+      "route": {
+        "page": "estoque"
+      },
+      "notes": "Somente leitura. Situação: Suficiente, Abaixo do mínimo, Sem estoque.",
+      "states": [
+        {
+          "id": "default",
+          "description": "Lista",
+          "params": {
+            "page": "estoque"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "filter-low",
+          "description": "Abaixo do mínimo",
+          "params": {
+            "page": "estoque",
+            "kfilters": {
+              "sit": "low"
+            }
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "filter-location",
+          "description": "Filtro por local",
+          "params": {
+            "page": "estoque",
+            "kfilters": {
+              "loc": "2"
+            }
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "no-results",
+          "description": "Sem resultados",
+          "params": {
+            "page": "estoque",
+            "kfilters": {
+              "q": "requeijão"
+            }
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "empty",
+          "description": "Sem produtos",
+          "params": {
+            "page": "estoque",
+            "sim": "empty"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "loading",
+          "description": "Carregando",
+          "params": {
+            "page": "estoque",
+            "sim": "loadingPage"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "load-error",
+          "description": "Falha ao carregar",
+          "params": {
+            "page": "estoque",
+            "sim": "listError"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "detail",
+          "description": "Detalhe: lotes",
+          "params": {
+            "page": "estoque"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "stock-detail:1"
+        },
+        {
+          "id": "detail-package",
+          "description": "Detalhe: embalagens",
+          "params": {
+            "page": "estoque"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "stock-detail:5"
+        },
+        {
+          "id": "detail-none",
+          "description": "Detalhe: sem estoque",
+          "params": {
+            "page": "estoque"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "stock-detail:10"
+        }
+      ],
+      "approvedAt": "2026-12-14"
+    },
+    {
+      "id": "A13",
+      "name": "Movimentações (histórico de estoque)",
+      "version": "1.0.0",
+      "status": "approved",
+      "stage": "Módulo 3",
+      "spec": "specifications/A13-movimentacoes.md",
+      "briefingRef": "docs/modules/module3-design-brief.md (A13)",
+      "route": {
+        "page": "movimentacoes"
+      },
+      "notes": "Histórico imutável com pedida, aplicada e diferença.",
+      "states": [
+        {
+          "id": "default",
+          "description": "Últimos 7 dias",
+          "params": {
+            "page": "movimentacoes"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "divergence",
+          "description": "Só com divergência",
+          "params": {
+            "page": "movimentacoes",
+            "mfilters": {
+              "div": true,
+              "per": "todos"
+            }
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "filter-product",
+          "description": "Filtro por produto",
+          "params": {
+            "page": "movimentacoes",
+            "mfilters": {
+              "prod": "1",
+              "per": "todos"
+            }
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "no-results",
+          "description": "Sem resultados",
+          "params": {
+            "page": "movimentacoes",
+            "mfilters": {
+              "per": "1",
+              "kind": "discard"
+            }
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "detail",
+          "description": "Detalhe de entrada",
+          "params": {
+            "page": "movimentacoes"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "mov-detail:1006"
+        },
+        {
+          "id": "detail-shortfall",
+          "description": "Detalhe com divergência",
+          "params": {
+            "page": "movimentacoes"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ],
+          "action": "mov-detail:1005"
+        },
+        {
+          "id": "empty",
+          "description": "Sem movimentações",
+          "params": {
+            "page": "movimentacoes",
+            "sim": "empty"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "loading",
+          "description": "Carregando",
+          "params": {
+            "page": "movimentacoes",
+            "sim": "loadingPage"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        },
+        {
+          "id": "load-error",
+          "description": "Falha ao carregar",
+          "params": {
+            "page": "movimentacoes",
+            "sim": "listError"
+          },
+          "viewports": [
+            "desktop",
+            "mobile"
+          ]
+        }
+      ],
+      "approvedAt": "2026-12-14"
     }
   ],
   "flows": [
@@ -2660,6 +3953,36 @@
       ],
       "notes": "Aprovado em 10/12/2026. Módulo 2. Consulta sem PIN; vínculo só por gestor ou administrador, com PIN.",
       "approvedAt": "2026-12-10"
+    },
+    {
+      "id": "F09",
+      "name": "Movimentar estoque no terminal",
+      "status": "approved",
+      "screens": [
+        "T04",
+        "T06",
+        "T07",
+        "T08",
+        "T09",
+        "T10",
+        "T11",
+        "T02",
+        "T03"
+      ],
+      "notes": "Módulo 3. Uma operação = vários itens = um PIN."
+    },
+    {
+      "id": "F10",
+      "name": "Acompanhar o estoque no painel",
+      "status": "approved",
+      "screens": [
+        "A12",
+        "A13",
+        "A09",
+        "A10",
+        "A11"
+      ],
+      "notes": "Módulo 3. Somente leitura no painel."
     }
   ],
   "planned": [],
