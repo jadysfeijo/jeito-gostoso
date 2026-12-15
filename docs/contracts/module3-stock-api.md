@@ -60,3 +60,37 @@ inativo ou revogado retorna `403`, entrada inválida `400`, registro inexistente
 somente itens com saldo positivo e `q` busca pelo nome do produto. A consulta
 de embalagem inclui qualquer situação (`in_stock`, `withdrawn`, `discarded` ou
 `adjusted_out`) para permitir conferência e reimpressão de etiqueta.
+
+## Leituras administrativas
+
+As rotas administrativas exigem JWT Auth não anônimo cujo usuário seja
+administrador segundo `jg_is_admin()`. JWT ausente, inválido ou expirado
+retorna `401`; usuário autenticado sem permissão retorna `403`; filtros
+inválidos retornam `400`; indisponibilidade retorna `503`. Todas as respostas
+usam `Cache-Control: no-store`. As tabelas de estoque não têm DML nem leitura
+concedidos a clientes: as rotas chamam exclusivamente as RPCs protegidas
+`SECURITY DEFINER` `jg_admin_stock`, `jg_admin_stock_movements` e
+`jg_admin_stock_movement`.
+
+| Método | Rota | Filtros | Resposta |
+|---|---|---|---|
+| GET | `/admin/stock` | `categoryId`, `locationId`, `storageType`, `belowMinimum` | `200 {items:[...]}` |
+| GET | `/admin/stock/movements` | `from`, `to`, `type`, `productId`, `locationId`, `employeeId`, `destinationId`, `divergence`, `page`, `pageSize` | `200 {items,page,pageSize,total}` |
+| GET | `/admin/stock/movements/:id` | — | `200 {id,type,createdAt,...,items:[...]}` |
+
+Cada item de `/admin/stock` contém `totalQuantity`, `minStock`, `status`
+(`sufficient`, `below_minimum` ou `out_of_stock`), `locations`, `lots` e
+`packages`. Os saldos são sempre unidade-base; lotes e embalagens são
+limitados pelos filtros de local/armazenamento. `belowMinimum=true` considera
+somente produtos com mínimo definido e saldo menor que o mínimo; `false`
+retorna os demais.
+
+O histórico é ordenado do mais recente para o mais antigo, tem `pageSize`
+entre 1 e 100 (padrão 25), e `from` é inclusivo enquanto `to` é exclusivo.
+`divergence` filtra movimentos que tenham item com diferença positiva. O
+detalhe expõe, para cada item, `requestedQuantity`, `appliedQuantity` e
+`difference`, além de produto, lote/embalagem e locais de origem/destino.
+
+O filtro `belowMinimum` também está habilitado em
+`GET /admin/catalog/products`, com os mesmos valores booleanos e a mesma
+definição de saldo.
