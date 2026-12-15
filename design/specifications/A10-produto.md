@@ -36,7 +36,7 @@ Cadastrar o produto (o item consolidado no estoque), suas apresentações (marca
 | M2-R07 | Código duplicado é recusado mostrando a qual produto e apresentação ele pertence |
 | M2-R08 | Leitor de código (DS): leitor USB, câmera e digitação; dígito verificador só em EAN-8, EAN-13, UPC-A e GTIN-14 |
 | M2-R09 | Com `conversion_locked_at`, os campos de conversão aparecem travados, com o caminho “Desativar e criar nova” |
-| M2-R10 | Armazenamento padrão: seco, refrigerado ou congelado. Não existe campo “exige etiqueta” |
+| M2-R10 | Conservação recomendada, opcional: seco, refrigerado ou congelado. Onde o item fica é escolhido na entrada de estoque. Não existe campo “exige etiqueta” |
 | M2-R11 | Estoque mínimo opcional, inteiro, com a unidade ao lado |
 | M2-R13 | Nada é apagado: só “Desativar” |
 
@@ -48,7 +48,7 @@ Página (não modal), em 5 blocos numerados:
 | 1 Identificação | Nome* (placeholder “Creme de leite”, dica “Nome genérico, sem marca nem tamanho.”) · Categoria* (categorias ativas) | `prod-form.name`, `prod-form.category` | “Informe o nome do produto.” · “Já existe um produto ativo com esse nome.” (sem diferenciar maiúsculas e acentos) · “Escolha uma categoria.” |
 | 2 Unidade-base* | Cartões de opção: Gramas (g), Mililitros (ml), Unidades (un), com exemplos | `prod-form.unit-g`, `-ml`, `-un` | “Escolha a unidade-base.” |
 | 3 Como o produto é identificado no estoque?* | Dois cartões grandes, sem padrão marcado: **Código de barras da embalagem** (`BULK`) e **Etiqueta individual** (`PACKAGE`), cada um com explicação e exemplos (texto abaixo). Dica: “Se o produto nunca vai ter código de barras de fábrica, escolha Etiqueta individual.” | `prod-form.mode-bulk`, `prod-form.mode-package` | “Escolha como o produto é identificado.” |
-| 4 Armazenamento padrão* | Seco · Refrigerado · Congelado | `prod-form.storage-dry`, `-refrigerated`, `-frozen` | “Escolha o armazenamento padrão.” |
+| 4 Conservação recomendada (opcional) | Não informar · Seco · Refrigerado · Congelado | `prod-form.storage-none`, `-dry`, `-refrigerated`, `-frozen` | — |
 | 5 Estoque mínimo | Inteiro opcional, com a unidade escolhida ao lado (`prod-form.min-unit`) | `prod-form.min-stock` | “Use um número inteiro, sem vírgula nem ponto.” |
 
 Textos do bloco 3 (a escolha mais importante, em linguagem simples):
@@ -142,7 +142,7 @@ Blocos do formulário em `fieldset`/`legend`; cartões de opção são `input ty
 
 ## Critérios de aceite
 - **A10-AC01** “Novo produto” abre o cadastro sem nenhum campo de código; o produto é salvo sem código.
-- **A10-AC02** Enviar vazio mostra `prod-form.errors` com 5 campos e foca o nome; nada é salvo.
+- **A10-AC02** Enviar vazio mostra `prod-form.errors` com 4 campos e foca o nome; nada é salvo. A conservação recomendada é opcional.
 - **A10-AC03** Nome igual a outro produto ativo (sem diferenciar maiúsculas e acentos) é recusado.
 - **A10-AC04** O bloco 3 não tem opção pré-marcada e explica as duas opções com exemplos.
 - **A10-AC05** Estoque mínimo, conteúdo e quantidade recusam vírgula, ponto e negativos; a unidade ao lado acompanha a unidade-base.

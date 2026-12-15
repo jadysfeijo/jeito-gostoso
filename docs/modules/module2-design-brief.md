@@ -16,7 +16,7 @@ Busca por nome; filtros por categoria, modo de controle, tipo de armazenamento e
 Estados: default, loading, empty, no-results, load-error, no-permission.
 
 ### A10 — Produto (cadastro e detalhe) · admin
-- Dados: nome, categoria, unidade-base, modo de controle, armazenamento padrão (seco/refrigerado/congelado), estoque mínimo opcional.
+- Dados: nome, categoria, unidade-base, modo de controle, conservação recomendada opcional (seco/refrigerado/congelado), estoque mínimo opcional.
 - Seção **Apresentações**: unitárias e, aninhadas, suas coletivas, com a equivalência calculada (ex.: "Caixa 27 × 200 g = 5.400 g").
 - Seção **Códigos** por apresentação: adicionar (campo que aceita leitor USB, câmera e digitação; tipo EAN/GTIN/outro), desativar.
 - Códigos são opcionais no cadastro, para qualquer modo. Mostrar um aviso discreto em apresentação BULK sem código: "Sem código de barras — será preciso vincular antes de dar entrada".
