@@ -66,6 +66,7 @@ async function confirm(terminal: Awaited<ReturnType<typeof actor>>, operationId:
 
 const receipt = (items: object[]) => ({ kind: 'stock_receipt', v: 1, items });
 const withdrawal = (items: object[]) => ({ kind: 'stock_withdrawal', v: 1, destinationId: withdrawalDestinationId, items });
+const transfer = (toLocationId: string, items: object[]) => ({ kind: 'stock_transfer', v: 1, toLocationId, items });
 
 describe('DB-STOCK-ENGINE', () => {
   beforeAll(async () => {
@@ -274,6 +275,81 @@ describe('DB-STOCK-ENGINE', () => {
     expect(await sql(`select sum(applied_quantity)::text as applied,sum(shortfall_quantity)::text as shortfall
       from public.stock_movement_items where movement_id in (select id from public.stock_movements where operation_id=any($1::uuid[]))`, [commands]))
       .toEqual([{ applied: '10', shortfall: '4' }]);
+  });
+
+  test('[SEC-OP-STOCK-TRANSFER-AC01] prepares the closed transfer contract and permits every active employee role', async () => {
+    const catalog = await stockCatalog('bulk');
+    const source = await location();
+    const destination = await location();
+    await sql('insert into public.stock_lots(product_id,location_id,quantity) values ($1,$2,10)', [catalog.productId, source]);
+
+    for (const role of ['operator', 'stock_manager', 'administrator'] as const) {
+      const terminal = await actor(role);
+      const operationId = await prepare(terminal.token, 'jg_stock_transfer', transfer(destination, [{
+        presentationId: catalog.presentationId, quantity: 1, fromLocationId: source,
+      }]));
+      expect((await confirm(terminal, operationId)).body)
+        .toMatchObject({ ok: true, operationId, movementId: expect.any(String) });
+      expect(await sql(`select kind,destination_id from public.stock_movements where operation_id=$1`, [operationId]))
+        .toEqual([{ kind: 'transfer', destination_id: null }]);
+    }
+
+    const malformed = await api('POST', operations + '/prepare', (await actor()).token, {
+      type: 'jg_stock_transfer', idempotencyKey: randomUUID(),
+      command: transfer(destination, [{ presentationId: catalog.presentationId, unitCount: 1, fromLocationId: source }]),
+    });
+    expect(malformed.status).toBe(400);
+  });
+
+  test('[SEC-OP-STOCK-TRANSFER-AC02] moves BULK by FIFO, preserves expiry, records shortfall, and is not consumption', async () => {
+    const terminal = await actor();
+    const catalog = await stockCatalog('bulk');
+    const source = await location();
+    const destination = await location();
+    const lots = await sql<{ id: string }>(`insert into public.stock_lots(product_id,location_id,expiry_date,quantity,received_at)
+      values ($1,$2,'2031-01-01',3,'2030-01-01'),($1,$2,'2031-02-01',2,'2030-02-01') returning id`, [catalog.productId, source]);
+    const operationId = await prepare(terminal.token, 'jg_stock_transfer', transfer(destination, [{
+      productId: catalog.productId, quantity: 8, fromLocationId: source,
+    }]));
+    expect((await confirm(terminal, operationId)).body).toMatchObject({ ok: true, operationId, movementId: expect.any(String) });
+    expect(await sql(`select expiry_date::text as expiry_date,quantity from public.stock_lots where product_id=$1 order by location_id,expiry_date nulls last`, [catalog.productId]))
+      .toEqual(expect.arrayContaining([
+        { expiry_date: '2031-01-01', quantity: '0' }, { expiry_date: '2031-02-01', quantity: '0' },
+        { expiry_date: '2031-01-01', quantity: '3' }, { expiry_date: '2031-02-01', quantity: '2' },
+      ]));
+    const movement = await sql<{ kind: string; requested_quantity: string; applied_quantity: string; shortfall_quantity: string; expiry_date: string }>(
+      `select m.kind,mi.requested_quantity,mi.applied_quantity,mi.shortfall_quantity,mi.expiry_date::text as expiry_date
+       from public.stock_movements m join public.stock_movement_items mi on mi.movement_id=m.id where m.operation_id=$1 order by mi.expiry_date nulls last`, [operationId]);
+    expect(movement).toEqual([
+      { kind: 'transfer', requested_quantity: '3', applied_quantity: '3', shortfall_quantity: '0', expiry_date: '2031-01-01' },
+      { kind: 'transfer', requested_quantity: '2', applied_quantity: '2', shortfall_quantity: '0', expiry_date: '2031-02-01' },
+      { kind: 'transfer', requested_quantity: '3', applied_quantity: '0', shortfall_quantity: '3', expiry_date: null },
+    ]);
+    expect(lots).toHaveLength(2);
+  });
+
+  test('[SEC-OP-STOCK-TRANSFER-AC03] rejects same-location and unavailable PACKAGE transfers without partial effects', async () => {
+    const terminal = await actor();
+    const catalog = await stockCatalog('package');
+    const source = await location();
+    const other = await location();
+    const [pkg] = await sql<{ code: string }>(`insert into public.stock_packages(product_id,location_id,quantity,received_by_employee)
+      values ($1,$2,350,$3) returning code`, [catalog.productId, source, terminal.employeeId]);
+
+    const sameLocation = await api('POST', operations + '/prepare', terminal.token, {
+      type: 'jg_stock_transfer', idempotencyKey: randomUUID(), command: transfer(source, [{ packageCode: pkg.code }]),
+    });
+    expect(sameLocation.status).toBe(200);
+    expect((await confirm(terminal, sameLocation.body.operationId)).body).toEqual({ ok: false, reason: 'unavailable' });
+    expect(await sql('select location_id,status from public.stock_packages where code=$1', [pkg.code]))
+      .toEqual([{ location_id: source, status: 'in_stock' }]);
+
+    const moved = await prepare(terminal.token, 'jg_stock_transfer', transfer(other, [{ packageCode: pkg.code }]));
+    expect((await confirm(terminal, moved)).body).toMatchObject({ ok: true, operationId: moved, movementId: expect.any(String) });
+    const replay = await prepare(terminal.token, 'jg_stock_transfer', transfer(other, [{ packageCode: pkg.code }]));
+    expect((await confirm(terminal, replay)).body).toEqual({ ok: false, reason: 'unavailable' });
+    expect(await sql('select location_id,status from public.stock_packages where code=$1', [pkg.code]))
+      .toEqual([{ location_id: other, status: 'in_stock' }]);
   });
 
   test('[SEC-OP-STOCK-WITHDRAWAL-AC03] an unavailable PACKAGE rejects a mixed withdrawal without partially consuming another package', async () => {

@@ -17,8 +17,11 @@ Os comandos preparados usam `v: 1` e `kind` igual ao tipo sem o prefixo `jg_`:
   operação para impressão das etiquetas.
 - `stock_withdrawal`: BULK usa `unitCount` e `locationId`; PACKAGE usa
   `packageCode`. A divergência é persistida em `shortfall_quantity`.
-- `stock_transfer`: usa origem e `toLocationId`, preservando a validade dos
-  lotes e mudando o local da embalagem.
+- `stock_transfer`: usa `toLocationId` e itens BULK com uma única chave entre
+  `presentationId`/`productId`, `quantity` na unidade-base e `fromLocationId`,
+  ou itens PACKAGE com `packageCode`. Preserva a validade dos lotes, move a
+  embalagem inteira, registra divergência quando o saldo é insuficiente e
+  recusa origem igual ao destino.
 - `stock_correction`: usa `mode` (`discard`, `adjust_in`, `adjust_out`),
   motivo e observação. Requer `stock_manager` ou `administrator`.
 

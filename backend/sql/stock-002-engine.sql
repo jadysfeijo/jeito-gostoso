@@ -54,7 +54,7 @@ CREATE OR REPLACE FUNCTION jg_private.stock_apply_bulk(
 ) RETURNS bigint LANGUAGE plpgsql SET search_path = '' AS $$
 DECLARE v_product_id uuid; v_presentation_id uuid; from_id uuid; to_id uuid; expiry date; requested bigint; remaining bigint; take bigint; lot public.stock_lots; applied bigint:=0; shortfall bigint;
 BEGIN
-  v_presentation_id := (p_item->>'presentationId')::uuid;
+  v_presentation_id := NULLIF(p_item->>'presentationId','')::uuid;
   IF p_item ? 'productId' THEN
     v_product_id := (p_item->>'productId')::uuid;
   ELSE
@@ -62,7 +62,20 @@ BEGIN
       WHERE pp.id=v_presentation_id AND pp.active;
   END IF;
   from_id := COALESCE(NULLIF(p_item->>'fromLocationId','')::uuid,NULLIF(p_item->>'locationId','')::uuid); to_id := COALESCE(NULLIF(p_item->>'toLocationId','')::uuid,NULLIF(p_item->>'locationId','')::uuid);
-  requested := jg_private.stock_item_quantity(v_product_id,v_presentation_id,p_item); remaining:=requested;
+  IF p_kind='transfer' THEN
+    requested := (p_item->>'quantity')::bigint;
+    IF requested IS NULL OR requested <= 0 THEN RAISE EXCEPTION 'Quantity must be positive' USING ERRCODE='PT400'; END IF;
+    IF from_id IS NULL OR to_id IS NULL OR from_id=to_id THEN RAISE EXCEPTION 'Transfer locations must differ' USING ERRCODE='PT409'; END IF;
+    PERFORM 1 FROM public.storage_locations WHERE id=from_id AND active;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Location unavailable' USING ERRCODE='PT400'; END IF;
+  ELSE
+    requested := jg_private.stock_item_quantity(v_product_id,v_presentation_id,p_item);
+  END IF;
+  IF p_kind='transfer' THEN
+    PERFORM 1 FROM public.storage_locations WHERE id=to_id AND active;
+    IF NOT FOUND THEN RAISE EXCEPTION 'Location unavailable' USING ERRCODE='PT400'; END IF;
+  END IF;
+  remaining:=requested;
   IF p_kind IN ('receipt','adjust_in') THEN
     expiry:=NULLIF(p_item->>'expiryDate','')::date;
     PERFORM 1 FROM public.storage_locations WHERE id=to_id AND active;
@@ -101,6 +114,7 @@ BEGIN
   END IF;
   requested:=pkg.quantity; dest:=NULLIF(p_item->>'toLocationId','')::uuid;
   IF p_kind='transfer' THEN
+    IF pkg.location_id=dest THEN RAISE EXCEPTION 'Transfer locations must differ' USING ERRCODE='PT409'; END IF;
     PERFORM 1 FROM public.storage_locations WHERE id=dest AND active;
     IF NOT FOUND THEN RAISE EXCEPTION 'Location unavailable' USING ERRCODE='PT400'; END IF;
     UPDATE public.stock_packages SET location_id=dest WHERE id=pkg.id;
@@ -114,6 +128,41 @@ BEGIN
     UPDATE public.product_presentations SET conversion_locked_at=coalesce(conversion_locked_at,clock_timestamp()) WHERE id=pkg.presentation_id;
   END IF;
   RETURN requested;
+END $$;
+
+CREATE OR REPLACE FUNCTION jg_private.stock_transfer_command_valid(p_command jsonb)
+RETURNS boolean LANGUAGE plpgsql IMMUTABLE SET search_path = '' AS $$
+DECLARE item jsonb; source_id text; destination_id text;
+BEGIN
+  IF p_command IS NULL OR jsonb_typeof(p_command) IS DISTINCT FROM 'object'
+    OR p_command->>'kind' IS DISTINCT FROM 'stock_transfer'
+    OR p_command->>'v' IS DISTINCT FROM '1'
+    OR jsonb_typeof(p_command->'items') IS DISTINCT FROM 'array'
+    OR jsonb_array_length(p_command->'items') NOT BETWEEN 1 AND 500
+    OR (p_command - ARRAY['kind','v','toLocationId','items']::text[]) <> '{}'::jsonb
+    OR p_command->>'toLocationId' IS NULL
+    OR p_command->>'toLocationId' !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN RETURN false; END IF;
+  destination_id := p_command->>'toLocationId';
+  FOR item IN SELECT value FROM jsonb_array_elements(p_command->'items') LOOP
+    IF jsonb_typeof(item) <> 'object' THEN RETURN false; END IF;
+    IF item ? 'packageCode' THEN
+      IF (item - ARRAY['packageCode']::text[]) <> '{}'::jsonb OR item->>'packageCode' !~ '^JG-[0-9]{6}$' THEN RETURN false; END IF;
+    ELSE
+      IF (item ? 'presentationId') = (item ? 'productId')
+        OR (item - ARRAY['presentationId','productId','quantity','fromLocationId']::text[]) <> '{}'::jsonb
+        OR jsonb_typeof(item->'quantity') <> 'number'
+        OR item->>'quantity' !~ '^[1-9][0-9]*$' THEN RETURN false; END IF;
+      IF item ? 'presentationId' THEN
+        IF item->>'presentationId' !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN RETURN false; END IF;
+      ELSE
+        IF item->>'productId' !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN RETURN false; END IF;
+      END IF;
+      source_id := item->>'fromLocationId';
+      IF source_id IS NULL OR source_id !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' OR lower(source_id)=lower(destination_id) THEN RETURN false; END IF;
+    END IF;
+  END LOOP;
+  RETURN true;
+EXCEPTION WHEN others THEN RETURN false;
 END $$;
 
 CREATE OR REPLACE FUNCTION jg_private.stock_withdrawal_command_valid(p_command jsonb)
@@ -195,6 +244,7 @@ BEGIN
   IF kind NOT IN ('jg_stock_receipt','jg_stock_withdrawal','jg_stock_transfer','jg_stock_correction') OR jsonb_typeof(c->'items')<>'array' OR jsonb_array_length(c->'items')=0 THEN RAISE SQLSTATE 'PT400' USING MESSAGE='Invalid stock command'; END IF;
   IF kind='jg_stock_receipt' AND NOT jg_private.stock_receipt_command_valid(c) THEN RAISE SQLSTATE 'PT400' USING MESSAGE='Invalid stock receipt'; END IF;
   IF kind='jg_stock_withdrawal' AND NOT jg_private.stock_withdrawal_command_valid(c) THEN RAISE SQLSTATE 'PT400' USING MESSAGE='Invalid stock withdrawal'; END IF;
+  IF kind='jg_stock_transfer' AND NOT jg_private.stock_transfer_command_valid(c) THEN RAISE SQLSTATE 'PT400' USING MESSAGE='Invalid stock transfer'; END IF;
   IF c->>'kind' IS DISTINCT FROM replace(kind,'jg_','') THEN RAISE SQLSTATE 'PT403' USING MESSAGE='Operation denied'; END IF;
   IF kind='jg_stock_correction' AND mode NOT IN ('discard','adjust_in','adjust_out') THEN RAISE SQLSTATE 'PT400' USING MESSAGE='Invalid correction'; END IF;
   IF kind='jg_stock_correction' AND p_required_role NOT IN ('stock_manager'::public.jg_employee_role,'administrator'::public.jg_employee_role) THEN RAISE SQLSTATE 'PT403' USING MESSAGE='Operation denied'; END IF;
@@ -213,6 +263,9 @@ BEGIN
   INSERT INTO public.stock_movements(kind,operation_id,employee_id,terminal_id,destination_id,reason,note,correlation_id)
     VALUES(CASE kind WHEN 'jg_stock_receipt' THEN 'receipt' WHEN 'jg_stock_withdrawal' THEN 'withdrawal' WHEN 'jg_stock_transfer' THEN 'transfer' ELSE mode END,p_operation_id,p_employee_id,p_terminal_id,NULLIF(c->>'destinationId','')::uuid,NULLIF(c->>'reason',''),NULLIF(c->>'note',''),p_correlation_id) RETURNING id INTO movement_id;
   FOR item IN SELECT value FROM jsonb_array_elements(c->'items') LOOP
+    -- The transfer destination is command-wide; add it only to the trusted
+    -- server-side working copy consumed by the effect functions.
+    IF kind='jg_stock_transfer' THEN item := item || jsonb_build_object('toLocationId', c->>'toLocationId'); END IF;
     IF kind='jg_stock_receipt' AND jsonb_typeof(item->'packages')='array' THEN
       product_id:=(item->>'productId')::uuid; presentation_id:=NULLIF(item->>'presentationId','')::uuid;
       PERFORM 1 FROM public.products WHERE id=product_id AND control_mode='package' AND active FOR UPDATE;
@@ -248,9 +301,13 @@ BEGIN
         SELECT pp.product_id INTO product_id FROM public.product_presentations pp
           WHERE pp.id=presentation_id AND pp.active FOR UPDATE;
       ELSE
-        product_id:=(item->>'productId')::uuid; presentation_id:=NULLIF(item->>'presentationId','')::uuid;
+        product_id:=NULLIF(item->>'productId','')::uuid; presentation_id:=NULLIF(item->>'presentationId','')::uuid;
+        IF kind='jg_stock_transfer' AND presentation_id IS NOT NULL THEN
+          SELECT pp.product_id INTO product_id FROM public.product_presentations pp
+            WHERE pp.id=presentation_id AND pp.active FOR UPDATE;
+        END IF;
       END IF;
-      PERFORM 1 FROM public.products WHERE id=product_id AND active AND (kind<>'jg_stock_withdrawal' OR control_mode='bulk') FOR UPDATE;
+      PERFORM 1 FROM public.products WHERE id=product_id AND active AND (kind NOT IN ('jg_stock_withdrawal','jg_stock_transfer') OR control_mode='bulk') FOR UPDATE;
       IF NOT FOUND THEN RAISE EXCEPTION 'Product unavailable' USING ERRCODE='PT400'; END IF;
       IF kind='jg_stock_receipt' OR mode='adjust_in' THEN
         PERFORM jg_private.stock_apply_bulk(movement_id,item,CASE WHEN kind='jg_stock_receipt' THEN 'receipt' ELSE 'adjust_in' END,p_employee_id);
@@ -287,7 +344,7 @@ REVOKE ALL ON FUNCTION public.jg_execute_stock_operation(uuid,bigint,text,uuid,u
 GRANT EXECUTE ON FUNCTION public.jg_execute_stock_operation(uuid,bigint,text,uuid,uuid,uuid,bigint,public.jg_employee_role,uuid) TO service_role;
 REVOKE ALL ON FUNCTION jg_private.stock_execute(uuid,bigint,text,uuid,uuid,uuid,bigint,public.jg_employee_role,uuid) FROM PUBLIC,anon,authenticated,service_role;
 REVOKE ALL ON FUNCTION jg_private.stock_quantity(uuid,uuid,bigint), jg_private.stock_item_quantity(uuid,uuid,jsonb), jg_private.stock_lot_add(uuid,uuid,date,bigint), jg_private.stock_apply_bulk(uuid,jsonb,text,uuid), jg_private.stock_package_effect(uuid,jsonb,text) FROM PUBLIC,anon,authenticated,service_role;
-REVOKE ALL ON FUNCTION jg_private.stock_receipt_command_valid(jsonb), jg_private.stock_withdrawal_command_valid(jsonb) FROM PUBLIC,anon,authenticated,service_role;
+REVOKE ALL ON FUNCTION jg_private.stock_receipt_command_valid(jsonb), jg_private.stock_withdrawal_command_valid(jsonb), jg_private.stock_transfer_command_valid(jsonb) FROM PUBLIC,anon,authenticated,service_role;
 REVOKE ALL ON FUNCTION jg_private.stock_receipt(uuid,bigint,text,uuid,uuid,uuid,bigint,uuid), jg_private.stock_withdrawal(uuid,bigint,text,uuid,uuid,uuid,bigint,uuid), jg_private.stock_transfer(uuid,bigint,text,uuid,uuid,uuid,bigint,uuid), jg_private.stock_discard(uuid,bigint,text,uuid,uuid,uuid,bigint,uuid), jg_private.stock_adjust_positive(uuid,bigint,text,uuid,uuid,uuid,bigint,uuid), jg_private.stock_adjust_negative(uuid,bigint,text,uuid,uuid,uuid,bigint,uuid) FROM PUBLIC,anon,authenticated,service_role;
 
 CREATE OR REPLACE FUNCTION public.jg_prepare_operation(
@@ -304,6 +361,7 @@ BEGIN
  IF p_operation_type LIKE 'jg_stock_%' AND p_command->>'kind' IS DISTINCT FROM replace(p_operation_type,'jg_','') THEN RAISE SQLSTATE 'PT400' USING MESSAGE='Invalid stock operation'; END IF;
  IF p_operation_type='jg_stock_receipt' AND NOT jg_private.stock_receipt_command_valid(p_command) THEN RAISE SQLSTATE 'PT400' USING MESSAGE='Invalid stock receipt'; END IF;
  IF p_operation_type='jg_stock_withdrawal' AND NOT jg_private.stock_withdrawal_command_valid(p_command) THEN RAISE SQLSTATE 'PT400' USING MESSAGE='Invalid stock withdrawal'; END IF;
+ IF p_operation_type='jg_stock_transfer' AND NOT jg_private.stock_transfer_command_valid(p_command) THEN RAISE SQLSTATE 'PT400' USING MESSAGE='Invalid stock transfer'; END IF;
  IF p_operation_type='jg_stock_correction' AND coalesce(p_command->>'mode','') NOT IN ('discard','adjust_in','adjust_out') THEN RAISE SQLSTATE 'PT400' USING MESSAGE='Invalid correction'; END IF;
  command_hash:=jg_private.command_hash(p_operation_type,p_command);
  INSERT INTO public.operation_requests(terminal_id,session_id,operation_type,idempotency_key,command,command_hash,state) VALUES(tid,sid,p_operation_type,p_idempotency_key,p_command,command_hash,'prepared') ON CONFLICT(terminal_id,idempotency_key) DO NOTHING RETURNING id INTO new_id;
