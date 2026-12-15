@@ -39,3 +39,24 @@ ou inativo retorna `403`; indisponibilidade retorna `503`. A resposta também é
 `jg_terminal_list_withdrawal_destinations`; não há leitura direta da tabela.
 
 As RPCs e as rotas são parte da implementação `SECURITY_IMPLEMENTATION_GUARDED`.
+
+## Consultas de saldo no terminal
+
+As três rotas abaixo exigem a mesma sessão anônima de terminal ativa. Todas
+respondem `Cache-Control: no-store`, não retornam auditoria e usam somente RPCs
+`SECURITY DEFINER` protegidas; sessão ausente/expirada retorna `401`, terminal
+inativo ou revogado retorna `403`, entrada inválida `400`, registro inexistente
+`404` e indisponibilidade `503`.
+
+| Método | Rota | Resposta |
+|---|---|---|
+| GET | `/terminal/stock/products/:id` | `200 {product,totalQuantity,locations,lots,packages}` |
+| GET | `/terminal/stock/locations/:id?q=nome` | `200 {location,items}` |
+| GET | `/terminal/stock/packages/:code` | `200 {code,status,location,quantity,expiryDate,lastMovementAt,product}` |
+
+`totalQuantity` e `quantity` são inteiros na unidade-base. Para produtos
+`BULK`, `lots` contém validade opcional e quantidade; para `PACKAGE`,
+`packages` contém somente embalagens `in_stock`. A consulta por local agrega
+somente itens com saldo positivo e `q` busca pelo nome do produto. A consulta
+de embalagem inclui qualquer situação (`in_stock`, `withdrawn`, `discarded` ou
+`adjusted_out`) para permitir conferência e reimpressão de etiqueta.
