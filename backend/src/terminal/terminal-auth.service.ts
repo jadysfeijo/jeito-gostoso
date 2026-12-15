@@ -265,8 +265,27 @@ export class TerminalAuthService {
     if (command.v !== 1 || typeof command.kind !== 'string' || !Array.isArray(command.items) || command.items.length < 1 || command.items.length > 500) return false;
     if (!['stock_receipt', 'stock_withdrawal', 'stock_transfer', 'stock_correction'].includes(command.kind as string)) return false;
     if (command.kind === 'stock_withdrawal' && !this.validWithdrawalCommand(command)) return false;
+    if (command.kind === 'stock_transfer' && !this.validTransferCommand(command)) return false;
     if (command.kind === 'stock_correction' && !['discard', 'adjust_in', 'adjust_out'].includes(String(command.mode))) return false;
     return command.items.every(item => item && typeof item === 'object' && !Array.isArray(item));
+  }
+
+  private validTransferCommand(command: Record<string, unknown>): boolean {
+    if (Object.keys(command).length !== 4 || typeof command.toLocationId !== 'string' || !UUID.test(command.toLocationId)) return false;
+    const destinationId = command.toLocationId;
+    return (command.items as unknown[]).every(item => {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+      const value = item as Record<string, unknown>;
+      if (typeof value.packageCode === 'string') {
+        return Object.keys(value).length === 1 && /^JG-[0-9]{6}$/.test(value.packageCode);
+      }
+      const hasPresentation = typeof value.presentationId === 'string' && UUID.test(value.presentationId);
+      const hasProduct = typeof value.productId === 'string' && UUID.test(value.productId);
+      return Object.keys(value).length === 3 && hasPresentation !== hasProduct &&
+        typeof value.fromLocationId === 'string' && UUID.test(value.fromLocationId) &&
+        typeof value.quantity === 'number' && Number.isSafeInteger(value.quantity) && value.quantity > 0 &&
+        value.fromLocationId.toLowerCase() !== destinationId.toLowerCase();
+    });
   }
 
   private validWithdrawalCommand(command: Record<string, unknown>): boolean {

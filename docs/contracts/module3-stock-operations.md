@@ -101,3 +101,35 @@ As escritas só são acessíveis pela RPC `SECURITY DEFINER`
 `public.jg_execute_stock_operation`, concedida apenas a `service_role`; as
 tabelas de estoque permanecem sem DML para clientes. A implementação segue
 `SECURITY_IMPLEMENTATION_GUARDED`.
+
+## `jg_stock_transfer`
+
+`POST /terminal/operations/prepare` aceita uma transferência versionada com um
+único destino. O comando é fechado e cada item é exatamente BULK (uma única
+chave entre `presentationId` e `productId`, `quantity` inteira positiva e
+`fromLocationId`) ou PACKAGE (`packageCode`):
+
+```json
+{
+  "kind": "stock_transfer",
+  "v": 1,
+  "toLocationId": "uuid",
+  "items": [
+    { "presentationId": "uuid", "quantity": 12000, "fromLocationId": "uuid" },
+    { "packageCode": "JG-000001" }
+  ]
+}
+```
+
+`quantity` é quantidade na unidade-base. BULK é consumido por validade mais
+antiga (depois lotes sem validade, por entrada) e recriado no destino com a
+mesma validade. Se o saldo for insuficiente, move somente o existente e grava
+`requested_quantity`, `applied_quantity` e `shortfall_quantity`; o saldo nunca
+fica negativo. A origem deve ser diferente do destino. PACKAGE muda de local
+inteiro; embalagem indisponível ou já localizada no destino recusa a operação
+inteira sem efeito parcial. Transferência não é consumo e não grava destino de
+retirada.
+
+Qualquer funcionário ativo com papel `operator`, `stock_manager` ou
+`administrator` pode confirmar. A confirmação usa o mesmo PIN, sessão,
+idempotência e RPC `SECURITY_IMPLEMENTATION_GUARDED` descritos acima.
