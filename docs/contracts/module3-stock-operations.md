@@ -133,3 +133,38 @@ retirada.
 Qualquer funcionário ativo com papel `operator`, `stock_manager` ou
 `administrator` pode confirmar. A confirmação usa o mesmo PIN, sessão,
 idempotência e RPC `SECURITY_IMPLEMENTATION_GUARDED` descritos acima.
+
+## `jg_stock_correction`
+
+`POST /terminal/operations/prepare` aceita o comando fechado abaixo. O PIN
+nunca faz parte do comando; `note` é opcional. `reason` é obrigatório para
+qualquer modo e, no descarte, só pode ser `vencido`, `estragado`, `avaria` ou
+`outro`.
+
+```json
+{
+  "kind": "stock_correction",
+  "v": 1,
+  "mode": "discard",
+  "reason": "avaria",
+  "note": "Embalagem danificada no recebimento",
+  "items": [
+    { "presentationId": "uuid", "unitCount": 2, "locationId": "uuid" },
+    { "packageCode": "JG-000001" }
+  ]
+}
+```
+
+Um item BULK usa `presentationId`, `unitCount` e `locationId`; `expiryDate` é
+opcional e só tem efeito ao fazer `adjust_in`. BULK positivo cria ou soma o
+lote do produto, local e validade. Descarte e `adjust_out` baixam o saldo
+existente, registrando pedido, aplicado e diferença. Um item PACKAGE só é
+aceito em `discard` ou `adjust_out` e sempre baixa a embalagem inteira,
+marcando-a como `discarded` ou `adjusted_out`; `adjust_in` de PACKAGE é
+recusado.
+
+Somente funcionário ativo com papel `stock_manager` ou `administrator` pode
+confirmar. Operador e demais papéis recebem a mesma resposta neutra
+`{ "ok": false, "reason": "denied" }`. A confirmação, os locks, a
+autorização de uso único, a movimentação e a auditoria seguem a RPC
+`SECURITY_IMPLEMENTATION_GUARDED` descrita acima.

@@ -67,6 +67,9 @@ async function confirm(terminal: Awaited<ReturnType<typeof actor>>, operationId:
 const receipt = (items: object[]) => ({ kind: 'stock_receipt', v: 1, items });
 const withdrawal = (items: object[]) => ({ kind: 'stock_withdrawal', v: 1, destinationId: withdrawalDestinationId, items });
 const transfer = (toLocationId: string, items: object[]) => ({ kind: 'stock_transfer', v: 1, toLocationId, items });
+const correction = (mode: 'discard' | 'adjust_in' | 'adjust_out', reason: string, items: object[], note?: string) => ({
+  kind: 'stock_correction', v: 1, mode, reason, ...(note === undefined ? {} : { note }), items,
+});
 
 describe('DB-STOCK-ENGINE', () => {
   beforeAll(async () => {
@@ -440,5 +443,105 @@ describe('DB-STOCK-ENGINE', () => {
     expect((await confirm(terminal, replay)).body).toMatchObject({ ok: true, operationId: replay, movementId: expect.any(String) });
     expect((await confirm(terminal, replay)).body).toEqual({ ok: false, reason: 'denied' });
     expect(await sql(`select count(*)::int as count from public.stock_movements where operation_id=$1`, [replay])).toEqual([{ count: 1 }]);
+  });
+
+  test('[SEC-OP-STOCK-CORRECTION-AC01] prepares the closed correction contract and rejects invalid discard reasons and PACKAGE positive adjustments', async () => {
+    const terminal = await actor('stock_manager');
+    const catalog = await stockCatalog('bulk');
+    const stockLocation = await location();
+    const validItem = { presentationId: catalog.presentationId, unitCount: 1, locationId: stockLocation };
+    for (const command of [
+      correction('discard', 'missing-reason', [validItem]),
+      { ...correction('discard', 'avaria', [validItem]), note: 42 },
+      { ...correction('discard', 'avaria', [validItem]), extra: true },
+      correction('adjust_in', 'inventory', [{ packageCode: 'JG-000001' }]),
+    ]) {
+      const response = await api('POST', operations + '/prepare', terminal.token, {
+        type: 'jg_stock_correction', idempotencyKey: randomUUID(), command,
+      });
+      expect(response.status).toBe(400);
+    }
+    const accepted = await api('POST', operations + '/prepare', terminal.token, {
+      type: 'jg_stock_correction', idempotencyKey: randomUUID(),
+      command: correction('discard', 'avaria', [validItem], 'quebrado'),
+    });
+    expect(accepted.status).toBe(200);
+  });
+
+  test('[SEC-OP-STOCK-CORRECTION-AC02] only a stock manager or administrator confirms and every other role receives the neutral denial', async () => {
+    const catalog = await stockCatalog('bulk');
+    const stockLocation = await location();
+    await sql('insert into public.stock_lots(product_id,location_id,quantity) values ($1,$2,4)', [catalog.productId, stockLocation]);
+    const operator = await actor('operator');
+    const operationId = await prepare(operator.token, 'jg_stock_correction', correction('adjust_out', 'inventory', [{
+      presentationId: catalog.presentationId, unitCount: 1, locationId: stockLocation,
+    }]));
+    expect((await confirm(operator, operationId)).body).toEqual({ ok: false, reason: 'denied' });
+    expect(await sql('select state,result from public.operation_requests where id=$1', [operationId]))
+      .toEqual([{ state: 'prepared', result: null }]);
+    expect(await sql('select id from public.stock_movements where operation_id=$1', [operationId])).toEqual([]);
+
+    const manager = await actor('stock_manager');
+    const managerOperation = await prepare(manager.token, 'jg_stock_correction', correction('adjust_out', 'inventory', [{
+      presentationId: catalog.presentationId, unitCount: 1, locationId: stockLocation,
+    }]));
+    expect((await confirm(manager, managerOperation)).body)
+      .toMatchObject({ ok: true, operationId: managerOperation, movementId: expect.any(String) });
+
+    const administrator = await actor('administrator');
+    const administratorOperation = await prepare(administrator.token, 'jg_stock_correction', correction('adjust_out', 'inventory', [{
+      presentationId: catalog.presentationId, unitCount: 1, locationId: stockLocation,
+    }]));
+    expect((await confirm(administrator, administratorOperation)).body)
+      .toMatchObject({ ok: true, operationId: administratorOperation, movementId: expect.any(String) });
+  });
+
+  test('[SEC-OP-STOCK-CORRECTION-AC03] discard records reason/note and applied shortfall while adjust_in creates or sums a BULK lot', async () => {
+    const terminal = await actor('stock_manager');
+    const catalog = await stockCatalog('bulk', 2);
+    const stockLocation = await location();
+    await sql(`insert into public.stock_lots(product_id,location_id,expiry_date,quantity)
+      values ($1,$2,'2032-04-05',3)`, [catalog.productId, stockLocation]);
+
+    const discardId = await prepare(terminal.token, 'jg_stock_correction', correction('discard', 'vencido', [{
+      presentationId: catalog.presentationId, unitCount: 3, locationId: stockLocation,
+    }], 'retirado da prateleira'));
+    const discardResult = await confirm(terminal, discardId);
+    expect(discardResult.body).toMatchObject({ ok: true, operationId: discardId, movementId: expect.any(String) });
+    expect(await sql(`select kind,reason,note from public.stock_movements where operation_id=$1`, [discardId]))
+      .toEqual([{ kind: 'discard', reason: 'vencido', note: 'retirado da prateleira' }]);
+    expect(await sql(`select requested_quantity,applied_quantity,shortfall_quantity from public.stock_movement_items
+      where movement_id=(select (result->>'movementId')::uuid from public.operation_requests where id=$1)`, [discardId]))
+      .toEqual([{ requested_quantity: '6', applied_quantity: '3', shortfall_quantity: '3' }]);
+
+    const adjustInId = await prepare(terminal.token, 'jg_stock_correction', correction('adjust_in', 'inventory', [{
+      presentationId: catalog.presentationId, unitCount: 2, locationId: stockLocation, expiryDate: '2032-04-05',
+    }]));
+    expect((await confirm(terminal, adjustInId)).body)
+      .toMatchObject({ ok: true, operationId: adjustInId, movementId: expect.any(String) });
+    expect(await sql(`select quantity from public.stock_lots where product_id=$1 and location_id=$2 and expiry_date='2032-04-05'`, [catalog.productId, stockLocation]))
+      .toEqual([{ quantity: '4' }]);
+  });
+
+  test('[SEC-OP-STOCK-CORRECTION-AC04] discard and adjust_out consume PACKAGE only once and mark the correct terminal status', async () => {
+    const terminal = await actor('stock_manager');
+    const catalog = await stockCatalog('package');
+    const stockLocation = await location();
+    const [discardPackage] = await sql<{ code: string }>(`insert into public.stock_packages(product_id,presentation_id,location_id,quantity,received_by_employee)
+      values ($1,$2,$3,8,$4) returning code`, [catalog.productId, catalog.presentationId, stockLocation, terminal.employeeId]);
+    const discardId = await prepare(terminal.token, 'jg_stock_correction', correction('discard', 'avaria', [{ packageCode: discardPackage.code }]));
+    expect((await confirm(terminal, discardId)).body)
+      .toMatchObject({ ok: true, operationId: discardId, movementId: expect.any(String) });
+    expect(await sql('select status from public.stock_packages where code=$1', [discardPackage.code]))
+      .toEqual([{ status: 'discarded' }]);
+    expect((await confirm(terminal, discardId)).body).toEqual({ ok: false, reason: 'denied' });
+
+    const [adjustPackage] = await sql<{ code: string }>(`insert into public.stock_packages(product_id,presentation_id,location_id,quantity,received_by_employee)
+      values ($1,$2,$3,9,$4) returning code`, [catalog.productId, catalog.presentationId, stockLocation, terminal.employeeId]);
+    const adjustId = await prepare(terminal.token, 'jg_stock_correction', correction('adjust_out', 'inventory', [{ packageCode: adjustPackage.code }]));
+    expect((await confirm(terminal, adjustId)).body)
+      .toMatchObject({ ok: true, operationId: adjustId, movementId: expect.any(String) });
+    expect(await sql('select status from public.stock_packages where code=$1', [adjustPackage.code]))
+      .toEqual([{ status: 'adjusted_out' }]);
   });
 });
