@@ -72,15 +72,32 @@ test('[A10-AC20] coletiva órfã aparece quando unitária fica inativa', async (
 test('[A10-AC21] edição mantém formulário de unidade disponível', async ({ page }) => {
   await page.goto(detalhe); await page.getByTestId('prod-detail.edit').click(); await page.getByTestId('prod-form.unit-ml').check(); await expect(page.getByTestId('prod-form.min-unit')).toHaveText('ml');
 });
-test('[A10-AC22] card Estoque repete saldo por local e abre A12 e A13 filtrada', async ({ page }) => {
+test('[A10-AC22] card Estoque coincide por local com A12 e seus atalhos preservam o produto', async ({ page }) => {
   await page.goto(detalhe);
-  await expect(page.getByTestId('prod-detail.stock-total')).toHaveText('5.400 g');
-  await expect(page.getByTestId('prod-detail.stock-location')).toHaveText(['Estoque seco5.000 g', 'Prateleira da cozinha400 g']);
+  const productTotal = await page.getByTestId('prod-detail.stock-total').innerText();
+  const cardLocations = await page.getByTestId('prod-detail.stock-location').evaluateAll(rows => rows.map(row => ({
+    name: row.querySelector('span')?.textContent?.trim(), balance: row.querySelector('b')?.textContent?.trim(),
+  })));
+  expect(productTotal).toBe('5.400 g');
+  expect(cardLocations).toEqual([{ name: 'Estoque seco', balance: '5.000 g' }, { name: 'Prateleira da cozinha', balance: '400 g' }]);
+  expect(cardLocations.map(location => location.balance)).not.toContain(productTotal);
+
   await page.getByTestId('prod-detail.stock-open').click();
   await expect(page).toHaveURL(/\/admin\/estoque\/1$/);
-  await page.goto(detalhe);
+  await expect(page.getByTestId('stock-detail.total')).toContainText(productTotal);
+  const a12Locations = await page.getByTestId('stock-detail.location').evaluateAll(rows => rows.map(row => {
+    const heading = row.querySelector('h3');
+    return { name: heading?.firstChild?.textContent?.trim(), balance: heading?.querySelector('span')?.textContent?.trim() };
+  }));
+  expect(a12Locations).toEqual(cardLocations);
+
+  await page.getByTestId('stock-detail.product').click();
+  await expect(page).toHaveURL(/\/admin\/produtos\/1$/);
   await page.getByTestId('prod-detail.stock-movements').click();
   await expect(page).toHaveURL(/\/admin\/movimentacoes\?productId=1$/);
+  await expect(page.getByTestId('mov-list.filter-product')).toHaveValue('1');
+  await expect(page.getByTestId('mov-list.filter-period')).toHaveValue('todos');
+  await expect(page.getByTestId('mov-list.row')).toHaveCount(3);
 });
 
 async function mockAdminSession(page) {
@@ -101,13 +118,36 @@ test('[A10-AC15] APP mostra falha de carregamento com backend isolado', async ({
   await expect(page.getByTestId('prod-detail.load-error')).toBeVisible();
 });
 
-test('[A10-AC22] APP carrega o card com saldo real da API', async ({ page }) => {
+test('[A10-AC22] APP compara o card com A12 por local e abre os dois atalhos filtrados', async ({ page }) => {
   await mockAdminSession(page);
-  await mockApi(page, '/admin/catalog/products/22222222-2222-4222-8222-222222222222', 200, apiProduct);
-  await mockApi(page, '/admin/stock', 200, { items: [{ id: prodId, name: 'Creme de leite', baseUnit: 'g', totalQuantity: 5400, minStock: 2000, status: 'sufficient', locations: [{ id: 4, name: 'Estoque seco', quantity: 5000 }, { id: 5, name: 'Prateleira da cozinha', quantity: 400 }] }] });
+  await mockApi(page, `/admin/catalog/products/${prodId}`, 200, apiProduct);
+  await mockApi(page, '/admin/stock', 200, { items: [apiStockItem] });
+  await mockApi(page, '/admin/stock/movements', 200, { items: [apiMovement] });
   await page.goto(`${APP}/admin/produtos/${prodId}`);
-  await expect(page.getByTestId('prod-detail.stock-total')).toHaveText('5.400 g');
-  await expect(page.getByTestId('prod-detail.stock-location').first()).toContainText('5.000 g');
+  const productTotal = await page.getByTestId('prod-detail.stock-total').innerText();
+  const cardLocations = await page.getByTestId('prod-detail.stock-location').evaluateAll(rows => rows.map(row => ({
+    name: row.querySelector('span')?.textContent?.trim(), balance: row.querySelector('b')?.textContent?.trim(),
+  })));
+  expect(productTotal).toBe('5.400 g');
+  expect(cardLocations).toEqual([{ name: 'Estoque seco', balance: '5.000 g' }, { name: 'Prateleira da cozinha', balance: '400 g' }]);
+  expect(cardLocations.map(location => location.balance)).not.toContain(productTotal);
+
+  await page.getByTestId('prod-detail.stock-open').click();
+  await expect(page).toHaveURL(new RegExp(`/admin/estoque/${prodId}$`));
+  await expect(page.getByTestId('stock-detail.total')).toContainText(productTotal);
+  const a12Locations = await page.getByTestId('stock-detail.location').evaluateAll(rows => rows.map(row => {
+    const heading = row.querySelector('h3');
+    return { name: heading?.firstChild?.textContent?.trim(), balance: heading?.querySelector('span')?.textContent?.trim() };
+  }));
+  expect(a12Locations).toEqual(cardLocations);
+
+  await page.getByTestId('stock-detail.product').click();
+  await expect(page).toHaveURL(new RegExp(`/admin/produtos/${prodId}$`));
+  await page.getByTestId('prod-detail.stock-movements').click();
+  await expect(page).toHaveURL(new RegExp(`/admin/movimentacoes\\?productId=${prodId}$`));
+  await expect(page.getByTestId('mov-list.filter-product')).toHaveValue(prodId);
+  await expect(page.getByTestId('mov-list.filter-period')).toHaveValue('todos');
+  await expect(page.getByTestId('mov-list.row')).toHaveCount(1);
 });
 
 // Real API wiring (APP build): these guard against the screen silently falling back to fixture data.
@@ -117,6 +157,11 @@ const unitId = '33333333-3333-4333-8333-333333333333';
 const brandId = '44444444-4444-4444-8444-444444444444';
 const apiProduct = { id: prodId, name: 'Creme de leite', categoryId: catId, categoryName: 'Laticínios Reais', baseUnit: 'g', controlMode: 'bulk', storageType: 'refrigerated', minStock: null, active: true,
   presentations: [{ id: unitId, productId: prodId, brandId, brandName: 'Vale Bom', description: 'Caixinha 200 g', kind: 'unit', defaultContent: 200, containedPresentationId: null, containedQuantity: null, conversionLockedAt: null, active: true, hasBarcode: false, baseQuantity: 200, codes: [] }] };
+const apiStockItem = { id: prodId, name: 'Creme de leite', categoryId: catId, categoryName: 'Laticínios Reais', baseUnit: 'g', controlMode: 'bulk', storageType: 'refrigerated', minStock: 2000, totalQuantity: 5400, status: 'sufficient', locations: [
+  { id: 4, name: 'Estoque seco', storageType: 'dry', quantity: 5000, lots: [], packages: [] },
+  { id: 5, name: 'Prateleira da cozinha', storageType: 'dry', quantity: 400, lots: [], packages: [] },
+] };
+const apiMovement = { id: 'movement-for-product', kind: 'receipt', at: '2026-12-15T12:00:00', employeeId: 1, employee: 'Ana Ribeiro', terminal: 'Terminal 1', items: [{ productId: prodId, requested: 5400, applied: 5400, shortfall: 0, to: 4, presentation: 'Caixa 200 g' }] };
 
 test('[A10-AC01] APP lista só as categorias cadastradas e cria o produto pela API', async ({ page }) => {
   await mockAdminSession(page);

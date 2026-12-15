@@ -94,20 +94,42 @@ test('[A09-AC09] troca tabela por cards em 390px sem perder as colunas', async (
   await expect(card).toContainText('Identificação'); await expect(card).toContainText('Armazenamento'); await expect(card).toContainText('Apresentações');
 });
 
-test('[A09-AC10] filtro Abaixo do mínimo inclui abaixo do mínimo e sem estoque, somente ativos', async ({ page }) => {
+test('[A09-AC10] filtro Abaixo do mínimo é exatamente a união dos estados abaixo e sem estoque da A12', async ({ page }) => {
   await page.goto(FIXTURE + path);
   await page.getByTestId('prod-list.filter-low').check();
   await expect(names(page)).toHaveText(['Água mineral', 'Cebola', 'Feijão carioca', 'Leite integral', 'Queijo muçarela']);
+  const a09Names = await names(page).allTextContents();
+  expect(a09Names).toEqual(['Água mineral', 'Cebola', 'Feijão carioca', 'Leite integral', 'Queijo muçarela']);
   await expect(page.getByTestId('prod-list.count')).toHaveText('5 resultados de 15');
   await expect(page.getByTestId('prod-list.filter-status')).toHaveValue('ativos');
   await expect(page.getByTestId('prod-list.row').filter({ hasText: 'Farinha de trigo' })).toHaveCount(0);
+  await expect(page.getByTestId('prod-list.row').filter({ hasText: 'Creme de leite' })).toHaveCount(0);
+
+  await page.goto(FIXTURE + '/admin/estoque');
+  await page.getByTestId('stock-list.filter-situation').selectOption('below_minimum');
+  const stockNames = page.getByTestId('stock-list.row').locator('td:first-child a');
+  await expect(stockNames).toHaveText(['Água mineral', 'Leite integral', 'Queijo muçarela']);
+  const belowMinimum = await stockNames.allTextContents();
+  expect(await page.getByTestId('stock-list.row').evaluateAll(rows => rows.map(row => row.getAttribute('data-sit')))).toEqual(['below_minimum', 'below_minimum', 'below_minimum']);
+
+  await page.getByTestId('stock-list.filter-situation').selectOption('out_of_stock');
+  await expect(stockNames).toHaveText(['Cebola', 'Feijão carioca']);
+  const outOfStock = await stockNames.allTextContents();
+  expect(await page.getByTestId('stock-list.row').evaluateAll(rows => rows.map(row => row.getAttribute('data-sit')))).toEqual(['out_of_stock', 'out_of_stock']);
+
+  expect([...belowMinimum, ...outOfStock].sort((a, b) => a.localeCompare(b, 'pt-BR'))).toEqual(a09Names);
 });
 
-test('[A09-AC11] coluna Saldo mostra os mesmos totais da A12', async ({ page }) => {
+test('[A09-AC11] coluna Saldo coincide com a A12 na mesma execução e não confunde outro produto', async ({ page }) => {
   await page.goto(FIXTURE + path);
-  await expect(page.getByTestId('prod-list.row').filter({ hasText: 'Creme de leite' }).getByTestId('prod-list.stock')).toContainText('5.400 g');
-  await page.getByTestId('prod-list.row').filter({ hasText: 'Creme de leite' }).getByRole('link').click();
-  await expect(page.getByTestId('prod-detail.stock-total')).toHaveText('5.400 g');
+  const a09Balance = await page.getByTestId('prod-list.row').filter({ hasText: 'Creme de leite' }).getByTestId('prod-list.stock').innerText();
+  expect(a09Balance).toBe('5.400 g');
+
+  await page.goto(FIXTURE + '/admin/estoque');
+  const a12Balance = await page.getByTestId('stock-list.row').filter({ hasText: 'Creme de leite' }).getByTestId('stock-list.total').innerText();
+  const anotherA12Balance = await page.getByTestId('stock-list.row').filter({ hasText: 'Leite integral' }).getByTestId('stock-list.total').innerText();
+  expect(a12Balance).toBe(a09Balance);
+  expect(anotherA12Balance).not.toBe(a09Balance);
 });
 
 async function mockSession(page) {
