@@ -23,6 +23,9 @@ type T09Lot = { id?: string; expiryDate?: string | null; quantity: number };
 type T09Package = { code: string; quantity: number; expiryDate?: string | null; status?: string; presentation?: string; receivedAt?: string; receivedBy?: string };
 type T09Product = { productId: string; productName: string; baseUnit: 'g' | 'ml' | 'un'; controlMode: 'bulk' | 'package'; quantity: number; lots?: readonly T09Lot[]; packages?: readonly T09Package[]; storageType?: string };
 type T09PackageDetail = T09Package & { product?: { id?: string; name?: string; baseUnit?: string }; location?: { name?: string }; presentation?: string; lastMovementAt?: string };
+type T06Location = { id: string; name: string; storageType: 'dry' | 'refrigerated' | 'frozen'; isDefault?: boolean };
+type T06Item = { id: string; product: LookupProduct; presentation?: LookupPresentation; type: 'bulk' | 'newpkg'; unitCount?: number; packages?: { quantity: string; expiryDate: string }[]; expiryDate: string; location?: T06Location; value: string };
+type T06State = 'empty' | 'item' | 'choose' | 'no-content' | 'review' | 'pin' | 'success';
 
 const terminalOperation = {
   id: '7b1e2c90-4a6d-4f3b-9c1e-2d5a8f0b3c47',
@@ -95,6 +98,19 @@ export class TerminalPage implements OnInit {
   readonly t09Error = signal<'unavailable' | 'network' | undefined>(undefined);
   readonly t11Code = signal('');
   readonly t02Mode = signal<'operation' | 'link'>('operation');
+  readonly t06State = signal<T06State>('empty');
+  readonly t06Query = signal('');
+  readonly t06Message = signal<'unknown' | 'invalid' | 'network' | 'unavailable' | 'added' | undefined>(undefined);
+  readonly t06Product = signal<LookupProduct | undefined>(undefined);
+  readonly t06Presentation = signal<LookupPresentation | undefined>(undefined);
+  readonly t06Item = signal<T06Item | undefined>(undefined);
+  readonly t06Items = signal<readonly T06Item[]>([]);
+  readonly t06Locations = signal<readonly T06Location[]>([]);
+  readonly t06Location = signal<T06Location | undefined>(undefined);
+  readonly t06OperationId = signal('');
+  readonly t06PackageCodes = signal<readonly string[]>([]);
+  readonly t06SuccessEmployee = signal<Employee | undefined>(undefined);
+  readonly Number = Number;
   private readonly document = inject(DOCUMENT);
   private lastSubmitted = '';
 
@@ -195,7 +211,51 @@ export class TerminalPage implements OnInit {
     this.screen.set('t04'); this.t04Step.set('home'); this.t04Query.set(''); this.t04Results.set([]);
     this.t04Message.set(undefined); this.t04Code.set(''); this.t04Product.set(undefined); this.t04Presentation.set(undefined); this.t04Stock.set(undefined);
   }
-  openT04Operation(screen: 't06' | 't07' | 't08' | 't09' | 't10'): void { if (screen === 't09') void this.openT09(); else this.screen.set(screen); }
+  openT04Operation(screen: 't06' | 't07' | 't08' | 't09' | 't10'): void { if (screen === 't09') void this.openT09(); else if (screen === 't06') void this.openT06(); else this.screen.set(screen); }
+  fixtureT06Locations(): readonly T06Location[] { return [{ id: 'cold', name: 'Câmara fria', storageType: 'refrigerated', isDefault: true }, { id: 'dry', name: 'Estoque seco', storageType: 'dry' }]; }
+  fixtureT06Product(id: string, mode: 'bulk' | 'package' = 'bulk'): LookupProduct { const source = fixtureProducts.find(item => item.id === id) ?? fixtureProducts[0]; return { id: source.id, name: source.name, baseUnit: source.baseUnit, controlMode: mode, storageType: source.storageType }; }
+  fixtureT06Presentation(product: LookupProduct, noContent = false): LookupPresentation { return product.id === '1' && !noContent ? { id: 'pres-creme-pack', kind: 'pack', description: 'Caixa com 27', brand: 'Vale Bom', defaultContent: null, containedQuantity: 27, baseQuantity: 5400, containedPresentation: { name: 'Caixinha 200 g', content: 200 } } : { id: `${product.id}-presentation`, kind: 'unit', description: noContent ? 'Embalagem sem conteúdo' : 'Embalagem', brand: null, defaultContent: noContent ? null : (product.baseUnit === 'un' ? null : 500), containedQuantity: null, baseQuantity: noContent ? null : (product.baseUnit === 'un' ? null : 500) }; }
+  async openT06(): Promise<void> {
+    this.screen.set('t06'); this.t06State.set('empty'); this.t06Query.set(''); this.t06Message.set(undefined); this.t06Product.set(undefined); this.t06Presentation.set(undefined); this.t06Item.set(undefined); this.t06Items.set([]); this.t06PackageCodes.set([]); this.t06SuccessEmployee.set(undefined);
+    if (this.fixture()) { this.t06Locations.set(this.fixtureT06Locations()); this.t06Location.set(this.fixtureT06Locations()[0]); return; }
+    try { const response = await fetch(`${this.apiBase}/terminal/me`, { cache: 'no-store', redirect: 'error' }); const data = await response.json() as { locations?: T06Location[]; defaultLocationId?: string; defaultLocation?: T06Location }; const locations = data.locations ?? (data.defaultLocation ? [{ ...data.defaultLocation, isDefault: true }] : []); this.t06Locations.set(locations); this.t06Location.set(locations.find(item => item.id === data.defaultLocationId || item.isDefault)); } catch { this.t06Locations.set([]); this.t06Location.set(undefined); }
+  }
+  t06Text(value: string): string { return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR'); }
+  t06Format(value: number): string { return value.toLocaleString('pt-BR'); }
+  t06Equivalence(item: T06Item): string { const p = item.presentation; const count = item.unitCount ?? 0; if (!p) return ''; if (p.containedQuantity && p.containedPresentation?.content) return `${count} caixas × ${p.containedQuantity} = ${count * p.containedQuantity} un = ${this.t06Format(count * p.containedQuantity * p.containedPresentation.content)} g`; if (p.defaultContent) return `${count} un × ${p.defaultContent} g = ${this.t06Format(count * p.defaultContent)} g`; return `${count} un`; }
+  async t06Lookup(value = this.t06Query()): Promise<void> {
+    const raw = value.trim(); this.t06Query.set(value); this.t06Message.set(undefined); if (!raw) return;
+    const isCode = /\d/.test(raw); const normalized = raw.replace(/[\s-]/g, ''); if (isCode && [8, 12, 13, 14].includes(normalized.length) && !this.t04CheckDigit(normalized)) { this.t06Message.set('invalid'); return; }
+    if (!isCode) { if (this.t06Text(raw).length >= 2) { this.t06State.set('choose'); this.t06Product.set(this.fixtureT06Product('1')); } return; }
+    try {
+      let result: LookupResult;
+      if (this.fixture()) { const product = normalized === '2000001000014' ? this.fixtureT06Product('1') : normalized === '7890000000000' ? this.fixtureT06Product('4', 'package') : normalized === '7890000000017' ? this.fixtureT06Product('1') : undefined; result = product ? { status: 'found', product, presentation: this.fixtureT06Presentation(product, normalized === '7890000000017') } : { status: 'not_found' }; }
+      else { const response = await fetch(`${this.apiBase}/terminal/catalog/lookup?code=${encodeURIComponent(normalized)}`, { cache: 'no-store', redirect: 'error' }); if (response.status === 503) { this.t06Message.set('unavailable'); return; } if (!response.ok) throw new Error('lookup'); result = await response.json() as LookupResult; }
+      if (result.status !== 'found' || !result.product || !result.presentation) { this.t06Message.set('unknown'); return; }
+      if (result.product.controlMode === 'bulk' && !result.presentation.defaultContent && !result.presentation.containedQuantity) { this.t06Product.set(result.product); this.t06Presentation.set(result.presentation); this.t06State.set('no-content'); return; }
+      this.t06Product.set(result.product); this.t06Presentation.set(result.presentation); this.t06Item.set({ id: crypto.randomUUID(), product: result.product, presentation: result.presentation, type: result.product.controlMode === 'package' ? 'newpkg' : 'bulk', unitCount: 1, packages: result.product.controlMode === 'package' ? [{ quantity: '', expiryDate: '' }] : undefined, expiryDate: '', location: this.t06Location(), value: '' }); this.t06State.set('item');
+    } catch { this.t06Message.set('network'); }
+  }
+  t06SetQuantity(value: string): void { const item = this.t06Item(); if (item) this.t06Item.set({ ...item, unitCount: value === '' ? undefined : Number(value) }); }
+  t06SetValue(value: string): void { const item = this.t06Item(); if (item) this.t06Item.set({ ...item, value }); }
+  t06SetLocation(id: string): void { const item = this.t06Item(); const location = this.t06Locations().find(place => place.id === id); this.t06Location.set(location); if (item) this.t06Item.set({ ...item, location }); }
+  t06SetPackageQuantity(index: number, value: string): void { const item = this.t06Item(); if (!item?.packages) return; const packages = item.packages.map((entry, position) => position === index ? { ...entry, quantity: value } : entry); this.t06Item.set({ ...item, packages }); }
+  t06Id(): string { return `t06-${Date.now()}-${Math.random()}`; }
+  t06InvalidQty(): boolean { const quantity = this.t06Item()?.unitCount; return !Number.isInteger(quantity) || (quantity ?? 0) <= 0; }
+  t06InvalidPackage(): boolean { return Boolean(this.t06Item()?.packages?.some(entry => !/^\d+$/.test(entry.quantity) || Number(entry.quantity) <= 0)); }
+  t06InvalidValue(): boolean { const value = this.t06Item()?.value.trim() ?? ''; return Boolean(value && !/^\d+(,\d{1,2})?$/.test(value)); }
+  t06CannotAdd(): boolean { const item = this.t06Item(); return !item?.location || (item.type === 'bulk' ? this.t06InvalidQty() : this.t06InvalidPackage()) || this.t06InvalidValue(); }
+  t06AddPackage(): void { const item = this.t06Item(); if (item) this.t06Item.set({ ...item, packages: [...(item.packages ?? []), { quantity: '', expiryDate: '' }] }); }
+  t06RemovePackage(index: number): void { const item = this.t06Item(); if (item?.packages) this.t06Item.set({ ...item, packages: item.packages.filter((_, position) => position !== index) }); }
+  t06LocationWarning(): boolean { const item = this.t06Item(); return Boolean(item?.location && item.product.storageType && item.location.storageType !== item.product.storageType); }
+  t06AddItem(): void { const item = this.t06Item(); if (!item) return; const invalidValue = item.value.trim() && !/^\d+(,\d{1,2})?$/.test(item.value.trim()); if (invalidValue) { this.t06Message.set(undefined); return; } if (item.type === 'bulk' && (!Number.isInteger(item.unitCount) || (item.unitCount ?? 0) <= 0)) return; if (item.type === 'newpkg' && (!item.packages?.length || item.packages.some(entry => !/^\d+$/.test(entry.quantity) || Number(entry.quantity) <= 0))) return; if (!item.location) return; this.t06Items.update(items => [...items, item]); this.t06Item.set(undefined); this.t06State.set('empty'); this.t06Message.set('added'); }
+  t06RemoveItem(id: string): void { this.t06Items.update(items => items.filter(item => item.id !== id)); }
+  t06Review(): void { if (this.t06Items().length) this.t06State.set('review'); }
+  t06Back(): void { if (this.t06State() === 'item' || this.t06State() === 'choose' || this.t06State() === 'no-content') { this.t06State.set('empty'); this.t06Item.set(undefined); return; } if (this.t06State() === 'review') this.t06State.set('empty'); else void this.openT04(); }
+  async t06Prepare(): Promise<void> { const items = this.t06Items(); if (!items.length) return; if (this.fixture()) { this.t06OperationId.set('t06-demo-operation'); this.t02Mode.set('operation'); await this.openT02(); return; } try { const command = { kind: 'stock_receipt', v: 1, items: items.map(item => item.type === 'bulk' ? { presentationId: item.presentation?.id, unitCount: item.unitCount, locationId: item.location?.id, ...(item.expiryDate ? { expiryDate: item.expiryDate } : {}), ...(item.value ? { purchaseValueCents: Math.round(Number(item.value.replace(',', '.')) * 100) } : {}) } : { productId: item.product.id, ...(item.presentation ? { presentationId: item.presentation.id } : {}), packages: item.packages?.map(entry => ({ quantity: Number(entry.quantity), ...(entry.expiryDate ? { expiryDate: entry.expiryDate } : {}) })), locationId: item.location?.id }) }; const response = await fetch(`${this.apiBase}/terminal/operations/prepare`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'jg_stock_receipt', command }), cache: 'no-store', redirect: 'error' }); if (!response.ok) throw new Error('prepare'); const data = await response.json() as { operationId?: string; id?: string }; this.t06OperationId.set(data.operationId ?? data.id ?? ''); this.t02Mode.set('operation'); await this.openT02(); } catch { this.t06Message.set('network'); } }
+  t06OperationName(): string { return 'Entrada de mercadorias'; }
+  t06OperationDescription(): string { return `${this.t06Items().length} item(ns)`; }
+  async t06ConfirmPin(): Promise<void> { if (this.t03Confirming() || this.pin().length !== 4 || !this.t03Employee()) return; const entered = this.pin(); this.clearPin(); this.t03Confirming.set(true); this.t03Message.set(undefined); try { let response: Response; if (this.fixture()) response = new Response(JSON.stringify({ ok: entered === '1234', packageCodes: ['JG-000201', 'JG-000202'] }), { status: 200 }); else response = await fetch(`${this.apiBase}/terminal/operations/confirm`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ operationId: this.t06OperationId(), employeeId: String(this.t03Employee()?.id), pin: entered }), cache: 'no-store', redirect: 'error' }); const data = await response.json() as { ok?: boolean; reason?: string; packageCodes?: string[] }; if (response.ok && data.ok) { this.t06PackageCodes.set(data.packageCodes ?? []); this.t06SuccessEmployee.set(this.t03Employee()); this.t06State.set('success'); this.screen.set('t06'); } else this.t03Message.set(data.reason === 'unavailable' || response.status === 503 ? 'unavailable' : 'denied'); } catch { this.online.set(false); this.t03Message.set('network'); } finally { this.t03Confirming.set(false); } }
   private fixtureT09Locations(): readonly T09Location[] { return [{ id: 'cold', name: 'Câmara fria', storageType: 'refrigerated', isDefault: true, active: true }, { id: 'dry', name: 'Estoque seco', storageType: 'dry', active: true }]; }
   private fixtureT09Products(): readonly T09Product[] { return [
     { productId: 'cream', productName: 'Creme de leite', baseUnit: 'g', controlMode: 'bulk', quantity: 4300, storageType: 'dry', lots: [{ expiryDate: '2027-01-20', quantity: 2700 }, { expiryDate: '2026-01-20', quantity: 100 }, { expiryDate: null, quantity: 1500 }] },
@@ -457,7 +517,7 @@ export class TerminalPage implements OnInit {
     if (!employee.hasPin) { this.selectedEmployee.set(undefined); this.pinNotice.set(employee); return; }
     this.selectedEmployee.set(this.selectedEmployee()?.id === employee.id ? undefined : employee);
   }
-  continueEmployee(): void { const employee = this.selectedEmployee(); if (employee) { this.t03Employee.set(employee); this.screen.set('t03'); } }
+  continueEmployee(): void { const employee = this.selectedEmployee(); if (employee) { this.t03Employee.set(employee); if (this.t06OperationId()) { this.t06State.set('pin'); this.clearPin(); this.t03Message.set(undefined); this.screen.set('t06'); } else this.screen.set('t03'); } }
   leaveT03(): void { this.clearPin(); this.t03Employee.set(undefined); this.selectedEmployee.set(undefined); this.t03Message.set(undefined); this.t03Success.set(false); this.t03Confirming.set(false); this.screen.set('t02'); }
   addPinDigit(digit: string): void {
     if (this.t03Confirming() || this.t03Success() || this.pin().length >= 4 || !/^[0-9]$/.test(digit)) return;
@@ -465,7 +525,7 @@ export class TerminalPage implements OnInit {
     this.t03Message.set(undefined);
   }
   removePinDigit(): void { if (!this.t03Confirming() && !this.t03Success()) this.pin.update(value => value.slice(0, -1)); }
-  private clearPin(): void { this.pin.set(''); }
+  clearPin(): void { this.pin.set(''); }
   pinFilled(): number { return this.t03Confirming() ? 4 : this.pin().length; }
   async confirmPin(): Promise<void> {
     if (this.t03Confirming() || this.t03Success() || this.pin().length !== 4) return;
@@ -493,10 +553,10 @@ export class TerminalPage implements OnInit {
   }
   @HostListener('document:keydown', ['$event'])
   onTerminalKey(event: KeyboardEvent): void {
-    if (this.screen() !== 't03' && !(this.screen() === 't05' && this.t05Step() === 'pin') || this.t03Success() || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (this.screen() !== 't03' && !(this.screen() === 't05' && this.t05Step() === 'pin') && !(this.screen() === 't06' && this.t06State() === 'pin') || this.t03Success() || event.altKey || event.ctrlKey || event.metaKey) return;
     if (/^[0-9]$/.test(event.key)) { event.preventDefault(); this.addPinDigit(event.key); }
     else if (event.key === 'Backspace') { event.preventDefault(); this.removePinDigit(); }
-    else if (event.key === 'Enter' && this.pin().length === 4) { event.preventDefault(); void (this.screen() === 't05' ? this.t05ConfirmPin() : this.confirmPin()); }
+    else if (event.key === 'Enter' && this.pin().length === 4) { event.preventDefault(); void (this.screen() === 't05' ? this.t05ConfirmPin() : this.screen() === 't06' ? this.t06ConfirmPin() : this.confirmPin()); }
   }
   async keySubmit(event: Event): Promise<void> { event.preventDefault(); await this.submit(); }
 }

@@ -190,6 +190,12 @@ funcionários ativos com papel `stock_manager` ou `administrator` (inclusive os
 que acumulam papéis), retornando os mesmos campos `id`, `displayName` e
 `hasPin`. A seleção não autoriza a operação; a autorização continua no PIN.
 
+No Módulo 3 (OQ-M3-01), `GET /terminal/employees?purpose=stock` lista os
+funcionários ativos com papel `operator`, `stock_manager` ou `administrator`,
+uma vez cada, com os mesmos campos. Funcionários sem papel não aparecem. É a
+lista usada pelas telas de entrada, retirada, transferência e descarte/ajuste;
+`purpose` desconhecido retorna `400`.
+
 Para uma apresentação coletiva, `LookupResult.presentation` inclui ainda
 `containedPresentation: {"name": string, "content": integer|null}` quando a
 unitária contida está ativa. Esse campo é opcional e não altera o contrato das

@@ -72,6 +72,16 @@ test('[A10-AC20] coletiva órfã aparece quando unitária fica inativa', async (
 test('[A10-AC21] edição mantém formulário de unidade disponível', async ({ page }) => {
   await page.goto(detalhe); await page.getByTestId('prod-detail.edit').click(); await page.getByTestId('prod-form.unit-ml').check(); await expect(page.getByTestId('prod-form.min-unit')).toHaveText('ml');
 });
+test('[A10-AC22] card Estoque repete saldo por local e abre A12 e A13 filtrada', async ({ page }) => {
+  await page.goto(detalhe);
+  await expect(page.getByTestId('prod-detail.stock-total')).toHaveText('5.400 g');
+  await expect(page.getByTestId('prod-detail.stock-location')).toHaveText(['Estoque seco5.000 g', 'Prateleira da cozinha400 g']);
+  await page.getByTestId('prod-detail.stock-open').click();
+  await expect(page).toHaveURL(/\/admin\/estoque\/1$/);
+  await page.goto(detalhe);
+  await page.getByTestId('prod-detail.stock-movements').click();
+  await expect(page).toHaveURL(/\/admin\/movimentacoes\?productId=1$/);
+});
 
 async function mockAdminSession(page) {
   await isolateBackend(page);
@@ -89,6 +99,15 @@ test('[A10-AC15] APP mostra falha de carregamento com backend isolado', async ({
   await mockApi(page, '/admin/catalog/products/1', 503, {});
   await page.goto(`${APP}/admin/produtos/1`);
   await expect(page.getByTestId('prod-detail.load-error')).toBeVisible();
+});
+
+test('[A10-AC22] APP carrega o card com saldo real da API', async ({ page }) => {
+  await mockAdminSession(page);
+  await mockApi(page, '/admin/catalog/products/22222222-2222-4222-8222-222222222222', 200, apiProduct);
+  await mockApi(page, '/admin/stock', 200, { items: [{ id: prodId, name: 'Creme de leite', baseUnit: 'g', totalQuantity: 5400, minStock: 2000, status: 'sufficient', locations: [{ id: 4, name: 'Estoque seco', quantity: 5000 }, { id: 5, name: 'Prateleira da cozinha', quantity: 400 }] }] });
+  await page.goto(`${APP}/admin/produtos/${prodId}`);
+  await expect(page.getByTestId('prod-detail.stock-total')).toHaveText('5.400 g');
+  await expect(page.getByTestId('prod-detail.stock-location').first()).toContainText('5.000 g');
 });
 
 // Real API wiring (APP build): these guard against the screen silently falling back to fixture data.

@@ -69,7 +69,7 @@ export class TerminalAuthService {
   async listEmployees(bearer: string | undefined, purpose?: unknown) {
     const { client } = await this.verifyDevice(bearer);
     const normalizedPurpose = purpose === undefined ? 'operator' : String(purpose);
-    if (!['operator', 'link', 'catalog_link_barcode'].includes(normalizedPurpose)) {
+    if (!['operator', 'link', 'catalog_link_barcode', 'stock'].includes(normalizedPurpose)) {
       throw new BadRequestException('Invalid terminal employee purpose');
     }
     const rpcPurpose = normalizedPurpose === 'link' ? 'catalog_link_barcode' : normalizedPurpose;

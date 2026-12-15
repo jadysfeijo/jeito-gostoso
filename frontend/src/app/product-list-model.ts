@@ -12,6 +12,15 @@ export interface ProductSummary {
   active: boolean;
   activePresentations: number;
   presentationsWithoutCode: number;
+  stock?: ProductStock;
+}
+
+export interface ProductStock {
+  id: string;
+  totalQuantity: number;
+  status: 'sufficient' | 'below_minimum' | 'out_of_stock';
+  minStock: number | null;
+  locations: readonly { id: number; name: string; quantity: number }[];
 }
 
 export const productPageSize = 8;
@@ -47,12 +56,13 @@ export const fixtureProducts: readonly ProductSummary[] = [
   activePresentations: activePresentations as number, presentationsWithoutCode: presentationsWithoutCode as number,
 }));
 
-export function filterProducts(items: readonly ProductSummary[], filters: { q: string; category: string; mode: string; storage: string; status: string }) {
+export function filterProducts(items: readonly ProductSummary[], filters: { q: string; category: string; mode: string; storage: string; status: string; low: boolean }) {
   const query = normalize(filters.q.trim());
   return items.filter(item => normalize(item.name).includes(query)
     && (!filters.category || String(item.categoryId) === filters.category)
     && (!filters.mode || item.controlMode === filters.mode)
     && (!filters.storage || item.storageType === filters.storage)
-    && (!filters.status || item.active === (filters.status === 'ativos')))
+    && (!filters.status || item.active === (filters.status === 'ativos'))
+    && (!filters.low || (item.active && (item.stock?.status === 'below_minimum' || item.stock?.status === 'out_of_stock'))))
     .sort((a, b) => collator.compare(a.name, b.name));
 }

@@ -94,6 +94,22 @@ test('[A09-AC09] troca tabela por cards em 390px sem perder as colunas', async (
   await expect(card).toContainText('Identificação'); await expect(card).toContainText('Armazenamento'); await expect(card).toContainText('Apresentações');
 });
 
+test('[A09-AC10] filtro Abaixo do mínimo inclui abaixo do mínimo e sem estoque, somente ativos', async ({ page }) => {
+  await page.goto(FIXTURE + path);
+  await page.getByTestId('prod-list.filter-low').check();
+  await expect(names(page)).toHaveText(['Água mineral', 'Cebola', 'Feijão carioca', 'Leite integral', 'Queijo muçarela']);
+  await expect(page.getByTestId('prod-list.count')).toHaveText('5 resultados de 15');
+  await expect(page.getByTestId('prod-list.filter-status')).toHaveValue('ativos');
+  await expect(page.getByTestId('prod-list.row').filter({ hasText: 'Farinha de trigo' })).toHaveCount(0);
+});
+
+test('[A09-AC11] coluna Saldo mostra os mesmos totais da A12', async ({ page }) => {
+  await page.goto(FIXTURE + path);
+  await expect(page.getByTestId('prod-list.row').filter({ hasText: 'Creme de leite' }).getByTestId('prod-list.stock')).toContainText('5.400 g');
+  await page.getByTestId('prod-list.row').filter({ hasText: 'Creme de leite' }).getByRole('link').click();
+  await expect(page.getByTestId('prod-detail.stock-total')).toHaveText('5.400 g');
+});
+
 async function mockSession(page) {
   await isolateBackend(page);
   await mockApi(page, '/admin/me', 200, {});
@@ -103,16 +119,16 @@ async function mockSession(page) {
 const apiItems = [{ id: '1', name: 'Leite integral', categoryId: 1, categoryName: 'Laticínios', baseUnit: 'ml', controlMode: 'bulk', storageType: 'refrigerated', active: true, activePresentations: 1, presentationsWithoutCode: 0 }];
 
 test('[A09-AC08] usa os estados HTTP isolados do backend', async ({ page }) => {
-  await mockSession(page); await mockApi(page, '/admin/catalog/products', 503, {}); await page.goto(APP + path);
+  await mockSession(page); await mockApi(page, '/admin/catalog/products', 503, {}); await mockApi(page, '/admin/stock', 200, { items: [] }); await page.goto(APP + path);
   await expect(page.getByTestId('state.load-error')).toBeVisible();
-  await mockApi(page, '/admin/catalog/products', 200, { items: apiItems, canManage: false }); await page.getByRole('button', { name: 'Tentar de novo' }).click();
+  await mockApi(page, '/admin/catalog/products', 200, { items: apiItems, canManage: false }); await mockApi(page, '/admin/stock', 200, { items: [{ id: '1', totalQuantity: 9000, status: 'below_minimum', minStock: 12000, locations: [] }] }); await page.getByRole('button', { name: 'Tentar de novo' }).click();
   await expect(page.getByTestId('state.read-only')).toBeVisible(); await expect(page.getByTestId('prod-list.count')).toHaveText('1 produtos ativos');
 });
 
 test('[A09-AC08] diferencia acesso negado 403 de sessão expirada 401', async ({ page }) => {
-  await mockSession(page); await mockApi(page, '/admin/catalog/products', 403, {}); await page.goto(APP + path);
+  await mockSession(page); await mockApi(page, '/admin/catalog/products', 403, {}); await mockApi(page, '/admin/stock', 200, { items: [] }); await page.goto(APP + path);
   await expect(page.getByTestId('state.access-denied')).toBeVisible();
 
-  await mockSession(page); await mockApi(page, '/admin/catalog/products', 401, {}); await page.goto(APP + path);
+  await mockSession(page); await mockApi(page, '/admin/catalog/products', 401, {}); await mockApi(page, '/admin/stock', 200, { items: [] }); await page.goto(APP + path);
   await expect(page.getByTestId('state.session-expired')).toBeVisible();
 });
