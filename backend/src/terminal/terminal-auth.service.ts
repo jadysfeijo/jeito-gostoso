@@ -266,8 +266,31 @@ export class TerminalAuthService {
     if (!['stock_receipt', 'stock_withdrawal', 'stock_transfer', 'stock_correction'].includes(command.kind as string)) return false;
     if (command.kind === 'stock_withdrawal' && !this.validWithdrawalCommand(command)) return false;
     if (command.kind === 'stock_transfer' && !this.validTransferCommand(command)) return false;
-    if (command.kind === 'stock_correction' && !['discard', 'adjust_in', 'adjust_out'].includes(String(command.mode))) return false;
+    if (command.kind === 'stock_correction' && !this.validCorrectionCommand(command)) return false;
     return command.items.every(item => item && typeof item === 'object' && !Array.isArray(item));
+  }
+
+  private validCorrectionCommand(command: Record<string, unknown>): boolean {
+    const allowed = new Set(['kind', 'v', 'mode', 'reason', 'note', 'items']);
+    if (Object.keys(command).some(key => !allowed.has(key)) ||
+        !['discard', 'adjust_in', 'adjust_out'].includes(String(command.mode)) ||
+        typeof command.reason !== 'string' || command.reason.trim().length === 0 || command.reason.trim().length > 120 ||
+        (command.note !== undefined && (typeof command.note !== 'string' || command.note.length > 2000))) return false;
+    if (command.mode === 'discard' && !['vencido', 'estragado', 'avaria', 'outro'].includes(command.reason.trim())) return false;
+    return (command.items as unknown[]).every(item => {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+      const value = item as Record<string, unknown>;
+      if (Object.prototype.hasOwnProperty.call(value, 'packageCode')) {
+        return Object.keys(value).length === 1 && typeof value.packageCode === 'string' && /^JG-[0-9]{6}$/.test(value.packageCode) && command.mode !== 'adjust_in';
+      }
+      const keys = Object.keys(value);
+      return keys.every(key => ['presentationId', 'unitCount', 'locationId', 'expiryDate'].includes(key)) &&
+        keys.includes('presentationId') && keys.includes('unitCount') && keys.includes('locationId') &&
+        typeof value.presentationId === 'string' && UUID.test(value.presentationId) &&
+        typeof value.locationId === 'string' && UUID.test(value.locationId) &&
+        typeof value.unitCount === 'number' && Number.isSafeInteger(value.unitCount) && value.unitCount > 0 &&
+        (value.expiryDate === undefined || (typeof value.expiryDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.expiryDate)));
+    });
   }
 
   private validTransferCommand(command: Record<string, unknown>): boolean {

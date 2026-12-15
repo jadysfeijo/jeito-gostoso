@@ -90,12 +90,20 @@ BEGIN
     EXIT WHEN remaining=0; take:=LEAST(remaining,lot.quantity);
     UPDATE public.stock_lots SET quantity=quantity-take WHERE id=lot.id;
     IF p_kind='transfer' THEN PERFORM jg_private.stock_lot_add(v_product_id,to_id,lot.expiry_date,take); END IF;
-    INSERT INTO public.stock_movement_items(movement_id,product_id,presentation_id,lot_id,from_location_id,to_location_id,unit_count,requested_quantity,applied_quantity,shortfall_quantity,expiry_date)
-      VALUES(p_movement_id,v_product_id,v_presentation_id,lot.id,from_id,CASE WHEN p_kind='transfer' THEN to_id ELSE NULL END,NULL,take,take,0,lot.expiry_date);
+    -- Transfers and withdrawals retain the lot-level audit trail.  A stock
+    -- correction is one requested item, however, so its movement row must
+    -- contain the total applied quantity and shortfall across all lots.
+    IF p_kind NOT IN ('discard','adjust_out') THEN
+      INSERT INTO public.stock_movement_items(movement_id,product_id,presentation_id,lot_id,from_location_id,to_location_id,unit_count,requested_quantity,applied_quantity,shortfall_quantity,expiry_date)
+        VALUES(p_movement_id,v_product_id,v_presentation_id,lot.id,from_id,CASE WHEN p_kind='transfer' THEN to_id ELSE NULL END,NULL,take,take,0,lot.expiry_date);
+    END IF;
     remaining:=remaining-take; applied:=applied+take;
   END LOOP;
   shortfall:=requested-applied;
-  IF shortfall>0 THEN
+  IF p_kind IN ('discard','adjust_out') THEN
+    INSERT INTO public.stock_movement_items(movement_id,product_id,presentation_id,from_location_id,to_location_id,unit_count,requested_quantity,applied_quantity,shortfall_quantity,expiry_date)
+      VALUES(p_movement_id,v_product_id,v_presentation_id,from_id,NULL,(p_item->>'unitCount')::bigint,requested,applied,requested-applied,NULL);
+  ELSIF shortfall>0 THEN
     INSERT INTO public.stock_movement_items(movement_id,product_id,presentation_id,from_location_id,to_location_id,requested_quantity,applied_quantity,shortfall_quantity,expiry_date)
       VALUES(p_movement_id,v_product_id,v_presentation_id,from_id,CASE WHEN p_kind='transfer' THEN to_id ELSE NULL END,shortfall,0,shortfall,NULL);
   END IF;
@@ -228,6 +236,51 @@ BEGIN
 EXCEPTION WHEN others THEN RETURN false;
 END $$;
 
+-- Corrections are deliberately stricter than the generic stock operation
+-- envelope.  Keeping this closed-shape check in the database prevents a
+-- caller with a prepared row (or a future HTTP path) from bypassing the PIN
+-- protected domain rules.
+CREATE OR REPLACE FUNCTION jg_private.stock_correction_command_valid(p_command jsonb)
+RETURNS boolean LANGUAGE plpgsql IMMUTABLE SET search_path = '' AS $$
+DECLARE item jsonb; mode text; reason text;
+BEGIN
+  IF p_command IS NULL OR jsonb_typeof(p_command) IS DISTINCT FROM 'object'
+    OR p_command->>'kind' <> 'stock_correction'
+    OR p_command->>'v' <> '1'
+    OR jsonb_typeof(p_command->'items') <> 'array'
+    OR jsonb_array_length(p_command->'items') NOT BETWEEN 1 AND 500
+    OR (p_command - ARRAY['kind','v','mode','reason','note','items']::text[]) <> '{}'::jsonb
+    OR p_command->>'mode' IS NULL OR p_command->>'mode' NOT IN ('discard','adjust_in','adjust_out')
+    OR jsonb_typeof(p_command->'reason') IS DISTINCT FROM 'string' THEN RETURN false; END IF;
+
+  mode := p_command->>'mode'; reason := btrim(p_command->>'reason');
+  IF reason = '' OR length(reason) > 120
+    OR (p_command ? 'note' AND (jsonb_typeof(p_command->'note') IS DISTINCT FROM 'string' OR length(p_command->>'note') > 2000))
+    OR (mode = 'discard' AND reason NOT IN ('vencido','estragado','avaria','outro')) THEN RETURN false; END IF;
+
+  FOR item IN SELECT value FROM jsonb_array_elements(p_command->'items') LOOP
+    IF jsonb_typeof(item) <> 'object' THEN RETURN false; END IF;
+    IF item ? 'packageCode' THEN
+      -- A PACKAGE has no positive correction: it can only be consumed as a
+      -- discard or adjusted_out, and its quantity is the registered one.
+      IF mode = 'adjust_in' OR (item - ARRAY['packageCode']::text[]) <> '{}'::jsonb
+        OR jsonb_typeof(item->'packageCode') IS DISTINCT FROM 'string'
+        OR item->>'packageCode' !~ '^JG-[0-9]{6}$' THEN RETURN false; END IF;
+    ELSE
+      IF (item - ARRAY['presentationId','unitCount','locationId','expiryDate']::text[]) <> '{}'::jsonb
+        OR NOT (item ?& ARRAY['presentationId','unitCount','locationId']::text[])
+        OR jsonb_typeof(item->'presentationId') IS DISTINCT FROM 'string'
+        OR jsonb_typeof(item->'locationId') IS DISTINCT FROM 'string'
+        OR item->>'presentationId' !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        OR item->>'locationId' !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+        OR jsonb_typeof(item->'unitCount') <> 'number' OR item->>'unitCount' !~ '^[1-9][0-9]*$'
+        OR (item ? 'expiryDate' AND (jsonb_typeof(item->'expiryDate') <> 'string' OR item->>'expiryDate' !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$')) THEN RETURN false; END IF;
+    END IF;
+  END LOOP;
+  RETURN true;
+EXCEPTION WHEN others THEN RETURN false;
+END $$;
+
 CREATE OR REPLACE FUNCTION jg_private.stock_execute(
   p_operation_id uuid, p_operation_version bigint, p_command_hash text,
   p_terminal_id uuid, p_session_id uuid, p_employee_id uuid,
@@ -245,6 +298,7 @@ BEGIN
   IF kind='jg_stock_receipt' AND NOT jg_private.stock_receipt_command_valid(c) THEN RAISE SQLSTATE 'PT400' USING MESSAGE='Invalid stock receipt'; END IF;
   IF kind='jg_stock_withdrawal' AND NOT jg_private.stock_withdrawal_command_valid(c) THEN RAISE SQLSTATE 'PT400' USING MESSAGE='Invalid stock withdrawal'; END IF;
   IF kind='jg_stock_transfer' AND NOT jg_private.stock_transfer_command_valid(c) THEN RAISE SQLSTATE 'PT400' USING MESSAGE='Invalid stock transfer'; END IF;
+  IF kind='jg_stock_correction' AND NOT jg_private.stock_correction_command_valid(c) THEN RAISE SQLSTATE 'PT400' USING MESSAGE='Invalid stock correction'; END IF;
   IF c->>'kind' IS DISTINCT FROM replace(kind,'jg_','') THEN RAISE SQLSTATE 'PT403' USING MESSAGE='Operation denied'; END IF;
   IF kind='jg_stock_correction' AND mode NOT IN ('discard','adjust_in','adjust_out') THEN RAISE SQLSTATE 'PT400' USING MESSAGE='Invalid correction'; END IF;
   IF kind='jg_stock_correction' AND p_required_role NOT IN ('stock_manager'::public.jg_employee_role,'administrator'::public.jg_employee_role) THEN RAISE SQLSTATE 'PT403' USING MESSAGE='Operation denied'; END IF;
@@ -302,17 +356,22 @@ BEGIN
           WHERE pp.id=presentation_id AND pp.active FOR UPDATE;
       ELSE
         product_id:=NULLIF(item->>'productId','')::uuid; presentation_id:=NULLIF(item->>'presentationId','')::uuid;
-        IF kind='jg_stock_transfer' AND presentation_id IS NOT NULL THEN
+        IF kind IN ('jg_stock_transfer','jg_stock_correction') AND presentation_id IS NOT NULL THEN
           SELECT pp.product_id INTO product_id FROM public.product_presentations pp
             WHERE pp.id=presentation_id AND pp.active FOR UPDATE;
         END IF;
       END IF;
-      PERFORM 1 FROM public.products WHERE id=product_id AND active AND (kind NOT IN ('jg_stock_withdrawal','jg_stock_transfer') OR control_mode='bulk') FOR UPDATE;
+      PERFORM 1 FROM public.products WHERE id=product_id AND active
+        AND (kind NOT IN ('jg_stock_withdrawal','jg_stock_transfer','jg_stock_correction') OR control_mode='bulk') FOR UPDATE;
       IF NOT FOUND THEN RAISE EXCEPTION 'Product unavailable' USING ERRCODE='PT400'; END IF;
       IF kind='jg_stock_receipt' OR mode='adjust_in' THEN
         PERFORM jg_private.stock_apply_bulk(movement_id,item,CASE WHEN kind='jg_stock_receipt' THEN 'receipt' ELSE 'adjust_in' END,p_employee_id);
       ELSE
-        PERFORM jg_private.stock_apply_bulk(movement_id,item,CASE WHEN kind='jg_stock_transfer' THEN 'transfer' ELSE 'withdrawal' END,p_employee_id);
+        PERFORM jg_private.stock_apply_bulk(movement_id,item,CASE
+          WHEN kind='jg_stock_transfer' THEN 'transfer'
+          WHEN kind='jg_stock_correction' THEN mode
+          ELSE 'withdrawal'
+        END,p_employee_id);
       END IF;
       SELECT conversion_locked_at INTO lock_at FROM public.product_presentations WHERE id=presentation_id FOR UPDATE;
       IF lock_at IS NULL THEN UPDATE public.product_presentations SET conversion_locked_at=clock_timestamp() WHERE id=presentation_id; END IF;
@@ -344,7 +403,7 @@ REVOKE ALL ON FUNCTION public.jg_execute_stock_operation(uuid,bigint,text,uuid,u
 GRANT EXECUTE ON FUNCTION public.jg_execute_stock_operation(uuid,bigint,text,uuid,uuid,uuid,bigint,public.jg_employee_role,uuid) TO service_role;
 REVOKE ALL ON FUNCTION jg_private.stock_execute(uuid,bigint,text,uuid,uuid,uuid,bigint,public.jg_employee_role,uuid) FROM PUBLIC,anon,authenticated,service_role;
 REVOKE ALL ON FUNCTION jg_private.stock_quantity(uuid,uuid,bigint), jg_private.stock_item_quantity(uuid,uuid,jsonb), jg_private.stock_lot_add(uuid,uuid,date,bigint), jg_private.stock_apply_bulk(uuid,jsonb,text,uuid), jg_private.stock_package_effect(uuid,jsonb,text) FROM PUBLIC,anon,authenticated,service_role;
-REVOKE ALL ON FUNCTION jg_private.stock_receipt_command_valid(jsonb), jg_private.stock_withdrawal_command_valid(jsonb), jg_private.stock_transfer_command_valid(jsonb) FROM PUBLIC,anon,authenticated,service_role;
+REVOKE ALL ON FUNCTION jg_private.stock_receipt_command_valid(jsonb), jg_private.stock_withdrawal_command_valid(jsonb), jg_private.stock_transfer_command_valid(jsonb), jg_private.stock_correction_command_valid(jsonb) FROM PUBLIC,anon,authenticated,service_role;
 REVOKE ALL ON FUNCTION jg_private.stock_receipt(uuid,bigint,text,uuid,uuid,uuid,bigint,uuid), jg_private.stock_withdrawal(uuid,bigint,text,uuid,uuid,uuid,bigint,uuid), jg_private.stock_transfer(uuid,bigint,text,uuid,uuid,uuid,bigint,uuid), jg_private.stock_discard(uuid,bigint,text,uuid,uuid,uuid,bigint,uuid), jg_private.stock_adjust_positive(uuid,bigint,text,uuid,uuid,uuid,bigint,uuid), jg_private.stock_adjust_negative(uuid,bigint,text,uuid,uuid,uuid,bigint,uuid) FROM PUBLIC,anon,authenticated,service_role;
 
 CREATE OR REPLACE FUNCTION public.jg_prepare_operation(
