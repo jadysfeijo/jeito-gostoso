@@ -104,6 +104,9 @@ BEGIN
   END IF;
   INSERT INTO public.stock_movement_items(movement_id,product_id,presentation_id,package_id,from_location_id,to_location_id,requested_quantity,applied_quantity,shortfall_quantity,expiry_date)
     VALUES(p_movement_id,pkg.product_id,pkg.presentation_id,pkg.id,pkg.location_id,CASE WHEN p_kind='transfer' THEN dest ELSE NULL END,requested,requested,0,pkg.expiry_date);
+  IF pkg.presentation_id IS NOT NULL THEN
+    UPDATE public.product_presentations SET conversion_locked_at=coalesce(conversion_locked_at,clock_timestamp()) WHERE id=pkg.presentation_id;
+  END IF;
   RETURN requested;
 END $$;
 
@@ -113,7 +116,7 @@ CREATE OR REPLACE FUNCTION jg_private.stock_execute(
   p_credential_version bigint, p_required_role public.jg_employee_role,
   p_correlation_id uuid
 ) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
-DECLARE o public.operation_requests; c jsonb; item jsonb; package_quantity jsonb; movement_id uuid; kind text; mode text; applied bigint; operation_auth uuid; authorized uuid; product_id uuid; presentation_id uuid; pkg public.stock_packages; package_id uuid; lock_at timestamptz; package_amount bigint;
+DECLARE o public.operation_requests; c jsonb; item jsonb; package_quantity jsonb; movement_id uuid; kind text; mode text; applied bigint; operation_auth uuid; authorized uuid; product_id uuid; presentation_id uuid; pkg public.stock_packages; package_id uuid; package_code text; package_codes jsonb:='[]'::jsonb; lock_at timestamptz; package_amount bigint;
 BEGIN
   SELECT * INTO o FROM public.operation_requests WHERE id=p_operation_id FOR UPDATE;
   IF NOT FOUND OR o.state='cancelled' THEN RAISE SQLSTATE 'PT403' USING MESSAGE='Operation denied'; END IF;
@@ -145,7 +148,8 @@ BEGIN
         package_amount:=(package_quantity->>'quantity')::bigint;
         IF package_amount IS NULL OR package_amount<=0 THEN RAISE EXCEPTION 'Package quantity must be positive' USING ERRCODE='PT400'; END IF;
         INSERT INTO public.stock_packages(product_id,presentation_id,location_id,quantity,expiry_date,received_by_employee)
-          VALUES(product_id,presentation_id,COALESCE(NULLIF(item->>'toLocationId','')::uuid,NULLIF(item->>'locationId','')::uuid),package_amount,NULLIF(package_quantity->>'expiryDate','')::date,p_employee_id) RETURNING id INTO package_id;
+          VALUES(product_id,presentation_id,COALESCE(NULLIF(item->>'toLocationId','')::uuid,NULLIF(item->>'locationId','')::uuid),package_amount,NULLIF(package_quantity->>'expiryDate','')::date,p_employee_id) RETURNING id,code INTO package_id,package_code;
+        package_codes:=package_codes || jsonb_build_array(package_code);
         INSERT INTO public.stock_movement_items(movement_id,product_id,presentation_id,package_id,to_location_id,requested_quantity,applied_quantity,shortfall_quantity,expiry_date)
           VALUES(movement_id,product_id,presentation_id,package_id,COALESCE(NULLIF(item->>'toLocationId','')::uuid,NULLIF(item->>'locationId','')::uuid),package_amount,package_amount,0,NULLIF(package_quantity->>'expiryDate','')::date);
       END LOOP;
@@ -168,7 +172,7 @@ BEGIN
     END IF;
   END LOOP;
   PERFORM jg_private.write_audit('stock_movement_committed',p_correlation_id,p_employee_id,NULL,p_terminal_id,p_session_id,p_operation_id,jsonb_build_object('movement_id',movement_id,'kind',kind));
-  UPDATE public.operation_requests SET state='confirmed',confirmed_at=clock_timestamp(),result=jsonb_build_object('kind',kind,'movementId',movement_id,'authorizationId',operation_auth) WHERE id=p_operation_id AND state='prepared';
+  UPDATE public.operation_requests SET state='confirmed',confirmed_at=clock_timestamp(),result=jsonb_build_object('kind',kind,'movementId',movement_id,'authorizationId',operation_auth) || CASE WHEN jsonb_array_length(package_codes)>0 THEN jsonb_build_object('packageCodes',package_codes) ELSE '{}'::jsonb END WHERE id=p_operation_id AND state='prepared';
   RETURN p_operation_id;
 END $$;
 

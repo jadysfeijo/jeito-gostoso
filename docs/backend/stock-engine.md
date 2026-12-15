@@ -12,7 +12,9 @@ Os comandos preparados usam `v: 1` e `kind` igual ao tipo sem o prefixo `jg_`:
 - `stock_receipt`: itens BULK usam `productId`, `presentationId`, `unitCount`,
   `locationId`/`toLocationId` e validade opcional. PACKAGE usa
   `packageQuantities`, uma entrada por embalagem, com `quantity` obrigatório e
-  validade opcional.
+  validade opcional. A confirmação de uma entrada PACKAGE devolve `packageCodes`
+  com os códigos `JG-` gerados, que também ficam persistidos no resultado da
+  operação para impressão das etiquetas.
 - `stock_withdrawal`: BULK usa `unitCount` e `locationId`; PACKAGE usa
   `packageCode`. A divergência é persistida em `shortfall_quantity`.
 - `stock_transfer`: usa origem e `toLocationId`, preservando a validade dos

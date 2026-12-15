@@ -9,7 +9,7 @@ const pbkdf2 = promisify(pbkdf2Callback);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DUMMY_HASH = 'pbkdf2-sha256$600000$aaCnbHfqem/XSCM5XEMyQA==$IkCABhq++22dlT68WWmFo2GKazl27nNdh1VLfjvlO6I=';
 const hashPattern = /^pbkdf2-sha256\$([0-9]{6,7})\$([A-Za-z0-9+/]{22}==)\$([A-Za-z0-9+/]{43}=)$/;
-type Result = { ok: true; operationId: string } | { ok: false; reason: 'denied' | 'unavailable' };
+type Result = { ok: true; operationId: string; packageCodes?: string[] } | { ok: false; reason: 'denied' | 'unavailable' };
 function scope(key: string, type: string, value: string) {
   return createHmac('sha256', key).update(type + ':' + value).digest('hex');
 }
@@ -113,6 +113,16 @@ export class TerminalConfirmationService {
       });
       if (committed.error?.code === 'PT403') return { ok: false, reason: 'denied' };
       if (committed.error || committed.data !== operationId) return { ok: false, reason: 'unavailable' };
+      if (stockCommand) {
+        const { data: completed, error: resultError } = await privileged.from('operation_requests')
+          .select('result').eq('id', operationId).maybeSingle();
+        const packageCodes = completed?.result?.packageCodes;
+        if (resultError || !completed || (packageCodes !== undefined &&
+          (!Array.isArray(packageCodes) || packageCodes.some(code => typeof code !== 'string' || !/^JG-[0-9]{6}$/.test(code))))) {
+          return { ok: false, reason: 'unavailable' };
+        }
+        return packageCodes === undefined ? { ok: true, operationId } : { ok: true, operationId, packageCodes };
+      }
       return { ok: true, operationId };
     } catch (error) {
       return { ok: false, reason: error instanceof UnauthorizedException ? 'denied' : 'unavailable' };
