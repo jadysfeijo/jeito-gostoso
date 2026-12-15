@@ -45,4 +45,8 @@ export class TerminalController {
   catalogSearch(@Headers('authorization') bearer: string | undefined, @Query('q') query: unknown) {
     return this.auth.catalogSearch(bearer, query);
   }
+
+  @Get('stock/destinations')
+  @Header('Cache-Control', 'no-store')
+  stockDestinations(@Headers('authorization') bearer?: string) { return this.auth.listStockDestinations(bearer); }
 }

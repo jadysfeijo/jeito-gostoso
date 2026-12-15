@@ -195,6 +195,18 @@ export class TerminalAuthService {
     return { items: data.map((item: unknown) => this.catalogProduct(item)) };
   }
 
+  async listStockDestinations(bearer: string | undefined) {
+    const { client } = await this.verifyDevice(bearer);
+    const { data, error, status } = await client.rpc('jg_terminal_list_withdrawal_destinations');
+    if (status === 401 || error?.code === 'PT401') throw new UnauthorizedException();
+    if (status === 403 || error?.code === 'PT403' || error?.code === '42501') throw new ForbiddenException();
+    if (error || !Array.isArray(data)) throw new ServiceUnavailableException('Terminal destinations unavailable');
+    return { items: data.map((item: any) => {
+      if (!item || typeof item.id !== 'string' || !UUID.test(item.id) || typeof item.name !== 'string') throw new ServiceUnavailableException('Terminal destinations unavailable');
+      return { id: item.id, name: item.name };
+    }) };
+  }
+
   async catalogPresentations(bearer: string | undefined, productId: string) {
     const { client } = await this.verifyDevice(bearer);
     if (!UUID.test(productId)) throw new BadRequestException('Invalid product id');
