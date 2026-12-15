@@ -35,7 +35,7 @@ export function appRoutes(fixture: boolean, adminPage: Pick<Route, 'component' |
         { path: 'produtos', loadComponent: () => import('./product-list').then(module => module.ProductList), title: 'Produtos', data: { title: 'Produtos', section: 'products', fixture } },
         { path: 'estoque/:id', loadComponent: () => import('./stock').then(module => module.Stock), title: 'Estoque', data: { title: 'Estoque', section: 'stock', fixture } },
         { path: 'estoque', loadComponent: () => import('./stock').then(module => module.Stock), title: 'Estoque', data: { title: 'Estoque', section: 'stock', fixture } },
-        { path: 'movimentacoes', loadComponent: () => import('./stock').then(module => module.Stock), title: 'Movimentações', data: { title: 'Movimentações', section: 'stock', fixture } },
+        { path: 'movimentacoes', loadComponent: () => import('./stock').then(module => module.Stock), title: 'Movimentações', data: { title: 'Movimentações', section: 'stock', fixture, movements: true } },
       ],
     },
     { path: '**', component: BasePage, title: 'Página não encontrada', data: { title: 'Página não encontrada' } },
