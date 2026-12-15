@@ -103,3 +103,41 @@ test('[API-CAT-TERM-PRESENTATIONS-AC04] link purpose includes active stock manag
   expect(result.body.items.map((item: { id: string }) => item.id)).not.toContain(inactive.id);
   expect(result.text).not.toMatch(/credential|hash|encoded_hash/i);
 });
+
+test('[OQ-M3-01] stock purpose lists every active employee with a terminal role once, with the PIN flag, and excludes employees without a role', async () => {
+  const { token, device } = await terminalSession();
+  async function employee(name: string, roles: string[], active = true, withPin = false) {
+    const displayName = `${name} ${device.id}`;
+    const [{ id }] = await sql<{ id: string }>(
+      'insert into public.employees(display_name, active, credential_version) values ($1, $2, 1) returning id',
+      [displayName, active],
+    );
+    await sql(`insert into public.employee_roles(employee_id, role)
+      select $1, role from unnest($2::public.jg_employee_role[]) as roles(role)`, [id, roles]);
+    if (withPin) {
+      await sql(`insert into jg_private.employee_credentials
+        (employee_id, encoded_hash, algorithm, parameters, pepper_version, credential_version)
+        values ($1, 'synthetic-stock-picker-hash', 'argon2id', '{}', 1, 1)`, [id]);
+    }
+    return { id, displayName, hasPin: withPin };
+  }
+  const operator = await employee('Carla', ['operator'], true, true);
+  const manager = await employee('Bruno', ['stock_manager']);
+  const multi = await employee('Ana', ['operator', 'stock_manager', 'administrator'], true, true);
+  const noRole = await employee('Sem papel', []);
+  const inactive = await employee('Inativo', ['operator'], false, true);
+
+  const result = await api('GET', `${path}?purpose=stock`, token);
+  expect(result.status).toBe(200);
+  expect(result.headers.get('cache-control')).toBe('no-store');
+  const mine = result.body.items.filter((item: { displayName: string }) => item.displayName.endsWith(device.id));
+  expect(mine).toEqual([multi, manager, operator]);
+  const ids = result.body.items.map((item: { id: string }) => item.id);
+  expect(ids).not.toContain(noRole.id);
+  expect(ids).not.toContain(inactive.id);
+  expect(result.text).not.toContain('synthetic-stock-picker-hash');
+
+  const invalid = await api('GET', `${path}?purpose=everyone`, token);
+  expect(invalid.status).toBe(400);
+  expect((await api('GET', `${path}?purpose=stock`, undefined)).status).toBe(401);
+});

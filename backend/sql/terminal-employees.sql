@@ -3,8 +3,13 @@ begin;
 -- The result type changes from a rowset to a JSON array so PostgREST's row
 -- limit cannot truncate the picker.
 drop function if exists public.jg_employee_picker();
-drop function if exists public.jg_employee_picker(text);
-create function public.jg_employee_picker(p_purpose text default 'operator')
+
+-- OQ-M3-01: stock operations (T06 entrada, T07 retirada, T08 transferência,
+-- T10 descarte/ajuste) identify any active employee with a terminal role.
+-- Employees without a role are never listed. Who may actually confirm each
+-- operation is still decided by the PIN confirmation (stock correction stays
+-- restricted to stock_manager/administrator with the neutral denial).
+create or replace function public.jg_employee_picker(p_purpose text default 'operator')
 returns jsonb
 language plpgsql
 stable
@@ -16,7 +21,7 @@ begin
     raise insufficient_privilege;
   end if;
 
-  if p_purpose not in ('operator', 'catalog_link_barcode') then
+  if p_purpose not in ('operator', 'catalog_link_barcode', 'stock') then
     raise invalid_parameter_value using message = 'Invalid terminal employee purpose';
   end if;
 
@@ -30,9 +35,13 @@ begin
       )
     ) order by e.display_name collate pg_catalog."pt-BR-x-icu", e.id), '[]'::jsonb)
     from public.employees e
-    join public.employee_roles r on r.employee_id = e.id
-      and (r.role = 'operator' or (p_purpose = 'catalog_link_barcode' and r.role in ('stock_manager', 'administrator')))
     where e.active
+      and exists (
+        select 1 from public.employee_roles r
+        where r.employee_id = e.id
+          and (r.role = 'operator'
+            or (p_purpose in ('catalog_link_barcode', 'stock') and r.role in ('stock_manager', 'administrator')))
+      )
   );
 end;
 $$;
