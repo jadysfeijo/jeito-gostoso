@@ -1,11 +1,11 @@
-import { DOCUMENT } from '@angular/common';
+import { DatePipe, DOCUMENT } from '@angular/common';
 import { Component, HostListener, OnInit, inject, input, signal } from '@angular/core';
 import { fixtures } from './fixtures';
 import { BarcodeScanner, BarcodeScannerMode } from './barcode-scanner';
 import { fixtureProducts } from './product-list-model';
 import { Icon } from './ui';
 
-type Screen = 'start' | 'camera' | 'unavailable' | 'denied' | 'manual' | 'activating' | 'error' | 'done' | 't02' | 't03' | 't04' | 't05' | 't06' | 't07' | 't08' | 't09' | 't10';
+type Screen = 'start' | 'camera' | 'unavailable' | 'denied' | 'manual' | 'activating' | 'error' | 'done' | 't02' | 't03' | 't04' | 't05' | 't06' | 't07' | 't08' | 't09' | 't10' | 't11';
 type ErrorKind = 'invalid' | 'expired' | 'network' | 'unavailable';
 type T02State = 'loading' | 'ready' | 'error' | 'empty';
 type T02Error = 'unavailable' | 'network';
@@ -18,6 +18,11 @@ type LookupPresentation = { id: string; kind: 'unit' | 'pack'; description: stri
 type LookupResult = { status: 'found' | 'not_found'; product?: LookupProduct; presentation?: LookupPresentation };
 type StockLocation = { id?: string | number; name: string; quantity: number };
 type ProductStock = { totalQuantity: number; locations: readonly StockLocation[] };
+type T09Location = { id: string | number; name: string; storageType?: string; isDefault?: boolean; active?: boolean };
+type T09Lot = { id?: string; expiryDate?: string | null; quantity: number };
+type T09Package = { code: string; quantity: number; expiryDate?: string | null; status?: string; presentation?: string; receivedAt?: string; receivedBy?: string };
+type T09Product = { productId: string; productName: string; baseUnit: 'g' | 'ml' | 'un'; controlMode: 'bulk' | 'package'; quantity: number; lots?: readonly T09Lot[]; packages?: readonly T09Package[]; storageType?: string };
+type T09PackageDetail = T09Package & { product?: { id?: string; name?: string; baseUnit?: string }; location?: { name?: string }; presentation?: string; lastMovementAt?: string };
 
 const terminalOperation = {
   id: '7b1e2c90-4a6d-4f3b-9c1e-2d5a8f0b3c47',
@@ -29,7 +34,7 @@ const fixtureCode = '4d1102be'.repeat(8);
 
 @Component({
   selector: 'jg-terminal-page',
-  imports: [BarcodeScanner, Icon],
+  imports: [BarcodeScanner, Icon, DatePipe],
   templateUrl: './terminal-page.html',
   styleUrl: './terminal-page.css',
 })
@@ -80,6 +85,15 @@ export class TerminalPage implements OnInit {
   readonly t07Destinations = signal<readonly { id: string | number; name: string }[]>([]);
   readonly t07State = signal<'loading' | 'ready' | 'error'>('loading');
   readonly t07SelectedDestination = signal<{ id: string | number; name: string } | undefined>(undefined);
+  readonly t09State = signal<'loading' | 'ok' | 'error' | 'network' | 'unavailable' | 'empty'>('loading');
+  readonly t09Locations = signal<readonly T09Location[]>([]);
+  readonly t09Location = signal<T09Location | undefined>(undefined);
+  readonly t09Picking = signal(false);
+  readonly t09Products = signal<readonly T09Product[]>([]);
+  readonly t09Query = signal('');
+  readonly t09Package = signal<T09PackageDetail | undefined>(undefined);
+  readonly t09Error = signal<'unavailable' | 'network' | undefined>(undefined);
+  readonly t11Code = signal('');
   readonly t02Mode = signal<'operation' | 'link'>('operation');
   private readonly document = inject(DOCUMENT);
   private lastSubmitted = '';
@@ -181,7 +195,44 @@ export class TerminalPage implements OnInit {
     this.screen.set('t04'); this.t04Step.set('home'); this.t04Query.set(''); this.t04Results.set([]);
     this.t04Message.set(undefined); this.t04Code.set(''); this.t04Product.set(undefined); this.t04Presentation.set(undefined); this.t04Stock.set(undefined);
   }
-  openT04Operation(screen: 't06' | 't07' | 't08' | 't09' | 't10'): void { this.screen.set(screen); }
+  openT04Operation(screen: 't06' | 't07' | 't08' | 't09' | 't10'): void { if (screen === 't09') void this.openT09(); else this.screen.set(screen); }
+  private fixtureT09Locations(): readonly T09Location[] { return [{ id: 'cold', name: 'Câmara fria', storageType: 'refrigerated', isDefault: true, active: true }, { id: 'dry', name: 'Estoque seco', storageType: 'dry', active: true }]; }
+  private fixtureT09Products(): readonly T09Product[] { return [
+    { productId: 'cream', productName: 'Creme de leite', baseUnit: 'g', controlMode: 'bulk', quantity: 4300, storageType: 'dry', lots: [{ expiryDate: '2027-01-20', quantity: 2700 }, { expiryDate: '2026-01-20', quantity: 100 }, { expiryDate: null, quantity: 1500 }] },
+    { productId: 'chicken', productName: 'Filé de frango', baseUnit: 'g', controlMode: 'package', quantity: 1200, storageType: 'refrigerated', packages: [{ code: 'JG-000117', quantity: 800, expiryDate: '2026-12-01', presentation: 'Porção 800 g' }] },
+  ]; }
+  async openT09(): Promise<void> {
+    this.screen.set('t09'); this.t09State.set('loading'); this.t09Error.set(undefined); this.t09Query.set(''); this.t09Package.set(undefined); this.t09Picking.set(false);
+    if (this.fixture()) { this.t09Locations.set(this.fixtureT09Locations()); this.t09Location.set(this.fixtureT09Locations()[0]); this.t09Products.set(this.fixtureT09Products()); this.t09State.set('ok'); return; }
+    try {
+      const me = await fetch(`${this.apiBase}/terminal/me`, { cache: 'no-store', redirect: 'error' });
+      if (!me.ok) throw new Error(me.status === 503 ? 'unavailable' : 'network');
+      const data = await me.json() as { defaultLocationId?: string; defaultLocationName?: string; defaultLocationType?: string; defaultLocation?: T09Location; locations?: readonly T09Location[] };
+      const locations: T09Location[] = (data.locations ?? (data.defaultLocation || data.defaultLocationId ? [{ ...(data.defaultLocation ?? {}), id: data.defaultLocationId ?? data.defaultLocation?.id, name: data.defaultLocationName ?? data.defaultLocation?.name ?? 'Local padrão', storageType: data.defaultLocationType ?? data.defaultLocation?.storageType, isDefault: true, active: true }] : [])).reduce<T09Location[]>((result, item) => { if (item.id !== undefined && item.active !== false) result.push(item as T09Location); return result; }, []);
+      this.t09Locations.set(locations);
+      if (!locations.length) { this.t09Location.set(undefined); this.t09State.set('ok'); return; }
+      const current = locations.find(item => (data.defaultLocationId !== undefined && item.id === data.defaultLocationId) || item.isDefault || (data.defaultLocation?.id !== undefined && item.id === data.defaultLocation.id));
+      if (!current) { this.t09Location.set(undefined); this.t09Picking.set(false); return; }
+      this.t09Location.set(current); await this.loadT09Stock(current);
+    } catch (error) { this.t09Error.set(error instanceof Error && error.message === 'unavailable' ? 'unavailable' : 'network'); this.t09State.set(this.t09Error()!); this.online.set(this.t09Error() !== 'network'); }
+  }
+  async loadT09Stock(location: T09Location, query = this.t09Query()): Promise<void> {
+    this.t09Location.set(location); this.t09State.set('loading'); this.t09Error.set(undefined);
+    if (this.fixture()) { const normalized = this.t09Text(query); const products = this.fixtureT09Products().filter(item => !normalized || this.t09Text(item.productName).includes(normalized) || item.packages?.some(pkg => this.t09Text(pkg.code).includes(normalized))); this.t09Products.set(products); this.t09State.set(products.length ? 'ok' : 'empty'); return; }
+    try { const response = await fetch(`${this.apiBase}/terminal/stock/locations/${encodeURIComponent(String(location.id))}?q=${encodeURIComponent(query)}`, { cache: 'no-store', redirect: 'error' }); if (!response.ok) throw new Error(response.status === 503 ? 'unavailable' : 'network'); const data = await response.json() as { items?: readonly T09Product[] }; const items = await Promise.all((data.items ?? []).map(async item => { if (item.lots || item.packages) return item; try { const detail = await fetch(`${this.apiBase}/terminal/stock/products/${encodeURIComponent(item.productId)}`, { cache: 'no-store', redirect: 'error' }); if (!detail.ok) return item; const stock = await detail.json() as { lots?: readonly T09Lot[]; packages?: readonly T09Package[] }; return { ...item, lots: (stock.lots ?? []).filter(lot => (lot as T09Lot & { locationId?: string }).locationId === String(location.id)), packages: (stock.packages ?? []).filter(pkg => (pkg as T09Package & { locationId?: string }).locationId === String(location.id)) }; } catch { return item; } })); this.t09Products.set(items); this.t09State.set(items.length ? 'ok' : 'empty'); }
+    catch (error) { this.t09Error.set(error instanceof Error && error.message === 'unavailable' ? 'unavailable' : 'network'); this.t09State.set(this.t09Error()!); this.online.set(this.t09Error() !== 'network'); }
+  }
+  t09Text(value: string): string { return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim(); }
+  t09IsExpired(expiryDate: string | null | undefined): boolean {
+    if (!expiryDate) return false;
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    return expiryDate < today;
+  }
+  t09Search(value: string): void { this.t09Query.set(value); void this.loadT09Stock(this.t09Location()!, value); }
+  t09ChooseLocation(location: T09Location): void { this.t09Picking.set(false); void this.loadT09Stock(location); }
+  async t09OpenPackage(pkg: T09Package): Promise<void> { if (this.fixture()) { const product = this.t09Products().find(item => item.packages?.some(itemPackage => itemPackage.code === pkg.code)); this.t09Package.set({ ...pkg, product: { name: product?.productName, baseUnit: product?.baseUnit }, location: { name: this.t09Location()?.name }, lastMovementAt: pkg.receivedAt }); this.screen.set('t09'); return; } try { const response = await fetch(`${this.apiBase}/terminal/stock/packages/${encodeURIComponent(pkg.code)}`, { cache: 'no-store', redirect: 'error' }); if (!response.ok) throw new Error(); this.t09Package.set(await response.json() as T09PackageDetail); } catch { this.t09Error.set('network'); return; } }
+  t09Reprint(): void { const code = this.t09Package()?.code; if (code) { this.t11Code.set(code); this.screen.set('t11'); } }
   async openT07(): Promise<void> {
     this.screen.set('t07'); this.t07State.set('loading'); this.t07SelectedDestination.set(undefined);
     if (this.fixture()) {
