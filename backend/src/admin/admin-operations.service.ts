@@ -25,6 +25,7 @@ export interface TerminalSummary {
   defaultLocationType?: typeof STORAGE_TYPES[number] | null;
 }
 export interface StorageLocationSummary { id: string; name: string; storageType: typeof STORAGE_TYPES[number]; active: boolean; terminalCount: number; }
+export interface StockDestinationSummary { id: string; name: string; active: boolean; }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CATALOG_NAME_MAX = 120;
@@ -515,6 +516,36 @@ export class AdminOperationsService {
     if (!current) throw new NotFoundException('Location not found');
     const data = await this.callCatalogRpc(token, 'jg_admin_edit_location', { p_location_id: locationId, p_name: input.name ?? current.name, p_storage_type: input.storageType ?? current.storageType, ...this.mutationIds(idempotencyKey, correlationId) });
     return data;
+  }
+  private stockDestinationBody(body: unknown, partial = false): { name?: string; active?: boolean } {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw new BadRequestException('Invalid destination request');
+    const input = body as Record<string, unknown>;
+    const keys = Object.keys(input);
+    if (partial ? (keys.length !== 1 || !['name', 'active'].includes(keys[0])) : (keys.length !== 1 || keys[0] !== 'name')) throw new BadRequestException('Invalid destination request');
+    if (keys[0] === 'name') return { name: this.catalogName(input.name) };
+    if (typeof input.active !== 'boolean') throw new BadRequestException('Invalid active flag');
+    return { active: input.active };
+  }
+  async listStockDestinations(token: string | undefined): Promise<{ items: StockDestinationSummary[] }> {
+    const data = await this.call(token, 'jg_admin_list_withdrawal_destinations', {});
+    if (!Array.isArray(data)) throw new ServiceUnavailableException('Unexpected database result');
+    return { items: data.map((row: any) => {
+      if (!row || !UUID.test(row.id) || typeof row.name !== 'string' || typeof row.active !== 'boolean') throw new ServiceUnavailableException('Unexpected database result');
+      return { id: row.id, name: row.name, active: row.active };
+    }) };
+  }
+  async createStockDestination(token: string | undefined, body: unknown, idempotencyKey?: unknown, correlationId?: unknown) {
+    await this.authorization.requireAdmin(token);
+    const { name } = this.stockDestinationBody(body);
+    return this.callCatalogRpc(token, 'jg_admin_create_withdrawal_destination', { p_name: name, ...this.mutationIds(idempotencyKey, correlationId) });
+  }
+  async updateStockDestination(token: string | undefined, id: string, body: unknown, idempotencyKey?: unknown, correlationId?: unknown) {
+    await this.authorization.requireAdmin(token);
+    const destinationId = this.catalogUuid(id);
+    const input = this.stockDestinationBody(body, true);
+    const ids = this.mutationIds(idempotencyKey, correlationId);
+    if (input.active !== undefined) return this.callCatalogRpc(token, 'jg_admin_set_withdrawal_destination_active', { p_destination_id: destinationId, p_active: input.active, ...ids });
+    return this.callCatalogRpc(token, 'jg_admin_edit_withdrawal_destination', { p_destination_id: destinationId, p_name: input.name, ...ids });
   }
   async listEmployees(token: string | undefined): Promise<{ items: EmployeeSummary[] }> {
     const data = await this.call(token, 'jg_admin_list_employees', {});
