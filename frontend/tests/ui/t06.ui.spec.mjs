@@ -115,18 +115,31 @@ test('[T06-AC11] revisão desabilita sem itens e lista todos os itens', async ({
   await expect(page.getByTestId('op.go-review')).toBeDisabled();
   await page.getByTestId('code-reader.input').fill(bulkCode); await page.getByTestId('code-reader.input').press('Enter');
   await page.getByTestId('op.item-add').click();
+  await page.getByTestId('code-reader.input').fill(bulkCode); await page.getByTestId('code-reader.input').press('Enter');
+  await page.getByTestId('op.qty').fill('2'); await page.getByTestId('op.item-add').click();
   await expect(page.getByTestId('op.go-review')).toBeEnabled(); await page.getByTestId('op.go-review').click();
-  await expect(page.getByTestId('t06.review')).toContainText('1 itens');
+  await expect(page.getByTestId('t06.review')).toContainText('2 itens');
+  await expect(page.getByTestId('oplist.item')).toHaveCount(2);
+  await expect(page.getByTestId('oplist.item').nth(0)).toContainText('1 caixas × 27');
+  await expect(page.getByTestId('oplist.item').nth(1)).toContainText('2 caixas × 27');
+  await page.getByTestId('oplist.remove').nth(0).click();
+  await expect(page.getByTestId('oplist.item')).toHaveCount(1);
+  await expect(page.getByTestId('op.confirm')).toBeEnabled();
 });
 
 test('[T06-AC12] vários itens passam por uma única confirmação', async ({ page }) => {
   await appT06(page, { status: 200, body: { status: 'found', product: { id: 'p1', name: 'Arroz', baseUnit: 'g', controlMode: 'bulk', storageType: 'dry' }, presentation: { id: 'pr1', kind: 'unit', description: 'Saco 500 g', defaultContent: 500, baseQuantity: 500 } } });
   await page.getByTestId('code-reader.input').fill(bulkCode); await page.getByTestId('code-reader.input').press('Enter'); await page.getByTestId('op.item-add').click();
+  await page.getByTestId('code-reader.input').fill(bulkCode); await page.getByTestId('code-reader.input').press('Enter'); await page.getByTestId('op.qty').fill('2'); await page.getByTestId('op.item-add').click();
   await page.getByTestId('op.go-review').click(); await page.getByTestId('op.confirm').click();
   await page.getByTestId('t02.employee').click(); await page.getByTestId('t02.continue').click();
+  await expect(page.getByTestId('t03.operation')).toContainText('2 item(ns)');
   const calls = []; page.on('request', request => { if (request.url().endsWith('/terminal/operations/confirm')) calls.push(request); });
+  await expect(page.getByTestId('t03.confirm')).toBeDisabled();
   await page.keyboard.type('1234'); await page.getByTestId('t03.confirm').click();
-  await expect(page.getByTestId('t06.success')).toBeVisible(); expect(calls).toHaveLength(1);
+  await expect(page.getByTestId('t06.success')).toBeVisible();
+  await expect(page.getByTestId('t06.success-item')).toHaveCount(2);
+  expect(calls).toHaveLength(1);
 });
 
 test('[T06-AC13] recusa, rede e 503 não registram entrada', async ({ page }) => {
@@ -144,11 +157,20 @@ test('[T06-AC13] 503 e falha de conexão exibem mensagens T03 sem sucesso', asyn
   await expect(page.getByTestId('t03.message')).toHaveAttribute('data-kind', 'network'); await expect(page.getByTestId('t06.success')).toHaveCount(0);
 });
 
-test('[T06-AC14] sucesso lista itens, responsável e etiquetas JG', async ({ page }) => {
-  await appT06(page, { status: 200, body: { status: 'found', product: { id: 'p1', name: 'Arroz', baseUnit: 'g', controlMode: 'bulk', storageType: 'dry' }, presentation: { id: 'pr1', kind: 'unit', description: 'Saco 500 g', defaultContent: 500, baseQuantity: 500 } } }, { ok: true, packageCodes: ['JG-000201'] });
-  await page.getByTestId('code-reader.input').fill(bulkCode); await page.getByTestId('code-reader.input').press('Enter'); await page.getByTestId('op.item-add').click(); await page.getByTestId('op.go-review').click(); await page.getByTestId('op.confirm').click(); await page.getByTestId('t02.employee').click(); await page.getByTestId('t02.continue').click(); await page.keyboard.type('1234'); await page.getByTestId('t03.confirm').click();
+test('[T06-AC14] sucesso de embalagens PACKAGE lista itens, responsável e etiquetas JG', async ({ page }) => {
+  await appT06(page, { status: 200, body: { status: 'found', product: { id: 'pkg', name: 'Queijo muçarela', baseUnit: 'g', controlMode: 'package', storageType: 'refrigerated' }, presentation: { id: 'pkg-pres', kind: 'unit', description: 'Porção', defaultContent: null, baseQuantity: null } } }, { ok: true, packageCodes: ['JG-000201', 'JG-000202'] });
+  await page.getByTestId('code-reader.input').fill(bulkCode); await page.getByTestId('code-reader.input').press('Enter');
+  await expect(page.getByTestId('t06.item')).toHaveAttribute('data-type', 'newpkg');
+  await page.getByTestId('op.package-qty').fill('350');
+  await page.getByTestId('op.package-add').click();
+  await page.getByTestId('op.package-qty').nth(1).fill('425');
+  await page.getByTestId('op.item-add').click(); await page.getByTestId('op.go-review').click(); await page.getByTestId('op.confirm').click(); await page.getByTestId('t02.employee').click(); await page.getByTestId('t02.continue').click(); await page.keyboard.type('1234'); await page.getByTestId('t03.confirm').click();
   await expect(page.getByTestId('t06.success')).toContainText('Marta Lima');
-  await expect(page.getByTestId('t06.codes')).toContainText('JG-000201'); await expect(page.getByTestId('t06.print-labels')).toContainText('Imprimir 1 etiquetas');
+  await expect(page.getByTestId('t06.success-item')).toContainText('Queijo muçarela');
+  await expect(page.getByTestId('t06.success-item')).toContainText('2 embalagem(ns)');
+  await expect(page.getByTestId('t06.codes')).toContainText('JG-000201');
+  await expect(page.getByTestId('t06.codes')).toContainText('JG-000202');
+  await expect(page.getByTestId('t06.print-labels')).toContainText('Imprimir 2 etiquetas');
 });
 
 test('[T06-AC15] remover item remove somente o item selecionado', async ({ page }) => {
