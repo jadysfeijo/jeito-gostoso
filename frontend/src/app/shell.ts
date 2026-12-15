@@ -42,7 +42,6 @@ export class Shell {
     return record === 'novo' ? 'Novo cadastro' : this.current().detail;
   });
   readonly unavailable = [
-    { key: 'estoque', label: 'Estoque', icon: '▤' },
     { key: 'validades', label: 'Validades', icon: '◷' },
     { key: 'relatorios', label: 'Relatórios', icon: '▥' },
   ];
@@ -112,5 +111,7 @@ export class Shell {
     { path: '/admin/funcionarios', label: 'Funcionários', testId: 'nav.funcionarios', icon: 'users', exact: false, detail: 'Funcionário' },
     { path: '/admin/terminais', label: 'Terminais', testId: 'nav.terminais', icon: 'monitor', exact: false, detail: 'Terminal' },
     { path: '/admin/produtos', label: 'Produtos', testId: 'nav.produtos', icon: 'package', exact: false, detail: 'Produto' },
+    { path: '/admin/estoque', label: 'Estoque', testId: 'nav.estoque', icon: 'archive', exact: false, detail: 'Estoque' },
+    { path: '/admin/movimentacoes', label: 'Movimentações', testId: 'nav.movimentacoes', icon: 'refresh', exact: false, detail: 'Movimentação' },
   ];
 }
