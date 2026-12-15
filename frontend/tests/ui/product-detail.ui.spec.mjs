@@ -8,9 +8,9 @@ test('[A10-AC01] Novo produto abre sem campo de código e salva', async ({ page 
   await page.goto(novo); await expect(page.getByTestId('prod-form')).toBeVisible();
   await expect(page.getByTestId('code.add')).toHaveCount(0); await expect(page.getByTestId('prod-form.name')).toBeVisible();
 });
-test('[A10-AC02] envio vazio informa cinco campos e foca o nome', async ({ page }) => {
+test('[A10-AC02] envio vazio informa quatro campos e foca o nome', async ({ page }) => {
   await page.goto(novo); await page.getByTestId('prod-form.save').click();
-  await expect(page.getByTestId('prod-form.errors')).toContainText('5');
+  await expect(page.getByTestId('prod-form.errors')).toContainText('4');
   await expect(page.getByTestId('prod-form.name')).toBeFocused();
 });
 test('[A10-AC03] nome duplicado é recusado sem diferenciar acentos', async ({ page }) => {
@@ -147,4 +147,27 @@ test('[A10-AC07] APP cria apresentação com a marca cadastrada pela API', async
   await page.getByTestId('pres.form-save').click();
   await expect(page.getByTestId('pres.form')).toHaveCount(0);
   expect(posts).toEqual([{ description: 'Caixa com 27', brandId, containedPresentationId: unitId, containedQuantity: 27, productId: prodId, kind: 'pack' }]);
+});
+
+test('[A10-AC02] APP salva produto sem conservação recomendada', async ({ page }) => {
+  await mockAdminSession(page);
+  await mockApi(page, '/admin/catalog/categories', 200, { items: [{ id: catId, name: 'Laticínios Reais', active: true }] });
+  await mockApi(page, '/admin/catalog/brands', 200, { items: [] });
+  await mockApi(page, `/admin/catalog/products/${prodId}`, 200, { ...apiProduct, storageType: null, presentations: [] });
+  const posts = [];
+  await page.route(/^http:\/\/api\.test\/admin\/catalog\/products$/, async route => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+    posts.push(route.request().postDataJSON());
+    await route.fulfill({ status: 201, json: { id: prodId, entity: 'product' }, headers: { 'access-control-allow-origin': '*' } });
+  });
+  await page.goto(`${APP}/admin/produtos/novo`);
+  await expect(page.getByTestId('prod-form.storage-none')).toBeChecked();
+  await page.getByTestId('prod-form.name').fill('Creme de leite');
+  await page.getByTestId('prod-form.category').selectOption(catId);
+  await page.getByTestId('prod-form.unit-g').check();
+  await page.getByTestId('prod-form.mode-bulk').check();
+  await page.getByTestId('prod-form.save').click();
+  await expect(page).toHaveURL(new RegExp(`/admin/produtos/${prodId}`));
+  expect(posts[0].storageType).toBeNull();
+  await expect(page.getByTestId('prod-detail.data')).toContainText('Conservação recomendada: Não informada');
 });

@@ -13,7 +13,7 @@ type Employee = { id: string | number; displayName?: string; name?: string; acti
 type T03Message = 'denied' | 'unavailable' | 'network';
 type T04Message = 'invalid' | 'length' | 'empty' | 'unavailable' | 'network';
 type T04Camera = 'requesting' | 'scanning' | 'denied' | 'unavailable';
-type LookupProduct = { id: string; name: string; baseUnit: 'g' | 'ml' | 'un'; controlMode?: string; storageType: 'dry' | 'refrigerated' | 'frozen'; active?: boolean };
+type LookupProduct = { id: string; name: string; baseUnit: 'g' | 'ml' | 'un'; controlMode?: string; storageType: 'dry' | 'refrigerated' | 'frozen' | null; active?: boolean };
 type LookupPresentation = { id: string; kind: 'unit' | 'pack'; description: string; brand: string | null; defaultContent: number | null; containedQuantity: number | null; baseQuantity: number | null; containedPresentation?: { name: string; content: number | null } };
 type LookupResult = { status: 'found' | 'not_found'; product?: LookupProduct; presentation?: LookupPresentation };
 

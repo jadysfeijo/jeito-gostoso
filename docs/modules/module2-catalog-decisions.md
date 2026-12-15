@@ -18,7 +18,7 @@ Refinamento de 09/12/2026. Este documento é a fonte das regras do Módulo 2 par
 | M2-R07 | Um código de barras pertence a uma única apresentação ativa. Uma apresentação pode ter vários códigos. |
 | M2-R08 | O código pode ser lido (câmera ou leitor USB) ou digitado; o sistema não valida nem registra a forma de entrada. O dígito verificador é conferido apenas para códigos marcados como EAN-8, EAN-13, UPC-A ou GTIN-14; o tipo `other` aceita qualquer sequência. |
 | M2-R09 | Campos de conversão (conteúdo padrão, quantidade da coletiva, unidade contida) ficam **bloqueados após o primeiro uso** em movimentação (`conversion_locked_at`, preenchido pelo Módulo 3). Para mudar: desativar a apresentação e criar outra. Antes do primeiro uso podem ser editados. |
-| M2-R10 | O cadastro guarda o **tipo de armazenamento padrão**: seco, refrigerado ou congelado. Regras de validade e conservação ficam no Módulo 5. Não há campo "exige etiqueta": o modo de controle (`BULK`/`PACKAGE`) define a forma de identificação. |
+| M2-R10 | O cadastro pode guardar a **conservação recomendada**: seco, refrigerado ou congelado. O campo é **opcional** (decisão de 2026-12-14): onde cada item fica guardado é escolhido na entrada de estoque, pelo local. Regras de validade e conservação ficam no Módulo 5. Não há campo "exige etiqueta". |
 | M2-R11 | Estoque mínimo opcional, inteiro na unidade-base. |
 | M2-R12 | Unidade de consumo e fichas técnicas ficam fora do Módulo 2. |
 | M2-R13 | Nada é apagado: produtos, apresentações, marcas, categorias e códigos são **desativados**. Toda escrita gera evento em `audit_events` com estado anterior e posterior, responsável e correlação. |

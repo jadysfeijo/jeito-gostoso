@@ -8,7 +8,7 @@ export interface ProductSummary {
   categoryName: string | null;
   baseUnit: 'g' | 'ml' | 'un';
   controlMode: ProductMode;
-  storageType: StorageType;
+  storageType: StorageType | null;
   active: boolean;
   activePresentations: number;
   presentationsWithoutCode: number;

@@ -1737,7 +1737,7 @@
         },
         {
           "id": "A10-AC02",
-          "text": "Enviar vazio mostra `prod-form.errors` com 5 campos e foca o nome; nada é salvo."
+          "text": "Enviar vazio mostra `prod-form.errors` com 4 campos e foca o nome; nada é salvo. A conservação recomendada é opcional."
         },
         {
           "id": "A10-AC03",
