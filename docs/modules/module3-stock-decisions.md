@@ -37,6 +37,8 @@ Base já existente (Módulo 2): catálogo (`products`, `product_presentations`, 
 | Cadastrar destinos de retirada | Admin | Administrador |
 | Ver estoque, abaixo do mínimo e histórico | Admin | Administrador |
 
+**Identificação nas operações de estoque (OQ-M3-01, decidida em 15/12/2026).** As telas T06 (entrada), T07 (retirada), T08 (transferência) e T10 (descarte e ajuste) usam `GET /terminal/employees?purpose=stock`, que lista uma vez cada funcionário ativo com papel `operator`, `stock_manager` ou `administrator`, com `hasPin`. Quem não tem PIN aparece bloqueado na lista. Funcionário ativo sem nenhum papel não aparece e não confirma operações de estoque. A seleção não autoriza nada: a confirmação por PIN decide, e na T10 quem não é gestor ou administrador recebe a mesma recusa neutra da T03.
+
 ## Modelo de dados proposto
 
 - `withdrawal_destinations(id, name, active, version, …)` — cadastrados no admin junto de locais (A11).
