@@ -13,11 +13,11 @@
     "test:ui": "playwright test -c tests/ui/playwright.config.mjs"
   },
   "dependencies": {
-    "@angular/common": "^20.3.0",
-    "@angular/compiler": "^20.3.0",
-    "@angular/core": "^20.3.0",
-    "@angular/platform-browser": "^20.3.0",
-    "@angular/router": "^20.3.0",
+    "@angular/common": "20.3.36",
+    "@angular/compiler": "20.3.36",
+    "@angular/core": "20.3.36",
+    "@angular/platform-browser": "20.3.36",
+    "@angular/router": "20.3.36",
     "@supabase/supabase-js": "^2.89.0",
     "qrcode-generator": "^2.0.4",
     "rxjs": "^7.8.1",
@@ -25,10 +25,14 @@
     "zone.js": "^0.15.1"
   },
   "devDependencies": {
-    "@angular/build": "^20.3.0",
-    "@angular/cli": "^20.3.0",
-    "@angular/compiler-cli": "^20.3.0",
+    "@angular/build": "20.3.43",
+    "@angular/cli": "20.3.43",
+    "@angular/compiler-cli": "20.3.36",
     "@playwright/test": "^1.65.2",
     "typescript": "~5.9.2"
+  },
+  "overrides": {
+    "@babel/core": "7.29.7",
+    "@babel/helpers": "7.29.19"
   }
 }
