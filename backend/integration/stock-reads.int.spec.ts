@@ -12,7 +12,7 @@ async function terminal() {
     values ($1,$2,$3,true,$4,now()) returning id,auth_user_id)
     insert into jg_private.terminal_sessions(session_id,terminal_id,auth_user_id)
     select $5,id,auth_user_id from t`, [terminalId, `Stock reads ${terminalId}`, device.id, owner.id, claims.session_id]);
-  return { token, terminalId };
+  return { token, terminalId, sessionId: claims.session_id as string };
 }
 
 async function catalog(mode: 'bulk' | 'package') {
@@ -44,6 +44,37 @@ test('[API-STOCK-TERMINAL-READS-AC01] returns base-unit product balance by locat
   expect(response.body).not.toHaveProperty('audit');
 });
 
+test('[API-STOCK-TERMINAL-READS-AC01] returns only in-stock PACKAGE packages in the base-unit balance', async () => {
+  const device = await terminal();
+  const catalogRow = await catalog('package');
+  const locations = await sql<{ id: string; name: string }>(`insert into public.storage_locations(name,storage_type)
+    values ($1,'dry'),($2,'dry') returning id,name`, [`Package read location A ${randomUUID()}`, `Package read location B ${randomUUID()}`]);
+  const [employee] = await sql<{ id: string }>(`insert into public.employees(display_name) values ($1) returning id`, [`Package read employee ${randomUUID()}`]);
+  const packages = await sql<{ code: string; status: string }>(`insert into public.stock_packages
+    (product_id,presentation_id,location_id,quantity,expiry_date,status,received_by_employee) values
+    ($1,$2,$3,250,'2032-05-06','in_stock',$5),
+    ($1,$2,$4,100,'2032-06-07','in_stock',$5),
+    ($1,$2,$3,999,'2032-07-08','withdrawn',$5)
+    returning code,status`, [catalogRow.productId, catalogRow.presentationId, locations[0].id, locations[1].id, employee.id]);
+  const [first, second, withdrawn] = packages;
+
+  const response = await api('GET', `/terminal/stock/products/${catalogRow.productId}`, device.token);
+
+  expect(response.status).toBe(200);
+  expect(response.body).toMatchObject({ product: { id: catalogRow.productId, controlMode: 'package', baseUnit: 'g' }, totalQuantity: 350 });
+  expect(response.body.locations).toEqual(expect.arrayContaining([
+    expect.objectContaining({ id: locations[0].id, quantity: 250 }),
+    expect.objectContaining({ id: locations[1].id, quantity: 100 }),
+  ]));
+  expect(response.body.packages).toHaveLength(2);
+  expect(response.body.packages).toEqual(expect.arrayContaining([
+    expect.objectContaining({ code: first.code, status: 'in_stock', locationId: locations[0].id, quantity: 250, expiryDate: '2032-05-06' }),
+    expect.objectContaining({ code: second.code, status: 'in_stock', locationId: locations[1].id, quantity: 100, expiryDate: '2032-06-07' }),
+  ]));
+  expect(response.body.packages).not.toEqual(expect.arrayContaining([expect.objectContaining({ code: withdrawn.code })]));
+  expect(response.body.lots).toEqual([]);
+});
+
 test('[API-STOCK-TERMINAL-READS-AC02] lists only positive stock at a location and filters product name', async () => {
   const device = await terminal();
   const wanted = await catalog('bulk');
@@ -56,19 +87,32 @@ test('[API-STOCK-TERMINAL-READS-AC02] lists only positive stock at a location an
   expect(response.body.items).toEqual([expect.objectContaining({ productId: wanted.productId, quantity: 4 })]);
 });
 
-test('[API-STOCK-TERMINAL-READS-AC03] returns PACKAGE status, location, quantity, expiry and last movement field', async () => {
+test('[API-STOCK-TERMINAL-READS-AC03] returns PACKAGE status, location, quantity, expiry and the latest movement for label reprints', async () => {
   const device = await terminal();
   const catalogRow = await catalog('package');
   const [place] = await sql<{ id: string }>(`insert into public.storage_locations(name,storage_type) values ($1,'dry') returning id`, [`Package location ${randomUUID()}`]);
   const [employee] = await sql<{ id: string }>(`insert into public.employees(display_name) values ($1) returning id`, [`Read employee ${randomUUID()}`]);
-  const [pkg] = await sql<{ code: string }>(`insert into public.stock_packages(product_id,presentation_id,location_id,quantity,expiry_date,received_by_employee)
-    values ($1,$2,$3,250,'2032-05-06',$4) returning code`, [catalogRow.productId, catalogRow.presentationId, place.id, employee.id]);
-  // The read contract includes the timestamp even when a legacy/directly
-  // arranged fixture has no movement row.
+  const [pkg] = await sql<{ id: string; code: string }>(`insert into public.stock_packages(product_id,presentation_id,location_id,quantity,expiry_date,received_by_employee)
+    values ($1,$2,$3,250,'2032-05-06',$4) returning id,code`, [catalogRow.productId, catalogRow.presentationId, place.id, employee.id]);
+  const movementAt = ['2032-05-01T10:00:00Z', '2032-05-02T11:30:00Z'];
+  for (const createdAt of movementAt) {
+    const operationId = randomUUID();
+    await sql(`insert into public.operation_requests
+      (id,terminal_id,session_id,operation_type,idempotency_key,command,command_hash)
+      values ($1,$2,$3,'terminal_stock_read',$1,'{"kind":"terminal_stock_read"}',
+        jg_private.command_hash('terminal_stock_read','{"kind":"terminal_stock_read"}'))`, [operationId, device.terminalId, device.sessionId]);
+    const [movement] = await sql<{ id: string }>(`insert into public.stock_movements(kind,operation_id,employee_id,terminal_id,correlation_id,created_at)
+      values ('receipt',$1,$2,$3,$4,$5) returning id`, [operationId, employee.id, device.terminalId, randomUUID(), createdAt]);
+    await sql(`insert into public.stock_movement_items
+      (movement_id,product_id,presentation_id,package_id,to_location_id,requested_quantity,applied_quantity,shortfall_quantity)
+      values ($1,$2,$3,$4,$5,250,250,0)`, [movement.id, catalogRow.productId, catalogRow.presentationId, pkg.id, place.id]);
+  }
+
   const response = await api('GET', `/terminal/stock/packages/${pkg.code}`, device.token);
   expect(response.status).toBe(200);
   expect(response.body).toMatchObject({ code: pkg.code, status: 'in_stock', quantity: 250, expiryDate: '2032-05-06', location: { id: place.id } });
-  expect(response.body).toHaveProperty('lastMovementAt');
+  expect(new Date(response.body.lastMovementAt).toISOString()).toBe(movementAt[1].replace('Z', '.000Z'));
+  expect((await api('GET', '/terminal/stock/packages/JG-999999', device.token)).status).toBe(404);
 });
 
 test('[API-STOCK-TERMINAL-READS-AC04] requires an active terminal and does not expose direct stock reads', async () => {
