@@ -22,6 +22,7 @@ td small { color: var(--text-2); }
 .pagination span { margin-inline-end: auto; }
 .state-card { padding: var(--space-5); border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); }
 .state-card h2 { margin-top: 0; }
+.skeleton { height: 40px; margin-block: var(--space-2); border-radius: var(--r); background: var(--n100); }
 .cards { display: none; }
 .detail-heading { justify-content: space-between; margin-block: var(--space-4); padding: 0; border: 0; background: none; }
 .detail-heading h1 { margin: 0; }

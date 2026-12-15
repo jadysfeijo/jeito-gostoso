@@ -6,6 +6,7 @@ const names = page => page.getByTestId('stock-list.row').locator('td:first-child
 
 test('[A12-AC01] menu Estoque abre produtos ativos e saldo total', async ({ page }) => {
   await page.goto(FIXTURE + path);
+  await expect(page.getByTestId('nav.estoque')).toHaveCount(1);
   await expect(page.getByTestId('nav.estoque')).toHaveAttribute('aria-current', 'page');
   await expect(page.getByTestId('stock-list.count')).toHaveText('14 produtos ativos');
   await expect(page.getByTestId('stock-list.row')).toHaveCount(8);

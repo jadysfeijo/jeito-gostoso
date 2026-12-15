@@ -42,7 +42,6 @@ export class Shell {
     return record === 'novo' ? 'Novo cadastro' : this.current().detail;
   });
   readonly unavailable = [
-    { key: 'estoque', label: 'Estoque', icon: '▤' },
     { key: 'validades', label: 'Validades', icon: '◷' },
     { key: 'relatorios', label: 'Relatórios', icon: '▥' },
   ];
