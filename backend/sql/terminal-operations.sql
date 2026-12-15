@@ -41,7 +41,8 @@ BEGIN
     OR jsonb_array_length(p_command->'items') < 1
     OR jsonb_array_length(p_command->'items') > 500
     OR (p_operation_type = 'jg_stock_correction'
-      AND coalesce(p_command->>'mode', '') NOT IN ('discard', 'adjust_in', 'adjust_out'))))
+      AND coalesce(p_command->>'mode', '') NOT IN ('discard', 'adjust_in', 'adjust_out'))
+    OR (p_operation_type = 'jg_stock_receipt' AND NOT jg_private.stock_receipt_command_valid(p_command))))
   OR p_idempotency_key IS NULL OR p_correlation_id IS NULL THEN
   RAISE SQLSTATE 'PT400' USING MESSAGE = 'Invalid reference operation';
  END IF;
